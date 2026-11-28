@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：保持暂停时别清图片缓存"/>
+<meta name="doc-description" content="原文：vLLM 团队。"/>
+<meta name="doc-date" content="2026-11-28"/>
+<meta name="doc-ts" content="2026-11-28T21:02:51"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：保持暂停时别清图片缓存</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：保持暂停时别清图片缓存</h1>
+<p>原文：vLLM 团队。 GitHub PR #70421。 2026-11-28 合入。 链接：<a href="https://github.com/vllm-project/vllm/pull/70421">https://github.com/vllm-project/vllm/pull/70421</a></p>
+<h2>人话解读</h2>
+<p>保持暂停时，排队请求会崩。 崩因是图片缓存被清了。 排队请求还拿着旧编号。 新图片又写进同一块地方。 旧编号指向的内容变了。 请求再跑时就对不上。 严重时整个引擎会死。 这条把不该清的留下了。</p>
+<h2>核心方法</h2>
+<ul><li>保持暂停就是先停一停。</li><li>排队请求还等着跑。</li><li>图片句柄就是取图编号。</li><li>共享内存缓存会复用空间。</li><li>共享内存就是几边共用一块内存。</li><li>清缓存会把写入位置归零。</li><li>下一张图会覆盖旧图。</li><li>旧编号随后校验失败。</li><li>校验就是核对编号还对不对。</li><li>现在保持暂停不清图片缓存。</li><li>图片缓存存整理好的输入。</li><li>整理就是先把图片备好。</li><li>这份输入不依赖权重。</li><li>权重就是模型参数。</li><li>换权重后还能继续用。</li><li>前缀缓存还是照常清。</li><li>前缀缓存存前面算过的结果。</li><li>编码缓存也还是照常清。</li><li>编码缓存存看图结果。</li><li>这两份依赖旧权重。</li><li>留下会悄悄用旧结果。</li><li>前端和引擎两边一起留。</li><li>前端就是接请求那头。</li><li>引擎就是算模型那头。</li><li>两边状态不会错位。</li><li>其他暂停方式没有改。</li><li>睡眠模式也没有改。</li><li>睡眠就是把服务先挂起。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是 Qwen2-VL-2B。</li><li>只用了一张 B300。</li><li>缓存类型是共享内存。</li><li>旧版第一轮就崩了。</li><li>新版跑了一百二十八轮。</li><li>健康检查返回二百。</li><li>二百就是服务还活着。</li><li>新回归测试旧版失败。</li><li>新回归测试新版通过。</li><li>引擎测试新版三条通过。</li><li>缓存测试旧版报编号失效。</li><li>缓存测试新版通过。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>场景</th><th>改前</th><th>只关清缓存</th><th>这条</th></tr></thead><tbody><tr><td>跨暂停的运行请求</td><td>被抢占，重算四十一个词</td><td>继续跑旧的四十个词</td><td>被抢占，重算四十一个词</td></tr><tr><td>重复题复用词数</td><td>零</td><td>四十八</td><td>零</td></tr><tr><td>编码缓存重置</td><td>是</td><td>否</td><td>是</td></tr><tr><td>新图写入后的排队请求</td><td>报错</td><td>正常</td><td>正常</td></tr><tr><td>暂停后同一张图</td><td>正常，但要重发</td><td>正常，命中缓存</td><td>正常，命中缓存</td></tr></tbody></table>
+<ul><li>只关清缓存也能防崩。</li><li>但它会留下旧权重结果。</li><li>这条没有这个副作用。</li><li>副作用就是顺带坏处。</li><li>作者还提了一个未改路径。</li><li>睡眠保持模式可能有同类问题。</li><li>这条只修暂停接口。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>多模态服务要分清三份缓存。</li><li>图片缓存管整理好的输入。</li><li>编码缓存管看图结果。</li><li>前缀缓存管算过的结果。</li><li>三份缓存失效条件不同。</li><li>失效就是不能再用了。</li><li>换权重时要逐份判断。</li><li>能留的不要误清。</li><li>该清的不能偷留。</li><li>解耦时边界更多。</li><li>前端和引擎要同步。</li><li>编码和生成也要同步。</li><li>排队请求最容易漏测。</li><li>运行请求也要一起测。</li><li>暂停模式要分开测。</li><li>清缓存开关也要分开测。</li><li>共享内存和普通缓存都要测。</li><li>你的 AMD 卡没测过。</li><li>这条只测了 B300。</li></ul>
+<h2>术语表</h2>
+<ul><li>保持暂停：先停一停再继续。</li><li>图片句柄：取图片的编号。</li><li>共享内存：几边共用一块内存。</li><li>图片缓存：存整理好的输入。</li><li>编码缓存：存看图结果。</li><li>前缀缓存：存前面算过的结果。</li><li>权重：模型参数。</li><li>失效：不能再用了。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/70421">https://github.com/vllm-project/vllm/pull/70421</a></p></body></html>
