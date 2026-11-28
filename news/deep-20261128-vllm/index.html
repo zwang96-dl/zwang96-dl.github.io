@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="zh-CN"><head>
-<meta name="doc-title" content="深读 · vLLM：长前缀命中后，挑词不再拖首字"/>
-<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #66352，2026-11-28 合入。"/>
+<meta name="doc-title" content="深读 · vLLM：保持暂停时别清图片缓存"/>
+<meta name="doc-description" content="原文：vLLM 团队。"/>
 <meta name="doc-date" content="2026-11-28"/>
-<meta name="doc-ts" content="2026-11-28T19:03:40"/>
+<meta name="doc-ts" content="2026-11-28T21:02:51"/>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>vLLM：长前缀命中后，挑词不再拖首字</title><style>
+<title>vLLM：保持暂停时别清图片缓存</title><style>
 body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
 line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
 h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
@@ -41,19 +41,19 @@ img{border-color:#30363d}
 </style>
 </head><body>
 <div class="backlink"><a href="..">← 全部资讯</a></div>
-<h1>vLLM：长前缀命中后，挑词不再拖首字</h1>
-<p>原文：vLLM 团队，GitHub PR #66352，2026-11-28 合入。 链接：<a href="https://github.com/vllm-project/vllm/pull/66352">https://github.com/vllm-project/vllm/pull/66352</a></p>
+<h1>vLLM：保持暂停时别清图片缓存</h1>
+<p>原文：vLLM 团队。 GitHub PR #70421。 2026-11-28 合入。 链接：<a href="https://github.com/vllm-project/vllm/pull/70421">https://github.com/vllm-project/vllm/pull/70421</a></p>
 <h2>人话解读</h2>
-<p>长前缀命中后，首字还是要等。 等的一部分是挑词。 挑词就是选最相关的词位。 现在挑词换了更快的法子。 挑词快了几倍。 首字只快了约百分之四。 这篇把这笔账算清了。</p>
+<p>保持暂停时，排队请求会崩。 崩因是图片缓存被清了。 排队请求还拿着旧编号。 新图片又写进同一块地方。 旧编号指向的内容变了。 请求再跑时就对不上。 严重时整个引擎会死。 这条把不该清的留下了。</p>
 <h2>核心方法</h2>
-<ul><li>稀疏索引就是先打分再挑词。</li><li>打分是给每个词位一个分数。</li><li>挑词是留下分数最高的一批。</li><li>以前先把分数升成高精度。</li><li>再用老挑词法逐行挑。</li><li>现在默认直接用 DeepSelect。</li><li>DeepSelect 是更快的挑词法。</li><li>只在 SM100 和 SM103 上默认开。</li><li>SM100 是新一代英伟达卡。</li><li>解码那段没有改。</li><li>自己指定后端时也不改。</li><li>定版模式也不改。</li><li>定版就是每次结果一样。</li><li>空行现在给负一标记。</li><li>以前会给出越界的编号。</li><li>越界编号就是超出范围的号。</li></ul>
+<ul><li>保持暂停就是先停一停。</li><li>排队请求还等着跑。</li><li>图片句柄就是取图编号。</li><li>共享内存缓存会复用空间。</li><li>共享内存就是几边共用一块内存。</li><li>清缓存会把写入位置归零。</li><li>下一张图会覆盖旧图。</li><li>旧编号随后校验失败。</li><li>校验就是核对编号还对不对。</li><li>现在保持暂停不清图片缓存。</li><li>图片缓存存整理好的输入。</li><li>整理就是先把图片备好。</li><li>这份输入不依赖权重。</li><li>权重就是模型参数。</li><li>换权重后还能继续用。</li><li>前缀缓存还是照常清。</li><li>前缀缓存存前面算过的结果。</li><li>编码缓存也还是照常清。</li><li>编码缓存存看图结果。</li><li>这两份依赖旧权重。</li><li>留下会悄悄用旧结果。</li><li>前端和引擎两边一起留。</li><li>前端就是接请求那头。</li><li>引擎就是算模型那头。</li><li>两边状态不会错位。</li><li>其他暂停方式没有改。</li><li>睡眠模式也没有改。</li><li>睡眠就是把服务先挂起。</li></ul>
 <h2>关键数据</h2>
-<ul><li>测的是 DeepSeek-V4.1-Flash。</li><li>两张 B300 分工测的。</li><li>前缀命中了五十二万词。</li><li>新题有八千零六十四词。</li><li>每题只生成一个词。</li><li>首字中间值快了约百分之四。</li><li>四轮都在 3.4% 到 5.3%。</li><li>挑词本身快了 1.7 到 7.3 倍。</li><li>短行批次也快了 1.5 到 2.4 倍。</li><li>挑出的词位和老法一样。</li><li>数学题分数没有变。</li><li>找针题分数也没有变。</li><li>数字是作者自报。</li></ul>
-<table><thead><tr><th>项目</th><th>改前</th><th>改后</th></tr></thead><tbody><tr><td>首字中间值</td><td>535.21 毫秒</td><td>506.63 毫秒</td></tr><tr><td>挑词耗时</td><td>15.7 毫秒</td><td>4.6 毫秒</td></tr><tr><td>升精度耗时</td><td>8.3 毫秒</td><td>无</td></tr><tr><td>整题显卡时间</td><td>138.4 毫秒</td><td>118.4 毫秒</td></tr></tbody></table>
-<ul><li>题目用的是词编号。</li><li>词编号就是跳过分词的题。</li><li>分词就是把文字切成词。</li><li>真实文字题没测过。</li><li>猜词解码是开着的。</li><li>猜词就是先猜再验。</li><li>改前用的是临时开关。</li><li>临时开关不在这条合并里。</li></ul>
+<ul><li>测的是 Qwen2-VL-2B。</li><li>只用了一张 B300。</li><li>缓存类型是共享内存。</li><li>旧版第一轮就崩了。</li><li>新版跑了一百二十八轮。</li><li>健康检查返回二百。</li><li>二百就是服务还活着。</li><li>新回归测试旧版失败。</li><li>新回归测试新版通过。</li><li>引擎测试新版三条通过。</li><li>缓存测试旧版报编号失效。</li><li>缓存测试新版通过。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>场景</th><th>改前</th><th>只关清缓存</th><th>这条</th></tr></thead><tbody><tr><td>跨暂停的运行请求</td><td>被抢占，重算四十一个词</td><td>继续跑旧的四十个词</td><td>被抢占，重算四十一个词</td></tr><tr><td>重复题复用词数</td><td>零</td><td>四十八</td><td>零</td></tr><tr><td>编码缓存重置</td><td>是</td><td>否</td><td>是</td></tr><tr><td>新图写入后的排队请求</td><td>报错</td><td>正常</td><td>正常</td></tr><tr><td>暂停后同一张图</td><td>正常，但要重发</td><td>正常，命中缓存</td><td>正常，命中缓存</td></tr></tbody></table>
+<ul><li>只关清缓存也能防崩。</li><li>但它会留下旧权重结果。</li><li>这条没有这个副作用。</li><li>副作用就是顺带坏处。</li><li>作者还提了一个未改路径。</li><li>睡眠保持模式可能有同类问题。</li><li>这条只修暂停接口。</li></ul>
 <h2>跟你的研究方向的关联</h2>
-<ul><li>解耦时读题机管首字。</li><li>前缀命中不等于首字免费。</li><li>命中后还要挑词。</li><li>挑词慢会直接拖首字。</li><li>核心快几倍不等于首字快几倍。</li><li>要看它占首字多少。</li><li>测首字要分命中和没命中。</li><li>两种情况账不一样。</li><li>分词时间要算进首字。</li><li>这篇把分词跳过了。</li><li>你的卡没测过。</li><li>这条只对新英伟达卡默认开。</li><li>只对稀疏索引模型有用。</li><li>普通模型用不上这条。</li></ul>
+<ul><li>多模态服务要分清三份缓存。</li><li>图片缓存管整理好的输入。</li><li>编码缓存管看图结果。</li><li>前缀缓存管算过的结果。</li><li>三份缓存失效条件不同。</li><li>失效就是不能再用了。</li><li>换权重时要逐份判断。</li><li>能留的不要误清。</li><li>该清的不能偷留。</li><li>解耦时边界更多。</li><li>前端和引擎要同步。</li><li>编码和生成也要同步。</li><li>排队请求最容易漏测。</li><li>运行请求也要一起测。</li><li>暂停模式要分开测。</li><li>清缓存开关也要分开测。</li><li>共享内存和普通缓存都要测。</li><li>你的 AMD 卡没测过。</li><li>这条只测了 B300。</li></ul>
 <h2>术语表</h2>
-<ul><li>挑词：选最相关的词位。</li><li>首字：第一个词出来。</li><li>前缀命中：前面算过能复用。</li><li>稀疏索引：先打分再挑词。</li><li>DeepSelect：更快的挑词法。</li><li>分词：把文字切成词。</li><li>猜词解码：先猜再验的加速法。</li></ul>
+<ul><li>保持暂停：先停一停再继续。</li><li>图片句柄：取图片的编号。</li><li>共享内存：几边共用一块内存。</li><li>图片缓存：存整理好的输入。</li><li>编码缓存：存看图结果。</li><li>前缀缓存：存前面算过的结果。</li><li>权重：模型参数。</li><li>失效：不能再用了。</li></ul>
 <h2>原文链接</h2>
-<p><a href="https://github.com/vllm-project/vllm/pull/66352">https://github.com/vllm-project/vllm/pull/66352</a></p></body></html>
+<p><a href="https://github.com/vllm-project/vllm/pull/70421">https://github.com/vllm-project/vllm/pull/70421</a></p></body></html>

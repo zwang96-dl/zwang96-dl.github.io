@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月28日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-28"/>
+<meta name="doc-ts" content="2026-11-28T21:02:24"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-28（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-28（13点版）</h1>
+<p>这轮 GitHub 合入 2 条新动态。</p>
+<p>vLLM 有 1 条。</p>
+<p>FlashInfer 有 1 条。</p>
+<p>剩下 7 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12839。</p>
+<p>最值得看的是 vLLM 那条。</p>
+<p>它修了多模态排队会崩的问题。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照走到 b12839。</p>
+<p>来源：GitHub releases</p>
+<p><strong>vLLM：暂停时不再弄丢图片输入</strong></p>
+<p>#70421 修了保持暂停的坑。</p>
+<p>保持暂停就是先停一停。</p>
+<p>排队请求还留着图片句柄。</p>
+<p>句柄就是取图片的编号。</p>
+<p>以前暂停会清图片缓存。</p>
+<p>下一张图会覆盖旧图。</p>
+<p>排队请求再跑就报错。</p>
+<p>严重时引擎会直接死掉。</p>
+<p>现在保持暂停不清这份缓存。</p>
+<p>这份缓存存整理好的输入。</p>
+<p>整理就是先把图片备好。</p>
+<p>它不依赖模型权重。</p>
+<p>权重就是模型参数。</p>
+<p>换权重时可以留着。</p>
+<p>前缀缓存还是会清。</p>
+<p>编码缓存还是会清。</p>
+<p>编码缓存存看图结果。</p>
+<p>这样不会用旧权重结果。</p>
+<p>前端和引擎两边一起留。</p>
+<p>前端就是接请求那头。</p>
+<p>引擎就是算模型那头。</p>
+<p>两边不会对不上。</p>
+<p>测试里旧版第一轮就崩。</p>
+<p>新版跑了一百二十八轮。</p>
+<p>健康检查返回二百。</p>
+<p>数字是作者自报。</p>
+<p>这条已做深读笔记。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70421">https://github.com/vllm-project/vllm/pull/70421</a></p>
+<p><strong>FlashInfer：H100 上一类生成少跑点活</strong></p>
+<p>#10110 改了生成核心的选路。</p>
+<p>生成就是逐词往外吐。</p>
+<p>核心就是显卡上的小程序。</p>
+<p>它管一类循环状态。</p>
+<p>状态池就是存中间状态的地方。</p>
+<p>这池子用半精度存状态。</p>
+<p>半精度就是更省的数字格式。</p>
+<p>新路只接六个词的调用。</p>
+<p>还要每词三次更新。</p>
+<p>更新就是改一次状态。</p>
+<p>还要带随机舍入。</p>
+<p>随机舍入就是带随机地取整。</p>
+<p>还要不要每词快照。</p>
+<p>快照就是每步留一份状态。</p>
+<p>新路少跑快照那段。</p>
+<p>存下的数值和旧路一样。</p>
+<p>命中新路的形状有八个。</p>
+<p>一共测了二百二十个形状。</p>
+<p>命中时快约百分之四。</p>
+<p>最快到百分之七。</p>
+<p>全部形状只快约千分之二。</p>
+<p>测的是 H100。</p>
+<p>你的 AMD 卡没测过。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10110">https://github.com/flashinfer-ai/flashinfer/pull/10110</a></p>
+<p><strong>七家挂零</strong></p>
+<p>SGLang 这轮没合入。</p>
+<p>TRT-LLM 也没合入。</p>
+<p>LMDeploy 也没合入。</p>
+<p>llama.cpp 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>搜到的都是前几天的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是旧闻和对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>最新一期还是上一期报的。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 的暂停清缓存那条</strong></p>
+<p>暂停和换权重时别误清缓存。</p>
+<p>这篇把该清和不该清分开了。</p>
+<p>跟多模态服务稳定性相关。</p>
+<p>深读笔记已生成。</p></body></html>
