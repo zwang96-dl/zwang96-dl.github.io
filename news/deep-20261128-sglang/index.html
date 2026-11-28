@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="zh-CN"><head>
-<meta name="doc-title" content="深读 · SGLang：量化模型不再悄悄答错"/>
-<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #52304 和 #52305"/>
+<meta name="doc-title" content="深读 · SGLang：缓存租约只留真正要用的窗口"/>
+<meta name="doc-description" content="原文：SGLang 团队，GitHub PR #53586，2026-11-28 合入。"/>
 <meta name="doc-date" content="2026-11-28"/>
-<meta name="doc-ts" content="2026-11-28T13:01:47"/>
+<meta name="doc-ts" content="2026-11-28T16:58:38"/>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>SGLang：量化模型不再悄悄答错</title><style>
+<title>SGLang：缓存租约只留真正要用的窗口</title><style>
 body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
 line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
 h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
@@ -41,43 +41,18 @@ img{border-color:#30363d}
 </style>
 </head><body>
 <div class="backlink"><a href="..">← 全部资讯</a></div>
-<h1>SGLang：量化模型不再悄悄答错</h1>
-<ul><li>原文：SGLang 团队，GitHub PR #52304 和 #52305</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/52304">https://github.com/sgl-project/sglang/pull/52304</a></li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/52305">https://github.com/sgl-project/sglang/pull/52305</a></li><li>合入时间：2026-11-28</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h1>SGLang：缓存租约只留真正要用的窗口</h1>
+<p>原文：SGLang 团队，GitHub PR #53586，2026-11-28 合入。 链接：<a href="https://github.com/sgl-project/sglang/pull/53586">https://github.com/sgl-project/sglang/pull/53586</a></p>
 <h2>人话解读</h2>
-<p>这条讲量化模型加载的坑。</p>
-<p>量化就是把模型压小。</p>
-<p>压小后有些层不该压。</p>
-<p>不该压的层写在清单里。</p>
-<p>清单用的是拆开的名字。</p>
-<p>拆开就是 q 和 k 和 v 分开写。</p>
-<p>框架里这些层是合起来的。</p>
-<p>合起来叫 qkv_proj。</p>
-<p>名字对不上就误判了。</p>
-<p>框架以为这层该压小。</p>
-<p>存档里这层其实没压。</p>
-<p>没压的权重被悄悄跳过。</p>
-<p>权重就是模型学到的数。</p>
-<p>跳过后模型少了一块脑子。</p>
-<p>答题直接变胡话或空白。</p>
-<p>分数一度是零分。</p>
-<p>全程没有报错提醒。</p>
-<p>现在按拆开名字核对。</p>
-<p>对不上就当场报错停机。</p>
+<p>查缓存仓库时，每页都会被&quot;预订&quot;。 预订就是租约，防止被清掉。 但有些缓存只用最后一段。 整段都预订，会挤掉别人要用的。 现在只预订真正要读的那段。 仓库装不下时，命中率大幅回升。</p>
 <h2>核心方法</h2>
-<ul><li>旧办法只做名字包含检查。</li><li>包含就是看名字里有没有。</li><li>拆开名字不在合起名字里。</li><li>检查因此全部落空。</li><li>新办法先拆开合起的层。</li><li>拆开按模型声明的对照表。</li><li>对照表就是名字映射表。</li><li>没声明就用兜底对照表。</li><li>兜底表管两个常见合层。</li><li>两个合层是注意力那层。</li><li>还有专家门控那层。</li><li>拆开名字全在清单里。</li><li>全在就按不压处理。</li><li>全不在就按压小处理。</li><li>只对上一部分就报错。</li><li>报错就是启动时停下来。</li><li>停下来好过悄悄答错。</li><li>两个压小格式都修了。</li><li>一个是 AWQ 格式。</li><li>AWQ 就是一种压小格式。</li><li>另一个是压缩张量格式。</li><li>压缩张量也是压小格式。</li></ul>
+<ul><li>缓存仓库就是 Mooncake（外部缓存仓库）。</li><li>恢复就是把存好的草稿纸拿回来。</li><li>有些状态只读恢复点前一段。</li><li>这类叫尾部窗口类缓存。</li><li>以前查每页都顺带预订。</li><li>过期窗口也被预订住。</li><li>过期窗口清不掉，占着位置。</li><li>清理只能清别人还要用的。</li><li>现在先只查不预订。</li><li>查用的是不带租约的探查。</li><li>算出恢复点后，再统一预订。</li><li>只预订恢复真正要读的窗口。</li><li>预订时发现被清了就重查。</li><li>重查走全预订的老路。</li><li>这样恢复点不会算空账。</li><li>老版本仓库没探查功能。</li><li>老版本自动退回老路。</li><li>需要 Mooncake 0.3.14 以上。</li></ul>
 <h2>关键数据</h2>
-<ul><li>第一个例子是 AWQ 模型。</li><li>模型是 Qwen3.6-27B 量化版。</li><li>旧正式版分数是零分。</li><li>旧正式版悄悄丢了权重。</li><li>丢权重时有四十九行警告。</li><li>新版主线直接拒绝加载。</li><li>拒绝加载是更早加的检查。</li><li>修好后正常加载了。</li><li>修好后分数是 96.50%。</li><li>分数是数学题得分。</li><li>只测了两百道题。</li><li>第二个例子是小模型。</li><li>模型是 LFM2-8B 量化版。</li><li>旧版回答是空白。</li><li>旧版分数也是零分。</li><li>修好后分数是 87.00%。</li><li>只测了两百道题。</li><li>机器测的是 RTX A40。</li><li>数字是作者自报。</li></ul>
-<h2>为什么悄悄答错最危险</h2>
-<ul><li>报错的坑容易发现。</li><li>悄悄答错最难发现。</li><li>服务看起来一切正常。</li><li>速度数字也一切正常。</li><li>只有答案是错的。</li><li>测分数时会被误导。</li><li>误导就是以为模型不行。</li><li>其实是权重没加载全。</li><li>对比两个引擎时更危险。</li><li>一边加载错了结论就反了。</li><li>现在对不上直接停机。</li><li>停机逼你先修加载。</li></ul>
+<ul><li>测的是 DeepSeek-V4.1-Flash。</li><li>四张卡分工，带猜词解码。</li><li>每轮都要从仓库恢复。</li><li>仓库 8 GB 时命中率大涨。</li><li>命中率从 89.7% 涨到 99.9%。</li><li>命中词数从约 1456 万涨到 1623 万。</li><li>仓库够大时两边一样。</li><li>仓库 1 GB 时也有涨。</li><li>命中词数从约 805 万涨到 849 万。</li><li>数字是作者自报。</li><li>只测了一个模型一种跑法。</li></ul>
+<table><thead><tr><th>仓库大小</th><th>改前命中词数</th><th>改后命中词数</th></tr></thead><tbody><tr><td>8 GB</td><td>14,559,232（89.7%）</td><td>16,227,072（99.9%）</td></tr><tr><td>1536 MB（连接器）</td><td>9,895,424</td><td>10,129,472</td></tr><tr><td>1024 MB（HiCache L3）</td><td>8,051,904</td><td>8,492,864</td></tr><tr><td>1024 MB（连接器）</td><td>8,051,904</td><td>8,451,264</td></tr></tbody></table>
 <h2>跟你的研究方向的关联</h2>
-<ul><li>你评估时要测分数。</li><li>测分数前先查加载日志。</li><li>日志里找权重没找到的警告。</li><li>有警告先别信分数。</li><li>解耦对比要查两边加载。</li><li>两边权重必须一模一样。</li><li>一边少加载结论就作废。</li><li>压小模型评估更要小心。</li><li>清单名字最容易对不上。</li><li>零分先怀疑加载问题。</li><li>别急着怀疑模型本身。</li><li>这条不挑显卡品牌。</li><li>你的 AMD 卡同样适用。</li></ul>
-<h2>原文关键图表</h2>
-<p>原文没有图片。</p>
-<p>关键数字都在表格里。</p>
-<p>下面把表格数字抄下来。</p>
+<ul><li>解耦时缓存常放外部仓库。</li><li>仓库大小直接影响命中率。</li><li>命中率低可能不是存得少。</li><li>也可能是预订挤错了位置。</li><li>评估时要分仓库大小测。</li><li>仓库越小，这条影响越大。</li><li>混合模型更要注意。</li><li>状态类缓存只读尾部窗口。</li><li>这类模型最容易踩这个坑。</li><li>比版本时先确认仓库版本。</li><li>老仓库走的是老路。</li><li>两边版本不同结论会偏。</li></ul>
 <h2>术语表</h2>
-<ul><li>量化：把模型压小。</li><li>权重：模型学到的数。</li><li>清单：不该压的层名单。</li><li>合层：几层合起来算。</li><li>拆开名字：分开写的层名。</li><li>对照表：名字映射表。</li><li>分数：数学题得分。</li></ul>
-<h2>注意事项</h2>
-<ul><li>只测了两个模型。</li><li>每个只测两百道题。</li><li>机器是消费级显卡。</li><li>你的服务器卡没测过。</li><li>加载逻辑不挑显卡。</li><li>有个已知限制没修。</li><li>限制涉及正则清单写法。</li><li>正则就是按规则匹配名字。</li><li>只对上合层名仍单独决定。</li><li>运行时拼的对照表没覆盖。</li><li>数字是作者自报。</li></ul>
-<h2>原文关键数据抄录</h2>
-<ul><li>例子一模型：Qwen3.6-27B AWQ 版。</li><li>例子一旧正式版：零分。</li><li>例子一警告行数：四十九行。</li><li>例子一新版主线：拒绝加载。</li><li>例子一修好后：96.50%。</li><li>例子一手工绕法：98.00%。</li><li>例子一题量：两百道。</li><li>例子二模型：LFM2-8B AWQ 版。</li><li>例子二旧版：零分。</li><li>例子二旧版回答：空白。</li><li>例子二修好后：87.00%。</li><li>例子二手工绕法：89.00%。</li><li>例子二题量：两百道。</li><li>测试显卡：RTX A40。</li></ul></body></html>
+<ul><li>租约：预订，防止缓存被清掉。</li><li>恢复点：能从仓库接上的位置。</li><li>尾部窗口：只读最后一段的状态。</li><li>探查：只问有没有，不预订。</li><li>命中率：从仓库取回的词占比。</li><li>HiCache：SGLang 的分层缓存。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/53586">https://github.com/sgl-project/sglang/pull/53586</a></p></body></html>
