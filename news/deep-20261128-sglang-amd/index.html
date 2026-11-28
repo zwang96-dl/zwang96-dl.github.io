@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="zh-CN"><head>
-<meta name="doc-title" content="深读 · SGLang：AMD 小批生成少干活了"/>
-<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #41871"/>
+<meta name="doc-title" content="深读 · SGLang：AMD 确定性不再慢十倍"/>
+<meta name="doc-description" content="原文：SGLang 团队。"/>
 <meta name="doc-date" content="2026-11-28"/>
-<meta name="doc-ts" content="2026-11-28T08:58:10"/>
+<meta name="doc-ts" content="2026-11-28T23:00:28"/>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>SGLang：AMD 小批生成少干活了</title><style>
+<title>SGLang：AMD 确定性不再慢十倍</title><style>
 body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
 line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
 h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
@@ -41,46 +41,20 @@ img{border-color:#30363d}
 </style>
 </head><body>
 <div class="backlink"><a href="..">← 全部资讯</a></div>
-<h1>SGLang：AMD 小批生成少干活了</h1>
-<ul><li>原文：SGLang 团队，GitHub PR #41871</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/41871">https://github.com/sgl-project/sglang/pull/41871</a></li><li>合入时间：2026-11-28</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h1>SGLang：AMD 确定性不再慢十倍</h1>
+<p>原文：SGLang 团队。 GitHub PR #49812。 2026-11-28 合入。 链接：<a href="https://github.com/sgl-project/sglang/pull/49812">https://github.com/sgl-project/sglang/pull/49812</a></p>
 <h2>人话解读</h2>
-<p>这条讲生成段的小批优化。</p>
-<p>生成段就是逐词出词那段。</p>
-<p>小批就是一次没几条请求。</p>
-<p>请求少时每步活也少。</p>
-<p>活少就怕准备动作太多。</p>
-<p>专家层以前要跑五步。</p>
-<p>专家层就是分工算的那层。</p>
-<p>先按专家把词分组。</p>
-<p>分组就是排序那一步。</p>
-<p>再把数压小两次。</p>
-<p>压小就是量化那一步。</p>
-<p>最后才真正算两遍。</p>
-<p>排序和压缩占了一半时间。</p>
-<p>就像做饭先摆半天盘。</p>
-<p>真正下锅反而没多久。</p>
-<p>现在小批直接读原数。</p>
-<p>原数就是没压过的数。</p>
-<p>不用排序也不用压缩。</p>
-<p>五步变两步了。</p>
-<p>稍大批次也少一步。</p>
-<p>排序时顺手把数压好。</p>
-<p>这样少跑一次压缩。</p>
+<p>确定性模式以前慢到没法用。 慢因是兜底路子太笨。 快路子又会改结果。 同一句话换伙伴就变。 评估时根本分不清对错。 这条把快和稳兼顾了。 速度回到普通模式六到八成。 结果和拼批大小无关了。</p>
 <h2>核心方法</h2>
-<ul><li>小批走现成的小批核心。</li><li>核心就是显卡上算的那段程序。</li><li>小批核心直接读原数。</li><li>原数不用先分组。</li><li>原数也不用先压缩。</li><li>新核心只加一个形状。</li><li>形状就是尺寸组合。</li><li>每卡中间层是 512。</li><li>专家槽位是 8 或 9 个。</li><li>槽位就是每个词选的专家位。</li><li>生成批次最多到 16。</li><li>更大批次还走老路。</li><li>老路就是原来的算法。</li><li>排序顺手写好压缩结果。</li><li>结果和老路逐位一样。</li><li>逐位一样就是一模一样。</li><li>这条路管批次 17 到 32。</li><li>隐藏尺寸要能被 2048 整除。</li><li>隐藏尺寸就是每层宽度。</li><li>开关可以关掉小批核心。</li><li>其他显卡不受影响。</li></ul>
+<ul><li>连接层在每层前面先跑。</li><li>连接层就是层间传话的地方。</li><li>它先算每词的平方平均。</li><li>再和混合权重做小矩阵乘。</li><li>矩阵乘就是批量算乘加。</li><li>然后做归一化再加权求和。</li><li>归一化就是把数值拉回统一尺度。</li><li>旧快路子按词数选切法。</li><li>切法就是把计算切成几份。</li><li>词数变了切法就变。</li><li>切法变了加法顺序就变。</li><li>顺序变了结果就飘。</li><li>顺序就是先算谁后算谁。</li><li>兜底路子顺序固定。</li><li>但兜底路子慢到没法用。</li><li>新核心把切法钉死。</li><li>一共切成三十二份。</li><li>每份按固定顺序算。</li><li>部分结果也按顺序合并。</li><li>每词的账只跟自己有关。</li><li>跟同批伙伴完全无关。</li><li>同批就是一起算的请求。</li><li>块高变了也不改结果。</li><li>块高就是一次算几行。</li><li>流数不是二的幂时走兜底。</li><li>流就是并行的数据通道。</li><li>小批的融合边界也跳过了。</li><li>融合就是几步合成一步。</li><li>那个边界按批大小选路。</li><li>选路不同结果就会飘。</li><li>只影响确定性模式。</li><li>普通模式完全没有改。</li><li>没有连接层的模型不受影响。</li></ul>
 <h2>关键数据</h2>
-<ul><li>机器测的是 MI355X 四卡。</li><li>模型是 GLM-5.3-Flash。</li><li>每层以前跑五步。</li><li>每层现在跑两步。</li><li>每层从 35.52 微秒降到 25.04。</li><li>微秒就是百万分之一秒。</li><li>一共是 42 层。</li><li>并发四时出词快 4.6%。</li><li>并发十六时快 1.0%。</li><li>出词间隔从 8.73 降到 8.33 毫秒。</li><li>出词间隔就是两词之间等待。</li><li>分数从 0.971 降到 0.967。</li><li>分数只测了一遍。</li><li>一遍分不清是真降还是波动。</li><li>数字是作者自报。</li></ul>
-<h2>为什么小批更划算</h2>
-<ul><li>小批时真正计算很少。</li><li>准备动作显得更贵。</li><li>排序要扫一遍所有词。</li><li>压缩要再扫两遍。</li><li>扫的次数比算的还多。</li><li>直接读原数省掉扫的活。</li><li>批次变大后就不一样了。</li><li>大批时压缩能省更多时间。</li><li>所以大批还走老路。</li><li>中间批次只省一步。</li></ul>
+<ul><li>测的是 MI350X。</li><li>系统是 ROCm 7.2.4。</li><li>模型是 GLM-5.3。</li><li>单测八个全过。</li><li>子测试三十二个全过。</li><li>旧版跑新测试会失败。</li><li>一千二百七十五条逐位一致。</li><li>逐位就是每个数字都一样。</li><li>长题六种全对。</li><li>分块边界八种全对。</li><li>数学题约百分之九十七。</li><li>普通模式数学题百分之九十七点四。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>配置</th><th>旧兜底路子</th><th>这条新核心</th></tr></thead><tbody><tr><td>单卡短题和长题</td><td>0.13 倍和 0.19 倍</td><td>0.76 倍和 0.82 倍</td></tr><tr><td>两卡短题和长题</td><td>未测</td><td>0.71 倍和 0.66 倍</td></tr><tr><td>四卡短题和长题</td><td>0.07 倍和 0.10 倍</td><td>0.62 倍和 0.61 倍</td></tr><tr><td>八卡短题和长题</td><td>未测</td><td>0.58 倍和 0.59 倍</td></tr></tbody></table>
+<ul><li>倍数是跟普通模式比的。</li><li>四卡短题每秒 2562 词。</li><li>普通模式每秒 4125 词。</li><li>四卡长题每秒 1126 词。</li><li>普通模式每秒 1845 词。</li><li>三十二份比十六份快两成三。</li><li>旧快路子单次还快一点六倍。</li><li>但旧快路子结果会飘。</li><li>这条还没让模型能单独启动。</li><li>还要等同组另一条合入。</li><li>同组就是配套的几条改动。</li></ul>
 <h2>跟你的研究方向的关联</h2>
-<ul><li>你的卡同属这个架构。</li><li>架构代号是 gfx950。</li><li>MI350X 也在这个架构里。</li><li>生成段是你的评估重点。</li><li>解耦后生成机常跑小批。</li><li>小批空转会拖慢出词。</li><li>空转就是卡在等小活。</li><li>测速要分开看批次。</li><li>只测大批会高估收益。</li><li>只测小批也会高估收益。</li><li>排序那条路还没实测速度。</li><li>实测只覆盖小批那条路。</li><li>排序路只过了正确性测试。</li><li>做评估时要分开记。</li><li>开关关掉能做对照组。</li><li>对照组就是关掉新法的那组。</li></ul>
-<h2>原文关键图表</h2>
-<p>原文没有图片。</p>
-<p>关键数字都在表格里。</p>
-<p>下面把表格数字抄下来。</p>
+<ul><li>拼批改结果会污染评估。</li><li>解耦后拼批更难控制。</li><li>读题和生成拼法都不同。</li><li>同一题两次跑可能不同。</li><li>分不清是优化还是飘移。</li><li>飘移就是结果自己变了。</li><li>确定性模式能钉住变量。</li><li>代价是慢两到四成。</li><li>测正确性时值得开。</li><li>测吞吐时要单独报。</li><li>两档数字不能混着比。</li><li>你的卡正对这一条。</li><li>测 GLM 类模型先确认版本。</li><li>还要确认配套改动齐没齐。</li><li>只测了一个模型。</li><li>数字均为作者自报。</li></ul>
 <h2>术语表</h2>
-<ul><li>生成段：逐词出词那段。</li><li>小批：一次没几条请求。</li><li>专家层：分工算的那层。</li><li>排序：按专家分组。</li><li>压缩：把数压小再算。</li><li>核心：显卡上算的程序。</li><li>槽位：每个词选的专家位。</li></ul>
-<h2>注意事项</h2>
-<ul><li>只对 AMD 这个架构生效。</li><li>英伟达卡不受影响。</li><li>其他 AMD 卡也不受影响。</li><li>只管生成段那部分。</li><li>读题段不在这条里。</li><li>排序路速度还没实测。</li><li>分数只测了一遍。</li><li>基线用了旧版镜像。</li><li>镜像就是打包好的运行环境。</li><li>数字是作者自报。</li></ul>
-<h2>原文关键数据抄录</h2>
-<ul><li>每层旧版：35.52 微秒。</li><li>每层新版：25.04 微秒。</li><li>旧版步数：5 步。</li><li>新版步数：2 步。</li><li>排序旧版：4.40 微秒。</li><li>两次压缩：各 3.88 微秒。</li><li>并发四旧版：8.73 毫秒。</li><li>并发四新版：8.33 毫秒。</li><li>并发十六旧版：10.68 毫秒。</li><li>并发十六新版：10.57 毫秒。</li><li>输入长度：70000 个词。</li><li>输出长度：300 个词。</li><li>分数旧版：0.971。</li><li>分数新版：0.967。</li></ul></body></html>
+<ul><li>连接层：层间传话的地方。</li><li>确定性：每次结果都一样。</li><li>拼批：几个请求一起算。</li><li>兜底路子：实在不行才走的路。</li><li>逐位一致：每个数字都一样。</li><li>归一化：把数值拉回统一尺度。</li><li>飘移：结果自己变了。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/49812">https://github.com/sgl-project/sglang/pull/49812</a></p>
+<p>原文是合并说明，无配图，关键表格已抄录。</p></body></html>

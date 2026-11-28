@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月28日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-28"/>
+<meta name="doc-ts" content="2026-11-28T22:59:46"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-28（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-28（15点版）</h1>
+<p>这轮 GitHub 合入 9 条新动态。</p>
+<p>SGLang 有 5 条。</p>
+<p>llama.cpp 有 3 条。</p>
+<p>vLLM 有 1 条。</p>
+<p>剩下 6 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12843。</p>
+<p>最值得看的是 SGLang 那条。</p>
+<p>它在你的卡上修了确定性。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照走到 b12843。</p>
+<p>来源：GitHub releases</p>
+<p><strong>SGLang：AMD 确定性不再慢十倍</strong></p>
+<p>#49812 修了连接层的老问题。</p>
+<p>连接层就是层间传话的地方。</p>
+<p>它在每层前面先跑一遍。</p>
+<p>以前拼批大小会改结果。</p>
+<p>拼批就是几个请求一起算。</p>
+<p>同一句话换个伙伴就变。</p>
+<p>确定性模式因此过不了关。</p>
+<p>确定性就是每次结果一样。</p>
+<p>旧的兜底路子慢到没法用。</p>
+<p>兜底就是实在不行才走的路。</p>
+<p>四卡时只有约百分之七速度。</p>
+<p>现在新核心把顺序钉死了。</p>
+<p>顺序就是先算谁后算谁。</p>
+<p>结果和拼批大小无关了。</p>
+<p>四卡速度回到约六成二。</p>
+<p>单卡回到约七成六到八成二。</p>
+<p>一千二百七十五条逐位一致。</p>
+<p>逐位就是每个数字都一样。</p>
+<p>数学题分数约百分之九十七。</p>
+<p>测的是 MI350X。</p>
+<p>正对你的卡。</p>
+<p>只影响确定性模式。</p>
+<p>普通模式没有改。</p>
+<p>数字是作者自报。</p>
+<p>这条已做深读笔记。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/49812">https://github.com/sgl-project/sglang/pull/49812</a></p>
+<p><strong>SGLang：长题换伙伴也不变了</strong></p>
+<p>#46397 修了稀疏生成的坑。</p>
+<p>稀疏就是只看最相关的部分。</p>
+<p>以前十六个请求起就变。</p>
+<p>请求越多结果越飘。</p>
+<p>现在分块数钉在十六。</p>
+<p>分块就是把活切成几份。</p>
+<p>四千词长题全对上了。</p>
+<p>二十五种拼法结果一致。</p>
+<p>一千二百七十五条逐位一致。</p>
+<p>代价是慢百分之一到三点四。</p>
+<p>普通模式没有改。</p>
+<p>只测了两卡。</p>
+<p>四卡还有另一个坑。</p>
+<p>那个坑这条没修。</p>
+<p>测的是 MI350X。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/46397">https://github.com/sgl-project/sglang/pull/46397</a></p>
+<p><strong>SGLang：大画图模型能拆开跑了</strong></p>
+<p>#53704 给画图模型加了分段。</p>
+<p>分段就是把层拆到几张卡。</p>
+<p>以前每张卡都装整份权重。</p>
+<p>权重就是模型参数。</p>
+<p>装不下就没法跑。</p>
+<p>现在每卡只装自己那段。</p>
+<p>五 B 模型每卡约三点二 GB。</p>
+<p>原来每卡要九点三 GB。</p>
+<p>出图还快了约两成三。</p>
+<p>两段时快百分之二十三。</p>
+<p>三段时快百分之二十六。</p>
+<p>画出的图逐位一样。</p>
+<p>代价是要多用卡。</p>
+<p>装得下的模型不划算。</p>
+<p>只测了 H200。</p>
+<p>跨机器还没测过。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53704">https://github.com/sgl-project/sglang/pull/53704</a></p>
+<p><strong>vLLM：特殊记号不再误伤正文</strong></p>
+<p>#68468 修了特殊记号的坑。</p>
+<p>特殊记号就是预留的控制词。</p>
+<p>用户正文里写到它就出错。</p>
+<p>写到图片记号直接报错。</p>
+<p>报错会打断整段会话。</p>
+<p>其他记号会悄悄变义。</p>
+<p>变义就是意思被改了。</p>
+<p>现在正文里的都按普通字算。</p>
+<p>真图片还是走图片通道。</p>
+<p>只改了 Python 那边。</p>
+<p>Rust 那边还没改。</p>
+<p>一百一十四个新测试全过。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/68468">https://github.com/vllm-project/vllm/pull/68468</a></p>
+<p><strong>llama.cpp：切词快了一截</strong></p>
+<p>#33164 把切词改快了。</p>
+<p>切词就是把文字切成词块。</p>
+<p>以前要来回转码好几次。</p>
+<p>转码就是换一种文字编码。</p>
+<p>现在少转两次。</p>
+<p>词表不同快得也不同。</p>
+<p>最快的一种快四成。</p>
+<p>最慢的一种快百分之四。</p>
+<p>十五个测试全过了。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33164">https://github.com/ggml-org/llama.cpp/pull/33164</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>SGLang 还融合了一个小核心。</p>
+<p>小核心只快了约千分之三。</p>
+<p>测的是英伟达新卡。</p>
+<p>你的卡没测过。</p>
+<p>SGLang 还加了语音测试。</p>
+<p>这条只动测试不动生产。</p>
+<p>llama.cpp 更新了网络库。</p>
+<p>llama.cpp 还修了评测分块。</p>
+<p>这两条都不改生成结果。</p>
+<p><strong>六家挂零</strong></p>
+<p>TRT-LLM 这轮没合入。</p>
+<p>LMDeploy 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 25 号的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是旧闻和对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>最新一期还是上一期报的。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 的 AMD 确定性那条</strong></p>
+<p>拼批改结果会污染评估。</p>
+<p>这篇把顺序钉死的账算清了。</p>
+<p>跟你的解耦评估相关。</p>
+<p>深读笔记已生成。</p></body></html>
