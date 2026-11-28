@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月28日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-28"/>
+<meta name="doc-ts" content="2026-11-28T19:03:18"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-28（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-28（11点版）</h1>
+<p>这轮 GitHub 合入 6 条新动态。</p>
+<p>SGLang 有 5 条。</p>
+<p>vLLM 有 1 条。</p>
+<p>剩下 7 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12835。</p>
+<p>最值得看的是 vLLM 那条。</p>
+<p>长前缀命中后首字快一点。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照走到 b12835。</p>
+<p>来源：GitHub releases</p>
+<p><strong>vLLM：长前缀命中后首字快一点</strong></p>
+<p>#66352 改了读题的挑词法。</p>
+<p>挑词就是选最相关的词位。</p>
+<p>稀疏索引先给词位打分。</p>
+<p>打分后挑分数最高的一批。</p>
+<p>以前先把分数升成高精度。</p>
+<p>再用老挑词法慢慢挑。</p>
+<p>现在默认用 DeepSelect 挑。</p>
+<p>DeepSelect 是更快的挑词法。</p>
+<p>只在新英伟达卡上默认开。</p>
+<p>解码那段没有改。</p>
+<p>长前缀命中后测了首字。</p>
+<p>命中就是前面算过能复用。</p>
+<p>首字就是第一个词出来。</p>
+<p>前缀有五十二万词。</p>
+<p>新题有八千零六十四词。</p>
+<p>首字中间值快了约百分之四。</p>
+<p>四轮都在 3.4% 到 5.3%。</p>
+<p>挑词本身快了 1.7 到 7.3 倍。</p>
+<p>挑出的词位和老法一样。</p>
+<p>数学题分数没有变。</p>
+<p>测的是两张 B300。</p>
+<p>你的 AMD 卡没测过。</p>
+<p>数字是作者自报。</p>
+<p>这条已做深读笔记。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/66352">https://github.com/vllm-project/vllm/pull/66352</a></p>
+<p><strong>SGLang：画图请求能自己选拼批</strong></p>
+<p>#53247 给画图调度加了开关。</p>
+<p>拼批就是几个请求一起算。</p>
+<p>交互请求不想等伙伴。</p>
+<p>离线任务可以等着拼。</p>
+<p>现在每个请求能自己选。</p>
+<p>选不拼就单独跑。</p>
+<p>选拼也只是有资格拼。</p>
+<p>还得看上限和兼容性。</p>
+<p>上限默认还是一个。</p>
+<p>解耦的画图队列也生效。</p>
+<p>解耦就是分开跑。</p>
+<p>这条没给速度数字。</p>
+<p>作者没宣称变快。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53247">https://github.com/sgl-project/sglang/pull/53247</a></p>
+<p><strong>SGLang：专家分波跑时少重复算</strong></p>
+<p>#53398 改了专家分波的规矩。</p>
+<p>专家就是分工干活的小模块。</p>
+<p>显存装不下时要分波跑。</p>
+<p>分波就是分几轮跑。</p>
+<p>有些后端自己会汇总。</p>
+<p>汇总就是把结果加起来。</p>
+<p>以前合同只认不汇总的。</p>
+<p>现在汇总的也能接入。</p>
+<p>每条路线只算一次。</p>
+<p>以前每波可能重复算。</p>
+<p>一波跑完时结果一样。</p>
+<p>多波结果不完全一样。</p>
+<p>小模型测试里有差异。</p>
+<p>八个槽位时测的。</p>
+<p>生成词约七成四相同。</p>
+<p>这条没给速度数字。</p>
+<p>你的卡没直接测过。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53398">https://github.com/sgl-project/sglang/pull/53398</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>SGLang 给苹果卡调了缓存池。</p>
+<p>缓存池就是存草稿纸的地方。</p>
+<p>十六 GB 机器给两扇窗。</p>
+<p>模拟测试里两扇窗更快。</p>
+<p>预热改成自己手动开。</p>
+<p>预热就是先跑一遍热身。</p>
+<p>SGLang 堵了报错泄密的问题。</p>
+<p>报错不再带图片和网址。</p>
+<p>SGLang 还改了测试页大小。</p>
+<p>这条只动测试不动生产。</p>
+<p><strong>七家挂零</strong></p>
+<p>TRT-LLM 这轮没合入。</p>
+<p>LMDeploy 也没合入。</p>
+<p>llama.cpp 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>搜到的都是前几天的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是旧闻和对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>最新一期还是上一期报的。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 的长前缀首字那条</strong></p>
+<p>挑词快几倍不等于首字快几倍。</p>
+<p>这篇把中间的账算清了。</p>
+<p>跟你的解耦评估相关。</p>
+<p>深读笔记已生成。</p></body></html>

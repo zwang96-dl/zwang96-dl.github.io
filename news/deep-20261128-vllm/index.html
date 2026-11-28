@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：长前缀命中后，挑词不再拖首字"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #66352，2026-11-28 合入。"/>
+<meta name="doc-date" content="2026-11-28"/>
+<meta name="doc-ts" content="2026-11-28T19:03:40"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：长前缀命中后，挑词不再拖首字</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：长前缀命中后，挑词不再拖首字</h1>
+<p>原文：vLLM 团队，GitHub PR #66352，2026-11-28 合入。 链接：<a href="https://github.com/vllm-project/vllm/pull/66352">https://github.com/vllm-project/vllm/pull/66352</a></p>
+<h2>人话解读</h2>
+<p>长前缀命中后，首字还是要等。 等的一部分是挑词。 挑词就是选最相关的词位。 现在挑词换了更快的法子。 挑词快了几倍。 首字只快了约百分之四。 这篇把这笔账算清了。</p>
+<h2>核心方法</h2>
+<ul><li>稀疏索引就是先打分再挑词。</li><li>打分是给每个词位一个分数。</li><li>挑词是留下分数最高的一批。</li><li>以前先把分数升成高精度。</li><li>再用老挑词法逐行挑。</li><li>现在默认直接用 DeepSelect。</li><li>DeepSelect 是更快的挑词法。</li><li>只在 SM100 和 SM103 上默认开。</li><li>SM100 是新一代英伟达卡。</li><li>解码那段没有改。</li><li>自己指定后端时也不改。</li><li>定版模式也不改。</li><li>定版就是每次结果一样。</li><li>空行现在给负一标记。</li><li>以前会给出越界的编号。</li><li>越界编号就是超出范围的号。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是 DeepSeek-V4.1-Flash。</li><li>两张 B300 分工测的。</li><li>前缀命中了五十二万词。</li><li>新题有八千零六十四词。</li><li>每题只生成一个词。</li><li>首字中间值快了约百分之四。</li><li>四轮都在 3.4% 到 5.3%。</li><li>挑词本身快了 1.7 到 7.3 倍。</li><li>短行批次也快了 1.5 到 2.4 倍。</li><li>挑出的词位和老法一样。</li><li>数学题分数没有变。</li><li>找针题分数也没有变。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>项目</th><th>改前</th><th>改后</th></tr></thead><tbody><tr><td>首字中间值</td><td>535.21 毫秒</td><td>506.63 毫秒</td></tr><tr><td>挑词耗时</td><td>15.7 毫秒</td><td>4.6 毫秒</td></tr><tr><td>升精度耗时</td><td>8.3 毫秒</td><td>无</td></tr><tr><td>整题显卡时间</td><td>138.4 毫秒</td><td>118.4 毫秒</td></tr></tbody></table>
+<ul><li>题目用的是词编号。</li><li>词编号就是跳过分词的题。</li><li>分词就是把文字切成词。</li><li>真实文字题没测过。</li><li>猜词解码是开着的。</li><li>猜词就是先猜再验。</li><li>改前用的是临时开关。</li><li>临时开关不在这条合并里。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>解耦时读题机管首字。</li><li>前缀命中不等于首字免费。</li><li>命中后还要挑词。</li><li>挑词慢会直接拖首字。</li><li>核心快几倍不等于首字快几倍。</li><li>要看它占首字多少。</li><li>测首字要分命中和没命中。</li><li>两种情况账不一样。</li><li>分词时间要算进首字。</li><li>这篇把分词跳过了。</li><li>你的卡没测过。</li><li>这条只对新英伟达卡默认开。</li><li>只对稀疏索引模型有用。</li><li>普通模型用不上这条。</li></ul>
+<h2>术语表</h2>
+<ul><li>挑词：选最相关的词位。</li><li>首字：第一个词出来。</li><li>前缀命中：前面算过能复用。</li><li>稀疏索引：先打分再挑词。</li><li>DeepSelect：更快的挑词法。</li><li>分词：把文字切成词。</li><li>猜词解码：先猜再验的加速法。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/66352">https://github.com/vllm-project/vllm/pull/66352</a></p></body></html>
