@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月29日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-29T22:58:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-29（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-29（15点版）</h1>
+<p>这轮 GitHub 合入 7 条新动态。</p>
+<p>SGLang 有 4 条。</p>
+<p>FlashInfer 有 2 条。</p>
+<p>TRT-LLM 有 1 条。</p>
+<p>剩下 6 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12849。</p>
+<p>最值得看的是 SGLang 那条。</p>
+<p>它修好了多模态启动崩溃。</p>
+<p>这轮没有值得深读的。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照从 b12847 走到 b12849。</p>
+<p>快照就是每日测试版。</p>
+<p>来源：GitHub releases</p>
+<p><strong>SGLang：看图时不再被读题带偏了</strong></p>
+<p>#53890 修了一个启动崩溃。</p>
+<p>崩的是 Muse Spark 模型。</p>
+<p>场景是四卡分工读题。</p>
+<p>分工读题就是读题和生成分开跑。</p>
+<p>还开了归一化分片开关。</p>
+<p>归一化就是把数值拉齐的那步。</p>
+<p>分片就是拆到多张卡算。</p>
+<p>以前读题的分片开关会串门。</p>
+<p>它串到了看图的那段。</p>
+<p>看图段被迫走分片的路。</p>
+<p>结果宽度对不上就崩了。</p>
+<p>现在看图段单独关掉开关。</p>
+<p>关完再把原来的状态还回去。</p>
+<p>图片和视频走同一条路。</p>
+<p>这条没有测速度。</p>
+<p>也没有宣称显卡测过。</p>
+<p>作者本地没有显卡可测。</p>
+<p>划重点看这一句。</p>
+<p>修法已合入主线。</p>
+<p>但显卡实测还没跑。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53890">https://github.com/sgl-project/sglang/pull/53890</a></p>
+<p><strong>FlashInfer：新内核能直接读旧缓存</strong></p>
+<p>#9864 加了一个实验内核。</p>
+<p>内核就是显卡上跑的小程序。</p>
+<p>它做的是逐词生成那步。</p>
+<p>对象是一种省内存的注意力。</p>
+<p>注意力就是回头看旧词那步。</p>
+<p>它直接读另一框架的缓存。</p>
+<p>缓存就是存好的中间结果。</p>
+<p>读的时候不用先拷贝。</p>
+<p>拷贝就是复制一份再用。</p>
+<p>需要手动打开才会走它。</p>
+<p>不会自动切换过去。</p>
+<p>只支持两类新款英伟达卡。</p>
+<p>比旧的八位精度路快一成。</p>
+<p>八位精度就是用 8 位存数。</p>
+<p>这是三十个形状的平均。</p>
+<p>比旧的通用路快很多。</p>
+<p>通用路本来就偏慢。</p>
+<p>划重点看适用范围。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9864">https://github.com/flashinfer-ai/flashinfer/pull/9864</a></p>
+<p><strong>FlashInfer：旧卡上只快了一点点</strong></p>
+<p>#10141 优化了一个解码内核。</p>
+<p>解码就是逐词生成那步。</p>
+<p>它跑在 H100 上。</p>
+<p>你手里也有 H100。</p>
+<p>只优化随机取整那条路。</p>
+<p>取整就是把小数压成整数。</p>
+<p>随机取整就是带点随机地压。</p>
+<p>二百二十个形状全测了。</p>
+<p>只有十三个形状变快了。</p>
+<p>这十三个快了约百分之二。</p>
+<p>整体平均几乎没变。</p>
+<p>其他形状走的还是旧路。</p>
+<p>划重点看这一句。</p>
+<p>这条对你基本无感。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10141">https://github.com/flashinfer-ai/flashinfer/pull/10141</a></p>
+<p><strong>TRT-LLM：补了两处先后顺序</strong></p>
+<p>#21845 修了两处同步问题。</p>
+<p>同步就是谁先谁后的约定。</p>
+<p>对象是 GLM-5.2 的小批计算。</p>
+<p>小批就是一次只算一点点。</p>
+<p>计算本身完全没改。</p>
+<p>线上没观察到算错。</p>
+<p>只是规矩上留了空子。</p>
+<p>空子就是偶尔可能抢跑。</p>
+<p>目标卡手头没有实机。</p>
+<p>只确认了能编译通过。</p>
+<p>编译就是把代码翻成机器能跑的。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/21845">https://github.com/NVIDIA/TensorRT-LLM/pull/21845</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>SGLang 另有三条是测试的事。</p>
+<p>一条是暂时跳过八卡测试。</p>
+<p>原因是测试机还没回来。</p>
+<p>一条是改了镜像检查方式。</p>
+<p>镜像就是打包好的运行环境。</p>
+<p>一条是收窄了视频测试范围。</p>
+<p>生产代码都没动。</p>
+<p><strong>六家挂零</strong></p>
+<p>vLLM 这轮没合入。</p>
+<p>LMDeploy 也没合入。</p>
+<p>llama.cpp 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 25 号的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是旧闻和对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>搜到的都是旧内容。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>这轮没有值得深读的</strong></p>
+<p>崩溃那条只有几行改动。</p>
+<p>新内核测的不是你的卡。</p>
+<p>这轮就不硬凑深读了。</p></body></html>
