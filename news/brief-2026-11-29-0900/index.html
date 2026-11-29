@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月29日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-29T17:01:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-29（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-29（09点版）</h1>
+<p>这轮 GitHub 合入 10 条新动态。</p>
+<p>SGLang 有 8 条。</p>
+<p>TRT-LLM 有 1 条。</p>
+<p>llama.cpp 有 1 条。</p>
+<p>剩下 6 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照还是 b12845。</p>
+<p>最值得看的是生图压小那条。</p>
+<p>它把省显存的代价写全了。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照还是 b12845。</p>
+<p>来源：GitHub releases</p>
+<p><strong>SGLang：生图压小版能单卡跑了</strong></p>
+<p>#43654 让压小版能上单卡。</p>
+<p>压小版就是 FP8 权重版。</p>
+<p>FP8 就是用更少位数存数。</p>
+<p>以前启动时直接被拒绝。</p>
+<p>现在按自带说明正常加载。</p>
+<p>显存从约 51.8G 降下来。</p>
+<p>降到约 32.8G。</p>
+<p>少了约 18.6G。</p>
+<p>文生图快了约百分之十五。</p>
+<p>改图快了约百分之十六。</p>
+<p>质量有小幅变化。</p>
+<p>一项分数略降一点。</p>
+<p>其余几项基本持平。</p>
+<p>划重点看启动时间。</p>
+<p>压小版启动要十来分钟。</p>
+<p>普通版只要一两分钟。</p>
+<p>慢在启动时现编译。</p>
+<p>测的是单张 H200。</p>
+<p>一次只跑一条请求。</p>
+<p>不是你的卡。</p>
+<p>另一个压小版被拒绝了。</p>
+<p>它的权重本身质量就差。</p>
+<p>作者做了对照实验。</p>
+<p>问题不在计算部件。</p>
+<p>这条已做深读笔记。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/43654">https://github.com/sgl-project/sglang/pull/43654</a></p>
+<p><strong>SGLang：生图八卡分工跑通了</strong></p>
+<p>#49879 让生图能八卡分工。</p>
+<p>分工就是把序列拆开算。</p>
+<p>以前八卡直接跑不起来。</p>
+<p>原因是头数除不尽。</p>
+<p>头就是并行算的小组。</p>
+<p>现在给头数补了空位。</p>
+<p>文字和图片一起拆分。</p>
+<p>以前每卡都存整份文字。</p>
+<p>现在每卡只存自己那份。</p>
+<p>同为八卡时快了约百分之九。</p>
+<p>这是两步优化合起来的。</p>
+<p>一步贡献约百分之五。</p>
+<p>另一步贡献约百分之四。</p>
+<p>注意别看错大数字。</p>
+<p>从十三秒降到三点七秒。</p>
+<p>那是六卡变八卡。</p>
+<p>不是纯优化涨幅。</p>
+<p>出图更接近参考结果了。</p>
+<p>只测了即时执行模式。</p>
+<p>编译模式还是旧路子。</p>
+<p>显存占用基本没变。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/49879">https://github.com/sgl-project/sglang/pull/49879</a></p>
+<p><strong>SGLang：机器人少算了无用的一层</strong></p>
+<p>#53795 跳过了最后一层计算。</p>
+<p>对象是机器人的视觉前缀。</p>
+<p>前缀就是先看图的那段。</p>
+<p>动作部分只用每层草稿。</p>
+<p>草稿就是缓存的记录。</p>
+<p>最后一层的输出没人用。</p>
+<p>以前照样全算完。</p>
+<p>现在写完草稿就停。</p>
+<p>前缀快了约百分之四。</p>
+<p>整单中位快了约一毫秒。</p>
+<p>动作结果逐位完全一样。</p>
+<p>测的是单张工作站卡。</p>
+<p>不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53795">https://github.com/sgl-project/sglang/pull/53795</a></p>
+<p><strong>SGLang：机器人相机对号修好了</strong></p>
+<p>#53792 修了相机对号崩溃。</p>
+<p>对号就是图该配哪个相机。</p>
+<p>入口进程没读模型配置。</p>
+<p>它用了默认相机名单。</p>
+<p>真实图片全对不上号。</p>
+<p>位置算成了负数。</p>
+<p>工作进程直接崩了。</p>
+<p>之后请求全报服务不可用。</p>
+<p>现在入口先读配置。</p>
+<p>两边用同一份名单。</p>
+<p>位置也兜底不小于零。</p>
+<p>第一台相机缺失也能跑。</p>
+<p>九十六个测试全过了。</p>
+<p>结果和修前完全一致。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53792">https://github.com/sgl-project/sglang/pull/53792</a></p>
+<p><strong>SGLang：多模态收图规则统一了</strong></p>
+<p>#52987 统一了收图规则。</p>
+<p>对象是新版服务程序。</p>
+<p>以前它用自己的默认规则。</p>
+<p>换个后端结果可能不同。</p>
+<p>哪些图能收会变。</p>
+<p>最多读多少也会变。</p>
+<p>现在用同一份配置。</p>
+<p>域名限制跟着配置走。</p>
+<p>本地文件开关跟着走。</p>
+<p>大小上限跟着走。</p>
+<p>远程图每跳都检查。</p>
+<p>每跳就是每次跳转。</p>
+<p>只连核准过的地址。</p>
+<p>两边做了对照测试。</p>
+<p>没有速度数字。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/52987">https://github.com/sgl-project/sglang/pull/52987</a></p>
+<p><strong>llama.cpp：网页版读题快了一截</strong></p>
+<p>#33192 加快了网页版读题。</p>
+<p>读题就是处理输入。</p>
+<p>被遮住的块直接跳过。</p>
+<p>遮住就是不用看的部分。</p>
+<p>读题时约半数块被遮住。</p>
+<p>跳过后结果完全精确。</p>
+<p>还修了内存排队冲突。</p>
+<p>小模型涨幅最明显。</p>
+<p>一个模型读题快了七成多。</p>
+<p>另一个快了约两成半。</p>
+<p>还有两个只快几个百分点。</p>
+<p>生成速度基本没变。</p>
+<p>只限网页版运行。</p>
+<p>测的是苹果和英伟达卡。</p>
+<p>模型都很小。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33192">https://github.com/ggml-org/llama.cpp/pull/33192</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>一条修模型编号识别。</p>
+<p>写全名现在能认出来。</p>
+<p>以前可能选错配置。</p>
+<p>一条修苹果机内存上报。</p>
+<p>只跑了模拟测试。</p>
+<p>一条修容器装包来源。</p>
+<p>只验证了能解析依赖。</p>
+<p>没真构建镜像。</p>
+<p>TRT-LLM 那条只挪测试。</p>
+<p>生产代码完全没动。</p>
+<p><strong>六家挂零</strong></p>
+<p>vLLM 这轮没合入。</p>
+<p>LMDeploy 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 25 号的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是旧闻和对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>搜到的都是旧内容。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 的生图压小那条</strong></p>
+<p>它对口你的量化评估。</p>
+<p>省显存和变快都写了。</p>
+<p>质量小降也写了。</p>
+<p>启动慢十倍也写了。</p>
+<p>深读笔记已生成。</p></body></html>

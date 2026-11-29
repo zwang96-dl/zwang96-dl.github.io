@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：生图压小版能单卡跑了"/>
+<meta name="doc-description" content="原文：SGLang 团队。"/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-29T17:02:49"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：生图压小版能单卡跑了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：生图压小版能单卡跑了</h1>
+<p>原文：SGLang 团队。 GitHub PR #43654。 2026-11-29 合入。 链接：<a href="https://github.com/sgl-project/sglang/pull/43654">https://github.com/sgl-project/sglang/pull/43654</a></p>
+<h2>人话解读</h2>
+<p>有个生图模型出了压小版。 压小版就是 FP8 权重版。 FP8 就是用更少位数存数。 存得少就占显存少。 算得也可能更快。 以前 SGLang 直接拒绝它。 启动时就报错退出。 现在能单卡正常跑了。 显存少了约 18.6G。 出图快了约一成半。 质量有小幅变化。 但启动慢了很多。 启动要十来分钟。 普通版只要一两分钟。 划重点看这一句。 省的显存不是白省的。 启动时间就是代价。</p>
+<h2>核心方法</h2>
+<ul><li>生图主体按自带说明加载。</li><li>说明就是权重里的量化配置。</li><li>只接受一种压小格式。</li><li>格式是分块存的 FP8。</li><li>块大小是 128 乘 128。</li><li>激活缩放是动态算的。</li><li>激活就是中间计算结果。</li><li>其他格式启动时直接拒绝。</li><li>拒绝时会报出配置名字。</li><li>压小主体必须留在显卡上。</li><li>显式要求搬走会被拒绝。</li><li>搬走就是卸载到内存。</li><li>文字编码器只压一部分。</li><li>只压被路由选中的专家。</li><li>专家就是分工的小模块。</li><li>路由就是决定派给谁。</li><li>注意力部分保持原精度。</li><li>共享专家保持原精度。</li><li>普通层也保持原精度。</li><li>加载器展开了融合缩放。</li><li>缩放就是乘回去的系数。</li><li>融合就是几份合存一份。</li><li>其他权重名字全不变。</li><li>作者查了九十六个仓库。</li><li>没有仓库用这种融合名。</li><li>旧仓库加载不受影响。</li><li>另一个压小版仍被拒绝。</li><li>拒绝信息指向普通版。</li><li>八卡分工模式不支持。</li><li>启动时会直接拒绝。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是单张 H200。</li><li>不是你的卡。</li><li>图片尺寸是 1024 方图。</li><li>一次只跑一条请求。</li><li>每项测了四十条请求。</li><li>来自四个新进程。</li><li>两版在同一张卡交替测。</li><li>文生图从 0.579 秒降下。</li><li>降到 0.490 秒。</li><li>约快百分之十五。</li><li>改图从 1.427 秒降下。</li><li>降到 1.193 秒。</li><li>约快百分之十六。</li><li>显存从 51793 降下来。</li><li>降到 32751。</li><li>单位是兆字节。</li><li>约少百分之三十七。</li><li>质量一项略降。</li><li>从 0.8250 降到 0.8175。</li><li>英文长文略升一点。</li><li>从 0.8974 升到 0.8983。</li><li>中文长文略降一点。</li><li>从 0.9228 降到 0.9160。</li><li>认字准确率基本持平。</li><li>从 0.8236 降到 0.8225。</li><li>启动慢是最大代价。</li><li>空缓存约十三分钟。</li><li>有缓存约十到十一分钟。</li><li>普通版只要一两分钟。</li><li>慢在启动时现编译。</li><li>被拒版本也测了。</li><li>它的认字率明显更低。</li><li>从 0.7805 降到 0.7493。</li><li>作者做了对照实验。</li><li>把权重还原后重跑。</li><li>分数还是低。</li><li>所以问题在权重本身。</li><li>不在计算部件。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>项目</th><th>普通版</th><th>压小版</th></tr></thead><tbody><tr><td>文生图耗时</td><td>0.5791 秒</td><td>0.4900 秒</td></tr><tr><td>改图耗时</td><td>1.4271 秒</td><td>1.1925 秒</td></tr><tr><td>显存峰值</td><td>51793</td><td>32751</td></tr></tbody></table>
+<table><thead><tr><th>质量项</th><th>普通版</th><th>压小版</th></tr></thead><tbody><tr><td>综合生图分</td><td>0.8250</td><td>0.8175</td></tr><tr><td>英文长文</td><td>0.8974</td><td>0.8983</td></tr><tr><td>中文长文</td><td>0.9228</td><td>0.9160</td></tr><tr><td>认字准确率</td><td>0.8236</td><td>0.8225</td></tr></tbody></table>
+<p>上表是关键数字抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条对口你的量化评估。</li><li>量化就是压小权重。</li><li>第一个教训看质量。</li><li>只报速度和显存不够。</li><li>质量要逐项分开报。</li><li>一项略降不能藏。</li><li>第二个教训看对照实验。</li><li>质量差可能来自权重。</li><li>也可能来自计算部件。</li><li>还原权重重跑能分清。</li><li>这个对照值得学。</li><li>第三个教训看启动时间。</li><li>启动慢十倍是真代价。</li><li>弹性扩容时尤其明显。</li><li>评估要把启动算进去。</li><li>第四个教训看部分压小。</li><li>只压被选中的专家。</li><li>敏感部分保持原精度。</li><li>这是常见的折中办法。</li><li>第五个教训看拒绝方式。</li><li>不支持就启动时拒绝。</li><li>还会报出配置名字。</li><li>比悄悄跑错好排查。</li><li>但数字不能直接照搬。</li><li>这是生图不是语言模型。</li><li>测的是一次一条请求。</li><li>你的场景是高并发服务。</li><li>卡也不是你的卡。</li><li>只能借方法不能借数字。</li></ul>
+<h2>术语表</h2>
+<ul><li>压小版：用更少位数存权重。</li><li>FP8：八位浮点存数格式。</li><li>激活：中间计算结果。</li><li>缩放：乘回去的系数。</li><li>专家：分工的小模块。</li><li>路由：决定派给哪个专家。</li><li>显存峰值：最多占的显存。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/43654">https://github.com/sgl-project/sglang/pull/43654</a></p>
+<p>原文是合并说明。 原文没有配图。 关键表格已抄录在上。</p></body></html>
