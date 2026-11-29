@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月29日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-29T10:57:39"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-29（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-29（03点版）</h1>
+<p>这轮 GitHub 合入 11 条新动态。</p>
+<p>vLLM 有 5 条。</p>
+<p>SGLang 有 4 条。</p>
+<p>TRT-LLM 有 1 条。</p>
+<p>llama.cpp 有 1 条。</p>
+<p>剩下 5 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12844。</p>
+<p>最值得看的是多模态那条。</p>
+<p>它修的是图片悄悄换位。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照从 b12843 走到 b12844。</p>
+<p>快照就是每日测试版。</p>
+<p>来源：GitHub releases</p>
+<p><strong>vLLM：图片不再悄悄换位了</strong></p>
+<p>#70480 修了图片对号问题。</p>
+<p>对号就是第几张图配第几号。</p>
+<p>问题出在带编号的图片。</p>
+<p>编号就是图一图二那种标记。</p>
+<p>提示里图二排在图一前。</p>
+<p>两张图大小不一样时。</p>
+<p>引擎会直接崩掉。</p>
+<p>两张图大小一样时。</p>
+<p>更麻烦。</p>
+<p>它会悄悄把两张图换位。</p>
+<p>换位就是图一配到图二去。</p>
+<p>答错了还不报错。</p>
+<p>现在按编号对号。</p>
+<p>图二就配第二张图。</p>
+<p>和官方处理方式一致了。</p>
+<p>多数模型不受影响。</p>
+<p>多数模型每张图同标记。</p>
+<p>只有带编号的才中招。</p>
+<p>这条已做深读笔记。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70480">https://github.com/vllm-project/vllm/pull/70480</a></p>
+<p><strong>vLLM：开机测显存的假图变准了</strong></p>
+<p>#67112 修了假图大小。</p>
+<p>假图就是开机测显存的替身。</p>
+<p>替身要按最大尺寸来算。</p>
+<p>旧假图比上限小了一截。</p>
+<p>音频替身只有 1 个词。</p>
+<p>上限其实是 750 个词。</p>
+<p>词就是模型数数的单位。</p>
+<p>图片替身 256 个词。</p>
+<p>上限其实是 280 个词。</p>
+<p>视频每帧 64 个词。</p>
+<p>上限其实是 70 个词。</p>
+<p>现在替身按上限做。</p>
+<p>关掉自动缩放时。</p>
+<p>旧版开机直接失败。</p>
+<p>新版能正常开机了。</p>
+<p>缓存大小没变。</p>
+<p>缓存就是读题留的草稿。</p>
+<p>输出结果也一样。</p>
+<p>测的是 L4 和 A100。</p>
+<p>不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/67112">https://github.com/vllm-project/vllm/pull/67112</a></p>
+<p><strong>vLLM：新小模型能跑了</strong></p>
+<p>#69127 加了新模型支持。</p>
+<p>模型是 MiniCPM5。</p>
+<p>全名带 15B-A2.5B。</p>
+<p>能跑原版精度。</p>
+<p>也能跑压小版。</p>
+<p>压小版就是量化版。</p>
+<p>量化就是把数压小省显存。</p>
+<p>还能接猜词草稿。</p>
+<p>猜词就是先猜再验。</p>
+<p>测的是 H800。</p>
+<p>两卡四卡都跑通了。</p>
+<p>二十四条请求全过。</p>
+<p>猜词开和关答案一致。</p>
+<p>但没给速度数字。</p>
+<p>权重当时还没发布。</p>
+<p>在线测试跳过了两条。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69127">https://github.com/vllm-project/vllm/pull/69127</a></p>
+<p><strong>vLLM：直接传图片不再报错了</strong></p>
+<p>#70511 修了传图报错。</p>
+<p>传的是程序里的图片对象。</p>
+<p>对象就是内存里的图。</p>
+<p>文档里写了这种传法。</p>
+<p>旧代码不认这种图。</p>
+<p>一传就直接报错。</p>
+<p>现在认了。</p>
+<p>只测了处理器那一层。</p>
+<p>处理器就是整理输入的部件。</p>
+<p>没跑真模型。</p>
+<p>也没上显卡测。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70511">https://github.com/vllm-project/vllm/pull/70511</a></p>
+<p><strong>SGLang：国产卡专家匀活能用了</strong></p>
+<p>#50975 给国产卡加了匀活。</p>
+<p>匀活就是专家分工更均匀。</p>
+<p>专家就是分工干活的子网络。</p>
+<p>测的不是你的卡。</p>
+<p>首字等待略降。</p>
+<p>首字就是第一个词的等待。</p>
+<p>从 201 毫秒到 196 毫秒。</p>
+<p>匀活程度从 0.91 到 0.97。</p>
+<p>数学题只测了 50 道。</p>
+<p>50 道太少了。</p>
+<p>分数变化别当真。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/50975">https://github.com/sgl-project/sglang/pull/50975</a></p>
+<p><strong>SGLang：重复改图省了一小步</strong></p>
+<p>#53645 让重复改图更快。</p>
+<p>改图就是按参考图改图。</p>
+<p>重复用同一张参考图时。</p>
+<p>拼图那步能复用旧结果。</p>
+<p>拼图就是把小块拼成整图。</p>
+<p>那一步快了一半多。</p>
+<p>从约 27 毫秒到约 11 毫秒。</p>
+<p>整单只快约百分之零点五。</p>
+<p>出图结果完全一样。</p>
+<p>测的是新款工作站卡。</p>
+<p>不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53645">https://github.com/sgl-project/sglang/pull/53645</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>一条删了没用的兜底代码。</p>
+<p>行为完全没变。</p>
+<p>两百多个测试全过。</p>
+<p>一条只修测试的假配置。</p>
+<p>一条只清理测试清单。</p>
+<p>一条只改模型大小标签。</p>
+<p>一条只加代码注释。</p>
+<p><strong>五家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>搜到的都是旧论文。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是旧闻和对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>搜到的都是旧内容。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 的图片对号那条</strong></p>
+<p>图会悄悄换位还不报错。</p>
+<p>你做多模态评估会碰到。</p>
+<p>深读笔记已生成。</p></body></html>
