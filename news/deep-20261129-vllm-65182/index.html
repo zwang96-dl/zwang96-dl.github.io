@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：混合模型少搬了几趟"/>
+<meta name="doc-description" content="原文：vLLM 团队。"/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-29T12:58:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：混合模型少搬了几趟</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：混合模型少搬了几趟</h1>
+<p>原文：vLLM 团队。 GitHub PR #65182。 2026-11-29 合入。 链接：<a href="https://github.com/vllm-project/vllm/pull/65182">https://github.com/vllm-project/vllm/pull/65182</a></p>
+<h2>人话解读</h2>
+<p>混合模型生成时要搬数据。 混合模型就是两种结构拼一起。 搬数据就是显卡内拷贝。 以前每组各搬一趟。 现在一次算好共用。 每步搬运次数大降。 特殊环境快了两成多。 正常环境基本没涨。 划重点看这一句。 大涨幅不能照搬到你那。</p>
+<h2>核心方法</h2>
+<ul><li>对象是混合模型的状态。</li><li>状态就是记上下文的存档。</li><li>存档按组分开存。</li><li>组就是一组存档单元。</li><li>以前每组各算编号。</li><li>编号就是存档的位置号。</li><li>算完还要各搬一趟。</li><li>搬到固定的图里用。</li><li>图就是预录的计算图。</li><li>预录就是提前录好步骤。</li><li>现在编号一次全算好。</li><li>算好的结果直接当输入。</li><li>不再中途转手搬运。</li><li>猜词时也共用一份。</li><li>猜词就是先猜再验。</li><li>验完留下的词共用记录。</li><li>不支持的情况走旧路。</li><li>旧路就是原来的搬法。</li><li>没开缓存复用也走旧路。</li><li>缓存复用就是复用旧草稿。</li><li>草稿就是读题留的记录。</li></ul>
+<h2>关键数据</h2>
+<ul><li>每步搬运从 25 次降到 9 次。</li><li>这是八组模型的实测。</li><li>另一模型从 21 次降到 11 次。</li><li>特殊环境生成快约两成。</li><li>特殊环境是虚拟层环境。</li><li>虚拟层就是隔了一层系统。</li><li>隔层时每次搬运更贵。</li><li>正常环境只快不到百分之一。</li><li>正常环境就是普通系统。</li><li>差距小到测不准。</li><li>统计上不能算真涨。</li><li>作者自己也这么说了。</li><li>数学题分数基本没变。</li><li>一千多道题全测了。</li><li>差距在误差范围内。</li><li>猜中比例基本没变。</li><li>测试一百二十八个全过。</li><li>测的是新款英伟达卡。</li><li>不是你的卡。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>场景</th><th>每步搬运</th><th>生成速度变化</th></tr></thead><tbody><tr><td>特殊环境大模型</td><td>25 次变 9 次</td><td>快约两成多</td></tr><tr><td>特殊环境另一模型</td><td>21 次变 11 次</td><td>快约百分之九</td></tr><tr><td>正常环境大模型</td><td>同上结构</td><td>快不到百分之一</td></tr><tr><td>正常环境另一模型</td><td>同上结构</td><td>快不到百分之一</td></tr></tbody></table>
+<p>上表是关键数字抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条正对评估方法。</li><li>标题涨幅看着很吓人。</li><li>涨幅只在特殊环境成立。</li><li>你的环境是正常系统。</li><li>照搬涨幅会高估收益。</li><li>评估时先看测的环境。</li><li>再看测的卡和模型。</li><li>搬运次数降了是真事。</li><li>次数降不等于整机快。</li><li>整机快要看占比多少。</li><li>占比小就涨不出来。</li><li>这点跟解耦评估一样。</li><li>解耦就是读题生成分开。</li><li>分开后搬运占比会变。</li><li>搬运占比要单独记。</li><li>只看总速度会误判。</li><li>作者报了误差范围。</li><li>误差范围含零就是没涨。</li><li>你调参时也该这么报。</li></ul>
+<h2>术语表</h2>
+<ul><li>混合模型：两种结构拼的模型。</li><li>状态：记上下文的存档。</li><li>缓存复用：复用旧草稿省重算。</li><li>猜词：先猜几个词再验。</li><li>计算图：提前录好的计算步骤。</li><li>搬运：显卡内部拷贝数据。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/65182">https://github.com/vllm-project/vllm/pull/65182</a></p>
+<p>原文是合并说明。 原文没有配图。 关键表格已抄录在上。</p></body></html>
