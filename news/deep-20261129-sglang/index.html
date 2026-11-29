@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="zh-CN"><head>
-<meta name="doc-title" content="深读 · SGLang：命中缓存不再改答案"/>
+<meta name="doc-title" content="深读 · SGLang：解耦同前缀恢复不再崩机"/>
 <meta name="doc-description" content="原文：SGLang 团队。"/>
 <meta name="doc-date" content="2026-11-29"/>
-<meta name="doc-ts" content="2026-11-29T04:58:12"/>
+<meta name="doc-ts" content="2026-11-29T08:58:29"/>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>SGLang：命中缓存不再改答案</title><style>
+<title>SGLang：解耦同前缀恢复不再崩机</title><style>
 body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
 line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
 h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
@@ -41,27 +41,22 @@ img{border-color:#30363d}
 </style>
 </head><body>
 <div class="backlink"><a href="..">← 全部资讯</a></div>
-<h1>SGLang：命中缓存不再改答案</h1>
-<p>原文：SGLang 团队。 GitHub PR #44195。 2026-11-29 合入。 链接：<a href="https://github.com/sgl-project/sglang/pull/44195">https://github.com/sgl-project/sglang/pull/44195</a></p>
+<h1>SGLang：解耦同前缀恢复不再崩机</h1>
+<p>原文：SGLang 团队。 GitHub PR #51255。 2026-11-29 合入。 链接：<a href="https://github.com/sgl-project/sglang/pull/51255">https://github.com/sgl-project/sglang/pull/51255</a></p>
 <h2>人话解读</h2>
-<p>命中缓存以前会改答案。 改的不是整段话。 改的是第一个生成的词。 同题两次跑结果就不同。 跑之前没人会报错。 评估时账就悄悄错了。 病根是存档精度太粗。 存档就是中途存的状态。 现在存档换高精度版。 命中和没命中结果一致了。 测的正是你的 MI350X。 速度基本没有变化。</p>
+<p>解耦时生成机会崩。 崩的不是答错题。 是进程直接退出。 触发条件很具体。 两条请求同前缀。 前缀就是开头的共同部分。 第一条还在搬存档。 存档就是中途存的状态。 第二条这时来恢复。 恢复就是把存档搬回来。 它拿到一个空结果。 旧代码直接拆空结果。 拆空结果就报错了。 现在改成先等一等。 等下一轮再重试。 排队时不占锁。 锁就是先占住不让别人动。</p>
 <h2>核心方法</h2>
-<ul><li>这条只管混合模型。</li><li>混合模型带记忆层。</li><li>记忆层就是会记状态的层。</li><li>读题时会留检查点。</li><li>检查点就是中途存档点。</li><li>后面的请求能命中存档。</li><li>命中就是直接接着用。</li><li>以前存档先四舍五入。</li><li>四舍五入就是精度变粗。</li><li>续跑时就从粗存档出发。</li><li>读题输出看着还一样。</li><li>但生成用的状态变了。</li><li>第一个生成的词就变了。</li><li>底层其实有高精度存档。</li><li>高精度就是数字记得更细。</li><li>只是这条路没接上。</li><li>现在把高精度存档接上了。</li><li>预录图那条路也接上了。</li><li>预录图就是预先录好的计算图。</li><li>只在确定性模式才用。</li><li>确定性就是每次结果一样。</li><li>普通模式完全没有改。</li><li>普通模式不分配新存档。</li><li>存档位置也没有变。</li><li>没命中的请求不受影响。</li></ul>
+<ul><li>这条只管解耦的生成侧。</li><li>解耦就是读题生成分开跑。</li><li>生成侧要恢复缓存。</li><li>缓存就是读题留下的草稿。</li><li>恢复靠分层缓存仓库。</li><li>仓库就是存缓存的地方。</li><li>还有一个特殊开关。</li><li>开关让存档只放主机内存。</li><li>主机内存就是普通内存。</li><li>开关开着时有竞态。</li><li>竞态就是谁先谁后不确定。</li><li>同一存档还在搬运中。</li><li>搬运就是把状态搬回来。</li><li>新请求又来恢复它。</li><li>恢复函数返回空结果。</li><li>空结果就是暂时没搬好。</li><li>旧代码把空结果拆开用。</li><li>拆开用就触发类型错误。</li><li>类型错误就是类型对不上。</li><li>生成进程随之退出。</li><li>修法是把空当没轮到。</li><li>没轮到就返回假。</li><li>返回假就是这次先不做。</li><li>请求保持等待状态。</li><li>等待时不拿锁。</li><li>下一轮调度再重试。</li><li>调度就是安排谁先跑。</li><li>读题侧早就是这么等的。</li><li>现在生成侧对齐了。</li></ul>
 <h2>关键数据</h2>
-<ul><li>测的是 MI350X。</li><li>模型是 Qwen3.8-27B。</li><li>每轮测一千七百多条。</li><li>命中存档的条条都错。</li><li>没命中的条条都对。</li><li>修好后错的变成零。</li><li>逐位检查一千多条全对。</li><li>逐位就是每个数字都一样。</li><li>速度基本没有变化。</li><li>数字是作者自报。</li></ul>
-<table><thead><tr><th>设置</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>并发上限十六</td><td>1285 条里错 694 条</td><td>1285 条里错 0 条</td></tr><tr><td>默认设置</td><td>1285 条里错 14 条</td><td>1285 条里错 0 条</td></tr></tbody></table>
-<p>上表是关键数字抄录。</p>
-<p>错的条数等于命中条数。</p>
-<table><thead><tr><th>模式</th><th>修之前每秒词数</th><th>修之后每秒词数</th></tr></thead><tbody><tr><td>确定性模式</td><td>约 1373</td><td>约 1373</td></tr><tr><td>普通模式</td><td>约 2256</td><td>约 2256</td></tr></tbody></table>
-<p>速度表也是抄录的。</p>
-<p>两档都测了两遍。</p>
-<p>数学题约百分之九十六。</p>
-<p>这个数混了四条配套改动。</p>
-<p>不能算这一条的功劳。</p>
+<ul><li>原文没有速度数字。</li><li>原文没有精度数字。</li><li>新测试修前会报错。</li><li>报错是拆空结果。</li><li>修后新测试通过。</li><li>相关测试共十八个。</li><li>十八个全通过了。</li><li>测的是 H200。</li><li>你的卡还没测过。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>场景</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>同前缀第二条恢复</td><td>报错且进程退出</td><td>等下一轮再重试</td></tr><tr><td>相关测试</td><td>新用例失败</td><td>十八个全过</td></tr></tbody></table>
+<p>上表是关键情况抄录。</p>
+<table><thead><tr><th>条件</th><th>是否触发</th></tr></thead><tbody><tr><td>存档只放主机内存</td><td>是</td></tr><tr><td>同存档搬运未完</td><td>是</td></tr><tr><td>第二条同前缀恢复</td><td>是</td></tr></tbody></table>
+<p>三个条件要同时满足。</p>
 <h2>跟你的研究方向的关联</h2>
-<ul><li>缓存命中会污染评估。</li><li>命中与否看调度时机。</li><li>同题两次跑可能不同。</li><li>分不清是优化还是飘移。</li><li>飘移就是结果自己变了。</li><li>测混合模型要记命中率。</li><li>命中和没命中分开报。</li><li>开确定性模式先确认版本。</li><li>旧版本确定性是假的。</li><li>读题和生成仍对不齐。</li><li>这条没有解决那件事。</li><li>解耦评估还要单测这点。</li><li>只测了一个模型。</li><li>只测了你的同款卡。</li><li>数字均为作者自报。</li></ul>
+<ul><li>这条正对解耦评估。</li><li>同前缀并发要单测。</li><li>并发就是多条一起跑。</li><li>只测一条看不出这病。</li><li>恢复中途来新请求。</li><li>这种时序要故意造。</li><li>时序就是先后顺序。</li><li>崩机和答错要分开记。</li><li>崩机是进程退出。</li><li>答错是结果不对。</li><li>混在一起会误判吞吐。</li><li>吞吐就是每秒出多少词。</li><li>开特殊存档开关时。</li><li>先确认版本含这条修复。</li><li>等待会不会拖首字。</li><li>首字就是第一个词的等待。</li><li>原文没测等待变化。</li><li>你评估时要补测。</li><li>只测了 H200。</li><li>AMD 卡还没测过。</li><li>数字均为作者自报。</li></ul>
 <h2>术语表</h2>
-<ul><li>存档：中途存的状态。</li><li>检查点：中途存档点。</li><li>命中：直接接着用存档。</li><li>确定性：每次结果都一样。</li><li>逐位一致：每个数字都一样。</li><li>飘移：结果自己变了。</li><li>预录图：预先录好的计算图。</li></ul>
+<ul><li>解耦：读题生成分开跑。</li><li>存档：中途存的状态。</li><li>前缀：开头的共同部分。</li><li>恢复：把存档搬回来。</li><li>空结果：暂时没搬好。</li><li>锁：先占住不让别人动。</li><li>竞态：谁先谁后不确定。</li><li>调度：安排谁先跑。</li></ul>
 <h2>原文链接</h2>
-<p><a href="https://github.com/sgl-project/sglang/pull/44195">https://github.com/sgl-project/sglang/pull/44195</a></p>
+<p><a href="https://github.com/sgl-project/sglang/pull/51255">https://github.com/sgl-project/sglang/pull/51255</a></p>
 <p>原文是合并说明，无配图，关键表格已抄录。</p></body></html>

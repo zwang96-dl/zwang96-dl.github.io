@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月29日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-29T08:58:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-29（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-29（01点版）</h1>
+<p>这轮 GitHub 合入 10 条新动态。</p>
+<p>SGLang 有 8 条。</p>
+<p>vLLM 有 2 条。</p>
+<p>剩下 7 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照还是 b12843。</p>
+<p>最值得看的是解耦那条。</p>
+<p>它修的是生成机崩溃。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照还是 b12843。</p>
+<p>来源：GitHub releases</p>
+<p><strong>SGLang：同前缀一起恢复不再崩生成机</strong></p>
+<p>#51255 修了解耦的恢复崩溃。</p>
+<p>解耦就是读题生成分开跑。</p>
+<p>生成机要恢复缓存存档。</p>
+<p>存档就是中途存的状态。</p>
+<p>同前缀来第二条请求。</p>
+<p>前缀就是开头的共同部分。</p>
+<p>第一条还在搬存档。</p>
+<p>搬存档就是把状态搬回来。</p>
+<p>这时第二条会拿到空结果。</p>
+<p>空结果就是暂时没搬好。</p>
+<p>旧代码直接拆空结果。</p>
+<p>拆空结果当场就报错。</p>
+<p>生成机进程会直接退出。</p>
+<p>现在空结果当没轮到。</p>
+<p>请求先排队等下一轮。</p>
+<p>排队时不占锁。</p>
+<p>锁就是先占住不让别人动。</p>
+<p>等法和读题侧一致了。</p>
+<p>新测试修前会报错。</p>
+<p>修后十八个测试全过。</p>
+<p>测的是 H200。</p>
+<p>你的卡还没测过。</p>
+<p>这条已做深读笔记。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51255">https://github.com/sgl-project/sglang/pull/51255</a></p>
+<p><strong>SGLang：打包草稿的缓存广播修好了</strong></p>
+<p>#51049 修了缓存广播崩溃。</p>
+<p>草稿就是猜词用的小模型。</p>
+<p>打包就是草稿和主模型叠放。</p>
+<p>一层要发好几份缓存。</p>
+<p>旧代码拿错了编号。</p>
+<p>编号就是第几份的标记。</p>
+<p>第一次命中远端缓存就报错。</p>
+<p>远端缓存就是仓库里的缓存。</p>
+<p>现在每份都广播一遍。</p>
+<p>广播就是发给其他机器。</p>
+<p>一百二十个测试全过。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51049">https://github.com/sgl-project/sglang/pull/51049</a></p>
+<p><strong>vLLM：旧款 AMD 卡的缓存池变大了</strong></p>
+<p>#65958 给旧款卡加了配方。</p>
+<p>配方就是现成的启动配置。</p>
+<p>测的是八张 MI325X。</p>
+<p>不是你的 MI350X。</p>
+<p>做法是生成切上下文。</p>
+<p>切上下文就是把长文分工看。</p>
+<p>缓存池变大了。</p>
+<p>从约一百五十万词。</p>
+<p>涨到约八百三十万词。</p>
+<p>约是原来的五点六倍。</p>
+<p>数学题分数基本没变。</p>
+<p>长文找词全找对了。</p>
+<p>汇总压缩也试了。</p>
+<p>汇总就是多卡对结果。</p>
+<p>首字等待少约百分之四点六。</p>
+<p>首字就是第一个词的等待。</p>
+<p>吞吐涨约百分之二点八。</p>
+<p>解耦这条没测过。</p>
+<p>旧款卡也不支持解耦集群。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/65958">https://github.com/vllm-project/vllm/pull/65958</a></p>
+<p><strong>vLLM：旧款 AMD 卡猜词快了近三倍</strong></p>
+<p>#68666 给大模型加了配方。</p>
+<p>测的还是 MI325X。</p>
+<p>猜词就是先猜再验。</p>
+<p>猜中率约百分之八十一。</p>
+<p>单路出词快了。</p>
+<p>每秒约一百四到一百九十词。</p>
+<p>不开猜词约六十到七十词。</p>
+<p>数学题分数基本没变。</p>
+<p>两轮答案大多一致。</p>
+<p>但测的不是配方镜像。</p>
+<p>镜像就是打包好的运行环境。</p>
+<p>缓存复用当时也关着。</p>
+<p>配方默认是开着的。</p>
+<p>MI300X 还没真测过。</p>
+<p>长题分数也没测。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/68666">https://github.com/vllm-project/vllm/pull/68666</a></p>
+<p><strong>SGLang：长文猜词验算变快了</strong></p>
+<p>#53096 加速了猜词验算。</p>
+<p>验算就是核对猜的词。</p>
+<p>远处的词不再逐个检查。</p>
+<p>远处就是离当前很远的词。</p>
+<p>偏置也提前拿好了。</p>
+<p>偏置就是额外加的小数。</p>
+<p>长文时验算快约二点三倍。</p>
+<p>整机出词也快了。</p>
+<p>十六路长文快约一成一。</p>
+<p>短文时基本没变化。</p>
+<p>数学题分数基本没变。</p>
+<p>测的是八张 H200。</p>
+<p>和你的 H100 同代。</p>
+<p>结果不是逐位一致。</p>
+<p>逐位就是每个数字都一样。</p>
+<p>做确定性评估要留意。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53096">https://github.com/sgl-project/sglang/pull/53096</a></p>
+<p><strong>SGLang：新款工作站卡小批更快了</strong></p>
+<p>#51610 换了小批的算路。</p>
+<p>小批就是一次算的词少。</p>
+<p>测的是新款工作站卡。</p>
+<p>不是你的卡。</p>
+<p>出词快约一成到两成多。</p>
+<p>首字等待基本没变。</p>
+<p>数学题分数基本没变。</p>
+<p>确定性模式没走新路。</p>
+<p>只当小批选路参考。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51610">https://github.com/sgl-project/sglang/pull/51610</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>画图模型修了缓存判断。</p>
+<p>新题出图快约两成。</p>
+<p>显存峰值涨了一截。</p>
+<p>画图结果逐字节一样。</p>
+<p>逐字节就是文件完全相同。</p>
+<p>另一条修了画图崩溃。</p>
+<p>只跑了单元测试。</p>
+<p>还有两条只修测试。</p>
+<p>测试修复不动生产。</p>
+<p><strong>七家挂零</strong></p>
+<p>TRT-LLM 这轮没合入。</p>
+<p>LMDeploy 也没合入。</p>
+<p>llama.cpp 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 25 号的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是旧闻和对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>最新一期还是上一期报的。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 的解耦恢复那条</strong></p>
+<p>同前缀并发恢复会崩机。</p>
+<p>崩机就是进程直接退出。</p>
+<p>你做解耦评估会碰到。</p>
+<p>深读笔记已生成。</p></body></html>
