@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月28日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-28"/>
+<meta name="doc-ts" content="2026-11-29T00:59:17"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-28（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-28（17点版）</h1>
+<p>这轮 GitHub 合入 5 条新动态。</p>
+<p>SGLang 有 3 条。</p>
+<p>TRT-LLM 有 2 条。</p>
+<p>剩下 7 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照还是 b12843。</p>
+<p>最值得看的是 SGLang 那条。</p>
+<p>它正对你的解耦评估。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照还是 b12843。</p>
+<p>来源：GitHub releases</p>
+<p><strong>SGLang：解耦晚占座能配流水线了</strong></p>
+<p>#45337 给解耦补了流水线支持。</p>
+<p>解耦就是读题生成分开跑。</p>
+<p>晚占座就是读完才占生成位。</p>
+<p>流水线就是几段接力读题。</p>
+<p>以前晚占座不能配流水线。</p>
+<p>现在读题侧可以了。</p>
+<p>生成侧流水线仍不支持。</p>
+<p>完成信号也改早发了。</p>
+<p>以前等读题释放才发信号。</p>
+<p>现在搬完就发信号。</p>
+<p>首字因此少等一截。</p>
+<p>首字就是第一个词的等待。</p>
+<p>四段流水线时差距变小。</p>
+<p>落后从约零点八秒降下来。</p>
+<p>现在只落后约零点一三秒。</p>
+<p>生成侧占位也少了。</p>
+<p>占位从八万词降到两万。</p>
+<p>约是原来的四分之一。</p>
+<p>测的是新英伟达卡。</p>
+<p>模型权重是假的。</p>
+<p>真模型分数没测。</p>
+<p>数字是作者自报。</p>
+<p>这条已做深读笔记。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/45337">https://github.com/sgl-project/sglang/pull/45337</a></p>
+<p><strong>SGLang：猜词结果不再被下一轮冲掉</strong></p>
+<p>#51599 修了猜词验证的坑。</p>
+<p>猜词就是先猜再验的加速法。</p>
+<p>验证结果以前放共享池。</p>
+<p>共享池就是大家共用的地方。</p>
+<p>下一轮可能冲掉上一轮。</p>
+<p>冲掉后词会悄悄丢掉。</p>
+<p>丢词就是该出的词没出。</p>
+<p>真实服务里很少碰到。</p>
+<p>一百万轮里约碰到两轮。</p>
+<p>默认路子没读到错值。</p>
+<p>现在结果单独存放。</p>
+<p>代价几乎可以忽略。</p>
+<p>每轮多花约两微秒。</p>
+<p>整机对比还没跑。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51599">https://github.com/sgl-project/sglang/pull/51599</a></p>
+<p><strong>SGLang：你的卡上看图开机不再崩</strong></p>
+<p>#51623 修了看图模型的崩溃。</p>
+<p>崩在两张你的同款卡上。</p>
+<p>开图片分工就会崩。</p>
+<p>图片分工就是分卡看图。</p>
+<p>没分到图的卡要报错。</p>
+<p>病根是少了设备信息。</p>
+<p>设备信息就是卡的编号。</p>
+<p>现在补上了。</p>
+<p>默认路子没有改。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51623">https://github.com/sgl-project/sglang/pull/51623</a></p>
+<p><strong>TRT-LLM：新模型能在新卡上拆开跑</strong></p>
+<p>#22660 给新模型加了支持。</p>
+<p>新模型是月之暗面的新款。</p>
+<p>只支持最新的英伟达卡。</p>
+<p>老一点的新卡会被拒绝。</p>
+<p>拒绝就是直接不让跑。</p>
+<p>支持读题生成分开跑。</p>
+<p>猜词的缓存也跟着搬。</p>
+<p>最高档每卡四万三千词。</p>
+<p>每卡就是每张显卡。</p>
+<p>这个数是作者自报。</p>
+<p>猜词接受率是固定假设。</p>
+<p>固定假设就是先定死的数。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22660">https://github.com/NVIDIA/TensorRT-LLM/pull/22660</a></p>
+<p><strong>TRT-LLM：搬缓存的账能看清了</strong></p>
+<p>#22083 加了搬运监控指标。</p>
+<p>指标就是能看的数字。</p>
+<p>能看搬了多久。</p>
+<p>能看搬了多少。</p>
+<p>能看成功失败次数。</p>
+<p>配置不用改。</p>
+<p>真机验证还没做完。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22083">https://github.com/NVIDIA/TensorRT-LLM/pull/22083</a></p>
+<p><strong>七家挂零</strong></p>
+<p>vLLM 这轮没合入。</p>
+<p>LMDeploy 也没合入。</p>
+<p>llama.cpp 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 25 号的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是旧闻和对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>最新一期还是上一期报的。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 的解耦晚占座那条</strong></p>
+<p>它把占座时机说清了。</p>
+<p>占座时机直接影响首字。</p>
+<p>跟你的解耦评估相关。</p>
+<p>深读笔记已生成。</p></body></html>

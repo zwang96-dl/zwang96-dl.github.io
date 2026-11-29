@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：解耦晚占座能配流水线了"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/45337"/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-29T00:59:52"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：解耦晚占座能配流水线了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：解耦晚占座能配流水线了</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/45337">https://github.com/sgl-project/sglang/pull/45337</a></p>
+<h2>人话解读</h2>
+<p>解耦就是读题和生成分开跑。</p>
+<p>读题机先把题读完。</p>
+<p>生成机再接着出词。</p>
+<p>晚占座是一种占位办法。</p>
+<p>读完题才在生成机占位。</p>
+<p>以前一开始就占位。</p>
+<p>题还没读完就占着。</p>
+<p>长题读得慢。</p>
+<p>生成机就白等着。</p>
+<p>晚占座省下这段白等。</p>
+<p>流水线是另一种分工。</p>
+<p>几段机器接力读题。</p>
+<p>长题常用流水线。</p>
+<p>以前两者不能一起用。</p>
+<p>这条把这个限制解开了。</p>
+<p>完成信号也提前了。</p>
+<p>搬完缓存就通知生成机。</p>
+<p>不用等读题机释放。</p>
+<p>首字等待因此变短。</p>
+<h2>核心方法</h2>
+<ul><li>读题侧允许流水线。</li></ul>
+<ul><li>生成侧流水线仍拒绝。</li></ul>
+<ul><li>各段必须同一步决定。</li></ul>
+<ul><li>停放请求要等各段一致。</li></ul>
+<ul><li>停放就是读完还没被收。</li></ul>
+<ul><li>一致后才一起定版。</li></ul>
+<ul><li>定版就是写入缓存索引。</li></ul>
+<ul><li>完成信号改由搬运工发。</li></ul>
+<ul><li>搬完就发成功信号。</li></ul>
+<ul><li>退回重算时仍有保护。</li></ul>
+<ul><li>保护就是不抢旧房间。</li></ul>
+<ul><li>房间就是请求的临时编号。</li></ul>
+<ul><li>旧房间释放前不复用。</li></ul>
+<ul><li>注意力分工检查也修了。</li></ul>
+<ul><li>以前会误拒分工配置。</li></ul>
+<ul><li>现在按新字段检查。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是新英伟达卡。</li></ul>
+<ul><li>模型权重是假的。</li></ul>
+<ul><li>假权重就是随机填的。</li></ul>
+<ul><li>每组用八张卡。</li></ul>
+<ul><li>题目约四万词长。</li></ul>
+<ul><li>输出一百二十八词。</li></ul>
+<ul><li>每秒零点八条请求时。</li></ul>
+<ul><li>旧发法落后约零点八五秒。</li></ul>
+<ul><li>新发法只落后约零点一三秒。</li></ul>
+<ul><li>落后是和早占座比。</li></ul>
+<ul><li>早占座就是一开始就占。</li></ul>
+<ul><li>生成侧占位约两万词。</li></ul>
+<ul><li>早占座占位约八万词。</li></ul>
+<ul><li>约是原来的四分之一。</li></ul>
+<ul><li>另一种分工也省时间。</li></ul>
+<ul><li>省了约零点二到零点三秒。</li></ul>
+<ul><li>真模型分数没有测。</li></ul>
+<ul><li>输出一致性测过了。</li></ul>
+<ul><li>重算后不改已出词。</li></ul>
+<ul><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>摆法</th><th>发法</th><th>首字落后</th><th>生成侧占位</th></tr></thead><tbody><tr><td>四段流水线</td><td>等释放再发</td><td>约 0.82–0.87 秒</td><td>约 42–43k 词</td></tr><tr><td>四段流水线</td><td>搬完就发</td><td>约 0.12–0.15 秒</td><td>约 21.5k 词</td></tr><tr><td>四段流水线</td><td>早占座</td><td>基准</td><td>约 79–81k 词</td></tr></tbody></table>
+<p>图注：原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>上表是关键数字抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你的评估正看解耦。</p>
+<p>占座时机要单列一档。</p>
+<p>早占座和晚占座分开测。</p>
+<p>首字要拆开看。</p>
+<p>搬运时间是一段。</p>
+<p>等信号时间是另一段。</p>
+<p>生成侧占位也要记。</p>
+<p>占位少不等于更快。</p>
+<p>要和首字一起看。</p>
+<p>流水线读题可单独测。</p>
+<p>生成侧流水线还不支持。</p>
+<p>配置里要写清这一点。</p>
+<p>搬运工具也有要求。</p>
+<p>晚占座需要指定搬运工具。</p>
+<p>换工具前先确认支持。</p>
+<p>假权重结果只能参考。</p>
+<p>真模型要再跑一遍。</p>
+<h2>术语表</h2>
+<ul><li>解耦：读题生成分开跑。</li></ul>
+<ul><li>晚占座：读完才占生成位。</li></ul>
+<ul><li>流水线：几段接力读题。</li></ul>
+<ul><li>首字：第一个词的等待。</li></ul>
+<ul><li>缓存：读题留下的中间结果。</li></ul>
+<ul><li>停放：读完还没被收下。</li></ul>
+<ul><li>定版：写入缓存索引。</li></ul>
+<ul><li>退回：生成侧把请求退回。</li></ul>
+<ul><li>重算：读题机重新读一遍。</li></ul></body></html>
