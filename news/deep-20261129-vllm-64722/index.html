@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：解耦生成侧能分开存了"/>
+<meta name="doc-description" content="原文：vLLM 团队。"/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-29T15:02:12"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：解耦生成侧能分开存了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：解耦生成侧能分开存了</h1>
+<p>原文：vLLM 团队。 GitHub PR #64722。 2026-11-29 合入。 链接：<a href="https://github.com/vllm-project/vllm/pull/64722">https://github.com/vllm-project/vllm/pull/64722</a></p>
+<h2>人话解读</h2>
+<p>解耦就是读题生成分开。 读题机算好草稿再送走。 生成机接过草稿接着写。 草稿就是读题留的记录。 生成侧以前每卡存整份。 整份就是每卡一份全的。 现在生成侧能分片存了。 分片就是几张卡分着存。 读题机送草稿时要对号。 对号就是词该去哪张卡。 以前对号会出错。 长题直接报错。 短题词会送错卡。 现在按词逐个对号。 生成侧能存的量大涨。 请求不再等草稿超时。 但每词间隔反而变慢了。 划重点看这一句。 涨的是容量。 不是单步速度。</p>
+<h2>核心方法</h2>
+<ul><li>对象是 AMD 路上的搬运件。</li><li>搬运件就是送草稿的部件。</li><li>模式是读题主动写入。</li><li>写入就是读题直接写过去。</li><li>生成侧按组分词给各卡。</li><li>组就是一小段词。</li><li>每组轮流分给下一张卡。</li><li>读题机手里有完整草稿。</li><li>它只写每卡该存的那份。</li><li>每组词只写一次。</li><li>以前每张卡都写一份。</li><li>分组大小能整除块大小。</li><li>块就是草稿的存放单位。</li><li>分组等于块时整块写。</li><li>这和旧路子一样。</li><li>只支持一种注意力结构。</li><li>这种结构叫 MLA。</li><li>MLA 每卡原本存整份。</li><li>分片后几卡合存一份。</li><li>混合模型也能用。</li><li>混合就是两种结构拼一起。</li><li>另一种结构的状态不分片。</li><li>状态就是记上下文的存档。</li><li>不支持的布局提前拒绝。</li><li>拒绝就是握手时说不行。</li><li>被拒的请求单独失败。</li><li>两边机器还能继续服务。</li><li>以前会挂住或停机。</li><li>两边分片数相同时走旧路。</li><li>旧路就是同号卡互相对送。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是八张 MI355X。</li><li>这是 AMD 的新款卡。</li><li>卡族和你的卡接近。</li><li>但不是你的卡本人。</li><li>读题用了四张卡。</li><li>生成用了四张卡。</li><li>模型是 DeepSeek-R1。</li><li>生成侧草稿大涨。</li><li>从约一百四十五万词涨起。</li><li>涨到约五百六十六万词。</li><li>约是原来的三点九倍。</li><li>每千词少写四分之三。</li><li>六百四十条请求全跑完了。</li><li>旧版只跑完四百二十六条。</li><li>丢了两百一十四条。</li><li>丢的原因是等草稿超时。</li><li>每卡产出快了约两成。</li><li>首字等待大降。</li><li>首字就是第一个词的等待。</li><li>中间值从五十四秒降下。</li><li>降到约一点二五秒。</li><li>但每词间隔变慢了。</li><li>从约六十三毫秒涨起。</li><li>涨到约九十三毫秒。</li><li>旧版被容量卡死了。</li><li>在飞的词约三百一十万。</li><li>旧版只能存约一百四十五万。</li><li>所以旧版一直在等位置。</li><li>涨幅救的是容量不够。</li><li>不是单步算得更快了。</li><li>数学题分数基本没变。</li><li>严格口径略低一点。</li><li>两种分组大小效果一样。</li><li>分组就是每组几个词。</li><li>另一个混合模型也测了。</li><li>草稿只涨了约一半。</li><li>因为只有一部分能分片。</li><li>数学题分数基本没变。</li><li>数字是作者自报。</li><li>实测还带了另一个修复。</li><li>修复就是修等待挂住的补丁。</li></ul>
+<table><thead><tr><th>生成侧摆法</th><th>能存草稿</th><th>跑完请求</th></tr></thead><tbody><tr><td>四卡不分片</td><td>约一百四十五万词</td><td>426 / 640</td></tr><tr><td>四卡分片</td><td>约五百六十六万词</td><td>640 / 640</td></tr></tbody></table>
+<table><thead><tr><th>生成侧摆法</th><th>每卡产出</th><th>每词间隔</th></tr></thead><tbody><tr><td>四卡不分片</td><td>约 248 词每秒</td><td>约 63 毫秒</td></tr><tr><td>四卡分片</td><td>约 295 词每秒</td><td>约 93 毫秒</td></tr></tbody></table>
+<p>上表是关键数字抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条正对你的解耦评估。</li><li>你正在比两套解耦方案。</li><li>生成侧容量常是瓶颈。</li><li>瓶颈就是最卡的那一环。</li><li>分片存能把容量放大。</li><li>代价是每词间隔变慢。</li><li>评估时两边都要报。</li><li>只报总产出会误判。</li><li>超时丢弃要单独记。</li><li>抢占次数也要单独记。</li><li>抢占就是暂停腾位置。</li><li>旧版抢占了一百多次。</li><li>新版一次都没抢占。</li><li>负载大小要写清楚。</li><li>负载就是同时压多少请求。</li><li>容量不够时涨幅虚高。</li><li>容量够时可能没涨幅。</li><li>你的卡是同族前代。</li><li>结论不能直接照搬。</li><li>只能当方向参考。</li><li>只支持 MLA 类模型。</li><li>测其他模型先确认支持。</li><li>不支持会提前报错。</li><li>报错比挂住好排查。</li><li>分组大小效果一样。</li><li>选分组少的那种就行。</li><li>分组大写次数更少。</li><li>但猜词时可能要小分组。</li><li>猜词就是先猜再验。</li><li>这点作者专门提了。</li></ul>
+<h2>术语表</h2>
+<ul><li>解耦：读题和生成分开跑。</li><li>草稿：读题留下的记录。</li><li>分片：几张卡分着存一份。</li><li>对号：词该去哪张卡。</li><li>首字：第一个词的等待。</li><li>每词间隔：相邻词的时间差。</li><li>抢占：暂停请求腾位置。</li><li>混合模型：两种结构拼的模型。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/64722">https://github.com/vllm-project/vllm/pull/64722</a></p>
+<p>原文是合并说明。 原文没有配图。 关键表格已抄录在上。</p></body></html>
