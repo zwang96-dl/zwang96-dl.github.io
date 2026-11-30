@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月29日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-30T05:00:57"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-29（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-29（21点版）</h1>
+<p>这轮 GitHub 合入 29 条。</p>
+<p>SGLang 有 12 条。</p>
+<p>Mooncake 有 8 条。</p>
+<p>TRT-LLM 有 5 条。</p>
+<p>vLLM 有 4 条。</p>
+<p>剩下 5 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照还是 b12855。</p>
+<p>最值得看的是猜词那条。</p>
+<p>它少占很多验算空间。</p>
+<p>你的卡也测到了。</p>
+<p>这轮深读就讲它。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照还是 b12855。</p>
+<p>快照就是每日测试版。</p>
+<p>来源：GitHub releases</p>
+<p><strong>SGLang：猜词验算不再存整本账</strong></p>
+<p>#42388 改的是猜词验算。</p>
+<p>猜词就是先猜再验。</p>
+<p>对象是带记忆层的模型。</p>
+<p>记忆层就是跨词记状态。</p>
+<p>旧法每步存整本账。</p>
+<p>账本就是那份记忆状态。</p>
+<p>一本账有 60 MiB。</p>
+<p>猜得越宽，占得越多。</p>
+<p>这块空间先被预留。</p>
+<p>草稿纸容量就被吃掉。</p>
+<p>草稿纸就是存好的旧计算。</p>
+<p>新法只存三样中间数。</p>
+<p>接受后再重算那一步。</p>
+<p>重算照旧法顺序舍入。</p>
+<p>舍入就是压回原精度。</p>
+<p>结果和旧法逐位一样。</p>
+<p>逐位一样就是比特全同。</p>
+<p>每步存量少约 63.8 倍。</p>
+<p>MI350X 上测试过关。</p>
+<p>输出编号全对上。</p>
+<p>接受长度也全对上。</p>
+<p>草稿纸容量涨 11% 到 14%。</p>
+<p>并发 64 输出涨 7% 到 10%。</p>
+<p>验算空间从 6.09 降到 0.10 GB。</p>
+<p>只管单链条猜词。</p>
+<p>单链条就是只走一条线。</p>
+<p>树形猜词仍走旧法。</p>
+<p>换验算核心也走旧法。</p>
+<p>到达顺序变了仍可能变。</p>
+<p>旧法自己也会这样变。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>容量涨幅要单列验算空间。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/42388">https://github.com/sgl-project/sglang/pull/42388</a></p>
+<p><strong>Mooncake：查缓存别堵住发车</strong></p>
+<p>#5771 改的是查缓存。</p>
+<p>查缓存就是问旧计算在不在。</p>
+<p>长题一次要查很多编号。</p>
+<p>最多能到九万多条。</p>
+<p>旧法在主线程拼编号。</p>
+<p>主线程就是发活的那条线。</p>
+<p>拼编号时会占住主线程。</p>
+<p>显卡活就发不出去。</p>
+<p>新法提前备好模板。</p>
+<p>模板就是编号的固定格式。</p>
+<p>拼编号时放开主线程。</p>
+<p>主线程能继续发活。</p>
+<p>九万多条时快很多。</p>
+<p>查找从 46 降到 8.5 毫秒。</p>
+<p>占主线程从 46 降到 2.5 毫秒。</p>
+<p>发活速度只慢约 7%。</p>
+<p>旧法会慢约 95%。</p>
+<p>测的是 H200 替身场景。</p>
+<p>网络时间没算进去。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>查缓存也会堵住显卡。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5771">https://github.com/kvcache-ai/Mooncake/pull/5771</a></p>
+<p><strong>vLLM：缓存被清前先记账</strong></p>
+<p>#68178 给缓存加了记录。</p>
+<p>记录的是主机内存那层。</p>
+<p>主机内存就是显卡旁内存。</p>
+<p>缓存满了会清掉旧块。</p>
+<p>现在会记它活了多久。</p>
+<p>用过的还会记闲了多久。</p>
+<p>还会记多久才被用上。</p>
+<p>没被真用过不算用过。</p>
+<p>只是被问过不算。</p>
+<p>测试里清掉 894 块。</p>
+<p>真用过的只有 189 块。</p>
+<p>没用过的有 705 块。</p>
+<p>存取速度基本没变。</p>
+<p>测的是 H100。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>缓存大不等于缓存有用。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/68178">https://github.com/vllm-project/vllm/pull/68178</a></p>
+<p><strong>Mooncake：坏机器别堵住好机器</strong></p>
+<p>#5785 修的是建连接。</p>
+<p>建连接就是先打招呼。</p>
+<p>一台机器卡住会占名额。</p>
+<p>八个名额能被它占满。</p>
+<p>好机器就排不上队。</p>
+<p>现在一台最多占四个。</p>
+<p>卡久了再放一个试探。</p>
+<p>两台坏机器仍可能堵满。</p>
+<p>#5793 给每条网线加记录。</p>
+<p>网线就是机器间传数据的路。</p>
+<p>现在能看哪条路慢。</p>
+<p>还能看哪条路出错。</p>
+<p>开关默认关。</p>
+<p>同机测试开销看不出。</p>
+<p>跨机器开销还没测。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5785">https://github.com/kvcache-ai/Mooncake/pull/5785</a></p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5793">https://github.com/kvcache-ai/Mooncake/pull/5793</a></p>
+<p><strong>SGLang：英伟达两条兜底路</strong></p>
+<p>#53421 修的是大批次变慢。</p>
+<p>批次就是一起跑的请求。</p>
+<p>超过八条会掉到慢路。</p>
+<p>慢路每秒约十八个词。</p>
+<p>现在改走预录好的快路。</p>
+<p>快路就是提前录好的流程。</p>
+<p>十六条时快很多。</p>
+<p>每人每秒从 18.9 到 208.3。</p>
+<p>测的是英伟达新机器。</p>
+<p>不是你的卡。</p>
+<p>#52653 修的是开不了机。</p>
+<p>有些模型缺对应小部件。</p>
+<p>小部件就是显卡小程序。</p>
+<p>缺了就会启动失败。</p>
+<p>现在自动换备用小部件。</p>
+<p>换了会在日志里写明。</p>
+<p>手动指定时不自动换。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53421">https://github.com/sgl-project/sglang/pull/53421</a></p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/52653">https://github.com/sgl-project/sglang/pull/52653</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>vLLM 让启动等待可调。</p>
+<p>默认还是等 120 秒。</p>
+<p>新版真机验证还没补。</p>
+<p>SGLang 给消费卡补读题路。</p>
+<p>消费卡就是家用显卡。</p>
+<p>那条只测了小部件。</p>
+<p>整机速度没给。</p>
+<p>TRT-LLM 给未来卡补生成优化。</p>
+<p>未来卡还没到你手里。</p>
+<p>这条没给可比速度。</p>
+<p>TRT-LLM 还整理了内存记录。</p>
+<p>SGLang 文档更新了配方。</p>
+<p>配方就是启动参数组合。</p>
+<p>几条重构没改输出。</p>
+<p><strong>五家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>llama.cpp 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>播客最新还是 27 号的。</p>
+<p>那期讲训练数据市场。</p>
+<p>跟推理服务关系不大。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang：猜词验算不再存整本账</strong></p>
+<p>这条能帮你算清容量账。</p>
+<p>验算空间以前会吃草稿纸。</p>
+<p>你的卡已有实测数据。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/42388">https://github.com/sgl-project/sglang/pull/42388</a></p></body></html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：猜词验算不再存整本账"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #42388"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T05:00:22"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：猜词验算不再存整本账</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：猜词验算不再存整本账</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #42388</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/42388">https://github.com/sgl-project/sglang/pull/42388</a></li><li>合入时间：2026-11-29</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>这条讲猜词验算的省内存法。</p>
+<p>猜词就是先猜再验。</p>
+<p>混合模型带一本记忆账。</p>
+<p>账本就是跨词保留的状态。</p>
+<p>旧法每猜一步存整本账。</p>
+<p>猜得越宽，占得越多。</p>
+<p>这块内存先被预留走。</p>
+<p>能放草稿纸的地方就变少。</p>
+<p>草稿纸就是存好的旧计算。</p>
+<p>新法只存每步的小纸条。</p>
+<p>小纸条就是三样中间数。</p>
+<p>最后只重算被接受那步。</p>
+<p>重算结果和旧法逐位一样。</p>
+<p>逐位一样就是每个比特都同。</p>
+<p>省下的地方还给草稿纸。</p>
+<p>你的卡也在实测名单里。</p>
+<h2>核心方法</h2>
+<ul><li>对象是带记忆层的混合模型。</li><li>记忆层在这里叫 GDN。</li><li>GDN 就是一种记忆层。</li><li>账本在这里叫 SSM 状态。</li><li>SSM 就是那本记忆账。</li><li>旧法给每个猜词位存整本账。</li><li>一本账在例子里有 60 MiB。</li><li>猜四步就要四本账。</li><li>这块空间在分草稿纸前预留。</li><li>草稿纸容量因此被吃掉。</li><li>新法存 u、k、g 三样数。</li><li>三样数合称小纸条。</li><li>每步存量少约 63.8 倍。</li><li>这个倍数按边长 128 算。</li><li>验算时先不改正式账本。</li><li>接受后再按小纸条重算。</li><li>重算只走到被接受那步。</li><li>重算要照旧法顺序舍入。</li><li>舍入就是把小数压回精度。</li><li>顺序错了会差一两个最小步。</li><li>最小步就是浮点最小刻度。</li><li>先重算存档账，再改正式账。</li><li>顺序反了会存错后续缓存。</li><li>这个错测速看不出来。</li><li>它会在第二轮对话露出来。</li><li>新法没有新增开关。</li><li>合条件时自动启用。</li><li>不合条件仍走旧法。</li></ul>
+<h2>适用条件</h2>
+<ul><li>模型要是 GDN 混合模型。</li><li>猜词要是单链条。</li><li>单链条就是只走一条猜测线。</li><li>树形猜词仍走旧法。</li><li>验算核心要是 Triton。</li><li>Triton 就是一种核心工具。</li><li>平台要是 CUDA 或 ROCm。</li><li>ROCm 就是 AMD 的软件栈。</li><li>另一种省内存法开着就不启用。</li><li>统一内存开着也不启用。</li><li>动态验算模式也要关掉。</li><li>PD 生成侧会收到这个设置。</li><li>PD 就是读题和生成分工。</li><li>状态小纸条不参加状态搬运。</li><li>搬运就是机器间传状态。</li></ul>
+<h2>关键数据</h2>
+<ul><li>MI350X 上 55 个测试通过。</li><li>另有 1 个英伟达专用测试跳过。</li><li>MI350X 上输出编号全对上。</li><li>MI350X 上接受长度全对上。</li><li>FP8 和 BF16 都测了。</li><li>FP8 就是一种低精度格式。</li><li>BF16 就是另一种数值格式。</li><li>H200 上 439 个测试通过。</li><li>四种猜词法都对上旧法。</li><li>多轮对话也对上旧法。</li><li>固定批次时结果逐位一样。</li><li>请求到达顺序变了仍可能变。</li><li>旧法自己也会这样变。</li><li>这不是新法独有的问题。</li><li>长题例子测的是 H100。</li><li>验算空间从 6.09 GB 降到 0.10 GB。</li><li>草稿纸容量涨约 58%。</li><li>输出速度涨约 11%。</li><li>接受长度差异在噪声里。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>场景</th><th>旧法验算空间</th><th>新法验算空间</th><th>草稿纸容量</th></tr></thead><tbody><tr><td>MTP，猜 4 步</td><td>2.11 GB</td><td>0.03 GB</td><td>+10%</td></tr><tr><td>DFLASH，猜 16 步</td><td>8.44 GB</td><td>0.13 GB</td><td>+51%</td></tr><tr><td>DFlash2，猜 8 步</td><td>10.12 GB</td><td>0.16 GB</td><td>+71%</td></tr><tr><td>DSpark，猜 8 步</td><td>10.12 GB</td><td>0.16 GB</td><td>+70%</td></tr></tbody></table>
+<p>上表看省了多少空间。</p>
+<p>猜得越宽，省得越多。</p>
+<table><thead><tr><th>MI350X 场景</th><th>草稿纸容量</th><th>并发 64 输出</th></tr></thead><tbody><tr><td>FP8</td><td>5.50M 到 6.10M</td><td>+7.3% 到 +10.2%</td></tr><tr><td>BF16</td><td>4.26M 到 4.86M</td><td>+8.4% 到 +8.8%</td></tr></tbody></table>
+<p>上表只看你的卡。</p>
+<p>容量涨约 11% 到 14%。</p>
+<p>速度涨幅只报并发 64。</p>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>做 PD 评估要单列验算空间。</li><li>它会吃掉生成侧草稿纸。</li><li>容量变大可能只是少预留。</li><li>不能全算成核心变快。</li><li>测速要同时报草稿纸容量。</li><li>还要报最多能跑几条请求。</li><li>接受长度要和旧法对齐。</li><li>输出编号最好逐个对齐。</li><li>总分一样还不够。</li><li>第二轮对话要单独测。</li><li>存档账错了第二轮才露。</li><li>固定批次先测逐位一致。</li><li>再测真实到达顺序。</li><li>两种结果要分开报。</li><li>树形猜词不能套这个结论。</li><li>换验算核心也要重测。</li><li>你的卡已有作者实测。</li><li>但你的模型还没测。</li><li>数字均为作者自报。</li></ul>
+<h2>原文关键图表</h2>
+<p>原文没有图片。</p>
+<p>关键数字都在表格里。</p>
+<p>上面两张表已抄录。</p>
+<p>第一张表看验算空间。</p>
+<p>第二张表看你的卡。</p>
+<h2>术语表</h2>
+<ul><li>猜词：先猜再验。</li><li>记忆账：跨词保留的状态。</li><li>小纸条：三样中间数。</li><li>草稿纸：存好的旧计算。</li><li>单链条：只走一条猜测线。</li><li>逐位一样：每个比特都同。</li><li>舍入：把小数压回精度。</li><li>PD：读题和生成分工。</li></ul>
+<h2>注意事项</h2>
+<ul><li>新法只管单链条猜词。</li><li>树形猜词仍存整本账。</li><li>换核心可能自动回旧法。</li><li>回旧法时容量会变小。</li><li>评估前先确认走哪条路。</li><li>到达顺序会改变拼批。</li><li>拼批变了输出可能变。</li><li>这点旧法也一样。</li><li>长题速度测的是 H100。</li><li>MI350X 速度只报高并发。</li><li>低并发速度原文没给。</li><li>数字是作者自报。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/42388">https://github.com/sgl-project/sglang/pull/42388</a></p>
+<p>原文是合并说明，无配图，关键表格已抄录。</p></body></html>
