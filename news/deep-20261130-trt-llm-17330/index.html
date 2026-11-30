@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · TRT-LLM：看图拆成小队并行"/>
+<meta name="doc-description" content="- 原文：NVIDIA 团队，GitHub PR #17330"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T08:58:52"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TRT-LLM：看图拆成小队并行</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>TRT-LLM：看图拆成小队并行</h1>
+<ul><li>原文：NVIDIA 团队，GitHub PR #17330</li><li>原文链接：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/17330">https://github.com/NVIDIA/TensorRT-LLM/pull/17330</a></li><li>合入时间：2026-11-30</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>这条讲看图部分怎么分队。</p>
+<p>看图就是先把图看成特征。</p>
+<p>特征就是图变成的数字。</p>
+<p>图片、视频、音频都能看。</p>
+<p>不同请求里的图互不相关。</p>
+<p>旧法每张图全卡一起看。</p>
+<p>全卡一起看要互相传结果。</p>
+<p>传结果就是交换中间数。</p>
+<p>新法把看图拆成小队。</p>
+<p>小队就是一组独立副本。</p>
+<p>副本就是一份完整看图程序。</p>
+<p>不同小队同时看不同图。</p>
+<p>语言模型分工保持不变。</p>
+<p>分工就是几张卡合算一题。</p>
+<p>说白了只拆看图那段。</p>
+<p>读题和生成不跟着变。</p>
+<h2>核心方法</h2>
+<ul><li>开关在多模态配置里。</li><li>开关名是 encoder_data_parallel_size。</li><li>它就是看图小队个数。</li><li>不写开关就走旧法。</li><li>旧法就是全卡一起看。</li><li>四张卡举个例子。</li><li>写一就是一个小队。</li><li>一个小队用四张卡。</li><li>写二就是两个小队。</li><li>每个小队用两张卡。</li><li>写四就是四个小队。</li><li>每个小队用一张卡。</li><li>小队个数必须整除总卡数。</li><li>总卡数指语言模型分工数。</li><li>看图塔分层的在队内分工。</li><li>看图塔就是看图那部分。</li><li>分层就是拆层到不同卡。</li><li>不分层的每卡算同样行。</li><li>行就是特征的一排数字。</li><li>结果按题面顺序拼回。</li><li>拼回就是排回原顺序。</li><li>模型必须先声明支持。</li><li>声明就是代码里打开支持。</li><li>没声明的模型不能用。</li><li>已支持十三套实现。</li><li>包括 Qwen 视觉几代。</li><li>也包括 Gemma4 等。</li><li>请求缺东西会被拦下。</li><li>拦下就是拆队前先拒绝。</li><li>缓存还归原请求主人。</li><li>主人就是接这条请求的卡。</li></ul>
+<h2>适用条件</h2>
+<ul><li>模型要声明支持拆队。</li><li>流水线并行必须是一。</li><li>流水线就是分段接力算。</li><li>上下文并行也必须是一。</li><li>上下文并行就是拆长题算。</li><li>小队数要整除总卡数。</li><li>远程调度有额外限制。</li><li>远程调度就是跨进程排活。</li><li>它只支持一个小队。</li><li>或每卡一个小队。</li><li>分布式看图要关几项。</li><li>要关看图专用模式。</li><li>要关看图显卡图。</li><li>显卡图就是录好的步骤。</li><li>要关侧边预取。</li><li>预取就是提前搬数据。</li><li>共用小队要开分题调度。</li><li>分题调度就是按图派活。</li><li>没开分题调度不能共用。</li></ul>
+<h2>关键数据</h2>
+<ul><li>速度测的是旧提交。</li><li>旧提交在改版之前。</li><li>测的是 Qwen3-VL-8B。</li><li>用的是两张 H200。</li><li>两卡之间没有直连。</li><li>直连就是卡间高速通道。</li><li>并发是三十二。</li><li>一图请求每秒 13.851 条。</li><li>旧法是每秒 11.038 条。</li><li>四图请求每秒 4.684 条。</li><li>旧法是每秒 3.384 条。</li><li>三档并发都测过。</li><li>涨幅在 25.18% 到 45.99%。</li><li>低并发几乎没变化。</li><li>有直连时也几乎没变化。</li><li>正确性测了四张 GB200。</li><li>三款模型都测了。</li><li>十八条请求编号全一样。</li><li>编号就是输出的词编号。</li><li>自然图分数逐位一样。</li><li>分数就是选词的把握值。</li><li>远程调度也测了。</li><li>最大分数差约 0.0011。</li><li>改动是四十五个文件。</li><li>新增五千多行。</li></ul>
+<table><thead><tr><th>场景</th><th>旧法每秒条数</th><th>新法每秒条数</th></tr></thead><tbody><tr><td>一图请求</td><td>11.038</td><td>13.851</td></tr><tr><td>四图请求</td><td>3.384</td><td>4.684</td></tr></tbody></table>
+<p>上表看拆队快多少。</p>
+<p>四图涨得比一图多。</p>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条正对资源分离评估。</li><li>看图能单独拆队排。</li><li>语言模型分工不用动。</li><li>评估要分图数测。</li><li>一图和四图分开报。</li><li>并发也要分开测。</li><li>低并发可能没收益。</li><li>有直连可能没收益。</li><li>直连会掩盖传结果成本。</li><li>你的卡没测过。</li><li>这是英伟达的框架。</li><li>路由还没按缓存选。</li><li>路由就是决定谁接请求。</li><li>现在还是主人接请求。</li><li>按缓存选队是后续事。</li><li>按看图量选队也是后续。</li><li>拆队前先查模型支持。</li><li>不支持就只能走旧法。</li><li>数字均为作者自报。</li></ul>
+<h2>原文关键图表</h2>
+<p>原文没有图片。</p>
+<p>关键数据都在文字里。</p>
+<p>上面表格已抄录。</p>
+<p>表格看拆队快多少。</p>
+<h2>术语表</h2>
+<ul><li>看图小队：独立看图的副本组。</li><li>特征：图变成的数字。</li><li>分工：几张卡合算一题。</li><li>直连：卡间高速通道。</li><li>看图塔：看图那部分模型。</li><li>分题调度：按图派活。</li><li>路由：决定谁接请求。</li><li>编号：输出的词编号。</li></ul>
+<h2>注意事项</h2>
+<ul><li>速度测的是旧提交。</li><li>改版后没重测速度。</li><li>只测了无直连两卡。</li><li>低并发收益很小。</li><li>有直连收益也很小。</li><li>模型必须声明支持。</li><li>小队数要整除总卡数。</li><li>几项功能要关掉。</li><li>路由还没按缓存选。</li><li>你的卡还没测过。</li><li>数字是作者自报。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/NVIDIA/TensorRT-LLM/pull/17330">https://github.com/NVIDIA/TensorRT-LLM/pull/17330</a></p>
+<p>原文是合并说明，无配图，关键数据已抄录。</p></body></html>
