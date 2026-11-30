@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · TRT-LLM：缓存配额不再白白浪费"/>
+<meta name="doc-description" content="- 原文：NVIDIA 团队，GitHub PR #22952"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T15:03:46"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TRT-LLM：缓存配额不再白白浪费</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>TRT-LLM：缓存配额不再白白浪费</h1>
+<ul><li>原文：NVIDIA 团队，GitHub PR #22952</li><li>原文链接：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22952">https://github.com/NVIDIA/TensorRT-LLM/pull/22952</a></li><li>合入时间：2026-11-30</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>这条讲缓存池分多大。</p>
+<p>缓存就是存好的旧计算。</p>
+<p>显卡内存要分给缓存。</p>
+<p>分多少有个预算。</p>
+<p>预算就是最多能占多少。</p>
+<p>缓存池要装进预算里。</p>
+<p>还要给额外占用留地方。</p>
+<p>额外占用就是别的部件占的。</p>
+<p>旧法找配额像猜价格。</p>
+<p>配额就是分给缓存的量。</p>
+<p>先猜一个数试试。</p>
+<p>装不下就砍一半再猜。</p>
+<p>装下了就停下。</p>
+<p>停下的这个数往往偏小。</p>
+<p>偏小了缓存池就小了。</p>
+<p>池子小请求就排不上。</p>
+<p>新法猜中了也不停。</p>
+<p>它记下这个数。</p>
+<p>然后继续往上猜。</p>
+<p>找到最大的能装下的。</p>
+<p>最后用最大的那个。</p>
+<h2>核心方法</h2>
+<ul><li>改的是配额搜索那一步。</li><li>搜索就是试配额大小。</li><li>每试中一个就记下来。</li><li>记的是目前最大的。</li><li>然后继续往上试。</li><li>试的范围越缩越小。</li><li>范围小到够细才停。</li><li>够细就是差四千分之一。</li><li>停下后用记下的最大数。</li><li>最后一步试超了也没关系。</li><li>它会切回最大数。</li><li>切回就是重新调到那个数。</li><li>一个都装不下时。</li><li>还是照旧报错。</li><li>报错方式没变。</li><li>不用搜索的路径没变。</li><li>路径就是走法。</li><li>接口也没变。</li><li>接口就是外面调用的方式。</li></ul>
+<h2>为什么旧法偏小</h2>
+<ul><li>第一个试的数接近预算。</li><li>但额外占用还没扣干净。</li><li>扣完再取整就超了。</li><li>取整就是凑成整块。</li><li>超了就砍一半。</li><li>砍一半后离预算很远。</li><li>旧法在这个远处停下。</li><li>停下的数比预算小很多。</li><li>小的部分就浪费了。</li><li>浪费的是显卡内存。</li><li>内存空着也没人用。</li></ul>
+<h2>适用条件</h2>
+<ul><li>只管新版缓存管理器。</li><li>管理器就是管缓存的部件。</li><li>只在有额外占用时触发。</li><li>没额外占用时走旧路。</li><li>额外占用来自两个模型。</li><li>它们要存额外计数器。</li><li>计数器就是记数的东西。</li><li>别的模型可能不中招。</li><li>但找配额的毛病是通用的。</li><li>通用就是换个场景也可能犯。</li></ul>
+<h2>关键数据</h2>
+<ul><li>实测模型是 GLM-5.3-Flash。</li><li>用了四张 GB300。</li><li>预算是 78.81 吉。</li><li>吉就是十亿字节。</li><li>旧法只用到 59.1 吉。</li><li>新法用到 78.69 到 78.79 吉。</li><li>旧法少用了约两成半。</li><li>旧法并发五百一十二时。</li><li>多数请求排不上号。</li><li>排不上就是没地方放缓存。</li><li>新测试还查了小例子。</li><li>小例子里旧法给 1792。</li><li>新法给 3328。</li><li>单位是配额的计数单位。</li><li>旧法修前这个测试失败。</li><li>修后通过了。</li><li>大例子查了试的次数。</li><li>最多试二十次。</li><li>试就是调一次配额。</li></ul>
+<table><thead><tr><th>场景</th><th>旧法</th><th>新法</th></tr></thead><tbody><tr><td>预算 78.81 吉时用量</td><td>59.1 吉</td><td>78.69 到 78.79 吉</td></tr><tr><td>小例子配额</td><td>1792</td><td>3328</td></tr><tr><td>并发 512 时</td><td>多数排不上</td><td>未单独报</td></tr></tbody></table>
+<ul><li>有个细节要注意。</li><li>新法没报速度对比。</li><li>只报了用量和排队。</li><li>排队好转是推断。</li><li>推断就是按道理猜。</li><li>原文没给吞吐数字。</li><li>吞吐就是每秒处理多少。</li><li>不能说新法更快。</li><li>只能说池子用满了。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工服务。</li><li>分工就是读题生成分开跑。</li><li>生成机最吃缓存容量。</li><li>容量就是能装多少缓存。</li><li>容量测错结论全错。</li><li>配额没用满时。</li><li>你会以为卡容量不够。</li><li>其实是搜索停早了。</li><li>评估时先看用量。</li><li>用量就是实际占了多少。</li><li>用量离预算远就是信号。</li><li>信号就是有问题。</li><li>再看排不上号的请求。</li><li>排不上要单独计数。</li><li>计数就是数有多少。</li><li>排不上和答错分开记。</li><li>两者原因完全不同。</li><li>换框架对比时更要注意。</li><li>两边配额找法可能不同。</li><li>一边用满一边没用满。</li><li>比出来的差距是假的。</li><li>假的就是找法的锅。</li><li>不是框架本身的锅。</li><li>建议每档记录三样。</li><li>预算是多少。</li><li>实际用了多少。</li><li>排不上号的有多少。</li></ul>
+<h2>原文关键图表</h2>
+<p>原文没有图片。</p>
+<p>关键数据都在文字里。</p>
+<p>上面表格已抄录。</p>
+<p>表格看用量差多少。</p>
+<h2>术语表</h2>
+<ul><li>缓存：存好的旧计算。</li><li>配额：分给缓存的量。</li><li>预算：最多能占多少。</li><li>额外占用：别的部件占的内存。</li><li>搜索：试配额大小的过程。</li><li>排不上号：没地方放缓存。</li><li>吞吐：每秒处理多少。</li><li>分工：读题和生成分开跑。</li></ul>
+<h2>注意事项</h2>
+<ul><li>只测了 GB300。</li><li>你的卡还没测过。</li><li>只测了一个模型。</li><li>没报吞吐数字。</li><li>没报延迟数字。</li><li>延迟就是等多久。</li><li>排队好转是推断。</li><li>原文没实测排队变化。</li><li>测试覆盖有待跟进。</li><li>评审说要再确认用量。</li><li>数字是作者自报。</li><li>没独立复测过。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22952">https://github.com/NVIDIA/TensorRT-LLM/pull/22952</a></p>
+<p>原文是合并说明，无配图，关键数据已抄录。</p></body></html>

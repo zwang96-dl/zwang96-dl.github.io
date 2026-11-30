@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月30日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T15:02:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-30（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-30（07点版）</h1>
+<p>这轮 GitHub 合入 19 条。</p>
+<p>vLLM 有 5 条。</p>
+<p>SGLang 有 5 条。</p>
+<p>TRT-LLM 有 4 条。</p>
+<p>llama.cpp 有 5 条。</p>
+<p>剩下 5 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12864。</p>
+<p>最值得看的是缓存配额。</p>
+<p>缓存池明明有预算。</p>
+<p>旧法却只用到七成多。</p>
+<p>请求排不上号。</p>
+<p>这正对你的容量评估。</p>
+<p>这轮深读就讲它。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照走到 b12864。</p>
+<p>快照就是每日测试版。</p>
+<p>来源：GitHub releases</p>
+<p><strong>TRT-LLM：缓存配额不再白白浪费</strong></p>
+<p>#22952 修的是配额搜索。</p>
+<p>配额就是缓存能占多少。</p>
+<p>缓存就是存好的旧计算。</p>
+<p>旧法找到第一个能装下的。</p>
+<p>找到就停下不找了。</p>
+<p>第一个往往偏小。</p>
+<p>偏小是因为探针先超了。</p>
+<p>超了就直接砍一半。</p>
+<p>砍完再找就偏小了。</p>
+<p>新法把每个能装下的记下。</p>
+<p>记下后继续往上找。</p>
+<p>找到最大的那个才停。</p>
+<p>实测在四张 GB300 上。</p>
+<p>预算是七十八点八吉。</p>
+<p>吉就是十亿字节。</p>
+<p>旧法只用到五十九点一吉。</p>
+<p>新法用到七十八点七吉。</p>
+<p>旧法五百一十二并发时。</p>
+<p>多数请求排不上号。</p>
+<p>排不上就是没地方放缓存。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>容量评估先看配额用满没。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22952">https://github.com/NVIDIA/TensorRT-LLM/pull/22952</a></p>
+<p><strong>vLLM：生成并行检查不再误拦</strong></p>
+<p>#70610 修的是配置检查。</p>
+<p>检查就是启动前先验参数。</p>
+<p>对象是生成上下文并行。</p>
+<p>并行就是多卡分着算。</p>
+<p>旧法只要并行大于一。</p>
+<p>就拿总并行数去卡。</p>
+<p>卡法没算另一层并行。</p>
+<p>另一层先分了一遍。</p>
+<p>分完其实不用再卡。</p>
+<p>新法只在真需要时卡。</p>
+<p>不需要时直接放行。</p>
+<p>需要时按分完的数卡。</p>
+<p>只跑了处理器小测试。</p>
+<p>小测试就是单元测试。</p>
+<p>十二个新测试全过。</p>
+<p>没测真机生成。</p>
+<p>没给速度数字。</p>
+<p>划重点看这一句。</p>
+<p>多卡配置先确认这版。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70610">https://github.com/vllm-project/vllm/pull/70610</a></p>
+<p><strong>vLLM：图片编号文档补了安全警告</strong></p>
+<p>#66923 改的是文档。</p>
+<p>对象是图片编号。</p>
+<p>编号就是图片的身份证号。</p>
+<p>服务信任这个编号。</p>
+<p>它不核对编号和图片。</p>
+<p>两个请求用同一编号。</p>
+<p>就能共用算好的图片结果。</p>
+<p>跨用户也能共用。</p>
+<p>共用就是直接拿来用。</p>
+<p>文档把这事写明了。</p>
+<p>还链到了安全说明页。</p>
+<p>分工时靠编号对图片。</p>
+<p>对图片就是跨机认同一张图。</p>
+<p>编号撞了就会认错。</p>
+<p>这条只改文档。</p>
+<p>没改任何功能。</p>
+<p>划重点看这一句。</p>
+<p>多模态评估别乱用编号。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/66923">https://github.com/vllm-project/vllm/pull/66923</a></p>
+<p><strong>SGLang：多段视频能录步骤加速了</strong></p>
+<p>#53939 改的是视频生成。</p>
+<p>对象是多段视频。</p>
+<p>每段接着上一段的历史。</p>
+<p>旧法第二段只能慢慢算。</p>
+<p>慢慢算就是逐步下命令。</p>
+<p>新法把步骤录下来重放。</p>
+<p>录步骤就是显卡图。</p>
+<p>重放时读当前历史。</p>
+<p>实测在英伟达新卡上。</p>
+<p>整段耗时降约两成。</p>
+<p>输出和旧法逐字节一样。</p>
+<p>逐字节就是完全相同。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>视频生成才用得上。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53939">https://github.com/sgl-project/sglang/pull/53939</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>SGLang 改图少算了一步。</p>
+<p>#53935 是复用参考图结果。</p>
+<p>参考图就是改图的那张底图。</p>
+<p>同图再改不用重算编码。</p>
+<p>编码就是把图变成数字。</p>
+<p>整段只快不到百分之一。</p>
+<p>测的不是你的卡。</p>
+<p>TRT-LLM 补了搬运引擎。</p>
+<p>#22912 是发布镜像缺件。</p>
+<p>镜像就是打包好的环境。</p>
+<p>搬运就是跨机送缓存。</p>
+<p>发布版以前缺这个件。</p>
+<p>现在装进去了。</p>
+<p>TRT-LLM 还认了新加速库。</p>
+<p>#22275 是版本名单补漏。</p>
+<p>加速库就是算得快的部件。</p>
+<p>名单漏了就启动失败。</p>
+<p>现在补上了。</p>
+<p>SGLang 补了三级缓存测试。</p>
+<p>#54119 是国产芯片测试。</p>
+<p>三级就是最慢那层存储。</p>
+<p>只补测试没改功能。</p>
+<p>llama.cpp 修了几处计算。</p>
+<p>跟你的卡关系不大。</p>
+<p><strong>五家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 11 月 27 日。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>播客最新还是训练数据那期。</p>
+<p>跟推理服务关系不大。</p>
+<h2>值得深读</h2>
+<p><strong>TRT-LLM：缓存配额不再白白浪费</strong></p>
+<p>这条正对你的容量评估。</p>
+<p>预算没用满会误判容量。</p>
+<p>请求排不上号就是信号。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22952">https://github.com/NVIDIA/TensorRT-LLM/pull/22952</a></p></body></html>
