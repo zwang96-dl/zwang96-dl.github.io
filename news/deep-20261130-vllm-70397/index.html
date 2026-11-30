@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：拼批时邻居不再串扰图片"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #70397"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T19:01:18"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：拼批时邻居不再串扰图片</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：拼批时邻居不再串扰图片</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #70397</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/70397">https://github.com/vllm-project/vllm/pull/70397</a></li><li>合入时间：2026-11-30</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>这条讲拼批会串扰。</p>
+<p>拼批就是多请求凑一起。</p>
+<p>图片先变成一串数字。</p>
+<p>这串数字叫图片特征。</p>
+<p>特征就是图片的数字版。</p>
+<p>每条请求的精度不同。</p>
+<p>精度就是数字细不细。</p>
+<p>细的能存更多小数。</p>
+<p>粗的存得少一点。</p>
+<p>旧法按第一条存。</p>
+<p>第一条就是排最前的。</p>
+<p>第一条精度粗一点。</p>
+<p>后面细的就被砍尾巴。</p>
+<p>砍尾巴就是丢掉小数。</p>
+<p>丢了结果就变了。</p>
+<p>有的数字直接变零。</p>
+<p>变零就是信息没了。</p>
+<p>有的还会直接报错。</p>
+<p>报错就是请求失败。</p>
+<p>更麻烦的是顺序有关。</p>
+<p>顺序就是谁排前面。</p>
+<p>换个邻居结果就变。</p>
+<p>单跑是对的。</p>
+<p>拼跑就错了。</p>
+<p>还不一定报错。</p>
+<p>这就像拼桌吃饭。</p>
+<p>邻居口味淡一点。</p>
+<p>你的菜也跟着淡了。</p>
+<h2>核心方法</h2>
+<ul><li>先算共同精度。</li><li>共同精度就是都够用的。</li><li>再按这个精度存。</li><li>存之前先定精度。</li><li>不再按第一条定。</li><li>三种拼法都改了。</li><li>拼法就是合并方式。</li><li>单条那条路没改。</li><li>单条就是不拼的。</li><li>分组规则也没改。</li><li>分组就是谁和谁拼。</li><li>录步骤那条路没改。</li><li>录步骤就是显卡图。</li><li>命中时还可能砍尾巴。</li><li>命中就是走录好的路。</li></ul>
+<h2>关键数据</h2>
+<p>实测在处理器上。</p>
+<p>处理器就是普通电脑芯片。</p>
+<p>显卡整机没跑成。</p>
+<p>没跑成就是环境不对。</p>
+<p>新测试二十一个全过。</p>
+<p>旧法十二个失败。</p>
+<p>十二个就是失败个数。</p>
+<p>真图也测了。</p>
+<p>真图就是真实图片。</p>
+<p>单跑输出编号一样。</p>
+<p>拼跑输出编号也一样。</p>
+<p>编号就是每个词的号。</p>
+<p>有个数字最说明问题。</p>
+<p>细精度下是一点零零七八。</p>
+<p>拼错时变成一点零。</p>
+<p>一点零就是被砍平了。</p>
+<p>还有个极小数字。</p>
+<p>极小就是接近零的。</p>
+<p>拼错时直接变零。</p>
+<p>变零就是被吞了。</p>
+<p>短跑时编号没变。</p>
+<p>短跑就是生成很短。</p>
+<p>长跑还没测。</p>
+<p>测的不是你的卡。</p>
+<p>你的卡还没测过。</p>
+<p>数字是作者自报。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>这条正对多模态评估。</p>
+<p>评估不能只测单跑。</p>
+<p>单跑就是一条一条跑。</p>
+<p>要测拼跑。</p>
+<p>拼跑就是多条一起跑。</p>
+<p>邻居精度要混着测。</p>
+<p>混着就是粗细搭配。</p>
+<p>两种顺序都要测。</p>
+<p>顺序就是谁排前面。</p>
+<p>单跑结果当标准。</p>
+<p>标准就是正确答案。</p>
+<p>拼跑逐个对编号。</p>
+<p>编号对不上就是串扰。</p>
+<p>录步骤要单独测。</p>
+<p>录步骤就是显卡图。</p>
+<p>它还可能砍尾巴。</p>
+<p>分工评估也一样。</p>
+<p>分工就是读题生成分开。</p>
+<p>特征跨机传也要对。</p>
+<p>跨机就是送到别台。</p>
+<p>传完精度变没变要查。</p>
+<h2>术语表</h2>
+<ul><li>拼批：多请求凑一起算。</li><li>特征：图片的数字版。</li><li>精度：数字细不细。</li><li>砍尾巴：丢掉小数部分。</li><li>编号：每个词的号。</li><li>录步骤：显卡图加速法。</li><li>处理器：普通电脑芯片。</li><li>串扰：邻居干扰了你。</li></ul>
+<h2>原文说明</h2>
+<p>原文是合并说明。</p>
+<p>没有配图。</p>
+<p>关键数据已抄录。</p></body></html>

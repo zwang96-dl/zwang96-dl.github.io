@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月30日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T19:00:55"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-30（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-30（11点版）</h1>
+<p>这轮 GitHub 合入 24 条。</p>
+<p>vLLM 有 8 条。</p>
+<p>FlashInfer 有 5 条。</p>
+<p>llama.cpp 有 4 条。</p>
+<p>Dynamo 有 4 条。</p>
+<p>TRT-LLM 有 2 条。</p>
+<p>SGLang 有 1 条。</p>
+<p>剩下 3 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12867。</p>
+<p>最值得看的是拼批串扰。</p>
+<p>邻居请求精度低一点。</p>
+<p>你的图片结果就变了。</p>
+<p>这正对多模态评估。</p>
+<p>这轮深读就讲它。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照走到 b12867。</p>
+<p>快照就是每日测试版。</p>
+<p>来源：GitHub releases</p>
+<p><strong>vLLM：拼批时邻居不再串扰图片</strong></p>
+<p>#70397 修的是拼批合并。</p>
+<p>拼批就是多请求凑一起算。</p>
+<p>图片先变成一串数字。</p>
+<p>这串数字叫图片特征。</p>
+<p>旧法按第一条的精度存。</p>
+<p>精度就是数字细不细。</p>
+<p>第一条精度低一点。</p>
+<p>后面高精度的就被砍尾巴。</p>
+<p>砍尾巴就是丢掉小数。</p>
+<p>有的直接变成零。</p>
+<p>有的还会报错停下。</p>
+<p>报错就是请求失败。</p>
+<p>新法先算共同精度。</p>
+<p>共同精度就是大家都够用的。</p>
+<p>再按这个精度存。</p>
+<p>两种顺序都对齐了。</p>
+<p>顺序就是谁排前面。</p>
+<p>实测在处理器上。</p>
+<p>处理器就是普通电脑芯片。</p>
+<p>真图单跑和拼跑一样。</p>
+<p>一样就是输出编号相同。</p>
+<p>编号就是每个词的号。</p>
+<p>但录步骤那条路没改。</p>
+<p>录步骤就是显卡图。</p>
+<p>命中时还可能砍尾巴。</p>
+<p>命中就是走录好的路。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>多模态评估要混精度拼批测。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70397">https://github.com/vllm-project/vllm/pull/70397</a></p>
+<p><strong>TRT-LLM：引擎崩了请求不再干等</strong></p>
+<p>#22690 修的是崩后挂起。</p>
+<p>挂起就是一直等没结果。</p>
+<p>引擎就是算答案的程序。</p>
+<p>引擎出错停下以后。</p>
+<p>排队的请求还一直等。</p>
+<p>新来的请求也一直等。</p>
+<p>等再久也不会有结果。</p>
+<p>新法崩后先发完已算好的。</p>
+<p>发完再把剩下的全报错。</p>
+<p>报错就是告诉你失败了。</p>
+<p>新来的也直接报错。</p>
+<p>看图那部分也一样。</p>
+<p>看图就是处理图片的。</p>
+<p>它多等一秒发完手头的。</p>
+<p>一秒就是最多等一秒。</p>
+<p>每条请求只报错一次。</p>
+<p>一次就是不重复报错。</p>
+<p>但有几处还没做。</p>
+<p>健康检查还不知道引擎死了。</p>
+<p>健康检查就是探活的。</p>
+<p>只跑了单元测试。</p>
+<p>单元测试就是小测试。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>分工评估要故意杀引擎测。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22690">https://github.com/NVIDIA/TensorRT-LLM/pull/22690</a></p>
+<p><strong>vLLM：压小版专家不再读过界</strong></p>
+<p>#61336 修的是越界读。</p>
+<p>越界就是读到外面去了。</p>
+<p>对象是压小版专家模型。</p>
+<p>专家就是分工的小模型。</p>
+<p>专家个数不是十六倍数时。</p>
+<p>十六倍数就是能整除的。</p>
+<p>旧法会读过界。</p>
+<p>读过界就崩机或乱答。</p>
+<p>崩机就是程序直接停。</p>
+<p>新法不再读过界。</p>
+<p>个数整除的不受影响。</p>
+<p>实测在英伟达新卡上。</p>
+<p>新卡就是 GB200。</p>
+<p>越界错误从五百多降到零。</p>
+<p>五百多就是错误个数。</p>
+<p>输出和参考算法对齐了。</p>
+<p>参考就是标准答案算法。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>量化评估先查专家个数。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/61336">https://github.com/vllm-project/vllm/pull/61336</a></p>
+<p><strong>vLLM：猜词配置不再盖掉主配置</strong></p>
+<p>#67515 修的是配置串扰。</p>
+<p>串扰就是互相干扰。</p>
+<p>猜词就是先猜再验算。</p>
+<p>猜词小模型有自己的配置。</p>
+<p>配置就是一堆参数。</p>
+<p>旧法拿它盖掉主配置。</p>
+<p>主配置就是大模型的参数。</p>
+<p>后面估内存就看错了。</p>
+<p>估内存就是算要多少地方。</p>
+<p>新法单独建一份配置。</p>
+<p>两份配置互不干扰。</p>
+<p>只跑了处理器小测试。</p>
+<p>六个测试全过了。</p>
+<p>没测真机生成。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>猜词加多模态先确认这版。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/67515">https://github.com/vllm-project/vllm/pull/67515</a></p>
+<p><strong>FlashInfer：生成少做无用功了</strong></p>
+<p>#9475 改的是生成计算。</p>
+<p>生成就是一个词一个词出。</p>
+<p>旧法每块都要查遮罩。</p>
+<p>遮罩就是哪些词能看。</p>
+<p>整块都在可见范围时。</p>
+<p>查遮罩就是白查。</p>
+<p>新法整块可见就跳过。</p>
+<p>跳过就是不查直接算。</p>
+<p>实测一张英伟达新卡。</p>
+<p>新卡就是 B300。</p>
+<p>快约一成到一成六。</p>
+<p>一成就是百分之十。</p>
+<p>只测了固定长度的。</p>
+<p>固定就是每条一样长。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>你的卡用不上这条。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9475">https://github.com/flashinfer-ai/flashinfer/pull/9475</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>Dynamo 跨集群路由自动化了。</p>
+<p>#17412 是运维功能。</p>
+<p>运维就是管机器部署的。</p>
+<p>以前要手写导出配置。</p>
+<p>现在程序自动写了。</p>
+<p>跟单机评估关系不大。</p>
+<p>llama.cpp 短行算得快了。</p>
+<p>#33187 是英伟达卡优化。</p>
+<p>长上下文快约两倍多。</p>
+<p>两倍多就是翻倍还多。</p>
+<p>测的不是你的卡。</p>
+<p>vLLM 补了图片直传支持。</p>
+<p>#70646 是接口修复。</p>
+<p>接口就是调用方式。</p>
+<p>以前传图片会报错。</p>
+<p>现在能正常传了。</p>
+<p>FlashInfer 还修了三处。</p>
+<p>都是英伟达新卡的。</p>
+<p>跟你的卡关系不大。</p>
+<p>SGLang 这轮只有文档改动。</p>
+<p>文档就是说明文字。</p>
+<p><strong>三家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 11 月 27 日。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>播客最新还是训练数据那期。</p>
+<p>跟推理服务关系不大。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM：拼批时邻居不再串扰图片</strong></p>
+<p>这条正对多模态评估。</p>
+<p>邻居精度会改你的结果。</p>
+<p>单跑对了拼跑可能错。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70397">https://github.com/vllm-project/vllm/pull/70397</a></p></body></html>
