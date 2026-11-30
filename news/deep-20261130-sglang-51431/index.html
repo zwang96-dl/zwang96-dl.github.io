@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：缓存命中一半别写错格子"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #51431"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T22:59:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：缓存命中一半别写错格子</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：缓存命中一半别写错格子</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #51431</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/51431">https://github.com/sgl-project/sglang/pull/51431</a></li><li>合入时间：2026-11-30</li><li>验证方式：作者自报小测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清缓存是什么。</p>
+<p>缓存就是存旧计算的仓库。</p>
+<p>命中就是仓库里有现成的。</p>
+<p>有现成的就不用重算。</p>
+<p>重算就是再算一遍。</p>
+<p>三级缓存是最远那层。</p>
+<p>远就是不在显卡边上。</p>
+<p>请求来时先查仓库。</p>
+<p>查就是看看有没有。</p>
+<p>一批请求一起查。</p>
+<p>有的查到了。</p>
+<p>有的没查到。</p>
+<p>这叫命中一半。</p>
+<p>一半就是不全有。</p>
+<p>旧法这里出了错。</p>
+<p>错在两份名单对不齐。</p>
+<p>名单一是位置表。</p>
+<p>位置表就是去哪读。</p>
+<p>名单二是格子表。</p>
+<p>格子就是读回来放哪。</p>
+<p>位置表只留命中的。</p>
+<p>格子表却留了全部。</p>
+<p>全部就是没命中的也算。</p>
+<p>两份名单个数不同。</p>
+<p>顺序也对不上。</p>
+<p>轻则当场报错。</p>
+<p>报错就是程序停下。</p>
+<p>重则写进错格子。</p>
+<p>写错还报命中成功。</p>
+<p>成功就是说读到了。</p>
+<p>其实读的是别人的。</p>
+<p>别人的就是邻居的缓存。</p>
+<p>结果悄悄就变了。</p>
+<p>变了也不报错。</p>
+<p>这就像快递分拣。</p>
+<p>包裹贴错了格子。</p>
+<p>系统还显示已送达。</p>
+<p>你拿到的是别人的件。</p>
+<h2>核心方法</h2>
+<ul><li>只改了一行代码。</li><li>一行就是一处改动。</li><li>格子表只留命中的。</li><li>留法按位置表挑。</li><li>挑就是一个对一个。</li><li>位置表没动。</li><li>后面的对应关系没动。</li><li>对应就是谁对谁。</li><li>全命中时行为不变。</li><li>全没命中也不变。</li><li>只有一半命中才变。</li><li>变就是从错变对。</li><li>旁边三条路查过了。</li><li>三条路就是写入和池子路。</li><li>它们本来就对齐。</li><li>对齐就是名单个数一致。</li><li>只有这条路有问题。</li><li>这条路叫第一版批量读。</li><li>第二版走池子路。</li><li>池子路不受影响。</li></ul>
+<h2>关键数据</h2>
+<p>小测试一共七个。</p>
+<p>七个就是七种摆法。</p>
+<p>摆法就是命中位置不同。</p>
+<p>有开头就没命中的。</p>
+<p>有中间散着没命中的。</p>
+<p>有连着没命中的。</p>
+<p>有全命中全没命中的。</p>
+<p>每份大小也分三档。</p>
+<p>三档就是一份装几页。</p>
+<p>页就是缓存的一小块。</p>
+<p>修前五个失败。</p>
+<p>两个通过。</p>
+<p>通过的就是全有全无。</p>
+<p>全有全无就是没一半。</p>
+<p>修后七个全过。</p>
+<p>过就是结果对上。</p>
+<p>对上就是每份内容正确。</p>
+<p>每份内容各不相同。</p>
+<p>不同才能查出错位。</p>
+<p>错位就是写错格子。</p>
+<p>生产环境真出过错。</p>
+<p>出过就是线上报过错。</p>
+<p>那时报错停下了。</p>
+<p>停下就是请求失败。</p>
+<p>静默写错没报过数。</p>
+<p>没报就是没给次数。</p>
+<p>测的是处理器小测试。</p>
+<p>处理器就是普通电脑芯片。</p>
+<p>真仓库没跑过。</p>
+<p>真显卡也没跑过。</p>
+<p>速度没有变化。</p>
+<p>变化就是快慢没改。</p>
+<p>数字是作者自报。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>这条正对缓存评估。</p>
+<p>评估先造一半命中。</p>
+<p>一半就是故意留空缺。</p>
+<p>空缺就是删掉几份缓存。</p>
+<p>全命中测不出这个错。</p>
+<p>全没命中也测不出。</p>
+<p>命中率要分开报。</p>
+<p>分开就是按比例分档。</p>
+<p>每档都要对答案。</p>
+<p>对答案就是和重算比。</p>
+<p>重算当标准答案。</p>
+<p>标准就是不查缓存的。</p>
+<p>查了和没查要一样。</p>
+<p>一样就是逐个对编号。</p>
+<p>编号就是每个词的号。</p>
+<p>报错和答错分开记。</p>
+<p>报错就是程序停下。</p>
+<p>答错就是悄悄变了。</p>
+<p>答错更难发现。</p>
+<p>难发现就是不报错。</p>
+<p>分工评估也一样。</p>
+<p>分工就是读题生成分开。</p>
+<p>生成侧查缓存更频繁。</p>
+<p>频繁就是查的次数多。</p>
+<p>一半命中更常见。</p>
+<p>常见就是容易撞上。</p>
+<p>用三级缓存先查版本。</p>
+<p>版本就是有没有这条修复。</p>
+<p>旧版本一半命中不可信。</p>
+<p>不可信就是结果可能错。</p>
+<h2>术语表</h2>
+<ul><li>缓存：存旧计算的仓库。</li><li>命中：仓库里有现成的。</li><li>三级缓存：最远那层仓库。</li><li>格子：读回来放的位置。</li><li>位置表：去哪读的清单。</li><li>页：缓存的一小块。</li><li>静默：出错不吭声。</li></ul>
+<h2>原文说明</h2>
+<p>原文是合并说明。</p>
+<p>没有配图。</p>
+<p>关键数据已抄录。</p></body></html>
