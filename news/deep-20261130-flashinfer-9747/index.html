@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · FlashInfer：拼批不变能进录步骤了"/>
+<meta name="doc-description" content="- 原文：FlashInfer 团队，GitHub PR #9747"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T21:01:34"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>FlashInfer：拼批不变能进录步骤了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>FlashInfer：拼批不变能进录步骤了</h1>
+<ul><li>原文：FlashInfer 团队，GitHub PR #9747</li><li>原文链接：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9747">https://github.com/flashinfer-ai/flashinfer/pull/9747</a></li><li>合入时间：2026-11-30</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>拼批不变先说清。</p>
+<p>拼批就是多请求一起算。</p>
+<p>不变就是结果不随邻居变。</p>
+<p>邻居就是同批其他请求。</p>
+<p>同一句话换个邻居。</p>
+<p>结果应该一模一样。</p>
+<p>一模一样就是逐位相同。</p>
+<p>逐位就是每个数字都同。</p>
+<p>普通算法做不到这点。</p>
+<p>加法顺序会随批次变。</p>
+<p>顺序变结果就飘一点。</p>
+<p>飘一点就是差在小数尾。</p>
+<p>有时还会翻转答案。</p>
+<p>翻转就是选了另一个词。</p>
+<p>不变版把顺序钉死了。</p>
+<p>钉死就是固定切法。</p>
+<p>代价是以前录不了步骤。</p>
+<p>录步骤就是显卡图。</p>
+<p>显卡图就是预录计算串。</p>
+<p>引擎生成都爱录步骤。</p>
+<p>录了每步启动更快。</p>
+<p>启动就是下命令开算。</p>
+<p>以前只能二选一。</p>
+<p>要不变就不能录。</p>
+<p>要录就结果会飘。</p>
+<p>这就像排练好的合唱。</p>
+<p>换个邻居音准就变。</p>
+<p>现在排练也能保音准。</p>
+<h2>核心方法</h2>
+<ul><li>两种包装器都支持录步骤。</li><li>包装器就是调用入口。</li><li>录一次就能反复放。</li><li>放之前先重排请求表。</li><li>重排就是更新名单和页表。</li><li>页表就是缓存位置表。</li><li>重排在图外做。</li><li>图外就是录制之外。</li><li>首次定版就钉死形状。</li><li>形状就是规格参数。</li><li>每步可换缓存长度。</li><li>缓存长度就是草稿纸长短。</li><li>读题每槽长度也可换。</li><li>槽就是预留的位置。</li><li>计算切法一次定死。</li><li>切法就是怎么分块算。</li><li>两种切法结果逐位同。</li><li>没内容的请求跳过。</li><li>跳过就是不算也不写。</li><li>散装读题仍不支持。</li><li>散装就是没打包的。</li><li>参数只收不影响结果的。</li><li>影响结果的直接报错。</li><li>报错会点名参数。</li></ul>
+<h2>关键数据</h2>
+<p>测试共五百一十三个。</p>
+<p>新卡上五百一十一个过。</p>
+<p>两个跳过。</p>
+<p>跳过就是该卡没这部件。</p>
+<p>另一款新卡五百零九过。</p>
+<p>四个跳过。</p>
+<p>最新卡五百一十三个全过。</p>
+<p>最新卡就是 Rubin。</p>
+<p>录后重排逐位对上。</p>
+<p>对上就是和现算一样。</p>
+<p>连跑六百二十步也对上。</p>
+<p>空请求也测了。</p>
+<p>空请求就是没内容的。</p>
+<p>两种遮罩都测了。</p>
+<p>遮罩就是哪些词能看。</p>
+<p>读题槽长变化也测了。</p>
+<p>形状违规也测了。</p>
+<p>违规就是改了钉死参数。</p>
+<p>没给速度数字。</p>
+<p>速度就是快多少。</p>
+<p>这条只讲能不能用。</p>
+<p>测的不是你的卡。</p>
+<p>你的卡没列在测试里。</p>
+<p>数字是作者自报。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>这条正对精度评估。</p>
+<p>评估要分录和不录。</p>
+<p>录就是走显卡图。</p>
+<p>不录就是现算。</p>
+<p>两条路要逐位对。</p>
+<p>单跑当标准答案。</p>
+<p>拼跑逐个对编号。</p>
+<p>邻居换几组再对。</p>
+<p>编号对不上就是飘了。</p>
+<p>分工评估也一样。</p>
+<p>分工就是读题生成分开。</p>
+<p>生成侧常录步骤。</p>
+<p>录了结果飘没飘要查。</p>
+<p>读题侧打包版能录。</p>
+<p>散装版还不能录。</p>
+<p>两种读题要分开报。</p>
+<p>参数报错别当故障。</p>
+<p>报错就是它在拦你。</p>
+<p>拦你说明参数会改结果。</p>
+<p>改结果的参数要单列。</p>
+<p>单列就是单独记录。</p>
+<h2>术语表</h2>
+<ul><li>拼批：多请求一起算。</li><li>邻居：同批其他请求。</li><li>逐位：每个数字都一样。</li><li>录步骤：显卡图加速法。</li><li>页表：缓存位置表。</li><li>槽：预留的位置。</li><li>遮罩：哪些词能看。</li><li>包装器：调用入口。</li></ul>
+<h2>原文说明</h2>
+<p>原文是合并说明。</p>
+<p>没有配图。</p>
+<p>关键数据已抄录。</p></body></html>
