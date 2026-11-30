@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月29日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-30T01:00:24"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-29（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-29（17点版）</h1>
+<p>这轮 GitHub 合入 9 条新动态。</p>
+<p>SGLang 有 2 条。</p>
+<p>TRT-LLM 有 2 条。</p>
+<p>llama.cpp 有 3 条。</p>
+<p>Dynamo 有 2 条。</p>
+<p>剩下 5 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12853。</p>
+<p>最值得看的是解析那条。</p>
+<p>它修好了服务被空格卡死的问题。</p>
+<p>这轮没有值得深读的。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照从 b12849 走到 b12853。</p>
+<p>快照就是每日测试版。</p>
+<p>来源：GitHub releases</p>
+<p><strong>SGLang：抽词参数不再来回搬了</strong></p>
+<p>#53197 是一次大重构。</p>
+<p>重构就是代码换个摆法。</p>
+<p>它改的是抽词参数的读法。</p>
+<p>抽词就是从候选里挑下一个词。</p>
+<p>以前每步先把参数抄一份。</p>
+<p>抄完再塞进录好的计算图里。</p>
+<p>计算图就是预先录好的快跑路线。</p>
+<p>现在计算图直接按编号读表。</p>
+<p>表就存在显卡上。</p>
+<p>抄参数的那套旧代码删了。</p>
+<p>分工生成的入口也换了新读法。</p>
+<p>分工生成就是读题和生成分开跑。</p>
+<p>输出和改之前逐位一样。</p>
+<p>逐位一样就是每个数都对上。</p>
+<p>速度没有变快。</p>
+<p>单请求时还慢了约百分之零点四。</p>
+<p>十六个请求时看不出差别。</p>
+<p>普通生成时基本没差别。</p>
+<p>关掉重叠调度时会慢一点。</p>
+<p>重叠调度就是边算边准备下一步。</p>
+<p>测的是 B300 显卡。</p>
+<p>不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>这条对你暂时无感。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53197">https://github.com/sgl-project/sglang/pull/53197</a></p>
+<p><strong>SGLang：新卡上补了先后顺序</strong></p>
+<p>#53800 修了读取顺序。</p>
+<p>对象是稀疏注意力的小部件。</p>
+<p>稀疏注意力就是只看一小部分旧词。</p>
+<p>以前读分数可能抢跑。</p>
+<p>抢跑就是数据没写完就先读。</p>
+<p>原因是编译器挪了指令。</p>
+<p>编译器就是把代码翻成机器指令的工具。</p>
+<p>现在读分数被钉在等待之后。</p>
+<p>等待就是确认上一步写完。</p>
+<p>还没观察到选错过。</p>
+<p>速度基本没变。</p>
+<p>测的是 Rubin 新卡。</p>
+<p>不是你的卡。</p>
+<p>八卡测试这次没跑。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53800">https://github.com/sgl-project/sglang/pull/53800</a></p>
+<p><strong>TRT-LLM：空格不再卡死服务了</strong></p>
+<p>#22711 修了一个解析问题。</p>
+<p>解析就是把模型输出拆开看。</p>
+<p>模型刷出一长串空格时会卡。</p>
+<p>六万四千个空格要十一秒多。</p>
+<p>流式输出时要一百多秒。</p>
+<p>流式就是边生成边往外送。</p>
+<p>卡住时会拖住其他请求。</p>
+<p>因为解析跑在服务主循环里。</p>
+<p>主循环就是服务的心脏。</p>
+<p>现在同一串空格只扫一遍。</p>
+<p>六万四千个空格只要零点零零五秒。</p>
+<p>流式也只要零点三一秒。</p>
+<p>输出和改之前完全一样。</p>
+<p>四万多组随机输入都对上了。</p>
+<p>这次没有跑显卡服务。</p>
+<p>只跑了本地解析测试。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>毛病只在空格刷屏时发作。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22711">https://github.com/NVIDIA/TensorRT-LLM/pull/22711</a></p>
+<p><strong>llama.cpp：旧卡读题快了</strong></p>
+<p>#30370 给旧卡加了稀疏读法。</p>
+<p>旧卡指的是老款 AMD 架构。</p>
+<p>不是你的 MI350X。</p>
+<p>对象是注意力计算。</p>
+<p>注意力就是回头看旧词那步。</p>
+<p>小部件测速快了很多倍。</p>
+<p>小部件就是单独测的那段计算。</p>
+<p>整模型读题快了约百分之三十九。</p>
+<p>整模型生成只快了不到百分之一。</p>
+<p>生成就是逐词往外吐。</p>
+<p>另一个模型读题只快约百分之四。</p>
+<p>生成也几乎没变。</p>
+<p>内核就是显卡上跑的小程序。</p>
+<p>划重点看这一句。</p>
+<p>内核数字大不等于整机快。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/30370">https://github.com/ggml-org/llama.cpp/pull/30370</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>TRT-LLM 另有一条只改文档。</p>
+<p>文档更新了专家模型调参指南。</p>
+<p>专家模型就是分工干活的大模型。</p>
+<p>测的是新款英伟达卡。</p>
+<p>生产代码没动。</p>
+<p>llama.cpp 另有两条小事。</p>
+<p>一条让结构化输出更懂提示词。</p>
+<p>结构化输出就是按固定格式答题。</p>
+<p>一条补齐了测速工具的缓存选项。</p>
+<p>缓存就是存好的中间结果。</p>
+<p>Dynamo 两条都只补清单。</p>
+<p>一条补了引用它的论文清单。</p>
+<p>一条补了外部文章清单。</p>
+<p>清单里的论文不是这轮新发的。</p>
+<p>生产代码都没动。</p>
+<p><strong>五家挂零</strong></p>
+<p>vLLM 这轮没合入。</p>
+<p>LMDeploy 也没合入。</p>
+<p>TGI 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<p>Mooncake 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 25 号的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>搜到的都是旧内容。</p>
+<p>这轮就不重复了。</p>
+<h2>值得深读</h2>
+<p><strong>这轮没有值得深读的</strong></p>
+<p>解析那条只在空格刷屏时发作。</p>
+<p>重构那条没有变快。</p>
+<p>旧卡那条不是你的卡。</p>
+<p>这轮就不硬凑深读了。</p></body></html>
