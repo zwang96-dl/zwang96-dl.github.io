@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月30日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T13:06:35"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-30（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-30（05点版）</h1>
+<p>这轮 GitHub 合入 20 条。</p>
+<p>vLLM 有 8 条。</p>
+<p>SGLang 有 4 条。</p>
+<p>TRT-LLM 有 4 条。</p>
+<p>llama.cpp 有 3 条。</p>
+<p>Mooncake 有 1 条。</p>
+<p>剩下 4 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12859。</p>
+<p>最值得看的是缓存淘汰。</p>
+<p>缓存满了先删谁这件事。</p>
+<p>Mooncake 改成有事才删。</p>
+<p>这正对你的分工评估。</p>
+<p>这轮深读就讲它。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照走到 b12859。</p>
+<p>快照就是每日测试版。</p>
+<p>来源：GitHub releases</p>
+<p><strong>Mooncake：缓存淘汰改成有事才删</strong></p>
+<p>#5830 改的是后台淘汰。</p>
+<p>淘汰就是满了删旧缓存。</p>
+<p>缓存就是存好的旧计算。</p>
+<p>旧法每十毫秒醒一次。</p>
+<p>醒来看看要不要删。</p>
+<p>写得快时删得跟不上。</p>
+<p>跟不上就会写失败。</p>
+<p>新法有事才叫醒淘汰。</p>
+<p>内存快满就立刻叫醒。</p>
+<p>删完还满就接着删。</p>
+<p>删不动就先歇十毫秒。</p>
+<p>歇是防空转浪费。</p>
+<p>实测两台 H200 跨机。</p>
+<p>走的是高速直连网络。</p>
+<p>直连就是绕过系统直搬。</p>
+<p>缓存池被写满四倍。</p>
+<p>旧法六成多写入失败。</p>
+<p>新法失败率降到零。</p>
+<p>有效写入快约六成。</p>
+<p>有效就是真写成功的。</p>
+<p>测的不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>分工评估要压满缓存池测。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5830">https://github.com/kvcache-ai/Mooncake/pull/5830</a></p>
+<p><strong>vLLM：主机缓存淘汰不再卡调度</strong></p>
+<p>#69540 改的是主机缓存。</p>
+<p>主机缓存就是内存里那层。</p>
+<p>它存显卡放不下的旧计算。</p>
+<p>旧法定期重排淘汰名单。</p>
+<p>名单有几百万条时。</p>
+<p>重排会卡住调度几秒。</p>
+<p>调度就是排请求的那层。</p>
+<p>卡住时显卡只能干等。</p>
+<p>新法换了个查名单方式。</p>
+<p>淘汰顺序和旧法一样。</p>
+<p>顺序一样有对照测试。</p>
+<p>两百万条回放测了。</p>
+<p>最长卡顿降到零点三秒。</p>
+<p>原来最长要三秒。</p>
+<p>总耗时少了约三成六。</p>
+<p>有两步耗时反而涨了。</p>
+<p>涨的是存取登记那两步。</p>
+<p>登记就是存取前先报备。</p>
+<p>真机对照在 MI355X 上。</p>
+<p>每小时五十多次卡顿没了。</p>
+<p>但总速度没明显变化。</p>
+<p>变化在正常波动里。</p>
+<p>你的卡还没实测过。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>主机缓存大了先看卡顿。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69540">https://github.com/vllm-project/vllm/pull/69540</a></p>
+<p><strong>SGLang：AMD 猜词服务能启动了</strong></p>
+<p>#53137 修的是启动失败。</p>
+<p>对象是 AMD 专用加速路。</p>
+<p>猜词就是先猜再验。</p>
+<p>旧法启动检查认错对象。</p>
+<p>它拿目标模型的尺子。</p>
+<p>去量猜词小模型。</p>
+<p>量不上就直接报错。</p>
+<p>服务根本起不来。</p>
+<p>新法跳过这项错查。</p>
+<p>目标模型检查照旧。</p>
+<p>实测在 AMD 镜像上。</p>
+<p>镜像就是打包好的环境。</p>
+<p>服务能正常启动了。</p>
+<p>一小时回放零失败。</p>
+<p>回放就是重跑旧请求。</p>
+<p>这条只修启动。</p>
+<p>没给速度对比。</p>
+<p>划重点看这一句。</p>
+<p>AMD 猜词评估先确认这版。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53137">https://github.com/sgl-project/sglang/pull/53137</a></p>
+<p><strong>SGLang：预分词请求图片不再丢</strong></p>
+<p>#47402 修的是图片丢失。</p>
+<p>预分词就是先切好词。</p>
+<p>请求带着切好的词来。</p>
+<p>还带着图片一起。</p>
+<p>旧法会把图片弄丢。</p>
+<p>图片到不了处理那步。</p>
+<p>新法把图片收回来。</p>
+<p>纯文字请求不受影响。</p>
+<p>测试一百八十个全过。</p>
+<p>只跑了单元测试。</p>
+<p>单元测试就是小块测试。</p>
+<p>没测真机生成。</p>
+<p>划重点看这一句。</p>
+<p>多模态评估留意这种入口。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/47402">https://github.com/sgl-project/sglang/pull/47402</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>vLLM 新前端补了图片缓存。</p>
+<p>#68476 是共享内存版。</p>
+<p>共享内存就是共用一块内存。</p>
+<p>现在只跳过预处理一步。</p>
+<p>预处理就是先整理图片。</p>
+<p>解码那步还没跳过。</p>
+<p>没给速度数字。</p>
+<p>vLLM 还修了看图报错。</p>
+<p>#65783 是英伟达小卡。</p>
+<p>小卡就是桌面级新卡。</p>
+<p>压小版看图跑不了时。</p>
+<p>现在启动就报错。</p>
+<p>不再跑到一半崩掉。</p>
+<p>测的不是你的卡。</p>
+<p>vLLM 给打分文本限了长。</p>
+<p>#69939 是安全修复。</p>
+<p>太长的文本先拦下。</p>
+<p>拦在切词之前。</p>
+<p>切词就是把话切成词。</p>
+<p>SGLang 生图编码快了一点。</p>
+<p>#53636 是英伟达新卡。</p>
+<p>生图就是生成图片。</p>
+<p>中间耗时降约百分之三。</p>
+<p>测的不是你的卡。</p>
+<p>TRT-LLM 这轮全是测试。</p>
+<p>四条都是测试和整理。</p>
+<p>没有功能变化。</p>
+<p>llama.cpp 修了语音转写。</p>
+<p>#33135 是位置放错。</p>
+<p>转写就是语音变文字。</p>
+<p>还调了网页版计算分组。</p>
+<p>跟你的卡关系不大。</p>
+<p><strong>四家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 11 月 27 日。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>SGLang 官方博客讲安全监控</strong></p>
+<p>博客今天刚发出来。</p>
+<p>监控就是盯生成内容。</p>
+<p>默认不开。</p>
+<p>不开就完全不跑。</p>
+<p>开了有两种放法。</p>
+<p>单独给一张卡盯。</p>
+<p>速度只慢不到百分之一。</p>
+<p>共用服务卡盯。</p>
+<p>速度慢约百分之五。</p>
+<p>测的是英伟达新卡。</p>
+<p>监控状态能跟着缓存走。</p>
+<p>分工搬运时也不丢。</p>
+<p>搬运就是跨机送缓存。</p>
+<p>你的卡还没测过。</p>
+<p>数字是官方自报。</p>
+<p>来源：<a href="https://staging.lmsys.org/blog/2026-11-30-project-iris">https://staging.lmsys.org/blog/2026-11-30-project-iris</a></p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>播客最新还是训练数据那期。</p>
+<p>跟推理服务关系不大。</p>
+<h2>值得深读</h2>
+<p><strong>Mooncake：缓存淘汰改成有事才删</strong></p>
+<p>这条正对你的分工评估。</p>
+<p>缓存池压满时最容易出事。</p>
+<p>跨机实测失败率降到零。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5830">https://github.com/kvcache-ai/Mooncake/pull/5830</a></p></body></html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · Mooncake：缓存淘汰改成有事才删"/>
+<meta name="doc-description" content="- 原文：Mooncake 团队，GitHub PR #5830"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T13:07:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Mooncake：缓存淘汰改成有事才删</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>Mooncake：缓存淘汰改成有事才删</h1>
+<ul><li>原文：Mooncake 团队，GitHub PR #5830</li><li>原文链接：<a href="https://github.com/kvcache-ai/Mooncake/pull/5830">https://github.com/kvcache-ai/Mooncake/pull/5830</a></li><li>合入时间：2026-11-30</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>这条讲缓存满了怎么删。</p>
+<p>缓存就是存好的旧计算。</p>
+<p>分工服务里缓存要跨机存。</p>
+<p>读题机算好的草稿纸。</p>
+<p>草稿纸就是缓存。</p>
+<p>它要送到生成机那边。</p>
+<p>中间存在一个共享池子里。</p>
+<p>池子就是大家共用的内存。</p>
+<p>池子满了就得删旧的。</p>
+<p>删旧的这件事叫淘汰。</p>
+<p>旧法像个闹钟。</p>
+<p>每十毫秒醒一次。</p>
+<p>醒来看看要不要删。</p>
+<p>写得慢时没问题。</p>
+<p>写得快时就跟不上。</p>
+<p>新写入把池子塞满。</p>
+<p>淘汰还在睡觉。</p>
+<p>新写入就直接失败了。</p>
+<p>新法改成有事才叫醒。</p>
+<p>池子快满就立刻叫醒。</p>
+<p>删完还满就接着删。</p>
+<p>不用再等下一个闹钟。</p>
+<h2>核心方法</h2>
+<ul><li>新加了一个淘汰协调器。</li><li>协调器就是负责叫醒的部件。</li><li>内存过了高水位线。</li><li>高水位线就是快满的那条线。</li><li>协调器立刻叫醒淘汰。</li><li>第一次写入失败也叫醒。</li><li>失败就是没地方放了。</li><li>删完一轮还过线。</li><li>就立刻再删一轮。</li><li>中间不睡觉。</li><li>删不动时先歇十毫秒。</li><li>删不动就是全被占着。</li><li>占着就是有人正在用。</li><li>歇是防空转浪费。</li><li>空转就是白忙活。</li><li>水位线以下失败时。</li><li>叫醒会合并成十毫秒一次。</li><li>合并就是攒一起处理。</li><li>写的那边完全没改。</li><li>写失败还是直接失败。</li><li>不会等淘汰删完再写。</li><li>这点很重要。</li><li>新法只管删得及时。</li><li>不管写失败后重试。</li><li>重试就是再试一次。</li></ul>
+<h2>适用条件</h2>
+<ul><li>只改主机内存淘汰。</li><li>主机内存就是普通内存。</li><li>显卡内存淘汰没改。</li><li>另一条存储路没改。</li><li>那条路保持十毫秒节奏。</li><li>全部缓存都被占着时。</li><li>淘汰删不出地方。</li><li>写入还是会失败。</li><li>新法救不了这种情况。</li><li>只能少失败。</li><li>不能保证零失败。</li><li>占着的缓存越多。</li><li>新法收益越小。</li></ul>
+<h2>关键数据</h2>
+<ul><li>实测两台 H200 跨机。</li><li>两台机器各一张卡。</li><li>走四百吉高速直连。</li><li>直连就是绕过系统直搬。</li><li>池子只有两吉大小。</li><li>吉就是十亿字节。</li><li>高水位线设八成五。</li><li>每轮删百分之五。</li><li>缓存不设占用时长。</li><li>占用就是先占着不让删。</li><li>新旧各跑四轮对比。</li><li>取四轮中间值。</li><li>池子没满时没退步。</li><li>写入全成功。</li><li>速度还略快一点。</li><li>池子压满四倍时。</li><li>旧法六成多写入失败。</li><li>新法失败率降到零。</li><li>有效写入快约六成。</li><li>有效就是真写成功的。</li><li>换小块写入再测。</li><li>旧法近六成失败。</li><li>新法还是零失败。</li><li>有效写入快约五成。</li><li>有个细节要注意。</li><li>旧法单次耗时看着更短。</li><li>因为失败的直接返回。</li><li>根本没真搬数据。</li><li>不能只看耗时。</li><li>要看成功了多少。</li></ul>
+<table><thead><tr><th>场景</th><th>旧法失败率</th><th>新法失败率</th><th>有效写入变化</th></tr></thead><tbody><tr><td>池子没满</td><td>0%</td><td>0%</td><td>略快</td></tr><tr><td>大块压满四倍</td><td>64.22%</td><td>0%</td><td>快约 58.8%</td></tr><tr><td>小块压满四倍</td><td>57.11%</td><td>0%</td><td>快约 49.3%</td></tr></tbody></table>
+<ul><li>还跑了单元测试。</li><li>单元测试就是小块测试。</li><li>七个新测试全过。</li><li>场景测试八十二个全过。</li><li>场景测试就是模拟真实情况。</li><li>八波连续压满时。</li><li>新法总耗时不到五十毫秒。</li><li>旧法要七十毫秒以上。</li><li>集成测试没勾选。</li><li>集成就是整套一起测。</li><li>作者没说跑过。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工服务。</li><li>分工就是读题生成分开跑。</li><li>读题机写缓存很快。</li><li>生成机读缓存也很快。</li><li>中间池子容易被压满。</li><li>压满时淘汰跟不上。</li><li>写入失败会伪装成搬运失败。</li><li>搬运就是跨机送缓存。</li><li>评估时要分开记。</li><li>失败是没地方放。</li><li>还是搬运本身出错。</li><li>两者原因完全不同。</li><li>建议故意压满池子测。</li><li>写四倍池子大小的量。</li><li>看失败率怎么变。</li><li>耗时要和成功率一起看。</li><li>失败快不等于服务快。</li><li>还要测占着的缓存。</li><li>前缀缓存常被占着。</li><li>前缀就是开头那段题面。</li><li>占着多时收益会变小。</li><li>版本要记清楚。</li><li>这版之前是闹钟式淘汰。</li><li>旧版本测的失败率。</li><li>可能一半是淘汰的锅。</li><li>不能全算搬运的。</li></ul>
+<h2>原文关键图表</h2>
+<p>原文没有图片。</p>
+<p>关键数据都在表格里。</p>
+<p>上面表格已抄录。</p>
+<p>表格看压满时失败率。</p>
+<h2>术语表</h2>
+<ul><li>缓存：存好的旧计算。</li><li>草稿纸：同上，就是缓存。</li><li>淘汰：满了删旧缓存。</li><li>高水位线：快满的那条线。</li><li>协调器：负责叫醒淘汰的部件。</li><li>直连：绕过系统直接搬数据。</li><li>有效写入：真写成功的量。</li><li>占用：先占着不让删。</li><li>分工：读题和生成分开跑。</li><li>搬运：把缓存送到另一机。</li></ul>
+<h2>注意事项</h2>
+<ul><li>只测了 H200。</li><li>你的卡还没测过。</li><li>池子只有两吉。</li><li>真实池子大得多。</li><li>缓存没设占用时长。</li><li>占着的情况没真测。</li><li>写失败不重试。</li><li>全占着时还是失败。</li><li>集成测试没勾选。</li><li>数字是作者自报。</li><li>没独立复测过。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/kvcache-ai/Mooncake/pull/5830">https://github.com/kvcache-ai/Mooncake/pull/5830</a></p>
+<p>原文是合并说明，无配图，关键数据已抄录。</p></body></html>
