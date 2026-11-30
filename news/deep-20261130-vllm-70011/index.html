@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：生成机只靠草稿纸干活"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #70011"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T06:59:35"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：生成机只靠草稿纸干活</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：生成机只靠草稿纸干活</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #70011</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/70011">https://github.com/vllm-project/vllm/pull/70011</a></li><li>合入时间：2026-11-29</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>这条讲三机分工的接口简化。</p>
+<p>三机就是看图、读题、生成。</p>
+<p>看图机把图看成特征。</p>
+<p>特征就是图变成的数字。</p>
+<p>读题机算出草稿纸。</p>
+<p>草稿纸就是存好的旧计算。</p>
+<p>生成机负责往外写字。</p>
+<p>旧法生成机也要配图片通道。</p>
+<p>通道就是传特征的连接器。</p>
+<p>新法生成机只收草稿纸。</p>
+<p>它不用再配图片通道。</p>
+<p>它只收编号和布局说明。</p>
+<p>布局说明就是图片占位信息。</p>
+<p>生成机照样能写出答案。</p>
+<p>答案和带图直跑一样。</p>
+<p>这对分工评估很实在。</p>
+<p>生成机的部署变简单了。</p>
+<h2>核心方法</h2>
+<ul><li>这条从大改动里拆出来。</li><li>大改动编号是 #68853。</li><li>本条能单独先合入。</li><li>生成机走 Python 生成接口。</li><li>接口名是 /inference/v1/generate。</li><li>生成机只收说明类输入。</li><li>说明类就是不带真特征。</li><li>草稿纸由读题机远程算好。</li><li>远程算好就是别人先算。</li><li>请求必须写明走远程读题。</li><li>开关名是 do_remote_prefill。</li><li>开关要设成 true。</li><li>没写开关就走旧路。</li><li>旧路要带图片通道参数。</li><li>参数名是 ec_transfer_params。</li><li>线上格式没有改。</li><li>格式名是 mm_metadata。</li><li>它就是多模态说明格式。</li><li>没改格式有个原因。</li><li>有些模型靠它算位置。</li><li>位置算法叫 M-RoPE。</li><li>M-RoPE 就是图片位置算法。</li><li>生成机必须是草稿纸消费者。</li><li>消费者就是能收草稿纸的。</li><li>不是消费者会被拒绝。</li><li>草稿纸缺块也会被拒绝。</li><li>缺块检查复用旧守卫。</li><li>守卫来自 #66928。</li><li>守卫就是缺输入拦截。</li><li>已有带通道的路不变。</li><li>聊天接口也不变。</li><li>没有新增调度路径。</li><li>调度就是排活的那层。</li></ul>
+<h2>适用条件</h2>
+<ul><li>要用三机分工部署。</li><li>部署开关是 --enable-scale-out。</li><li>它就是扩容分工开关。</li><li>看图机先渲染请求。</li><li>渲染就是把图排进题面。</li><li>读题机只收布局说明。</li><li>读题机要带看图机通道参数。</li><li>读题机要写明远程生成。</li><li>开关名是 do_remote_decode。</li><li>生成机收读题机草稿纸参数。</li><li>生成机收同一串编号。</li><li>编号就是 token_ids。</li><li>特征里不带真数据。</li><li>真数据字段叫 kwargs_data。</li><li>生成机不用配图片通道。</li><li>模型要能用说明格式。</li><li>格式就是 mm_metadata。</li><li>草稿纸必须盖住每张图。</li><li>盖不住就会被拦下。</li><li>测过的模型是 Qwen3-VL-2B。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是三台 GB200。</li><li>一台看图，一台读题。</li><li>还有一台负责生成。</li><li>草稿纸走 NIXL 搬运。</li><li>NIXL 就是搬草稿纸的工具。</li><li>生成机没配图片通道。</li><li>输出编号和全图版一样。</li><li>全图版就是带图直接跑。</li><li>对比用的是贪心解码。</li><li>贪心就是每步选最可能的。</li><li>缺搬运参数返回 400。</li><li>发给非消费者也返回 400。</li><li>非消费者就是收不了草稿纸的。</li><li>三机检查在 CI 外跑的。</li><li>CI 就是自动测试流水线。</li><li>协议测试 69 个通过。</li><li>调度测试 5 个通过。</li><li>旧版只加测试会失败。</li><li>失败就是旧版做不到。</li><li>改动是 10 个文件。</li><li>新增 153 行，删 77 行。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>场景</th><th>生成机配图片通道</th><th>结果</th></tr></thead><tbody><tr><td>新法三机分工</td><td>不配</td><td>编号和全图版一样</td></tr><tr><td>缺搬运参数</td><td>不配</td><td>返回 400</td></tr><tr><td>发给非消费者</td><td>不配</td><td>返回 400</td></tr><tr><td>旧版加新测试</td><td>不配</td><td>测试失败</td></tr></tbody></table>
+<p>上表看新法通不通。</p>
+<p>通的只有第一行。</p>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条正对三机分工评估。</li><li>生成机部署少配一层。</li><li>少配一层就少一类故障。</li><li>评估要测生成机裸跑。</li><li>裸跑就是不带图片通道。</li><li>对比基线要用全图版。</li><li>编号要逐个对齐。</li><li>总分一样还不够。</li><li>缺块拦截要单独测。</li><li>草稿纸盖不住图会报错。</li><li>报错和答错要分开记。</li><li>开关没写会走旧路。</li><li>旧路和新路要分开报。</li><li>说明格式还留着。</li><li>留着是为图片位置算法。</li><li>换模型要重测这一条。</li><li>测的是 GB200。</li><li>不是你的卡。</li><li>三机检查不在 CI 里。</li><li>复现要自己搭三机。</li><li>大改动还没合入。</li><li>交接和代理在那条里。</li><li>代理就是转发请求那层。</li><li>本条只通了生成机入口。</li><li>数字均为作者自报。</li></ul>
+<h2>原文关键图表</h2>
+<p>原文没有图片。</p>
+<p>关键验证都在文字里。</p>
+<p>上面表格已抄录。</p>
+<p>表格看新法通不通。</p>
+<h2>术语表</h2>
+<ul><li>三机分工：看图、读题、生成分开。</li><li>草稿纸：存好的旧计算。</li><li>图片通道：传特征的连接器。</li><li>特征：图变成的数字。</li><li>说明格式：多模态说明的线上格式。</li><li>远程读题：别人先算好草稿纸。</li><li>消费者：能收草稿纸的生成机。</li><li>守卫：缺输入拦截。</li><li>裸跑：不带图片通道跑。</li><li>全图版：带图直接跑的基线。</li></ul>
+<h2>注意事项</h2>
+<ul><li>本条只通生成机入口。</li><li>交接改动还在大改动里。</li><li>代理改动也还在里面。</li><li>开关必须写明远程读题。</li><li>没写开关走旧路。</li><li>生成机必须是消费者。</li><li>不是消费者直接拒绝。</li><li>草稿纸缺块也会拒绝。</li><li>说明格式没有去掉。</li><li>去掉会影响图片位置。</li><li>只测了一个模型。</li><li>只测了单张图场景。</li><li>三机检查在 CI 外。</li><li>你的卡还没测过。</li><li>数字是作者自报。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/70011">https://github.com/vllm-project/vllm/pull/70011</a></p>
+<p>原文是合并说明，无配图，关键验证已抄录。</p></body></html>
