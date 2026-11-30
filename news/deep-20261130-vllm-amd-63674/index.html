@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：AMD 看图结果走专用路"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #63674"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T10:58:27"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：AMD 看图结果走专用路</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：AMD 看图结果走专用路</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #63674</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/63674">https://github.com/vllm-project/vllm/pull/63674</a></li><li>合入时间：2026-11-30</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>这条讲看图结果怎么搬运。</p>
+<p>看图机先把图看成特征。</p>
+<p>特征就是图变成的数字。</p>
+<p>读题机需要这些数字。</p>
+<p>两台机器分开跑时。</p>
+<p>数字必须跨机器送过去。</p>
+<p>旧路走通用搬运工具。</p>
+<p>通用工具叫 NIXL。</p>
+<p>新路可选 AMD 专用工具。</p>
+<p>专用工具叫 MoRI-IO。</p>
+<p>说白了多一条可选的路。</p>
+<p>不选就还是走旧路。</p>
+<p>旧路的控制方式不变。</p>
+<p>控制就是谁通知谁那套。</p>
+<h2>核心方法</h2>
+<ul><li>开关写在连接器配置里。</li><li>连接器就是负责搬运的部件。</li><li>开关名是 ec_transport。</li><li>写 moriio 就走新路。</li><li>不写就默认走旧路。</li><li>旧路名字是 nixl。</li><li>新路不用配新端口。</li><li>端口就是机器的门牌号。</li><li>系统自动分配端口。</li><li>端口号跟着元数据走。</li><li>元数据就是附带说明信息。</li><li>连续的块会合并搬运。</li><li>块就是特征的一小段。</li><li>合并能少发几次请求。</li><li>完成通知走另一条小路。</li><li>小路就是消息队列。</li><li>搬运工具本身不发通知。</li><li>所以完成消息单独发。</li><li>正在搬的块不会被释放。</li><li>释放就是把内存还回去。</li><li>搬完才允许释放。</li><li>关机时正在搬的也保住。</li><li>保住就是不提前拆掉。</li><li>这是为了防搬到一半出错。</li></ul>
+<h2>适用条件</h2>
+<ul><li>只支持 AMD 平台。</li><li>需要 AMD 搬运库。</li><li>需要高速网卡硬件。</li><li>高速网卡就是 RDMA 网卡。</li><li>RDMA 就是绕过系统直搬。</li><li>持续集成测不了这条路。</li><li>持续集成就是自动测试系统。</li><li>它没有需要的硬件。</li><li>所以只测了模拟版本。</li><li>模拟就是用假工具代替。</li><li>真硬件靠作者手动测。</li><li>断线恢复靠超时机制。</li><li>超时就是等太久算失败。</li><li>失败后隔离出问题机器。</li><li>隔离就是先不用它。</li><li>然后本地重新看图。</li><li>本地重算就是自己再算。</li><li>机器重启会留连接。</li><li>连接就是两机通道。</li><li>通道要到进程退出才清。</li><li>进程就是正在跑的程序。</li></ul>
+<h2>关键数据</h2>
+<ul><li>实测在 MI355X 上。</li><li>测的是 Qwen3-VL-32B。</li><li>两张卡合算一题。</li><li>合算就是张量并行。</li><li>第一种摆法测了。</li><li>看图机有两台。</li><li>读题生成机有八台。</li><li>第二种摆法也测了。</li><li>看图机有两台。</li><li>读题机有六台。</li><li>生成机有两台。</li><li>每种摆法测了两处位置。</li><li>位置就是机器放哪一组。</li><li>一共跑了四万多条请求。</li><li>准确条数是 46800 条。</li><li>每条请求带四张图。</li><li>只有两条失败。</li><li>失败是路由层断开。</li><li>路由就是转发请求那层。</li><li>机器重启次数是零。</li><li>搬运报错次数是零。</li><li>已知答案图答对了。</li><li>跑前跑后都答对。</li><li>还测了不同缓存大小。</li><li>缓存就是暂存特征的地方。</li><li>大小测了四档。</li><li>每档测一百二十张图。</li><li>每张图都真搬运过。</li><li>每档一百二十张全对。</li><li>单元测试过了三百多条。</li><li>准确数是 319 条通过。</li><li>有一条旧失败无关。</li><li>有一条环境错误无关。</li><li>没给速度对比数字。</li><li>没比新旧路谁更快。</li><li>没给首字时间对比。</li><li>首字就是第一个输出词。</li><li>没给吞吐对比。</li></ul>
+<table><thead><tr><th>摆法</th><th>看图机</th><th>读题机</th><th>生成机</th></tr></thead><tbody><tr><td>看图分开</td><td>2</td><td>8</td><td>和读题同机</td></tr><tr><td>三段全分开</td><td>2</td><td>6</td><td>2</td></tr></tbody></table>
+<p>上表看两种分工摆法。</p>
+<p>两种都跑通了。</p>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条正对分工评估。</li><li>看图能单独分出去。</li><li>读题生成能再分开。</li><li>AMD 路子有完整记录。</li><li>你的卡是同族近亲。</li><li>近亲就是型号接近。</li><li>但你的卡没实测过。</li><li>评估要单独测搬运耗时。</li><li>搬运耗时可能吃掉收益。</li><li>收益就是分工省下的时间。</li><li>还要测断线恢复。</li><li>断线后本地重算多慢。</li><li>重算慢会影响尾部延迟。</li><li>尾部就是最慢那批请求。</li><li>还要测机器重启后。</li><li>旧连接会一直留着。</li><li>反复重启会攒连接。</li><li>攒多了可能占资源。</li><li>新旧两路要同条件比。</li><li>同条件就是同题同并发。</li><li>并发就是同时跑几条。</li><li>现在没有这组对比。</li><li>所以不能说新路更快。</li><li>只能说新路能跑通。</li><li>数字均为作者自报。</li></ul>
+<h2>原文关键图表</h2>
+<p>原文没有图片。</p>
+<p>关键数据都在文字里。</p>
+<p>上面表格已抄录。</p>
+<p>表格看两种分工摆法。</p>
+<h2>术语表</h2>
+<ul><li>特征：图变成的数字。</li><li>看图机：只负责看图的机器。</li><li>读题机：负责读题的机器。</li><li>生成机：负责生成文字的机器。</li><li>搬运：把数字送到另一机。</li><li>连接器：负责搬运的部件。</li><li>路由：转发请求的那层。</li><li>首字：第一个输出词。</li><li>吞吐：单位时间处理量。</li><li>隔离：出问题先不用它。</li></ul>
+<h2>注意事项</h2>
+<ul><li>没给速度对比。</li><li>不能说新路更快。</li><li>只测了 MI355X。</li><li>你的卡还没测过。</li><li>自动测试测不了真路。</li><li>真路靠作者手动测。</li><li>断线恢复靠本地重算。</li><li>重启会留旧连接。</li><li>只支持 AMD 平台。</li><li>需要高速网卡硬件。</li><li>数字是作者自报。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/63674">https://github.com/vllm-project/vllm/pull/63674</a></p>
+<p>原文是合并说明，无配图，关键数据已抄录。</p></body></html>
