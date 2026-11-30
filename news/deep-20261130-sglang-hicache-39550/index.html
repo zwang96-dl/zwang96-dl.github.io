@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：三级缓存别把空文件当命中"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #39550"/>
+<meta name="doc-date" content="2026-11-30"/>
+<meta name="doc-ts" content="2026-11-30T03:02:27"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：三级缓存别把空文件当命中</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：三级缓存别把空文件当命中</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #39550</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/39550">https://github.com/sgl-project/sglang/pull/39550</a></li><li>合入时间：2026-11-29</li><li>验证方式：作者自报测试</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>这条讲三级缓存的假命中。</p>
+<p>三级缓存就是放磁盘那层。</p>
+<p>草稿纸就是存好的旧计算。</p>
+<p>以前写失败会留空文件。</p>
+<p>查缓存时只看文件在不在。</p>
+<p>空文件也会被当成命中。</p>
+<p>命中就是以为草稿纸还在。</p>
+<p>其实里面什么都没有。</p>
+<p>失败搬运还会报假带宽。</p>
+<p>没搬到数据也像搬了很多。</p>
+<p>配置写 false 也可能开直写。</p>
+<p>直写就是绕过系统缓存写盘。</p>
+<p>存储指标以前还是空的。</p>
+<p>目录不能写也要运行时才爆。</p>
+<p>现在先真写一小块试探。</p>
+<p>试探不过就改普通写盘。</p>
+<p>失败时只报实际搬到多少。</p>
+<p>成功搬运才记带宽指标。</p>
+<p>目录不能写会在启动时报错。</p>
+<h2>核心方法</h2>
+<ul><li>先试探直写能不能用。</li><li>试探就是真写一小块。</li><li>写和读两个方向都试。</li><li>每个目录单独试。</li><li>试不过就关掉直写。</li><li>关掉后改普通写盘。</li><li>普通写盘就是经系统缓存。</li><li>磁盘满这类错只警告。</li><li>失败搬运只报实际字节。</li><li>以前按请求字节算带宽。</li><li>现在失败批次记零。</li><li>日志同时写请求和实际。</li><li>配置先整理再使用。</li><li>布尔值统一成小写。</li><li>布尔值就是真假开关。</li><li>嵌套配置能被读到。</li><li>写错类型启动就报错。</li><li>坏配置能回退到环境变量。</li><li>环境变量就是启动前设的值。</li><li>成功搬运才记指标。</li><li>指标记页数和带宽。</li><li>失败批次不记指标。</li><li>页数按逻辑页算。</li><li>逻辑页就是完整一页缓存。</li><li>启动先查目录能写。</li><li>查法是真写再删掉。</li><li>桶目录也查。</li><li>桶目录就是分桶存文件的地方。</li><li>不能写就启动失败。</li></ul>
+<h2>关键数据</h2>
+<ul><li>复现用的是英特尔显卡。</li><li>模型是 Llama-3.1-8B。</li><li>存储用的是普通固态盘。</li><li>直写时文件全是空的。</li><li>普通写盘存下 0.529 GiB。</li><li>加试探后也存下 0.529 GiB。</li><li>空文件从四万多降到零。</li><li>预取失败从 376 降到零。</li><li>分数差异在噪声里。</li><li>没修时分数没崩。</li><li>原因是缺页会重算。</li><li>重算就是重新算一遍。</li><li>相关测试 85 个通过。</li><li>另有 1 个跳过。</li><li>英特尔专项测试 3 个通过。</li><li>数字是作者自报。</li></ul>
+<table><thead><tr><th>配置</th><th>文件数</th><th>存下数据</th></tr></thead><tbody><tr><td>直写</td><td>2350</td><td>0 bytes</td></tr><tr><td>普通写盘</td><td>2476</td><td>0.529 GiB</td></tr><tr><td>直写加试探</td><td>—</td><td>0.529 GiB</td></tr></tbody></table>
+<p>上表是复现结果。</p>
+<p>直写那行存下零字节。</p>
+<table><thead><tr><th>版本</th><th>冷跑分数</th><th>清缓存后分数</th><th>三级文件</th><th>空文件</th><th>预取失败</th></tr></thead><tbody><tr><td>没修</td><td>84.03%</td><td>83.01%</td><td>42920</td><td>42920</td><td>376</td></tr><tr><td>修后</td><td>83.33%</td><td>83.78%</td><td>42988</td><td>0</td><td>0</td></tr></tbody></table>
+<p>上表是整机结果。</p>
+<p>分数差异在噪声里。</p>
+<p>空文件和失败数更关键。</p>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>做缓存评估先查空文件。</li><li>命中率不能只看文件存在。</li><li>要看实际存下多少字节。</li><li>带宽要看实际搬运字节。</li><li>失败批次不能算带宽。</li><li>配置要记录最终生效值。</li><li>目录权限要在启动前查。</li><li>冷跑和清缓存后分开测。</li><li>分数没崩不代表真命中。</li><li>缺页重算会掩盖假命中。</li><li>触发条件是英特尔主机内存。</li><li>主机内存就是显卡旁边的内存。</li><li>你的卡没测过。</li><li>你的卡要单独复现。</li><li>原文的 AMD 检查显示失败。</li><li>失败原因原文没写。</li><li>数字均为作者自报。</li></ul>
+<h2>原文关键图表</h2>
+<p>原文没有图片。</p>
+<p>关键数字都在表格里。</p>
+<p>上面两张表已抄录。</p>
+<p>第一张表看存下多少。</p>
+<p>第二张表看空文件多少。</p>
+<h2>术语表</h2>
+<ul><li>三级缓存：放磁盘那层。</li><li>草稿纸：存好的旧计算。</li><li>命中：以为缓存还在。</li><li>直写：绕过系统缓存写盘。</li><li>普通写盘：经系统缓存写盘。</li><li>布尔值：真假开关。</li><li>逻辑页：完整一页缓存。</li><li>桶目录：分桶存文件的地方。</li></ul>
+<h2>注意事项</h2>
+<ul><li>目录共享时可能启动失败。</li><li>以前是运行时才写失败。</li><li>写错配置类型会启动报错。</li><li>以前可能被悄悄改掉。</li><li>回退只在试探失败时发生。</li><li>这是正确性优先的选择。</li><li>整机测试用的是较早版本。</li><li>后续改动没改这条实测路。</li><li>原文没测你的卡。</li><li>数字是作者自报。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/39550">https://github.com/sgl-project/sglang/pull/39550</a></p>
+<p>原文是合并说明，无配图，关键表格已抄录。</p></body></html>

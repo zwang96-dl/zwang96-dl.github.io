@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 11月29日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-11-29"/>
+<meta name="doc-ts" content="2026-11-30T03:01:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-11-29（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-11-29（19点版）</h1>
+<p>这轮 GitHub 合入 31 条。</p>
+<p>SGLang 有 21 条。</p>
+<p>Mooncake 有 7 条。</p>
+<p>vLLM 有 1 条。</p>
+<p>TRT-LLM 有 1 条。</p>
+<p>llama.cpp 有 1 条。</p>
+<p>剩下 4 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照走到 b12855。</p>
+<p>最值得看的是缓存那条。</p>
+<p>空文件以前会被当命中。</p>
+<p>这轮深读就讲它。</p>
+<p>新论文这轮没核到新的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 还是 v0.5.23。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照从 b12853 走到 b12855。</p>
+<p>快照就是每日测试版。</p>
+<p>来源：GitHub releases</p>
+<p><strong>SGLang：三级缓存别把空文件当命中</strong></p>
+<p>#39550 修的是三级缓存。</p>
+<p>三级缓存就是放磁盘那层。</p>
+<p>这条走 NIXL 搬运路。</p>
+<p>NIXL 就是搬缓存的工具。</p>
+<p>以前写失败会留空文件。</p>
+<p>查缓存时只看文件在不在。</p>
+<p>空文件也会被当成命中。</p>
+<p>命中就是以为草稿纸还在。</p>
+<p>草稿纸就是存好的旧计算。</p>
+<p>失败搬运还报假带宽。</p>
+<p>没搬到数据也像搬了很多。</p>
+<p>配置里写 false 也可能开直写。</p>
+<p>直写就是绕过系统缓存写盘。</p>
+<p>现在先真写一小块试探。</p>
+<p>试探不过就改普通写盘。</p>
+<p>失败时只报实际搬到多少。</p>
+<p>成功搬运才记带宽指标。</p>
+<p>目录不能写会在启动时报错。</p>
+<p>复现里空文件降到零。</p>
+<p>预取失败从 376 降到零。</p>
+<p>分数差异在噪声里。</p>
+<p>测的是英特尔显卡。</p>
+<p>不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>缓存命中不能只看文件在。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/39550">https://github.com/sgl-project/sglang/pull/39550</a></p>
+<p><strong>SGLang：AMD 读题小部件快了</strong></p>
+<p>#41879 给读题换了小部件。</p>
+<p>小部件就是显卡上跑的小程序。</p>
+<p>对象是 Qwen 混合模型。</p>
+<p>混合模型就是带记忆层的模型。</p>
+<p>读题就是先把题目算一遍。</p>
+<p>它用 FlyDSL 新核心。</p>
+<p>核心就是显卡上算的程序。</p>
+<p>新核心只在 AMD 新卡上用。</p>
+<p>你的卡同属这个架构。</p>
+<p>实测卡是 MI355X。</p>
+<p>不是你的 MI350X 本人。</p>
+<p>小部件快 1.14 到 1.81 倍。</p>
+<p>整机吞吐只涨约 0.3%。</p>
+<p>慢的那批体感快约 5.5%。</p>
+<p>每词间隔尾部降约 5.2%。</p>
+<p>出错丢弃多了一条。</p>
+<p>输出只差一个最小刻度。</p>
+<p>最小刻度就是浮点最小步。</p>
+<p>状态存档逐位一样。</p>
+<p>开关默认关。</p>
+<p>不支持时自动回旧路。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>小部件快不等于整机大涨。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/41879">https://github.com/sgl-project/sglang/pull/41879</a></p>
+<p><strong>SGLang：猜词验算别拿错状态</strong></p>
+<p>#51216 修的是状态对号。</p>
+<p>猜词就是先猜再验。</p>
+<p>流水线分工时状态会错位。</p>
+<p>流水线就是多卡接力算。</p>
+<p>以前按批次位置写状态。</p>
+<p>提交时却按请求行号读。</p>
+<p>两边对不上会拿旧状态。</p>
+<p>也可能拿到全零状态。</p>
+<p>现在写之前先算好行号。</p>
+<p>补位行固定用零号行。</p>
+<p>零号行就是预留空位。</p>
+<p>旧版一百一十二个状态错十六个。</p>
+<p>新版相关测试全过。</p>
+<p>数学题两边分数一样。</p>
+<p>但答对的题不完全一样。</p>
+<p>速度快约 1% 到 4%。</p>
+<p>测的是 B200。</p>
+<p>不是你的卡。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>总分一样不等于答案一样。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51216">https://github.com/sgl-project/sglang/pull/51216</a></p>
+<p><strong>SGLang：看图服务别假装送到了</strong></p>
+<p>#51139 修的是假成功。</p>
+<p>看图部件没送出结果。</p>
+<p>旧版还回说成功了。</p>
+<p>调用方以为已经送到。</p>
+<p>其实什么都没送。</p>
+<p>现在没送到就直接报错。</p>
+<p>缺端口号也直接报错。</p>
+<p>端口号就是送结果的门牌。</p>
+<p>#51125 修的是视频没关干净。</p>
+<p>旧版有些路不关解码器。</p>
+<p>解码器就是拆视频的工具。</p>
+<p>出错时还会漏关。</p>
+<p>漏关会占着文件不放。</p>
+<p>现在所有出口都统一关。</p>
+<p>这条跟看图分工有关。</p>
+<p>分工就是看图和答题分开。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51139">https://github.com/sgl-project/sglang/pull/51139</a></p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51125">https://github.com/sgl-project/sglang/pull/51125</a></p>
+<p><strong>Mooncake：查前缀少复制一遍</strong></p>
+<p>#5898 改的是查前缀。</p>
+<p>前缀就是题目开头那段。</p>
+<p>查前缀要先算指纹。</p>
+<p>指纹就是一段摘要编号。</p>
+<p>以前先抄一遍词编号。</p>
+<p>再复制到另一块地方算。</p>
+<p>现在直接写进同一块地方。</p>
+<p>算出的指纹完全一样。</p>
+<p>四千词全命中时快约 6% 到 9%。</p>
+<p>只测了处理器上的查询。</p>
+<p>没算网络往返时间。</p>
+<p>也没算模型计算时间。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>查得快一点不等于整单快。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5898">https://github.com/kvcache-ai/Mooncake/pull/5898</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>vLLM 补了客户端工具搜索。</p>
+<p>搜到的工具不进模板表。</p>
+<p>这样旧前缀还能复用。</p>
+<p>Mooncake 给记忆表加远程分片。</p>
+<p>记忆表不是草稿纸。</p>
+<p>它存的是模型要查的表行。</p>
+<p>SGLang 抽词事实改成一处存。</p>
+<p>输出逐位一样。</p>
+<p>没有提速宣称。</p>
+<p>SGLang 还修了英伟达主机检查。</p>
+<p>每步少等约八微秒。</p>
+<p>整步中位时间没变。</p>
+<p>国产卡补了三级缓存分层页。</p>
+<p>这条没跑速度。</p>
+<p>TRT-LLM 只改隔离测试。</p>
+<p>llama.cpp 给回复加耗时。</p>
+<p><strong>四家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 也没合入。</p>
+<p>Dynamo 也没合入。</p>
+<p>FlashInfer 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>新论文这轮没核到新的</strong></p>
+<p>最新入库还是 25 号的。</p>
+<p>这轮没有新入库的。</p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的多是对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有新的访谈</strong></p>
+<p>播客最新还是 27 号的。</p>
+<p>那期讲训练数据市场。</p>
+<p>跟推理服务关系不大。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang：三级缓存别把空文件当命中</strong></p>
+<p>这条能帮你避开假命中。</p>
+<p>假命中会让评估账变假。</p>
+<p>带宽指标以前也会报假。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/39550">https://github.com/sgl-project/sglang/pull/39550</a></p></body></html>
