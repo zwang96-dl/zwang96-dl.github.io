@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：缓存能跨机借用了"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #51381"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T03:01:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：缓存能跨机借用了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：缓存能跨机借用了</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #51381</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/51381">https://github.com/sgl-project/sglang/pull/51381</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报整机实测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清缓存是什么。</p>
+<p>缓存就是算好的草稿纸。</p>
+<p>题目开头算过一遍。</p>
+<p>结果存起来下次用。</p>
+<p>下次遇到同开头。</p>
+<p>直接拿草稿纸接着算。</p>
+<p>不用从头算一遍。</p>
+<p>省的就是读题时间。</p>
+<p>读题就是先读问题。</p>
+<p>以前草稿纸只存本机。</p>
+<p>本机就是自己这台机器。</p>
+<p>别台机器算好的。</p>
+<p>你这边用不上。</p>
+<p>只能自己重算一遍。</p>
+<p>新仓库改了这点。</p>
+<p>仓库就是存草稿纸的地方。</p>
+<p>每台机器存自己那份。</p>
+<p>存放在普通内存里。</p>
+<p>普通内存就是主机内存。</p>
+<p>请求可以带个提示。</p>
+<p>提示就是告诉系统去哪借。</p>
+<p>系统就去别台机器拿。</p>
+<p>拿回来接着算。</p>
+<p>借用默认是关的。</p>
+<p>关就是不借。</p>
+<p>要手动打开才借。</p>
+<p>为什么默认关。</p>
+<p>提示是外面传进来的。</p>
+<p>外面传的不能全信。</p>
+<p>所以要运维手动开。</p>
+<p>运维就是管机器的人。</p>
+<h2>核心方法</h2>
+<ul><li>新仓库名字叫 KVCR。</li></ul>
+<p>KVCR 就是新仓库的名字。</p>
+<ul><li>每台机器存自己那份。</li></ul>
+<p>按模型和机器分开存。</p>
+<p>分开存就是不混放。</p>
+<ul><li>借用靠请求带的提示。</li></ul>
+<p>提示写明去哪台拿。</p>
+<p>系统按提示去取。</p>
+<p>取回来接着算。</p>
+<ul><li>只借对得上的页。</li></ul>
+<p>页就是草稿纸的一页。</p>
+<p>对不上就不借。</p>
+<ul><li>共享份可以只存一份。</li></ul>
+<p>共享份就是大家共用的。</p>
+<p>以前每张卡存一份。</p>
+<p>现在可以只存一份。</p>
+<p>其他卡去存的那台拿。</p>
+<p>这样省内存。</p>
+<p>省内存就是少占地方。</p>
+<p>代价是拿得慢一点。</p>
+<ul><li>还差一步没做完。</li></ul>
+<p>名单上报还没合入。</p>
+<p>名单就是谁存了什么。</p>
+<p>没名单就容易白借。</p>
+<p>白借就是跑去拿却没有。</p>
+<p>没有就只能重算。</p>
+<h2>关键数据</h2>
+<p>大模型那组先看。</p>
+<p>模型是 Qwen3-32B。</p>
+<p>两台机器一起测。</p>
+<p>测的是英伟达新卡。</p>
+<p>不是你的卡。</p>
+<ul><li>十个例子全借满了。</li></ul>
+<p>借满就是整段都借到。</p>
+<p>一段有十一万多词。</p>
+<p>词就是一个个标记。</p>
+<ul><li>输出和自己算的一样。</li></ul>
+<p>一样就是结果对上。</p>
+<ul><li>另一组借后半段。</li></ul>
+<p>后半段就是后一半。</p>
+<p>首字三点二到三点四秒。</p>
+<p>首字就是第一个词。</p>
+<p>秒就是时间单位。</p>
+<p>共享份那组再看。</p>
+<p>模型是 DeepSeek-V2-Lite。</p>
+<ul><li>开共享后省了内存。</li></ul>
+<p>一张卡从三十二吉降到零。</p>
+<p>吉就是内存大小单位。</p>
+<p>零就是不存了。</p>
+<ul><li>借后半段慢了一点。</li></ul>
+<p>从一百多毫秒变两百多。</p>
+<p>毫秒就是千分之一秒。</p>
+<p>慢是因为要绕一趟。</p>
+<p>绕一趟就是去别台拿。</p>
+<p>读取速度那组再看。</p>
+<ul><li>读速一点七吉每秒。</li></ul>
+<p>吉每秒就是每秒读多少。</p>
+<ul><li>开共享内存后更快。</li></ul>
+<p>读速涨到二点七吉每秒。</p>
+<p>共享内存就是同机快路。</p>
+<p>要保留四点。</p>
+<p>第一点是默认关。</p>
+<p>不开借用就只用本机。</p>
+<p>第二点是名单没合入。</p>
+<p>名单就是谁存了什么。</p>
+<p>没名单容易白借。</p>
+<p>白借就只能重算。</p>
+<p>第三点是混合模型不能借。</p>
+<p>混合模型就是带记忆账的。</p>
+<p>记忆账就是额外状态。</p>
+<p>这类只能用本机命中。</p>
+<p>第四点是测的卡不同。</p>
+<p>测的是英伟达新卡。</p>
+<p>你的卡上要重测。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估缓存复用。</p>
+<p>复用就是借算好的。</p>
+<p>这条正对跨机借用。</p>
+<p>测借用时要分开记。</p>
+<p>一段是借到了多少。</p>
+<p>一段是白借了多少。</p>
+<p>白借就是没借到重算。</p>
+<p>两段混在一起会误判。</p>
+<p>误判就是以为借用没用。</p>
+<p>其实慢在名单不准。</p>
+<p>做对照实验时注意。</p>
+<p>开借用和关借用各测一遍。</p>
+<p>只比首字不够。</p>
+<p>还要比借满率。</p>
+<p>借满率就是借到的比例。</p>
+<p>共享份也要单测。</p>
+<p>共享份省内存但慢一点。</p>
+<p>两个数要一起看。</p>
+<p>混合模型要单列。</p>
+<p>混合模型借不了。</p>
+<p>混在一起比不公平。</p>
+<h2>术语表</h2>
+<ul><li>缓存：算好的草稿纸。</li><li>仓库：存草稿纸的地方。</li><li>借用：读别台机器的缓存。</li><li>提示：请求带的借用地址。</li><li>共享份：大家共用的缓存。</li><li>首字：第一个词出来的时间。</li><li>借满率：借到的比例。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/51381">https://github.com/sgl-project/sglang/pull/51381</a></p></body></html>
