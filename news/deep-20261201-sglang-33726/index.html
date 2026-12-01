@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：录步骤把图特征丢了"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #33726"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T17:02:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：录步骤把图特征丢了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：录步骤把图特征丢了</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #33726</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/33726">https://github.com/sgl-project/sglang/pull/33726</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报实测</li><li>测的是英伟达卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是一个丢输入的毛病。</p>
+<p>对象是看图模型的深层特征。</p>
+<p>深层特征就是中间层数字。</p>
+<p>看图部分不只给最终结果。</p>
+<p>还会给几层中间数字。</p>
+<p>这几层会加回语言部分。</p>
+<p>加回就是逐层加进去。</p>
+<p>加的位置是选好的几层。</p>
+<p>以前录步骤没带上它。</p>
+<p>录步骤就是录好反复放。</p>
+<p>录的是读题那一步。</p>
+<p>读题就是先读问题。</p>
+<p>放的时候槽位是空的。</p>
+<p>槽位就是预留的位置。</p>
+<p>空槽位等于特征全零。</p>
+<p>全零就是数字全改成零。</p>
+<p>结果和清零版一模一样。</p>
+<p>请求照常完成。</p>
+<p>答案悄悄变差。</p>
+<p>还不报错。</p>
+<p>这就是最麻烦的地方。</p>
+<p>错了没有任何提示。</p>
+<p>新法给它留固定槽位。</p>
+<p>放之前先把特征抄进去。</p>
+<p>抄就是把数字搬过去。</p>
+<p>形状对不上就直接报错。</p>
+<p>报错就是停下来报问题。</p>
+<p>不再悄悄给错答案。</p>
+<h2>核心方法</h2>
+<ul><li>先找丢的是哪一份输入。</li></ul>
+<p>读题录步骤有固定输入槽。</p>
+<p>槽就是预留的位置。</p>
+<p>每份输入都要抄进槽里。</p>
+<p>抄进去放的时候才有。</p>
+<p>深层特征没人抄。</p>
+<p>所以放的时候是空的。</p>
+<ul><li>先证明丢的就是它。</li></ul>
+<p>作者做了四组对照。</p>
+<p>对照就是只改一个变量。</p>
+<p>一组正常跑。</p>
+<p>一组手动清零特征。</p>
+<p>一组录步骤正常跑。</p>
+<p>一组录步骤加清零。</p>
+<p>修前录步骤和清零版相同。</p>
+<p>相同就是逐词对上。</p>
+<p>说明特征确实没进去。</p>
+<ul><li>新法多加一个槽位。</li></ul>
+<p>只给愿意用的模型开。</p>
+<p>愿意用就是模型自己声明。</p>
+<p>槽位大小按特征宽度定。</p>
+<p>宽度就是数字的个数。</p>
+<p>放之前抄进槽位。</p>
+<p>没用上的部分清零。</p>
+<p>清零就是防止串上个请求。</p>
+<p>串就是用了别人的数据。</p>
+<ul><li>对不上就宁可报错。</li></ul>
+<p>特征形状不对就停。</p>
+<p>形状就是数字的排法。</p>
+<p>停下来会拖垮调度。</p>
+<p>调度就是排请求的程序。</p>
+<p>作者明说这是故意选的。</p>
+<p>宁可停也不给错答案。</p>
+<p>错答案没人能发现。</p>
+<p>停下来至少有人知道。</p>
+<h2>关键数据</h2>
+<p>先说复现怎么做的。</p>
+<p>用了一张英伟达卡。</p>
+<p>模型是八十亿参数看图模型。</p>
+<p>参数就是模型的大小。</p>
+<p>输入是一张条纹测试图。</p>
+<p>条纹图就是画出来的图。</p>
+<p>生成方式是贪心选词。</p>
+<p>贪心就是每步选最可能的。</p>
+<p>最多生成二十个词。</p>
+<p>词就是模型算的单位。</p>
+<p>再说修前修后的对照。</p>
+<p>修前录步骤和正常版差很多。</p>
+<p>前七个词相同就分叉。</p>
+<p>分叉就是后面全不一样。</p>
+<p>概率差最大到一点一五。</p>
+<p>概率就是模型多有把握。</p>
+<p>修前和清零版逐词相同。</p>
+<p>相同到概率差为零。</p>
+<p>修后和正常版逐词对上。</p>
+<p>对上就是二十个词全同。</p>
+<p>概率差最大零点零七一。</p>
+<p>修后和清零版正常分叉。</p>
+<p>清零对照组前后没变。</p>
+<p>没变说明对照本身可信。</p>
+<p>作者还查了入口处。</p>
+<p>入口就是进语言部分之前。</p>
+<p>特征确实在且非零。</p>
+<p>非零就是不是空的。</p>
+<p>丢的环节在录步骤。</p>
+<p>不在看图那一步。</p>
+<p>有个保留要记住。</p>
+<p>条纹图只测语义对不对。</p>
+<p>语义就是意思对不对。</p>
+<p>不测看图质量好不好。</p>
+<p>再说纯文字的影响。</p>
+<p>槽位改了录好的布局。</p>
+<p>布局就是数字摆的位置。</p>
+<p>纯文字结果会轻微漂移。</p>
+<p>漂移就是答案略有不同。</p>
+<p>七十八个字附近开始分叉。</p>
+<p>槽位全程确认是零。</p>
+<p>所以漂移不是串数据。</p>
+<p>是布局变化带来的。</p>
+<p>跟普通录步骤漂移一类。</p>
+<p>再说没测什么。</p>
+<p>没测你的卡。</p>
+<p>没报速度变化。</p>
+<p>多抄一份花多少没报。</p>
+<p>测的是英伟达卡。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工摆法。</p>
+<p>分工就是读题生成分开。</p>
+<p>录步骤是读题的加速法。</p>
+<p>加速法就是录好反复放。</p>
+<p>这条正好是个例子。</p>
+<p>录步骤会漏输入。</p>
+<p>漏了还不报错。</p>
+<p>测时注意四件事。</p>
+<p>第一件是拿正常跑当标准。</p>
+<p>正常跑就是不录步骤。</p>
+<p>两边逐词对。</p>
+<p>概率也要对。</p>
+<p>只看答案像不像不够。</p>
+<p>第二件是加清零对照组。</p>
+<p>把怀疑的输入清零。</p>
+<p>清零版和加速版相同。</p>
+<p>相同就说明它没进去。</p>
+<p>这个办法能定位漏项。</p>
+<p>第三件是逐项点名输入。</p>
+<p>看图特征有好几份。</p>
+<p>最终特征一份。</p>
+<p>深层特征一份。</p>
+<p>位置信息一份。</p>
+<p>录之前逐份确认槽位。</p>
+<p>漏一份就可能悄悄错。</p>
+<p>第四件是分工时更要查。</p>
+<p>分工后输入跨机传。</p>
+<p>跨机就是从一台到另一台。</p>
+<p>传的时候也可能漏项。</p>
+<p>漏法和录步骤一个样。</p>
+<p>都是某份没带上。</p>
+<p>还有一点要记住。</p>
+<p>这条只测了英伟达卡。</p>
+<p>你的卡上要重测。</p>
+<p>重测就是再跑一次确认。</p>
+<p>纯文字漂移也要预期。</p>
+<p>比对时别把漂移当错误。</p>
+<p>先确认槽位是不是零。</p>
+<h2>术语表</h2>
+<ul><li>深层特征：中间层数字。</li><li>录步骤：录好反复放。</li><li>槽位：预留的位置。</li><li>清零：把数字改成零。</li><li>贪心：每步选最可能的。</li><li>概率：模型多有把握。</li><li>调度：排请求的程序。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/33726">https://github.com/sgl-project/sglang/pull/33726</a></p></body></html>
