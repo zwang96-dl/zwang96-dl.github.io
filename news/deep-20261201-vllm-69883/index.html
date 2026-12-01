@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：缓存搬回来答错了"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #69883"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T19:07:03"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：缓存搬回来答错了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：缓存搬回来答错了</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #69883</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/69883">https://github.com/vllm-project/vllm/pull/69883</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报实测</li><li>测的是英伟达卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是缓存搬回出错。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>草稿纸就是中间结果。</p>
+<p>卸载就是把缓存挪到内存。</p>
+<p>内存就是电脑的普通内存。</p>
+<p>挪走是为了腾显卡地方。</p>
+<p>下次要用再搬回来。</p>
+<p>搬回来就是重新装进显卡。</p>
+<p>出事要两个条件凑齐。</p>
+<p>一个是特定缓存摆法。</p>
+<p>摆法就是数字存的顺序。</p>
+<p>一个是关掉新版缓存。</p>
+<p>新版缓存就是新存法。</p>
+<p>这种摆法有个特点。</p>
+<p>头这一维在块外边。</p>
+<p>头就是分开算的几组。</p>
+<p>块就是缓存的一小段。</p>
+<p>所以一整页不是连着的。</p>
+<p>页就是缓存的一整块。</p>
+<p>连着的只有一组头。</p>
+<p>以前搬的时候看错了。</p>
+<p>它以为整页是打包的。</p>
+<p>打包就是紧挨着存的。</p>
+<p>于是每块只搬一小片。</p>
+<p>一小片就是一组头。</p>
+<p>剩下的全没搬走。</p>
+<p>搬回来自然对不上。</p>
+<p>答案悄悄变错。</p>
+<p>还不报错。</p>
+<p>新法按组分开登记。</p>
+<p>登记就是记下在哪。</p>
+<p>每组头单独搬一份。</p>
+<p>合起来就是一整页。</p>
+<p>别的摆法不受影响。</p>
+<h2>核心方法</h2>
+<ul><li>先算清一页有多大。</li></ul>
+<p>一页大小是三样相乘。</p>
+<p>头数乘每头词数。</p>
+<p>再乘每个数的大小。</p>
+<p>一块的步子只有两样。</p>
+<p>步子就是相邻块的距离。</p>
+<p>少了头数这一样。</p>
+<ul><li>再看旧法错在哪。</li></ul>
+<p>旧法比步子和页大小。</p>
+<p>不一样就当打包处理。</p>
+<p>打包处理只搬一块步子。</p>
+<p>搬的量少了头数倍。</p>
+<p>还少了层数倍。</p>
+<p>层就是模型的一层计算。</p>
+<ul><li>新法改登记方式。</li></ul>
+<p>步子比页小就分开登记。</p>
+<p>每组头登记一个张量。</p>
+<p>张量就是一堆数字。</p>
+<p>搬的时候逐组搬。</p>
+<p>总量就对上整页了。</p>
+<ul><li>最后补上全摆法测试。</li></ul>
+<p>测试覆盖每种摆法。</p>
+<p>每种摆法都查搬全页。</p>
+<p>旧法在这种摆法下失败。</p>
+<p>失败就是测试没通过。</p>
+<h2>关键数据</h2>
+<p>先说复现怎么做的。</p>
+<p>用了一张英伟达卡。</p>
+<p>模型是四十亿参数。</p>
+<p>参数就是模型的大小。</p>
+<p>发四道六千五百词的题。</p>
+<p>词就是模型算的单位。</p>
+<p>生成方式是贪心选词。</p>
+<p>贪心就是每步选最可能的。</p>
+<p>然后清空前缀缓存。</p>
+<p>清空就是把显卡那份删掉。</p>
+<p>再把四道题重发一遍。</p>
+<p>重发会逼它从内存搬回。</p>
+<p>最后逐字比对答案。</p>
+<p>再说修前修后的对照。</p>
+<p>修前搬出量是一千三百多万。</p>
+<p>单位是字节。</p>
+<p>字节就是最小存储单位。</p>
+<p>搬回量也是一千三百多万。</p>
+<p>四道题答案全变样。</p>
+<p>变样就是和第一次不同。</p>
+<p>修后搬出量是三十八亿多。</p>
+<p>搬回量也是三十八亿多。</p>
+<p>四道题逐字相同。</p>
+<p>相同就是一个字不差。</p>
+<p>默认摆法也是三十八亿多。</p>
+<p>默认摆法答案也相同。</p>
+<p>两边差二百八十八倍。</p>
+<p>二百八十八是乘出来的。</p>
+<p>三十六层乘八组头。</p>
+<p>正好少搬了这么多倍。</p>
+<p>单元测试三十一个全过。</p>
+<p>单元测试就是小范围检查。</p>
+<p>旧法新测试一个失败。</p>
+<p>失败的正是查全页那个。</p>
+<p>有个保留要记住。</p>
+<p>带填充的页没测。</p>
+<p>填充就是补齐的空位。</p>
+<p>这种页分配时就被拒绝。</p>
+<p>拒绝就是不让用。</p>
+<p>你的卡那条路没测。</p>
+<p>分层卸载也没测。</p>
+<p>分层就是内存再往下存。</p>
+<p>没报速度变化。</p>
+<p>多登记花多少没报。</p>
+<p>测的是英伟达卡。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工摆法。</p>
+<p>分工就是读题生成分开。</p>
+<p>缓存搬运是分工的命门。</p>
+<p>命门就是最要紧的地方。</p>
+<p>这条正好是个例子。</p>
+<p>搬运少搬了还不报错。</p>
+<p>测时注意四件事。</p>
+<p>第一件是先对搬运量。</p>
+<p>搬出多少搬回多少。</p>
+<p>两个数要对上。</p>
+<p>量差几百倍就是少搬了。</p>
+<p>这个信号比答案更早。</p>
+<p>第二件是清空再重发。</p>
+<p>先跑一遍记下答案。</p>
+<p>清空显卡那份缓存。</p>
+<p>重发同一道题。</p>
+<p>逐字比对两遍答案。</p>
+<p>不一样就是搬回有问题。</p>
+<p>第三件是摆法逐个测。</p>
+<p>缓存摆法有好几种。</p>
+<p>每种摆法单独测一遍。</p>
+<p>只测默认摆法不够。</p>
+<p>出事的往往是冷门摆法。</p>
+<p>冷门就是用得少的那种。</p>
+<p>第四件是你的卡要重测。</p>
+<p>这条只测了英伟达卡。</p>
+<p>你的卡那条路明确没测。</p>
+<p>重测就是再跑一次确认。</p>
+<p>还有一点要记住。</p>
+<p>条件是两个凑齐才中招。</p>
+<p>单测一个条件测不出来。</p>
+<p>组合条件要一起测。</p>
+<h2>术语表</h2>
+<ul><li>缓存：存好的草稿纸。</li><li>卸载：把缓存挪到内存。</li><li>摆法：数字存的顺序。</li><li>头：分开算的几组。</li><li>块：缓存的一小段。</li><li>页：缓存的一整块。</li><li>张量：一堆数字。</li><li>贪心：每步选最可能的。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/69883">https://github.com/vllm-project/vllm/pull/69883</a></p></body></html>

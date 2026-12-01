@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月1日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T19:05:50"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-01（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-01（11点版）</h1>
+<p>这轮 GitHub 合入 28 条。</p>
+<p>vLLM 有 8 条。</p>
+<p>Dynamo 有 7 条。</p>
+<p>FlashInfer 有 4 条。</p>
+<p>SGLang 有 3 条。</p>
+<p>TRT-LLM 有 3 条。</p>
+<p>llama.cpp 有 3 条。</p>
+<p>剩下 3 家挂零。</p>
+<p>正式版水位全没动。</p>
+<p>快照还是 b12900。</p>
+<p>快照就是每日测试版。</p>
+<p>最值得看的是缓存搬回。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>搬回就是从内存取回显卡。</p>
+<p>搬回来的只剩一小片。</p>
+<p>答案悄悄变错。</p>
+<p>还不报错。</p>
+<p>这轮深读就讲它。</p>
+<p>你的卡也有新东西。</p>
+<p>一条在你的卡上测过。</p>
+<p>一条在同族卡上测过。</p>
+<p>新论文有两篇。</p>
+<p>一篇讲小模型算一半能续。</p>
+<p>一篇讲闪存存缓存别磨坏。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.34.0。</p>
+<p>SGLang 正式版还是 v0.5.23。</p>
+<p>新标签 v1.0.0 还在。</p>
+<p>标签就是版本号记号。</p>
+<p>正式发布页还是没找到。</p>
+<p>发布页就是带说明的页面。</p>
+<p>所以还不能算正式版。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>Dynamo 还是 v1.7.0。</p>
+<p>FlashInfer 还是 v0.7.6。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照还是 b12900。</p>
+<p>和上一期一样。</p>
+<p>来源：GitHub releases</p>
+<p><strong>vLLM：缓存搬回来答错了</strong></p>
+<p>#69883 修的是搬回出错。</p>
+<p>对象是缓存卸载功能。</p>
+<p>卸载就是把缓存挪到内存。</p>
+<p>挪走是为了腾显卡地方。</p>
+<p>腾地方就是让新请求进来。</p>
+<p>出事要两个条件凑齐。</p>
+<p>一个是特定缓存摆法。</p>
+<p>摆法就是数字存的顺序。</p>
+<p>一个是关掉新版缓存。</p>
+<p>新版缓存就是新存法。</p>
+<p>这种摆法里头在块外。</p>
+<p>头就是分开算的几组。</p>
+<p>块就是缓存的一小段。</p>
+<p>以前只搬了一组头。</p>
+<p>一组头就是一小片。</p>
+<p>整页搬了二百八十八分之一。</p>
+<p>页就是缓存的一整块。</p>
+<p>搬回来答案就变了。</p>
+<p>变了还不报错。</p>
+<p>新法按组分开搬。</p>
+<p>每组头单独登记一份。</p>
+<p>登记就是记下在哪。</p>
+<p>实测四道长题。</p>
+<p>搬回后四道全变样。</p>
+<p>修后四道逐字相同。</p>
+<p>有个保留要记住。</p>
+<p>测的是英伟达卡。</p>
+<p>你的卡没测。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>搬回要对搬出的量。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69883">https://github.com/vllm-project/vllm/pull/69883</a></p>
+<p><strong>vLLM：你的卡补上六种形状</strong></p>
+<p>#64089 加了新计算法。</p>
+<p>对象是低精度线性计算。</p>
+<p>低精度就是数字存得粗。</p>
+<p>粗一点省地方也省时间。</p>
+<p>形状就是矩阵的大小。</p>
+<p>以前十五种形状有人调。</p>
+<p>调就是专门优化过。</p>
+<p>九种归另一种算法。</p>
+<p>剩下六种没人管。</p>
+<p>新法把这六种接上。</p>
+<p>接上就是也能走快路。</p>
+<p>实测就是你的卡。</p>
+<p>你的卡就是同型号那张。</p>
+<p>整机出词快约百分之一到三。</p>
+<p>出词就是生成答案的速度。</p>
+<p>有个保留要记住。</p>
+<p>整机数字是旧顺序测的。</p>
+<p>旧顺序就是新法排第一。</p>
+<p>现在另一种算法排前面。</p>
+<p>两种都有的形状它更快。</p>
+<p>快约一成半到三成。</p>
+<p>没配套配置就不启用。</p>
+<p>不启用就和以前一样。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>补形状不等于全面更快。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/64089">https://github.com/vllm-project/vllm/pull/64089</a></p>
+<p><strong>vLLM：三步计算并成一步</strong></p>
+<p>#66736 并的是三步计算。</p>
+<p>对象是专家模型的前段。</p>
+<p>专家就是分工干活的小组。</p>
+<p>前段就是进专家之前。</p>
+<p>以前三步分开算。</p>
+<p>新法拼成一步算。</p>
+<p>拼就是把权重接起来。</p>
+<p>权重就是模型的参数。</p>
+<p>只管中等长度的步。</p>
+<p>短步并了反而更慢。</p>
+<p>长步并了也更慢。</p>
+<p>实测你的卡同族。</p>
+<p>同族就是同一代芯片。</p>
+<p>小计算快约一倍半。</p>
+<p>整机快约百分之七。</p>
+<p>首字快约百分之六。</p>
+<p>首字就是第一个词出来。</p>
+<p>有个保留要记住。</p>
+<p>只管一个模型。</p>
+<p>同系列新版没测过。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>合并要看长度区间。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/66736">https://github.com/vllm-project/vllm/pull/66736</a></p>
+<p><strong>vLLM：会话缓存能留住了</strong></p>
+<p>#70151 加了保留标记。</p>
+<p>对象是内存里的缓存。</p>
+<p>标记就是贴个别删的条。</p>
+<p>请求能说这份先留着。</p>
+<p>留着就是删的时候靠后。</p>
+<p>实在没地方还是会删。</p>
+<p>标记会自己过期。</p>
+<p>过期就是到期自动失效。</p>
+<p>实测多轮对话场景。</p>
+<p>多轮就是聊好几来回。</p>
+<p>命中从十六涨到八十。</p>
+<p>命中就是缓存还在不用重算。</p>
+<p>有个保留要记住。</p>
+<p>只在处理器上测过。</p>
+<p>处理器就是电脑的脑子。</p>
+<p>显卡整机没跑过。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>留缓存要给过期时间。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70151">https://github.com/vllm-project/vllm/pull/70151</a></p>
+<p><strong>SGLang：验算别重复读缓存</strong></p>
+<p>#53489 改的是草稿验算。</p>
+<p>草稿就是先猜的答案。</p>
+<p>验算就是检查猜得对不对。</p>
+<p>对象是双向草稿模型。</p>
+<p>双向就是能看前后文。</p>
+<p>以前每个位置读一遍。</p>
+<p>位置就是草稿的一个词。</p>
+<p>七个位置读七遍。</p>
+<p>新法把位置并一组读。</p>
+<p>读一遍就够了。</p>
+<p>实测英伟达新卡。</p>
+<p>每层快约三倍半。</p>
+<p>层就是模型的一层计算。</p>
+<p>结果逐位对上。</p>
+<p>逐位就是每个数字相同。</p>
+<p>有个保留要记住。</p>
+<p>只管英伟达卡。</p>
+<p>你的卡没测。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>验算先数读了几遍。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53489">https://github.com/sgl-project/sglang/pull/53489</a></p>
+<p><strong>Dynamo：透明图别变黑图</strong></p>
+<p>#18788 修的是透明像素。</p>
+<p>像素就是图的一个点。</p>
+<p>对象是十六位灰度图。</p>
+<p>灰度图就是黑白图。</p>
+<p>透明点以前被丢掉。</p>
+<p>丢掉就是当普通黑点。</p>
+<p>模型看到的是黑块。</p>
+<p>本该看到的是白底。</p>
+<p>白底就是透明处垫白色。</p>
+<p>新法把透明标记留住。</p>
+<p>标记就是哪点透明的记号。</p>
+<p>普通读图方式不受影响。</p>
+<p>有个保留要记住。</p>
+<p>只管这一种图。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>图进模型先查透明点。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/18788">https://github.com/ai-dynamo/dynamo/pull/18788</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>FlashInfer 四条都是调快。</p>
+<p>调的都是英伟达新卡。</p>
+<p>一条整机快约百分之三。</p>
+<p>一条快约百分之六。</p>
+<p>没测你的卡。</p>
+<p>SGLang 草稿步省了一趟。</p>
+<p>省的是来回搬数字。</p>
+<p>测的是消费级显卡。</p>
+<p>不是你的卡。</p>
+<p>llama.cpp 短行算得快了。</p>
+<p>短行就是每行数字很少。</p>
+<p>长题生成快约五倍多。</p>
+<p>测的是消费级显卡。</p>
+<p>Dynamo 排查信息带编号了。</p>
+<p>编号就是请求的记号。</p>
+<p>以后能分清哪条慢。</p>
+<p>TRT-LLM 这轮没整机数字。</p>
+<p>剩下多是文档和测试。</p>
+<p><strong>三家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<p>Mooncake 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>小模型：算一半能接着算</strong></p>
+<p>每个词难易不一样。</p>
+<p>难词多算点。</p>
+<p>易词少算点。</p>
+<p>以前换大小要重算。</p>
+<p>重算就是从头再来。</p>
+<p>新法让小模型是前缀。</p>
+<p>前缀就是大模型的前半截。</p>
+<p>前半截算完能接着用。</p>
+<p>缓存也能共用一份。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>实测十亿参数规模。</p>
+<p>参数就是模型的大小。</p>
+<p>作者说有实际加速。</p>
+<p>没给具体数字。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="http://arxiv.org/abs/2611.41819v1">http://arxiv.org/abs/2611.41819v1</a></p>
+<p><strong>闪存存缓存：别把盘磨坏</strong></p>
+<p>新闪存容量很大。</p>
+<p>大到能装权重加缓存。</p>
+<p>权重就是模型的参数。</p>
+<p>闪存写多了会坏。</p>
+<p>坏了还不能换。</p>
+<p>缓存天天写天天删。</p>
+<p>写删就是磨损的来源。</p>
+<p>新法把写动静压小。</p>
+<p>压小就是少写冤枉数据。</p>
+<p>再让各块轮流受累。</p>
+<p>受累就是均匀分担磨损。</p>
+<p>实测寿命长八倍多。</p>
+<p>最好长一百多倍。</p>
+<p>数字是作者自报。</p>
+<p>来源：<a href="http://arxiv.org/abs/2611.40457v1">http://arxiv.org/abs/2611.40457v1</a></p>
+<h2>业内新闻</h2>
+<p><strong>网页这轮没别的新东西</strong></p>
+<p>搜到的都是旧对比文。</p>
+<p>这轮就不硬凑了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没有贴推理的新访谈</strong></p>
+<p>最新一期讲的是果蝇脑图。</p>
+<p>跟推理关系不大。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM：缓存搬回来答错了</strong></p>
+<p>这条讲的是搬回少搬了。</p>
+<p>少搬了还不报错。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69883">https://github.com/vllm-project/vllm/pull/69883</a></p></body></html>
