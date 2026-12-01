@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：AMD 同题终于同答了"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #47412"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T06:59:54"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：AMD 同题终于同答了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：AMD 同题终于同答了</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #47412</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/47412">https://github.com/sgl-project/sglang/pull/47412</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报整机实测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清固定模式是什么。</p>
+<p>固定模式就是同题同答。</p>
+<p>同题问几次答案一样。</p>
+<p>换个邻居答案也不变。</p>
+<p>邻居就是同批的其他请求。</p>
+<p>同批就是一起算的。</p>
+<p>做评估时这点很重要。</p>
+<p>答案飘了就没法比快慢。</p>
+<p>飘就是每次结果不一样。</p>
+<p>对象是压小过的模型。</p>
+<p>压小就是数字变粗省地方。</p>
+<p>变粗的格式叫 FP8。</p>
+<p>FP8 就是一种粗数字。</p>
+<p>旧法在 AMD 卡上有问题。</p>
+<p>AMD 卡就是你的卡。</p>
+<p>旧法按人数挑算法。</p>
+<p>人数就是一批有多少词。</p>
+<p>挑法变了结果就变。</p>
+<p>同一道题换个邻居。</p>
+<p>答案就可能变了。</p>
+<p>这不是模型的问题。</p>
+<p>是算法挑法的问题。</p>
+<p>新法改走固定算法。</p>
+<p>固定就是每行算法一样。</p>
+<p>每行结果只看自己。</p>
+<p>不看旁边有谁。</p>
+<p>这样同题就同答了。</p>
+<p>代价也要说清。</p>
+<p>固定算法跑得慢一点。</p>
+<p>大模型慢约三成。</p>
+<p>慢三成就是快慢的代价。</p>
+<p>普通模式不受影响。</p>
+<p>普通模式还是走快路。</p>
+<h2>核心方法</h2>
+<ul><li>只改固定模式。</li></ul>
+<p>普通模式完全不变。</p>
+<ul><li>只改一类压小层。</li></ul>
+<p>这类层按块存粗数字。</p>
+<p>块就是一组数字。</p>
+<ul><li>旧法走快算法。</li></ul>
+<p>快算法叫 AITER。</p>
+<p>AITER 就是 AMD 的快算库。</p>
+<p>它按词数挑切分方式。</p>
+<p>切分就是把活拆开算。</p>
+<p>拆法变结果就变。</p>
+<ul><li>新法走固定算法。</li></ul>
+<p>固定算法叫 Triton。</p>
+<p>Triton 就是一种算子工具。</p>
+<p>算子就是干活的小程序。</p>
+<p>它每种形状只用一种切法。</p>
+<p>一种切法结果就稳定。</p>
+<ul><li>明确指定快算法会被拒绝。</li></ul>
+<p>拒绝就是启动时报错。</p>
+<p>报错就是停下来提醒。</p>
+<p>只拒绝这类压小层。</p>
+<p>别的层照旧能用。</p>
+<ul><li>另一种压小格式不受影响。</li></ul>
+<p>它走自己的老路。</p>
+<p>老路就是原来的算法。</p>
+<ul><li>英伟达卡不受影响。</li></ul>
+<p>这次只改 AMD 这条路。</p>
+<ul><li>有个配套改动要记住。</li></ul>
+<p>专家部分还要另一条。</p>
+<p>专家就是分工的小模型。</p>
+<p>这条只管普通层。</p>
+<p>专家层没在这条里。</p>
+<h2>关键数据</h2>
+<p>测的是 MI350X。</p>
+<p>这就是你的卡。</p>
+<p>系统版本也写明了。</p>
+<p>先看修前有多飘。</p>
+<p>大模型五十条同题。</p>
+<p>出过两种不同答案。</p>
+<p>开头复用时更飘。</p>
+<p>每题最多六种答案。</p>
+<p>逐字对上的很少。</p>
+<p>逐字就是每个词都对。</p>
+<p>一千多条里只对上二百多。</p>
+<p>小模型也飘。</p>
+<p>每题最多五种答案。</p>
+<p>再看修后。</p>
+<p>所有检查全过了。</p>
+<p>换三台新服务都过。</p>
+<p>新服务就是重新启动。</p>
+<p>大模型分数没掉。</p>
+<p>修后九成六左右。</p>
+<p>和普通模式差不多。</p>
+<p>四张卡一起也过。</p>
+<p>小模型检查也全过。</p>
+<p>分数比修前略低一点。</p>
+<p>低一点就是差零点几。</p>
+<p>再看速度代价。</p>
+<p>小模型慢百分之八。</p>
+<p>大模型慢百分之三十三。</p>
+<p>三十三就是约三成。</p>
+<p>专家模型慢百分之十五。</p>
+<p>它带了配套改动一起测。</p>
+<p>慢的原因也写明了。</p>
+<p>固定算法单步更慢。</p>
+<p>大批量时慢一到三倍。</p>
+<p>单步就是一次计算。</p>
+<p>要保留四点。</p>
+<p>第一点是配套改动。</p>
+<p>专家层要另一条改动。</p>
+<p>没带上专家层还飘。</p>
+<p>第二点是测试条件。</p>
+<p>测试带了其他未合入改动。</p>
+<p>其他改动每轮都一样。</p>
+<p>第三点是只管一类层。</p>
+<p>别的压小格式没动。</p>
+<p>第四点是普通模式。</p>
+<p>普通模式还是快路。</p>
+<p>不开固定模式不保证同答。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在做快慢评估。</p>
+<p>评估最怕答案飘。</p>
+<p>答案飘了快慢没法比。</p>
+<p>比之前先开固定模式。</p>
+<p>开固定模式答案才稳。</p>
+<p>测时注意三件事。</p>
+<p>第一件是分开报速度。</p>
+<p>固定模式速度单独报。</p>
+<p>普通模式速度单独报。</p>
+<p>两笔混一起会误判。</p>
+<p>误判就是以为变慢了。</p>
+<p>其实是换了算法。</p>
+<p>第二件是查专家层。</p>
+<p>用专家模型时先确认。</p>
+<p>配套改动带上了没有。</p>
+<p>没带上同答不成立。</p>
+<p>第三件是换邻居测。</p>
+<p>同题放不同批里测。</p>
+<p>批就是一起算的一组。</p>
+<p>逐字对一遍才算过。</p>
+<p>只看分数不够。</p>
+<p>分数一样词可能不同。</p>
+<h2>术语表</h2>
+<ul><li>固定模式：同题同答的模式。</li><li>压小：数字变粗省地方。</li><li>邻居：同批的其他请求。</li><li>切分：把活拆开算。</li><li>逐字：每个词都对上。</li><li>专家：分工的小模型。</li><li>配套改动：要一起用的改动。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/47412">https://github.com/sgl-project/sglang/pull/47412</a></p></body></html>
