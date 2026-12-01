@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：分工连接别攒旧的"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #70459"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T08:58:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：分工连接别攒旧的</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：分工连接别攒旧的</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #70459</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/70459">https://github.com/vllm-project/vllm/pull/70459</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报隔离演练</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它管的是控制连接。</p>
+<p>控制连接就是打招呼的线。</p>
+<p>对象是分开看图的摆法。</p>
+<p>看图机先把图看成特征。</p>
+<p>特征就是一串数字。</p>
+<p>数字要送给读题机。</p>
+<p>读题机就是读问题的机器。</p>
+<p>送之前两边先通个话。</p>
+<p>通话走的就是控制连接。</p>
+<p>问题出在换地址时。</p>
+<p>看图机换了新地址。</p>
+<p>旧连接还留在名单里。</p>
+<p>名单就是记连接的本子。</p>
+<p>每个工人各记一份。</p>
+<p>工人就是干活的进程。</p>
+<p>同一台死机记了好几份。</p>
+<p>死机就是已经下线的机器。</p>
+<p>连接总数慢慢涨上去。</p>
+<p>涨到上限就报错了。</p>
+<p>报错说打开的文件太多。</p>
+<p>文件太多就是连接太多。</p>
+<p>新法给连接立了规矩。</p>
+<p>规矩就是上限和清理。</p>
+<p>每台机器只留一条连接。</p>
+<p>断线了立刻关掉删掉。</p>
+<p>名单满了先换掉闲置的。</p>
+<p>闲置就是很久没用的。</p>
+<p>这样旧连接攒不起来。</p>
+<p>但有个保留要记住。</p>
+<p>整机还没真正跑过。</p>
+<p>生产事故也没复现。</p>
+<p>复现就是重现问题。</p>
+<p>这条是源码层面的修复。</p>
+<p>源码就是程序的代码。</p>
+<h2>核心方法</h2>
+<ul><li>只设一个专人管连接。</li></ul>
+<p>专人就是一条专用线程。</p>
+<p>线程就是干活的人手。</p>
+<p>所有通话都经它手。</p>
+<ul><li>每台机器只留一条连接。</li></ul>
+<p>同一台的请求排队发。</p>
+<p>排队就是一个接一个。</p>
+<p>不同机器可以同时发。</p>
+<p>同时就是互不等待。</p>
+<ul><li>连接总数有上限。</li></ul>
+<p>上限按系统额度留余量。</p>
+<p>余量就是预留的空间。</p>
+<p>满了先踢闲置的。</p>
+<p>踢掉就是关掉并删掉。</p>
+<ul><li>断线立刻清理。</li></ul>
+<p>请求失败也清理。</p>
+<p>清理就是关连接删记录。</p>
+<ul><li>名单改成有界的。</li></ul>
+<p>有界就是有最大长度。</p>
+<p>名单按最近使用排序。</p>
+<p>排序就是常用的排前面。</p>
+<ul><li>换连接时先等旧的收尾。</li></ul>
+<p>收尾就是确认旧的已关闭。</p>
+<p>关机时不用等收尾。</p>
+<p>因为不再开新连接了。</p>
+<ul><li>通话规矩本身没变。</li></ul>
+<p>还是原来的问答方式。</p>
+<p>问答就是一问一答。</p>
+<h2>关键数据</h2>
+<p>先说验证做了什么。</p>
+<p>作者搭了隔离演练。</p>
+<p>演练就是模拟跑一遍。</p>
+<p>隔离就是脱离整机单测。</p>
+<p>演练里跑的是真代码。</p>
+<p>跑的是连接管理那部分。</p>
+<p>其他无关部分是替身。</p>
+<p>替身就是假的占位。</p>
+<p>演练过了几件事。</p>
+<p>同一台机器能复用连接。</p>
+<p>复用就是接着用旧的。</p>
+<p>不同机器能同时通话。</p>
+<p>六个名额时能正常换人。</p>
+<p>换人就是踢旧的开新的。</p>
+<p>超时后能清理干净。</p>
+<p>超时就是等太久没回音。</p>
+<p>断线后也能清理。</p>
+<p>还跑了一千次开关循环。</p>
+<p>循环就是反复关了再开。</p>
+<p>名额只有六个时也过。</p>
+<p>再说没做什么。</p>
+<p>正式测试没跑成。</p>
+<p>原因是缺两个依赖包。</p>
+<p>依赖包就是要用的工具库。</p>
+<p>整机显卡路径没跑。</p>
+<p>真仓库也没连过。</p>
+<p>生产事故没复现。</p>
+<p>事故报告也没给证据。</p>
+<p>证据就是连接数记录。</p>
+<p>所以结论要打折。</p>
+<p>打折就是不能全信。</p>
+<p>它证明了逻辑能跑通。</p>
+<p>逻辑就是代码的思路。</p>
+<p>没证明真机不出问题。</p>
+<p>要保留三点。</p>
+<p>第一点是代价。</p>
+<p>多了一条专用线程。</p>
+<p>同台请求改成排队了。</p>
+<p>排队可能让通话变慢。</p>
+<p>变慢多少没测过。</p>
+<p>第二点是范围。</p>
+<p>只管控制连接这一条路。</p>
+<p>数据搬运那条路没动。</p>
+<p>数据就是特征数字本身。</p>
+<p>第三点是状态。</p>
+<p>维护者还要再审一遍。</p>
+<p>审就是检查合不合理。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分开看图。</p>
+<p>分开就是看图机独立。</p>
+<p>独立后机器会上下线。</p>
+<p>上下线就是加入和退出。</p>
+<p>换地址在评估里很常见。</p>
+<p>常见就是经常发生。</p>
+<p>旧连接攒多了会爆上限。</p>
+<p>爆上限整机就报错了。</p>
+<p>报错会污染你的测量。</p>
+<p>污染就是数据不干净。</p>
+<p>测时注意三件事。</p>
+<p>第一件是故意换地址。</p>
+<p>测一轮换地址的场景。</p>
+<p>场景就是模拟的情形。</p>
+<p>看连接数涨不涨。</p>
+<p>第二件是记连接数。</p>
+<p>每轮记下连接总数。</p>
+<p>涨了说明清理没生效。</p>
+<p>没涨才算修好了。</p>
+<p>第三件是分开报结果。</p>
+<p>换地址那轮单独报。</p>
+<p>稳定那轮单独报。</p>
+<p>混在一起会误判。</p>
+<p>误判就是结论看错。</p>
+<p>还有一点要记住。</p>
+<p>这条只在源码层面验证。</p>
+<p>你的卡上要自己跑一遍。</p>
+<p>跑通了才能算数。</p>
+<h2>术语表</h2>
+<ul><li>控制连接：打招呼的线。</li><li>看图机：先看图片的机器。</li><li>读题机：读问题的机器。</li><li>名单：记连接的本子。</li><li>闲置：很久没用的连接。</li><li>演练：模拟跑一遍。</li><li>复现：重现问题。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/70459">https://github.com/vllm-project/vllm/pull/70459</a></p></body></html>
