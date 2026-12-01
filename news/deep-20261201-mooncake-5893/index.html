@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · Mooncake：缓存测法能重跑了"/>
+<meta name="doc-description" content="- 原文：Mooncake 团队，GitHub PR #5893"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T13:05:17"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Mooncake：缓存测法能重跑了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>Mooncake：缓存测法能重跑了</h1>
+<ul><li>原文：Mooncake 团队，GitHub PR #5893</li><li>原文链接：<a href="https://github.com/kvcache-ai/Mooncake/pull/5893">https://github.com/kvcache-ai/Mooncake/pull/5893</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报小测试</li><li>测的是本机管家</li><li>不是整机服务</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条加的是什么。</p>
+<p>它加的是一套测法工具。</p>
+<p>测法就是怎么比快慢。</p>
+<p>对象是缓存仓库的管家。</p>
+<p>管家就是管名单的程序。</p>
+<p>名单就是缓存存在哪。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>草稿纸就是中间结果。</p>
+<p>旧测法有两种毛病。</p>
+<p>一种是题目太假。</p>
+<p>假就是和真活不像。</p>
+<p>一种是记录太大。</p>
+<p>大就是难检查难复现。</p>
+<p>复现就是重跑结果一样。</p>
+<p>新测法用小配置文件。</p>
+<p>配置文件就是题目说明。</p>
+<p>题目来自真实记录。</p>
+<p>真实记录就是线上痕迹。</p>
+<p>同一份题能反复跑。</p>
+<p>新旧版本轮流跑同一题。</p>
+<p>轮流跑就是交替测。</p>
+<p>先查两边题目一样。</p>
+<p>再查有没有报错。</p>
+<p>差距超过波动才算退步。</p>
+<p>波动就是跑几次的散布。</p>
+<p>说不清就报说不清。</p>
+<p>不许把说不清报成通过。</p>
+<p>这条没有速度结论。</p>
+<p>它给的是测速的尺子。</p>
+<p>尺子就是统一的量法。</p>
+<h2>核心方法</h2>
+<ul><li>题目写成小配置文件。</li></ul>
+<p>每份题只是一个小文件。</p>
+<p>文件里写读写比例。</p>
+<p>比例就是读占多少。</p>
+<p>还写键的个数。</p>
+<p>键就是找缓存的编号。</p>
+<p>一份题能放大很多倍。</p>
+<p>放大就是同时跑多份。</p>
+<p>最多能到一亿个键。</p>
+<ul><li>题目来自真实记录。</li></ul>
+<p>五份题来自公开记录。</p>
+<p>一份来自看图缓存记录。</p>
+<p>看图缓存就是多模态缓存。</p>
+<p>每份题写清来历。</p>
+<p>来历就是出处和种子。</p>
+<p>种子就是随机起点。</p>
+<p>种子一样结果才可比。</p>
+<ul><li>默认题会触发淘汰。</li></ul>
+<p>淘汰就是删旧缓存。</p>
+<p>默认题的池子不大。</p>
+<p>池子就是缓存总容量。</p>
+<p>写满后越过高水位线。</p>
+<p>高水位线就是满的警戒线。</p>
+<p>越线后淘汰一直跑。</p>
+<p>一直跑就是全程在删。</p>
+<p>这样能测满池场景。</p>
+<p>满池就是池子装满了。</p>
+<ul><li>新旧版本轮流跑。</li></ul>
+<p>每轮都起新管家。</p>
+<p>新管家就是干净进程。</p>
+<p>进程就是运行中的程序。</p>
+<p>旧版新版交替跑。</p>
+<p>交替能抵消机器漂移。</p>
+<p>漂移就是机器状态变化。</p>
+<ul><li>先查题目一样。</li></ul>
+<p>两边读比例要一样。</p>
+<p>键的个数要一样。</p>
+<p>报错数要为零。</p>
+<p>零就是一个错都没有。</p>
+<p>题目不一样就判无效。</p>
+<p>无效就是这轮不算数。</p>
+<ul><li>再比速度和耗时。</li></ul>
+<p>速度就是每秒做多少。</p>
+<p>耗时看中位和尾部。</p>
+<p>中位就是中间那个值。</p>
+<p>尾部就是最慢那批。</p>
+<p>每个指标看自身波动。</p>
+<p>差距比波动大才算退步。</p>
+<p>波动大就判说不清。</p>
+<ul><li>淘汰比例单独查。</li></ul>
+<p>淘汰比例就是被删占比。</p>
+<p>占比就是占总数的份额。</p>
+<p>这项用固定容忍线。</p>
+<p>容忍线就是允许差多少。</p>
+<p>机器再吵也不放宽。</p>
+<p>吵就是波动大。</p>
+<p>因为两边键不一样了。</p>
+<p>键不一样就没法比。</p>
+<h2>关键数据</h2>
+<p>先说题目长什么样。</p>
+<p>默认题读占一半批次。</p>
+<p>批次就是一捆请求。</p>
+<p>按键算读占五成五。</p>
+<p>五成五就是百分之五十五。</p>
+<p>另一份题读占三成批次。</p>
+<p>按按键算读占五成九。</p>
+<p>还有一份读占一半批次。</p>
+<p>按按键算读占三成六。</p>
+<p>冷填充题几乎全是写。</p>
+<p>冷填充就是从空往里填。</p>
+<p>写读比约九十五比五。</p>
+<p>每份题一百万个键。</p>
+<p>一份题写二十二吉多。</p>
+<p>吉就是存储单位。</p>
+<p>放大一百倍到一亿键。</p>
+<p>再说判定分几档。</p>
+<p>零档是通过。</p>
+<p>一档是退步。</p>
+<p>退步就是比旧版慢。</p>
+<p>二档是无效。</p>
+<p>无效就是题目对不上。</p>
+<p>三档是说不清。</p>
+<p>说不清就是波动太大。</p>
+<p>说不清不许报通过。</p>
+<p>整套题取最差判定。</p>
+<p>最差就是最坏那个结果。</p>
+<p>再说验证做了什么。</p>
+<p>作者跑了四十五个小测试。</p>
+<p>小测试就是单独测一小块。</p>
+<p>测的是题目和判定脚本。</p>
+<p>脚本就是自动跑的程序。</p>
+<p>还给了三条运行命令。</p>
+<p>命令就是照着能跑的例子。</p>
+<p>一条跑默认题。</p>
+<p>一条跑整套题。</p>
+<p>一条跑冷填充题。</p>
+<p>再说没做什么。</p>
+<p>没报新旧速度对比。</p>
+<p>没测整机服务。</p>
+<p>整机就是带显卡的服务。</p>
+<p>没测你的卡。</p>
+<p>测的是本机管家。</p>
+<p>本机就是同一台机器。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工摆法。</p>
+<p>分工就是读题生成分开。</p>
+<p>分开后要比缓存快慢。</p>
+<p>比之前先固定题目。</p>
+<p>题目一样结论才可信。</p>
+<p>可信就是别人能复现。</p>
+<p>这条正好给了一套规矩。</p>
+<p>规矩就是判定的办法。</p>
+<p>测时注意四件事。</p>
+<p>第一件是交替跑。</p>
+<p>新旧版本轮流跑。</p>
+<p>不要先跑完一边。</p>
+<p>先跑完一边会沾机器漂移。</p>
+<p>第二件是先查题目。</p>
+<p>读比例和键数先对齐。</p>
+<p>对齐就是两边完全一样。</p>
+<p>报错不为零就停。</p>
+<p>停就是这轮不算数。</p>
+<p>第三件是看波动。</p>
+<p>跑几次先看散布。</p>
+<p>差距没超过散布。</p>
+<p>就只能说说不清。</p>
+<p>说不清不能报通过。</p>
+<p>第四件是满池单独测。</p>
+<p>池子没满和满了不同。</p>
+<p>满了淘汰一直在跑。</p>
+<p>淘汰会改读到的键。</p>
+<p>读到的键变了就没法比。</p>
+<p>还有一点要记住。</p>
+<p>这套只测管家。</p>
+<p>管家不管搬运快慢。</p>
+<p>搬运就是传草稿纸。</p>
+<p>整机结论还要另测。</p>
+<p>另测就是带显卡再测。</p>
+<p>你的卡上也要重测。</p>
+<p>重测就是再跑一次确认。</p>
+<h2>术语表</h2>
+<ul><li>管家：管缓存名单的程序。</li><li>键：找缓存的编号。</li><li>淘汰：把旧缓存删掉。</li><li>批次：一捆请求。</li><li>波动：跑几次的散布。</li><li>尾部：最慢那批。</li><li>种子：随机起点。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/kvcache-ai/Mooncake/pull/5893">https://github.com/kvcache-ai/Mooncake/pull/5893</a></p></body></html>
