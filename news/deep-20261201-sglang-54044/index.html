@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：你的卡同题终于同答了"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #54044"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T10:58:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：你的卡同题终于同答了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：你的卡同题终于同答了</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #54044</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/54044">https://github.com/sgl-project/sglang/pull/54044</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报真机测试</li><li>测的就是 MI350X</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是固定模式。</p>
+<p>固定模式就是同题同答。</p>
+<p>同题同答就是结果可复现。</p>
+<p>复现就是重跑结果一样。</p>
+<p>对象是 Inkling-2 模型。</p>
+<p>这个模型有两个大小。</p>
+<p>小的是 Mini。</p>
+<p>大的是 Small。</p>
+<p>你的卡上以前开不了。</p>
+<p>开固定模式就直接报错。</p>
+<p>报错说缺一个中间数。</p>
+<p>中间数就是注意力汇总值。</p>
+<p>汇总值就是每行算出的小计。</p>
+<p>英伟达卡上一直能开。</p>
+<p>你的卡上一直开不了。</p>
+<p>现在你的卡也能开了。</p>
+<p>读题和生成对得上了。</p>
+<p>开头复用也对得上了。</p>
+<p>开头复用就是前缀缓存。</p>
+<p>前缀缓存就是复用算过的开头。</p>
+<p>逐字对上才算真对上。</p>
+<p>逐字就是每个词都一样。</p>
+<p>但有个保留要记住。</p>
+<p>猜词那条路还没测。</p>
+<p>猜词就是先猜再验算。</p>
+<p>自动测试还没收这条。</p>
+<p>收就是纳入日常自动跑。</p>
+<h2>核心方法</h2>
+<ul><li>把中间数补出来。</li></ul>
+<p>统一的读题算法补了汇总值。</p>
+<p>汇总值就是后面要用的小计。</p>
+<p>后面几步读的就是它。</p>
+<ul><li>生成改成逐个词读题。</li></ul>
+<p>生成就是一个词一个词出。</p>
+<p>逐个就是一次只算一个词。</p>
+<p>这样两边算法完全一样。</p>
+<p>算法一样顺序才一样。</p>
+<p>顺序一样结果才对得上。</p>
+<ul><li>窗口按固定格子对齐。</li></ul>
+<p>窗口就是只看最近一段。</p>
+<p>格子就是计算切分的小块。</p>
+<p>生成时把格子补齐。</p>
+<p>补齐就是凑成整格再算。</p>
+<p>这样求和顺序不变。</p>
+<p>求和就是把数字加起来。</p>
+<ul><li>所有批大小用同一套算法。</li></ul>
+<p>批就是一起算的请求数。</p>
+<p>旧法按批大小换算法。</p>
+<p>换算法就会变答案。</p>
+<p>新法把换算法的路关了。</p>
+<p>专家层也不再换算法。</p>
+<p>专家层就是分工干活的那层。</p>
+<ul><li>生成专用快路关掉。</li></ul>
+<p>快路就是更快的专用算法。</p>
+<p>关掉只在固定模式下。</p>
+<p>不开固定模式完全不变。</p>
+<p>英伟达卡也完全不变。</p>
+<h2>关键数据</h2>
+<p>先说验证做了什么。</p>
+<p>作者跑了三轮对话测试。</p>
+<p>三轮就是连着问三次。</p>
+<p>中间还故意淘汰缓存。</p>
+<p>淘汰就是把旧缓存删掉。</p>
+<p>删掉后要重新算开头。</p>
+<p>测的是三条路对不对。</p>
+<p>第一条是正常读题。</p>
+<p>第二条是开头复用。</p>
+<p>第三条是逐个生成。</p>
+<p>三条路结果要对上。</p>
+<p>对上就是差异小到可忽略。</p>
+<p>实测用了八张你的卡。</p>
+<p>小模型四卡并行过了。</p>
+<p>大模型八卡并行过了。</p>
+<p>并行就是几张卡一起算。</p>
+<p>再说每个开关的作用。</p>
+<p>作者逐个关掉开关重测。</p>
+<p>关掉任何一个都失败。</p>
+<p>失败就是三条路对不上。</p>
+<p>差异从万分之一点五起。</p>
+<p>最大到千分之五点八。</p>
+<p>差异就是结果差多少。</p>
+<p>这说明每个开关都必要。</p>
+<p>必要就是少一个就不行。</p>
+<p>单卡小测试也过了。</p>
+<p>小测试就是单独测一小块。</p>
+<p>再说没做什么。</p>
+<p>猜词那条路没测。</p>
+<p>原因是缺外部草稿模型。</p>
+<p>草稿模型就是猜词的小模型。</p>
+<p>自动测试还没收这条。</p>
+<p>日常自动跑的是英伟达版。</p>
+<p>你的卡版要手动跑。</p>
+<p>速度代价也没报。</p>
+<p>代价就是慢多少。</p>
+<p>原文没给速度数字。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工摆法。</p>
+<p>分工就是读题生成分开。</p>
+<p>分开后两边结果要对上。</p>
+<p>对不上就没法比快慢。</p>
+<p>因为答案变了快慢没意义。</p>
+<p>这条正好补上这块。</p>
+<p>你的卡上现在能开了。</p>
+<p>测时注意三件事。</p>
+<p>第一件是先开固定模式。</p>
+<p>比快慢前先把答案对齐。</p>
+<p>对齐就是逐字结果一样。</p>
+<p>第二件是三条路都测。</p>
+<p>读题生成复用各测一遍。</p>
+<p>只测一条会漏问题。</p>
+<p>漏问题就是没发现毛病。</p>
+<p>第三件是速度分开报。</p>
+<p>固定模式的速度单独报。</p>
+<p>普通模式的速度单独报。</p>
+<p>混在一起会误判。</p>
+<p>误判就是结论看错。</p>
+<p>还有一点要记住。</p>
+<p>猜词那条路还没测。</p>
+<p>你若用猜词要自己测。</p>
+<p>自动测试也还没收。</p>
+<p>升级版本后要重测一遍。</p>
+<p>重测就是再跑一次确认。</p>
+<h2>术语表</h2>
+<ul><li>固定模式：同题同答的模式。</li><li>中间数：注意力汇总值。</li><li>开头复用：前缀缓存。</li><li>逐字：每个词都一样。</li><li>并行：几张卡一起算。</li><li>淘汰：把旧缓存删掉。</li><li>猜词：先猜再验算。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/54044">https://github.com/sgl-project/sglang/pull/54044</a></p></body></html>
