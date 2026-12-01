@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：AMD 读题少传话了"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #67380"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T05:01:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：AMD 读题少传话了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：AMD 读题少传话了</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #67380</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/67380">https://github.com/vllm-project/vllm/pull/67380</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报整机实测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清读题是什么。</p>
+<p>读题就是先读问题。</p>
+<p>问题读完才开始写。</p>
+<p>写词就是往外生成。</p>
+<p>读题慢首字就慢。</p>
+<p>首字就是第一个词。</p>
+<p>大模型要几张卡一起读。</p>
+<p>一起读就是分工。</p>
+<p>每张卡先算一段词。</p>
+<p>段就是问题的一截。</p>
+<p>算完要互相传结果。</p>
+<p>传结果就是卡间通信。</p>
+<p>传多了读题就慢。</p>
+<p>旧分工传得偏多。</p>
+<p>新法先交换一次。</p>
+<p>交换就是大家互换数据。</p>
+<p>换完每卡拿到自己的头。</p>
+<p>头就是注意力的一份。</p>
+<p>拿到头就自己算完。</p>
+<p>不用再传来传去。</p>
+<p>说白了就是少传话。</p>
+<p>少传话首字就快。</p>
+<p>代价也要说清。</p>
+<p>每卡要多存一份权重。</p>
+<p>权重就是模型参数。</p>
+<p>多存就占缓存地方。</p>
+<p>缓存就是算好的草稿纸。</p>
+<p>地方少了能存的就少。</p>
+<h2>核心方法</h2>
+<ul><li>只支持一个模型。</li></ul>
+<p>模型叫 Muse Spark。</p>
+<ul><li>只支持一类卡。</li></ul>
+<p>这类卡叫 gfx950。</p>
+<p>你的卡同族。</p>
+<p>测的是 MI355X。</p>
+<ul><li>默认是关的。</li></ul>
+<p>关就是不用新法。</p>
+<p>要手动打开才用。</p>
+<ul><li>打开后先交换。</li></ul>
+<p>每卡把词发给别人。</p>
+<p>再收回自己那份头。</p>
+<p>收回后自己算完。</p>
+<ul><li>传的数据压小了。</li></ul>
+<p>压小就是数字变粗。</p>
+<p>变粗能少传一半。</p>
+<p>一半就是约五成。</p>
+<ul><li>专家输入也压小了。</li></ul>
+<p>专家就是分工的小模型。</p>
+<p>压小后一起传。</p>
+<ul><li>第一次跑先预热。</li></ul>
+<p>预热就是先试跑一遍。</p>
+<p>试跑把要用的先编好。</p>
+<p>编好就是提前准备好。</p>
+<p>这样第一题不用等。</p>
+<ul><li>有限制要记住。</li></ul>
+<p>带适配器就不能用。</p>
+<p>适配器就是外挂小参数。</p>
+<p>用了会直接报错。</p>
+<p>报错就是停下来提醒。</p>
+<h2>关键数据</h2>
+<p>测的是 MI355X。</p>
+<p>用了四张卡分工。</p>
+<p>缓存用了低精度。</p>
+<p>低精度就是数字存粗一点。</p>
+<p>先看首字那组。</p>
+<p>八千个新词时。</p>
+<p>旧分工要五百四十九毫秒。</p>
+<p>毫秒就是千分之一秒。</p>
+<p>新法要四百五十三毫秒。</p>
+<p>快了百分之十七点五。</p>
+<p>一万六千个新词时。</p>
+<p>旧分工要一千零二十五毫秒。</p>
+<p>新法要八百三十五毫秒。</p>
+<p>快了百分之十八点五。</p>
+<p>再看有人生成时。</p>
+<p>十六条在生成时读题。</p>
+<p>八千词快百分之十。</p>
+<p>一万六千词快百分之十六。</p>
+<p>最长停顿也少了。</p>
+<p>停顿就是生成卡住。</p>
+<p>从九百七十五毫秒降到七百八十五。</p>
+<p>少了百分之十九点五。</p>
+<p>再看缓存账。</p>
+<p>每卡缓存从一百二十四吉。</p>
+<p>降到一百一十二吉。</p>
+<p>吉就是内存大小单位。</p>
+<p>少了约十二吉。</p>
+<p>少的就是多存的权重。</p>
+<p>只存一半权重也行。</p>
+<p>只存一半占约四吉。</p>
+<p>但快多少没单报。</p>
+<p>再看准不准。</p>
+<p>数学题分数基本没变。</p>
+<p>旧法零点九七零七。</p>
+<p>新法零点九七零零。</p>
+<p>差得很小。</p>
+<p>找针测试全对。</p>
+<p>找针就是长文里找一句话。</p>
+<p>四十八题全对。</p>
+<p>要保留四点。</p>
+<p>第一点是默认关。</p>
+<p>不开就走旧路。</p>
+<p>第二点是只限一个模型。</p>
+<p>换模型就用不了。</p>
+<p>第三点是测的卡不同。</p>
+<p>测的是 MI355X。</p>
+<p>你的卡没直测。</p>
+<p>第四点是比的基准。</p>
+<p>比的是上一版分工。</p>
+<p>不是比最原始的。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估读题快慢。</p>
+<p>这条正对读题分工。</p>
+<p>测时要分开记两笔。</p>
+<p>一笔是首字快多少。</p>
+<p>一笔是缓存少多少。</p>
+<p>只看首字会误判。</p>
+<p>误判就是以为全赚了。</p>
+<p>其实缓存被占了。</p>
+<p>缓存少了并发就少。</p>
+<p>并发就是同时处理几条。</p>
+<p>两笔要一起看。</p>
+<p>做对照时注意三点。</p>
+<p>开新法关新法各测一遍。</p>
+<p>题目长度要分档测。</p>
+<p>短题长题分开报。</p>
+<p>有人生成时也要测。</p>
+<p>停顿时间单独记。</p>
+<p>预热时间单独记。</p>
+<p>第一次慢不算读题慢。</p>
+<h2>术语表</h2>
+<ul><li>读题：先读问题。</li><li>首字：第一个词的时间。</li><li>缓存：算好的草稿纸。</li><li>交换：卡间互换数据。</li><li>头：注意力的一份。</li><li>权重：模型参数。</li><li>预热：先试跑一遍。</li><li>停顿：生成卡住的时间。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/67380">https://github.com/vllm-project/vllm/pull/67380</a></p></body></html>
