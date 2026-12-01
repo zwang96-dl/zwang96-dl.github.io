@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：看图缓存清不干净"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #44859"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T15:05:59"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：看图缓存清不干净</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：看图缓存清不干净</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #44859</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/44859">https://github.com/sgl-project/sglang/pull/44859</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报实测</li><li>测的是英伟达卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是一个漏清的缓存。</p>
+<p>缓存就是存好的中间结果。</p>
+<p>对象是看图模型的特征缓存。</p>
+<p>特征就是图变成的数字。</p>
+<p>看图部分先把图看一遍。</p>
+<p>看完得到一串数字。</p>
+<p>这串数字会按图存起来。</p>
+<p>存起来就是下次直接用。</p>
+<p>同一张图再来不用重看。</p>
+<p>以前清缓存漏了这一份。</p>
+<p>清缓存就是把存货删掉。</p>
+<p>草稿纸那一份删了。</p>
+<p>草稿纸就是文字中间结果。</p>
+<p>看图那一份没删。</p>
+<p>换新模型时也走清缓存。</p>
+<p>换模型就是换新权重。</p>
+<p>权重就是模型的参数。</p>
+<p>旧图还会拿到旧特征。</p>
+<p>新图拿到的是新特征。</p>
+<p>旧图答案像没换模型。</p>
+<p>还不报错。</p>
+<p>这就是最麻烦的地方。</p>
+<p>错了没有任何提示。</p>
+<p>新法清缓存时一起删。</p>
+<p>占着的内存也一起还。</p>
+<p>内存就是占着的空间。</p>
+<h2>核心方法</h2>
+<ul><li>先找漏清的那一份。</li></ul>
+<p>服务里有好几份缓存。</p>
+<p>一份存文字草稿纸。</p>
+<p>一份存看图特征。</p>
+<p>还有一份存语法规则。</p>
+<p>语法规则就是输出格式。</p>
+<p>清缓存删了其他几份。</p>
+<p>唯独没删看图那一份。</p>
+<p>别处也没有人删它。</p>
+<ul><li>换模型全走清缓存。</li></ul>
+<p>从硬盘换权重走它。</p>
+<p>从张量换权重走它。</p>
+<p>张量就是一包数字。</p>
+<p>分布式换权重也走它。</p>
+<p>手动清缓存也走它。</p>
+<p>放内存时也走它。</p>
+<p>所以换完模型缓存还在。</p>
+<p>还在就是旧特征还在。</p>
+<ul><li>缓存按图的内容编号。</li></ul>
+<p>编号就是图的指纹。</p>
+<p>指纹一样就当同一张图。</p>
+<p>同一张图直接给旧特征。</p>
+<p>新图才现算新特征。</p>
+<p>所以旧图错新图对。</p>
+<p>这个对照能定位问题。</p>
+<ul><li>新法多加一步清理。</li></ul>
+<p>清理就是把那份缓存清空。</p>
+<p>放在还内存之前做。</p>
+<p>先清掉再还内存。</p>
+<p>顺序对了内存才真还。</p>
+<p>还加了一个小测试。</p>
+<p>小测试就是单独测一小块。</p>
+<p>测试在处理器上跑。</p>
+<p>处理器就是普通计算芯片。</p>
+<h2>关键数据</h2>
+<p>先说复现怎么做的。</p>
+<p>用了一张英伟达卡。</p>
+<p>模型是四十亿参数的看图模型。</p>
+<p>参数就是模型的大小。</p>
+<p>作者把看图一层清零。</p>
+<p>清零就是把数字改成零。</p>
+<p>文字部分完全不动。</p>
+<p>这样答案变了只能怪图。</p>
+<p>用了两张合成图。</p>
+<p>合成图就是画出来的图。</p>
+<p>一张红圈加蓝方块。</p>
+<p>一张绿三角加橙条。</p>
+<p>先问第一张图。</p>
+<p>再换上改过的模型。</p>
+<p>再问第一张和第二张。</p>
+<p>还开了一个新服务对照。</p>
+<p>新服务就是刚启动的服务。</p>
+<p>旧法第一张还是旧答案。</p>
+<p>日志显示草稿纸全重算了。</p>
+<p>重算了二百一十三词。</p>
+<p>词就是模型算的单位。</p>
+<p>一个词都没走缓存。</p>
+<p>说明清缓存确实执行了。</p>
+<p>但答案还是旧的。</p>
+<p>第二张图两边答案一样。</p>
+<p>说明权重确实换上了。</p>
+<p>新法第一张和新服务一致。</p>
+<p>一致就是逐字对上。</p>
+<p>再说换路径也一样。</p>
+<p>试了录步骤加速。</p>
+<p>录步骤就是录好反复放。</p>
+<p>也试了张量换权重。</p>
+<p>张量换法是训练常用的。</p>
+<p>四种组合全一样。</p>
+<p>旧法全是旧答案。</p>
+<p>新法全和新服务一致。</p>
+<p>一致还包括每个词的概率。</p>
+<p>概率就是模型多有把握。</p>
+<p>有个细节值得记。</p>
+<p>新服务不清缓存就测。</p>
+<p>头一条会蹭到预热缓存。</p>
+<p>预热就是启动时先跑一遍。</p>
+<p>蹭到四个词的缓存。</p>
+<p>概率能差到零点一二。</p>
+<p>所以对照前要先清缓存。</p>
+<p>再说测了多少模型。</p>
+<p>又测了八个模型。</p>
+<p>用了两张英伟达卡。</p>
+<p>每个都清零投影层。</p>
+<p>投影层就是把特征接过去。</p>
+<p>走看图缓存的全中招。</p>
+<p>中招就是旧法给旧答案。</p>
+<p>新法全和新服务一致。</p>
+<p>有一个模型没中招。</p>
+<p>它在自己内部看图。</p>
+<p>不走这份缓存。</p>
+<p>还测了视频和声音。</p>
+<p>视频声音也走这份缓存。</p>
+<p>再说缓存默认开不开。</p>
+<p>多数看图模型默认开。</p>
+<p>默认大小是一百兆。</p>
+<p>兆就是存储单位。</p>
+<p>有个模型在大卡上默认关。</p>
+<p>作者手动打开才测到。</p>
+<p>这点要记住。</p>
+<p>关着的时候问题不出现。</p>
+<p>开着的时候才中招。</p>
+<p>再说没测什么。</p>
+<p>没测你的卡。</p>
+<p>没报速度变化。</p>
+<p>清缓存多花多少没报。</p>
+<p>测的是英伟达卡。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工摆法。</p>
+<p>分工就是读题生成分开。</p>
+<p>看图那步可能再分出去。</p>
+<p>分出去就多一份缓存。</p>
+<p>缓存多了漏清的风险大。</p>
+<p>这条正好是个例子。</p>
+<p>测时注意四件事。</p>
+<p>第一件是换模型后重问旧图。</p>
+<p>不要只问新图。</p>
+<p>新图对了不算数。</p>
+<p>旧图对了才算清干净。</p>
+<p>第二件是拿新服务当标准。</p>
+<p>新服务就是干净启动。</p>
+<p>两边逐字对。</p>
+<p>概率也要对。</p>
+<p>只看答案像不像不够。</p>
+<p>第三件是先清预热缓存。</p>
+<p>预热会留几个词。</p>
+<p>留了概率就会偏。</p>
+<p>对照前先清一遍。</p>
+<p>第四件是数清所有缓存。</p>
+<p>读题机有草稿纸缓存。</p>
+<p>看图机有特征缓存。</p>
+<p>生成机可能也有。</p>
+<p>清的时候逐份点名。</p>
+<p>漏一份就可能悄悄错。</p>
+<p>还有一点要记住。</p>
+<p>这条只测了英伟达卡。</p>
+<p>你的卡上要重测。</p>
+<p>重测就是再跑一次确认。</p>
+<p>缓存关着的配置测不出来。</p>
+<p>测前先确认缓存开着。</p>
+<h2>术语表</h2>
+<ul><li>特征：图变成的数字。</li><li>缓存：存好的中间结果。</li><li>权重：模型的参数。</li><li>草稿纸：文字中间结果。</li><li>指纹：按内容算的编号。</li><li>预热：启动时先跑一遍。</li><li>投影层：把特征接过去的层。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/44859">https://github.com/sgl-project/sglang/pull/44859</a></p></body></html>
