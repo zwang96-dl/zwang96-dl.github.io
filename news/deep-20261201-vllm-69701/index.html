@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：草稿纸到了早点报"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #69701"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T01:06:15"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：草稿纸到了早点报</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：草稿纸到了早点报</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #69701</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/69701">https://github.com/vllm-project/vllm/pull/69701</a></li><li>合入时间：2026-11-30</li><li>验证方式：作者自报整机实测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清分工是什么。</p>
+<p>分工就是读题生成分开。</p>
+<p>读题机先读问题。</p>
+<p>读完把草稿纸送走。</p>
+<p>草稿纸就是缓存。</p>
+<p>生成机收到才能开工。</p>
+<p>开工就是开始出词。</p>
+<p>送草稿纸需要时间。</p>
+<p>生成机只能等着。</p>
+<p>等的时候显卡在忙。</p>
+<p>忙的是上一步的计算。</p>
+<p>一步就是一轮计算。</p>
+<p>旧法有个毛病。</p>
+<p>草稿纸送到了。</p>
+<p>没人马上告诉调度。</p>
+<p>调度就是派活的管家。</p>
+<p>要等下一步才上报。</p>
+<p>上报就是说送到了。</p>
+<p>晚报一步就晚开工。</p>
+<p>晚开工就是多等一轮。</p>
+<p>这就像快递到了驿站。</p>
+<p>驿站不发短信。</p>
+<p>你就一直不知道。</p>
+<p>新法改了报到方式。</p>
+<p>生成机空闲时反复查。</p>
+<p>查就是问送到了没。</p>
+<p>送到就马上上报。</p>
+<p>调度就能早一步派活。</p>
+<p>早一步就是少等一轮。</p>
+<p>排队时间就短了。</p>
+<p>排队就是等着开工。</p>
+<h2>核心方法</h2>
+<ul><li>等待时反复查送达状态。</li></ul>
+<p>查的间隔约零点四毫秒。</p>
+<p>毫秒就是千分之一秒。</p>
+<ul><li>只在有货在路上时查。</li></ul>
+<p>没货就不查。</p>
+<p>省得白忙活。</p>
+<ul><li>查到就先存好结果。</li></ul>
+<p>等当前步算完再上报。</p>
+<p>上报跟着这一步一起走。</p>
+<ul><li>送出的也一起查。</li></ul>
+<p>送出就是读题机发货。</p>
+<p>发货完能早点腾地方。</p>
+<p>腾地方就是释放格子。</p>
+<p>格子就是存缓存的位置。</p>
+<ul><li>不是所有搬运法都支持。</li></ul>
+<p>支持的才开这个功能。</p>
+<p>不支持的保持原样。</p>
+<p>原样就是旧办法。</p>
+<h2>关键数据</h2>
+<p>大模型那组先看。</p>
+<p>模型是 Qwen3-32B。</p>
+<p>读题机有两台。</p>
+<p>生成机有一台。</p>
+<p>测的是英伟达新卡。</p>
+<p>不是你的卡。</p>
+<ul><li>每秒四条时排队少十五毫秒。</li></ul>
+<p>排队从三十六毫秒降到二十一毫秒。</p>
+<p>少了约四成。</p>
+<p>四成就是百分之四十上下。</p>
+<ul><li>首字快约一成。</li></ul>
+<p>首字就是第一个词。</p>
+<p>从一百四十六毫秒降到一百三十一毫秒。</p>
+<ul><li>每秒八条时差不多。</li></ul>
+<p>排队少约十五毫秒。</p>
+<p>首字快约百分之八点五。</p>
+<ul><li>出词间隔没变。</li></ul>
+<p>间隔就是词和词之间。</p>
+<p>说明生成本身没变慢。</p>
+<p>小模型那组再看。</p>
+<p>模型是 Qwen3-8B。</p>
+<ul><li>排队少约三毫秒。</li></ul>
+<p>从约十六毫秒降到约十二毫秒。</p>
+<ul><li>轮次之间有波动。</li></ul>
+<p>波动就是这次快下次慢。</p>
+<p>小差别测不准。</p>
+<p>要保留三点。</p>
+<p>第一点是间隔变了。</p>
+<p>实测用的间隔更密。</p>
+<p>更密就是查得更勤。</p>
+<p>现在用的间隔没实测。</p>
+<p>第二点是测的卡不同。</p>
+<p>测的是英伟达新卡。</p>
+<p>你的卡上要重测。</p>
+<p>第三点是发货没测。</p>
+<p>发货早腾地方没量过。</p>
+<p>没量就是没给数字。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工方案。</p>
+<p>分工就是读题生成分开。</p>
+<p>这条正对排队时间。</p>
+<p>排队时间会吃掉首字预算。</p>
+<p>预算就是最多能等多久。</p>
+<p>测首字时要分开记。</p>
+<p>一段是搬运时间。</p>
+<p>一段是报到等待。</p>
+<p>两段混在一起会误判。</p>
+<p>误判就是以为搬运慢。</p>
+<p>其实慢在报到晚。</p>
+<p>做对照实验时注意。</p>
+<p>开轮询和关轮询各测一遍。</p>
+<p>轮询就是反复查。</p>
+<p>只比首字不够。</p>
+<p>还要比排队时间。</p>
+<p>排队时间单独记。</p>
+<p>间隔也要记下来。</p>
+<p>间隔不同结果会变。</p>
+<h2>术语表</h2>
+<ul><li>缓存：存旧计算的仓库。</li><li>分工：读题生成分开干。</li><li>调度：派活的管家。</li><li>轮询：反复查送到了没。</li><li>首字：第一个词出来的时间。</li><li>排队时间：等着开工的时间。</li><li>出词间隔：词和词之间的时间。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/69701">https://github.com/vllm-project/vllm/pull/69701</a></p></body></html>
