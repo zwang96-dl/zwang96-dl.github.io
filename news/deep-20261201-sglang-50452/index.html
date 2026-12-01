@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：生成被记成读题了"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #50452"/>
+<meta name="doc-date" content="2026-12-01"/>
+<meta name="doc-ts" content="2026-12-01T23:04:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：生成被记成读题了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：生成被记成读题了</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #50452</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/50452">https://github.com/sgl-project/sglang/pull/50452</a></li><li>合入时间：2026-12-01</li><li>验证方式：作者自报实测</li><li>测的是四张英伟达卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是账记错位。</p>
+<p>对象是每步的负载记录。</p>
+<p>负载就是忙不忙的账。</p>
+<p>记账就是把忙闲写下来。</p>
+<p>分工并行时容易中招。</p>
+<p>分工就是读题生成分开。</p>
+<p>并行就是多卡各管一份。</p>
+<p>一份叫一个分片。</p>
+<p>分片就是分开管的一份。</p>
+<p>同一步里两卡活不同。</p>
+<p>一卡在生成。</p>
+<p>生成就是逐词写答案。</p>
+<p>邻卡在读题。</p>
+<p>读题就是处理输入。</p>
+<p>为了两边跑法一致。</p>
+<p>生成批会被换个看法。</p>
+<p>换看法就是当读题来跑。</p>
+<p>每个请求只算一个词。</p>
+<p>算完还是生成的结果。</p>
+<p>结果那边记得很清楚。</p>
+<p>记账那边却记错了。</p>
+<p>账按跑法记。</p>
+<p>跑法写的是读题。</p>
+<p>于是全记成读题。</p>
+<p>生成请求全记成读题。</p>
+<p>读题词数记的是零。</p>
+<p>生成数记的也是零。</p>
+<p>调度看账就看错了。</p>
+<p>调度就是分活的程序。</p>
+<p>以为生成没活了。</p>
+<p>以为读题来了假活。</p>
+<p>假活就是不存在的请求。</p>
+<p>新法先认生成请求。</p>
+<p>带着生成请求的算生成。</p>
+<p>账按生成那本记。</p>
+<p>混合批不受影响。</p>
+<p>混合就是读题生成一起。</p>
+<h2>核心方法</h2>
+<ul><li>先分清两种批。</li></ul>
+<p>一种是真读题批。</p>
+<p>真读题不带生成请求。</p>
+<p>一种是换看法的生成批。</p>
+<p>换看法时生成请求全在。</p>
+<p>在就是名单里带着。</p>
+<ul><li>再看错在哪一步。</li></ul>
+<p>旧法只看跑法记账。</p>
+<p>跑法是读题就记读题。</p>
+<p>不看批里装的是谁。</p>
+<p>装的就是请求名单。</p>
+<p>所以生成被记成读题。</p>
+<ul><li>新法多看一眼名单。</li></ul>
+<p>跑法是读题先别急。</p>
+<p>名单里有生成请求。</p>
+<p>有就按生成记账。</p>
+<p>数按启动那刻的账记。</p>
+<p>启动就是这步开始时。</p>
+<ul><li>最后划清边界。</li></ul>
+<p>混合批走原来的路。</p>
+<p>其他跑法全都不动。</p>
+<p>只改对外发的账。</p>
+<p>对外就是给调度看的。</p>
+<p>模型答案没有变化。</p>
+<h2>关键数据</h2>
+<p>先说最小例子怎么错的。</p>
+<p>一批两个生成请求。</p>
+<p>旧账记成两个读题请求。</p>
+<p>读题词数记的是零。</p>
+<p>缓存词数记了六十四。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>生成请求记的是零。</p>
+<p>生成缓存也记零。</p>
+<p>再说真实跑错了多少。</p>
+<p>两分片跑了四千多步。</p>
+<p>四千六百四十步里。</p>
+<p>换看法的有二十九步。</p>
+<p>二十九步全记成读题。</p>
+<p>一步都没记对。</p>
+<p>修后同样跑法再测。</p>
+<p>四千八百多步里。</p>
+<p>换看法的有二十八步。</p>
+<p>二十八步全记成生成。</p>
+<p>记成读题的是零。</p>
+<p>关掉重叠调度也测了。</p>
+<p>重叠就是提前排下一步。</p>
+<p>三千九百多步里。</p>
+<p>四十六步全记对了。</p>
+<p>四分片也测了。</p>
+<p>一万多步里六步。</p>
+<p>六步全记对了。</p>
+<p>回答拉长一倍再测。</p>
+<p>六万多步里五十四步。</p>
+<p>五十四步全记对了。</p>
+<p>还有个细节对上了。</p>
+<p>前后都是普通生成步时。</p>
+<p>缓存数一步多一个词。</p>
+<p>一步少一个词也对上。</p>
+<p>对上就是账接得上。</p>
+<p>测的是四张英伟达卡。</p>
+<p>模型是个小模型。</p>
+<p>你的卡没测。</p>
+<p>有个保留要记住。</p>
+<p>还有两处账没修。</p>
+<p>忙时账还按读题记。</p>
+<p>忙时就是忙了多久。</p>
+<p>日志账还会跳过这步。</p>
+<p>跳过就是不记这步。</p>
+<p>这两处是分开的问题。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工摆法。</p>
+<p>分工就是读题生成分开。</p>
+<p>调度看账决定怎么分活。</p>
+<p>账错了分活就错了。</p>
+<p>这条正好是个例子。</p>
+<p>测时注意四件事。</p>
+<p>第一件是账要和批对上。</p>
+<p>每步发的账存一份。</p>
+<p>每步真跑的批存一份。</p>
+<p>两份逐个对编号。</p>
+<p>对不上就是记账错位。</p>
+<p>第二件是造换看法的场景。</p>
+<p>一卡生成邻卡读题。</p>
+<p>这种步子平时很少。</p>
+<p>少不等于不影响。</p>
+<p>调度最怕假读题。</p>
+<p>假读题会骗它多派读题。</p>
+<p>第三件是别的账也要查。</p>
+<p>这条只修了对外账。</p>
+<p>忙时账还没修。</p>
+<p>日志账也还没修。</p>
+<p>三本账要分开验。</p>
+<p>验就是逐个核对。</p>
+<p>第四件是你的卡要重测。</p>
+<p>这条只测了英伟达卡。</p>
+<p>你的卡走的路可能不同。</p>
+<p>重测就是再跑一次确认。</p>
+<p>还有一点要记住。</p>
+<p>答案对不等于账对。</p>
+<p>这条答案一直是对的。</p>
+<p>错的只有账。</p>
+<p>只看答案测不出来。</p>
+<h2>术语表</h2>
+<ul><li>负载：忙不忙的账。</li><li>分片：分开管的一份。</li><li>换看法：当读题来跑。</li><li>假活：不存在的请求。</li><li>调度：分活的程序。</li><li>混合批：读题生成一起。</li><li>重叠：提前排下一步。</li><li>缓存：存好的草稿纸。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/50452">https://github.com/sgl-project/sglang/pull/50452</a></p></body></html>
