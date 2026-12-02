@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：最后一块别等存缓存"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #50051"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T19:03:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：最后一块别等存缓存</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：最后一块别等存缓存</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #50051</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/50051">https://github.com/sgl-project/sglang/pull/50051</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是英伟达新卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是发送顺序。</p>
+<p>顺序就是先做哪件事。</p>
+<p>回答是一块一块发的。</p>
+<p>最后一块叫尾巴。</p>
+<p>尾巴就是回答的结尾。</p>
+<p>旧法先存缓存再发尾巴。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>存缓存要走完整道题。</p>
+<p>题越长走得越久。</p>
+<p>尾巴就被拖住了。</p>
+<p>新法先发尾巴再存。</p>
+<p>存的活没少做。</p>
+<p>只是挪到发送后面。</p>
+<p>五十万词的题拖最久。</p>
+<p>旧法尾巴等了十八毫秒。</p>
+<p>新法只等约四毫秒。</p>
+<p>毫秒就是千分之一秒。</p>
+<p>平常每块间隔约三毫秒。</p>
+<p>新法尾巴接近平常了。</p>
+<p>答案本身没有变。</p>
+<p>变的只是尾巴快慢。</p>
+<h2>核心方法</h2>
+<ul><li>先收集要存的请求。</li><li>收集就是先记下来。</li><li>发完尾巴再统一存。</li><li>统一就是一起处理。</li><li>存的时机还在同一步。</li><li>同一步就是同一轮处理。</li><li>下一轮开始前存完了。</li><li>所以下一题还能命中。</li><li>命中就是用上旧缓存。</li><li>有几种情况走旧法。</li><li>中途取消的走旧法。</li><li>取消就是用户不要了。</li><li>特殊收尾的也走旧法。</li><li>分工的卸载路没动。</li><li>卸载就是把缓存搬走。</li><li>读题那侧完全没动。</li><li>读题就是先把题看完。</li><li>新法默认就是开着。</li><li>不用加任何开关。</li></ul>
+<h2>关键数据</h2>
+<ul><li>七千五百词题旧法约五毫秒。</li><li>新法约四毫秒。</li><li>十五万词题旧法约七毫秒。</li><li>新法约四毫秒。</li><li>三十万词题旧法约十一毫秒。</li><li>新法约四毫秒。</li><li>五十万词题旧法约十八毫秒。</li><li>新法约四毫秒。</li><li>每题固定开销也降了。</li><li>开销就是白花的时间。</li><li>五十万词从十八降到五。</li><li>慢批出词也变快了。</li><li>慢批就是最慢的那一档。</li><li>快了约百分之十三。</li><li>十五万词以下基本没差。</li><li>没差就是在噪声里。</li><li>噪声就是测量的小波动。</li><li>答案和旧法逐字一样。</li><li>逐字就是每个词都对。</li><li>下一题命中也没变。</li><li>测的是大模型八卡。</li><li>并发只有一条请求。</li><li>并发就是同时几条。</li><li>有个保留要记住。</li><li>测的是英伟达的卡。</li><li>你的卡没测。</li><li>忙时没测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工速度。</li><li>分工就是分开干活。</li><li>这条直指测速口径。</li><li>口径就是怎么算快慢。</li><li>尾巴慢会污染出词账。</li><li>出词账就是每词耗时。</li><li>总时间除以词数会偏。</li><li>偏就是算出来不准。</li><li>题越长偏得越多。</li><li>短题基本看不出来。</li><li>测时要单独记尾巴。</li><li>尾巴就是最后一块。</li><li>还要记平常的间隔。</li><li>间隔就是块与块之间。</li><li>两边对不上就查存缓存。</li><li>长题和短题分开报。</li><li>分工那侧要单独验。</li><li>卸载路这条没动。</li><li>没动不等于没问题。</li><li>你的卡上要重测一遍。</li><li>重测就是自己再测。</li></ul>
+<h2>术语表</h2>
+<ul><li>尾巴：回答的最后一块。</li><li>缓存：存好的草稿纸。</li><li>命中：用上旧缓存。</li><li>间隔：块与块之间。</li><li>开销：白花的时间。</li><li>噪声：测量的小波动。</li><li>分工：分开干活。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/50051">https://github.com/sgl-project/sglang/pull/50051</a></p>
+<p>原文是合并说明。</p>
+<p>没有配图。</p>
+<p>关键数据已抄录。</p></body></html>
