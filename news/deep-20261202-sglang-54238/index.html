@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：缓存没写完就发送了"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #54238"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T09:03:24"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：缓存没写完就发送了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：缓存没写完就发送了</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #54238</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/54238">https://github.com/sgl-project/sglang/pull/54238</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是英伟达的卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是分工时的发送顺序。</p>
+<p>分工就是读题生成分开。</p>
+<p>读题机先把题目看完。</p>
+<p>看完后把缓存递给生成机。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>递就是发送过去。</p>
+<p>长题会切成几段读。</p>
+<p>段就是切开的一块。</p>
+<p>每段算完就递一段。</p>
+<p>问题出在中间段。</p>
+<p>中间段刚算完就递了。</p>
+<p>但它可能还没写完。</p>
+<p>写完就是缓存真正落好。</p>
+<p>生成机拿到没写完的缓存。</p>
+<p>答案就可能悄悄变错。</p>
+<p>变错还不一定报错。</p>
+<p>所以很难发现。</p>
+<h2>核心方法</h2>
+<ul><li>先看毛病怎么来的。</li><li>读题机有个循环。</li><li>循环就是一轮一轮干活。</li><li>每轮先处理上一段。</li><li>处理时就把缓存递出去。</li><li>但这段的计算可能还没结束。</li><li>计算还在往缓存里写。</li><li>递和写就撞在一起了。</li><li>以前靠一个屏障兜底。</li><li>屏障就是等一等再走的关卡。</li><li>屏障等整个计算结束。</li><li>等完才轮到递。</li><li>但屏障有时只等一半。</li><li>它只等读的那部分。</li><li>写的那部分不在等待里。</li><li>你的卡那边屏障默认关着。</li><li>关着就完全没人等。</li><li>最后一段是安全的。</li><li>它等确认后才递。</li><li>新法给递加一个完成信号。</li><li>信号就是这段算完的记号。</li><li>递之前先等信号。</li><li>等到了才真正递出去。</li><li>没开分段的摆法不受影响。</li><li>摆法就是机器怎么分工。</li></ul>
+<h2>关键数据</h2>
+<ul><li>整机实测没复现出毛病。</li><li>测的是英伟达的卡。</li><li>模型是八十亿参数的。</li><li>参数就是模型的大小。</li><li>读题机用了两张卡分工。</li><li>一共发了两百道题。</li><li>每道题四千到三万六千词。</li><li>词就是模型数的基本单位。</li><li>分工版和不分工版比答案。</li><li>修前修后分叉一样少。</li><li>分叉就是答案不一样。</li><li>分叉都出现在很后面。</li><li>作者给了个解释。</li><li>搬运来得比较慢。</li><li>搬运就是把缓存送过去。</li><li>慢就把问题盖住了。</li><li>等搬运到时计算早写完了。</li><li>但代码顺序本身没保证。</li><li>新加的小测试修前失败。</li><li>修后通过了。</li><li>测试查的是信号在不在。</li><li>有个保留要记住。</li><li>你的卡没测。</li><li>但你的卡那边屏障默认关着。</li><li>代码路径是直接相关的。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工部署。</li><li>评估要比不同摆法的速度。</li><li>比速度前要先对答案。</li><li>这条说答案可能被顺序污染。</li><li>污染就是拿到了坏缓存。</li><li>搬运慢时毛病不露头。</li><li>搬运快了就可能露头。</li><li>换更快的搬运要重测答案。</li><li>换更短的段也要重测。</li><li>段越短计算结束越快。</li><li>顺序问题就越容易露头。</li><li>对答案要用不分工版当标准。</li><li>标准就是拿来比的答案。</li><li>分叉出现得晚也要算。</li><li>只看开头对不对不够。</li><li>还要查屏障开没开。</li><li>你的卡那边默认是关的。</li><li>关着时全靠新信号保顺序。</li><li>没更新到这版就别测分段分工。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：读题生成分开。</li><li>缓存：存好的草稿纸。</li><li>屏障：等一等再走的关卡。</li><li>搬运：把缓存送过去。</li><li>分叉：答案不一样。</li><li>摆法：机器怎么分工。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/54238">https://github.com/sgl-project/sglang/pull/54238</a></p>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键数据已抄录在上面。</p></body></html>
