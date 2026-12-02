@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：看法不一致就先占住"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #53995"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T11:02:28"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：看法不一致就先占住</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：看法不一致就先占住</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #53995</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/53995">https://github.com/sgl-project/sglang/pull/53995</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是英伟达的卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是恢复缓存时的占位。</p>
+<p>恢复就是把缓存取回来用。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>缓存存在外部仓库里。</p>
+<p>仓库就是存缓存的地方。</p>
+<p>几张卡一起恢复同一段。</p>
+<p>每张卡先查自己能恢复多少。</p>
+<p>查就是看仓库里还有没有。</p>
+<p>然后取大家都有的那段。</p>
+<p>问题出在看法不一致时。</p>
+<p>有的卡能恢复更长。</p>
+<p>有的卡只能恢复更短。</p>
+<p>短是因为一段被删了。</p>
+<p>删就是仓库把旧的清掉。</p>
+<p>最后取短的那段。</p>
+<p>但长卡没占住短段的尾巴。</p>
+<p>尾巴就是最后那一小段。</p>
+<p>没占住就可能被删。</p>
+<p>删了读的时候就没了。</p>
+<p>读不到整批请求全失败。</p>
+<p>整批就是一起读的那批。</p>
+<h2>核心方法</h2>
+<ul><li>先看毛病怎么来的。</li><li>上一版改了查缓存的方式。</li><li>查时只占住尾巴窗口。</li><li>窗口就是尾巴上的一小段。</li><li>占住就是先预订别删。</li><li>其余部分只探一眼。</li><li>探就是看一眼还在。</li><li>然后几张卡取共同长度。</li><li>共同长度就是大家都有的。</li><li>共同长度比某张卡的短。</li><li>这张卡要读的尾巴没占住。</li><li>没占住的可能被删掉。</li><li>删掉后读就失败了。</li><li>分层读时整批全失败。</li><li>分层就是一层一层读。</li><li>提前读时命中直接丢掉。</li><li>命中就是查到了能用的。</li><li>新法是再查一次。</li><li>再查就是按共同长度重查。</li><li>重查会把尾巴占住。</li><li>占住就不会被删了。</li><li>大家看法一致时不多查。</li><li>一致就是长度都一样。</li><li>不一致才多走一步。</li><li>多走一步就是多查一次。</li></ul>
+<h2>关键数据</h2>
+<ul><li>实测故意删掉一段。</li><li>删的是第二张卡的一段。</li><li>旧法整批报错。</li><li>报错就是请求失败。</li><li>新法正常返回。</li><li>缓存命中了一千多词。</li><li>词就是模型数的基本单位。</li><li>不删时新旧都正常。</li><li>答案和旧法完全一样。</li><li>速度测了十四轮。</li><li>旧法平均约三十九毫秒。</li><li>新法平均约四十一毫秒。</li><li>慢的那几轮是机器噪声。</li><li>噪声就是机器本身的波动。</li><li>看法一致时不多了查。</li><li>多查只在不一致时发生。</li><li>有个保留要记住。</li><li>测的是英伟达的卡。</li><li>模型是凑数的假模型。</li><li>假模型就是参数随便填的。</li><li>你的卡没测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估缓存复用。</li><li>复用就是不用重算。</li><li>这条说查到不等于拿到。</li><li>查和读之间有个空档。</li><li>空档就是中间那段时间。</li><li>空档里缓存可能被删。</li><li>删了就整批失败。</li><li>测命中率时要算失败。</li><li>只算查到的会高估。</li><li>高估就是把收益算大了。</li><li>压满仓库再测才真实。</li><li>压满就是把仓库塞满。</li><li>塞满才会触发删除。</li><li>几张卡看法不一致也要测。</li><li>不一致在真实场景常发生。</li><li>删一段再测是最直接的。</li><li>删完看请求还成不成功。</li></ul>
+<h2>术语表</h2>
+<ul><li>缓存：存好的草稿纸。</li><li>仓库：存缓存的地方。</li><li>占住：先预订别删。</li><li>窗口：尾巴上的一小段。</li><li>命中：查到了能用的。</li><li>整批：一起读的那批。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/53995">https://github.com/sgl-project/sglang/pull/53995</a></p>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键数据已抄录在上面。</p></body></html>
