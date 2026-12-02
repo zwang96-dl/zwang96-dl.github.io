@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：生成机只收缓存就行"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #71029"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T15:03:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：生成机只收缓存就行</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：生成机只收缓存就行</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #71029</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/71029">https://github.com/vllm-project/vllm/pull/71029</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是英伟达的卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是分工交接。</p>
+<p>交接就是把结果递过去。</p>
+<p>分工就是读题生成分开。</p>
+<p>这次分得更细。</p>
+<p>看图也单独分出去了。</p>
+<p>看图就是把图片变成数字。</p>
+<p>三台机器各干一件事。</p>
+<p>一台只看图。</p>
+<p>一台只读题。</p>
+<p>读题就是先把题看完。</p>
+<p>一台只生成。</p>
+<p>生成就是往外写词。</p>
+<p>以前生成机要收图片特征。</p>
+<p>特征就是图片变成的数字。</p>
+<p>数字很大。</p>
+<p>搬来搬去很费劲。</p>
+<p>现在生成机只收说明。</p>
+<p>说明就是图片的基本信息。</p>
+<p>比如图片有多大。</p>
+<p>真特征藏在缓存里。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>读题机把缓存递过来。</p>
+<p>递过来就是远程送达。</p>
+<p>生成机拿到缓存就能生成。</p>
+<p>不用再收一遍特征。</p>
+<p>少搬一趟。</p>
+<p>少搬就是少送一次数据。</p>
+<p>但有个前提。</p>
+<p>前提就是必须递缓存。</p>
+<p>没递缓存就直接拒绝。</p>
+<p>拒绝就是返回错误。</p>
+<p>这样不会瞎算。</p>
+<p>瞎算就是没图硬算。</p>
+<p>没图硬算会答错。</p>
+<p>答错还不报错最危险。</p>
+<h2>核心方法</h2>
+<ul><li>只带说明的请求要先过两关。</li><li>第一关看有没有递缓存。</li><li>没递就返回错误。</li><li>第二关看生成机对不对。</li><li>生成机必须是收缓存的。</li><li>还得允许缺图片特征。</li><li>缺特征就是手里没有数字。</li><li>两关都过才放行。</li><li>放行后打上标记。</li><li>标记就是只带说明的记号。</li><li>调度看到标记就知道。</li><li>调度就是安排谁先干活。</li><li>没缓存覆盖就直接失败。</li><li>失败就是不让它硬算。</li><li>纯文字模式也能收。</li><li>纯文字就是不看图的模式。</li><li>以前这种模式全拒绝。</li><li>全拒绝就是看图请求进不来。</li><li>现在收缓存的能放行。</li></ul>
+<h2>关键数据</h2>
+<ul><li>三台机器真机跑通了。</li><li>用的是一张图和两张图。</li><li>一张图有六千多词。</li><li>两张图有七千多词。</li><li>词就是模型数的基本单位。</li><li>只带说明的结果对上了。</li><li>对上就是和完整交接逐词相同。</li><li>完整交接就是特征也一起送。</li><li>没递缓存时返回错误。</li><li>递错机器也返回错误。</li><li>错机器就是不收缓存的那台。</li><li>小测试三千多条全过。</li><li>小测试就是处理器上跑的。</li><li>有个保留要记住。</li><li>分工结果和单机不一样。</li><li>单机就是一台全干。</li><li>不一样出现在靠后的词。</li><li>靠后就是生成到后面才变。</li><li>完整交接也一样变。</li><li>所以不是这条改坏的。</li><li>是分工本身就会变。</li><li>最后三处改动没上显卡测。</li><li>显卡测就是真机跑一遍。</li><li>测的是英伟达的卡。</li><li>你的卡没测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工摆法。</li><li>摆法就是机器怎么分工。</li><li>这条直指对照组怎么选。</li><li>对照组就是拿来比的标准。</li><li>分工和单机结果会不同。</li><li>不同不等于分工错了。</li><li>比分工要和分工比。</li><li>拿单机当标准会怪错人。</li><li>怪错人就是把锅扣错地方。</li><li>测的时候要分三组。</li><li>一组是单机跑。</li><li>一组是完整交接跑。</li><li>一组是只带说明跑。</li><li>后两组对上才算过。</li><li>单机那组只作参考。</li><li>参考就是看看差多少。</li><li>还要测递错机器。</li><li>递错要明确报错。</li><li>不报错就是隐患。</li><li>隐患就是悄悄答错。</li><li>最后三处改动没真机测。</li><li>你上卡时要先补测。</li><li>补测就是自己跑一遍。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：读题生成分开跑。</li><li>交接：把结果递给下一台。</li><li>特征：图片变成的数字。</li><li>缓存：存好的草稿纸。</li><li>说明：图片的基本信息。</li><li>标记：只带说明的记号。</li><li>调度：安排谁先干活。</li><li>对照组：拿来比的标准。</li><li>单机：一台机器全干。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/71029">https://github.com/vllm-project/vllm/pull/71029</a></p>
+<p>原文是合并说明。</p>
+<p>没有配图。</p>
+<p>关键数据已抄录。</p></body></html>
