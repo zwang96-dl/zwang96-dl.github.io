@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：编译复制缓存爆显存"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #51709"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T03:09:40"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：编译复制缓存爆显存</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：编译复制缓存爆显存</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #51709</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/51709">https://github.com/sgl-project/sglang/pull/51709</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是英伟达卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是编译时爆显存。</p>
+<p>编译就是提前优化程序。</p>
+<p>显存就是显卡的内存。</p>
+<p>开编译后模型起不来。</p>
+<p>起不来就是服务启动失败。</p>
+<p>失败发生在录步骤时。</p>
+<p>录步骤就是录下计算重放。</p>
+<p>录到三十二条一起算就爆。</p>
+<p>三十二条就是一批的数量。</p>
+<p>问题出在复制上。</p>
+<p>编译器会先复制缓存。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>复制的不是一小片。</p>
+<p>复制的是从头到这一层。</p>
+<p>层数越靠后复制越大。</p>
+<p>第七层复制要近七吉字节。</p>
+<p>吉字节就是很大的存储单位。</p>
+<p>八十吉字节的卡也装不下。</p>
+<p>装不下就直接爆显存。</p>
+<p>新法把写入包成专用操作。</p>
+<p>专用操作就是标明会改数据。</p>
+<p>标明后编译器不再复制。</p>
+<p>缓存写入也改了切法。</p>
+<p>切法就是怎么切出每一层。</p>
+<p>不开编译时行为不变。</p>
+<h2>核心方法</h2>
+<ul><li>先分清两种复制。</li></ul>
+<p>第一种是状态池复制。</p>
+<p>状态池就是存中间状态的地方。</p>
+<p>状态就是算到一半的数。</p>
+<p>程序在图里切出一层。</p>
+<p>图就是编译好的计算图。</p>
+<p>写入程序改这一层。</p>
+<p>编译器就复制前面全部。</p>
+<p>第二种是缓存池复制。</p>
+<p>缓存池就是存草稿纸的地方。</p>
+<p>两份缓存共用一块内存。</p>
+<p>共用就是同一块地方。</p>
+<p>写入时编译器复制整块。</p>
+<p>整块复制一层要三吉多。</p>
+<ul><li>再看新法怎么堵。</li></ul>
+<p>状态写入包成专用操作。</p>
+<p>专用操作标明会改数据。</p>
+<p>标明了就不必先复制。</p>
+<p>缓存写入改在图里切。</p>
+<p>切和写放进同一张图。</p>
+<p>同一张图里就不复制整块。</p>
+<ul><li>最后划清边界。</li></ul>
+<p>内核本身没有改。</p>
+<p>内核就是真正算数的程序。</p>
+<p>不开编译走原来的路。</p>
+<p>原来的路就是直接调用。</p>
+<p>有几条路没有覆盖。</p>
+<p>非融合的那条没覆盖。</p>
+<p>融合就是把几步合成一步。</p>
+<p>别的缓存摆法也没覆盖。</p>
+<p>摆法就是数字排的顺序。</p>
+<p>还有一个前提要记住。</p>
+<p>切和写要在同一张图。</p>
+<p>第一次写入会拆开图。</p>
+<p>拆开后复制会回来。</p>
+<p>正式服务会提前热身。</p>
+<p>热身就是先空跑一遍。</p>
+<p>热身后就不会拆图。</p>
+<h2>关键数据</h2>
+<p>先说复制有多大。</p>
+<p>第七层复制要六点九六吉。</p>
+<p>缓存整块复制要三点三九吉。</p>
+<p>这是每一层的量。</p>
+<p>再说小实验的结果。</p>
+<p>小实验就是缩小版复现。</p>
+<p>图里切就复制六片。</p>
+<p>图外切就不复制。</p>
+<p>包成专用操作也不复制。</p>
+<p>两份共用在图外切会复制。</p>
+<p>改在图里切就不复制。</p>
+<p>再说新测试的结果。</p>
+<p>新测试盯三处写入。</p>
+<p>三处都要少占一层以内。</p>
+<p>还要和不编译逐字一样。</p>
+<p>逐字就是每个数字相同。</p>
+<p>修前三处全失败。</p>
+<p>修后三处全通过。</p>
+<p>再说整机答案对不对。</p>
+<p>测的是九十亿参数模型。</p>
+<p>参数就是模型的大小。</p>
+<p>四道题贪心生成。</p>
+<p>贪心就是每步选最可能的词。</p>
+<p>修后不开编译四题全对。</p>
+<p>全对就是和参考一样。</p>
+<p>旧版开编译也四题全对。</p>
+<p>新版开编译只对两题。</p>
+<p>另两题前面一段是对的。</p>
+<p>一段是十六个字。</p>
+<p>一段是一百七十三个字。</p>
+<p>后面写得不一样。</p>
+<p>写得不一样但读起来通顺。</p>
+<p>作者说这是顺序变了。</p>
+<p>顺序就是计算的先后。</p>
+<p>顺序变了结果就微调。</p>
+<p>修前开编译根本起不来。</p>
+<p>起不来就没法比答案。</p>
+<p>再说速度数字。</p>
+<p>速度只测了一遍。</p>
+<p>一遍就是每个设置跑一次。</p>
+<p>作者说只能作参考。</p>
+<p>参考就是别当定论。</p>
+<p>开编译出词略快一点。</p>
+<p>启动时间反而长很多。</p>
+<p>启动就是服务准备好的时间。</p>
+<p>有个保留要记住。</p>
+<p>第一遍跑的带热身成本。</p>
+<p>热身成本就是第一次的开销。</p>
+<p>所以启动快慢不能比。</p>
+<p>测的是英伟达卡。</p>
+<p>你的卡没测。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你做评估时最怕两件事。</p>
+<p>一件是容量账算错。</p>
+<p>容量就是能装多少请求。</p>
+<p>编译会偷偷多占显存。</p>
+<p>多占的量不在你的账里。</p>
+<p>账里没有就会爆显存。</p>
+<p>爆显存就是内存不够。</p>
+<p>另一件是答案悄悄变。</p>
+<p>开编译会改计算顺序。</p>
+<p>顺序变了答案就分叉。</p>
+<p>分叉就是后面写得不一样。</p>
+<p>分叉不报错也不警告。</p>
+<p>你会以为是模型变了。</p>
+<p>其实是编译改的。</p>
+<p>测时注意四件事。</p>
+<p>第一件是编译开关要记。</p>
+<p>开了没开要写进报告。</p>
+<p>报告就是你的评估记录。</p>
+<p>第二件是答案先对齐。</p>
+<p>开编译和不开各跑一遍。</p>
+<p>逐字对不上就先停。</p>
+<p>停就是别急着比速度。</p>
+<p>第三件是显存峰值要量。</p>
+<p>峰值就是最高占用。</p>
+<p>录步骤时也要量。</p>
+<p>量不出来就别报容量。</p>
+<p>第四件是你的卡要重测。</p>
+<p>这条测的是英伟达卡。</p>
+<p>你的卡编译路径不同。</p>
+<p>路径就是走哪套程序。</p>
+<p>重测就是再跑一次确认。</p>
+<p>还有一点要记住。</p>
+<p>起不来不等于模型不行。</p>
+<p>可能是编译在复制。</p>
+<p>先关编译跑一遍。</p>
+<p>关了能起就查复制。</p>
+<h2>术语表</h2>
+<ul><li>编译：提前优化程序。</li><li>显存：显卡的内存。</li><li>录步骤：录下计算重放。</li><li>缓存：存好的草稿纸。</li><li>状态池：存中间状态的地方。</li><li>专用操作：标明会改数据的操作。</li><li>内核：真正算数的程序。</li><li>贪心：每步选最可能的词。</li><li>分叉：后面写得不一样。</li><li>峰值：最高占用。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/51709">https://github.com/sgl-project/sglang/pull/51709</a></p></body></html>
