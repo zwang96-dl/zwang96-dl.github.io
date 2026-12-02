@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：验算省地方把服务弄坏了"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #54360"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T05:02:05"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：验算省地方把服务弄坏了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：验算省地方把服务弄坏了</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #54360</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/54360">https://github.com/sgl-project/sglang/pull/54360</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是你的卡同族新卡</li><li>同族就是 MI355X 那代</li><li>你的卡没直接测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是服务起不来。</p>
+<p>起不来就是启动直接失败。</p>
+<p>出事的是大混合模型。</p>
+<p>混合就是两种计算混着用。</p>
+<p>模型还开了猜词。</p>
+<p>猜词就是先让小模型打草稿。</p>
+<p>还开了一个加速开关。</p>
+<p>开关就是可选的优化。</p>
+<p>加速开关叫单核模式。</p>
+<p>单核就是把多步并成一步算。</p>
+<p>七台服务全起不来。</p>
+<p>全倒在录步骤那一步。</p>
+<p>录步骤就是录下计算重放。</p>
+<p>祸根是上一条省地方的改动。</p>
+<p>那条改动编号是 42388。</p>
+<p>它只存中间数。</p>
+<p>中间数就是算到一半的数。</p>
+<p>不存整份状态。</p>
+<p>状态就是算到一半的存档。</p>
+<p>这样省了很多地方。</p>
+<p>但加速开关还要读整份存档。</p>
+<p>存档被省没了。</p>
+<p>读不到就直接报错。</p>
+<p>新法给加速开关留后路。</p>
+<p>开了开关就走旧存法。</p>
+<p>旧存法就是存整份状态。</p>
+<p>没开开关的照旧省地方。</p>
+<h2>核心方法</h2>
+<ul><li>先看祸根怎么来的。</li><li>省地方的改动有个开关条件。</li><li>条件对上就开新存法。</li><li>新存法只存中间数。</li><li>整份存档的位置被设为空。</li><li>空就是那里什么都没有。</li><li>加速开关的代码还要读存档。</li><li>它读存档的形状信息。</li><li>形状就是数字排的样子。</li><li>读到空就报错崩掉。</li><li>新法改了开关条件。</li><li>开了加速开关就不开新存法。</li><li>不开新存法就保留整份存档。</li><li>保留后加速开关能读到了。</li><li>还加了一条小测试。</li><li>小测试就是自动检查。</li><li>检查加速开关时新存法必须关。</li></ul>
+<h2>关键数据</h2>
+<ul><li>实测在同族新卡上。</li><li>同族新卡就是 MI355X。</li><li>七台服务全起来了。</li><li>修前七台全起不来。</li><li>考试分数在零点八六到零点九一。</li><li>考试就是两百道数学题。</li><li>速度和旧记录基本一样。</li><li>旧记录是上周测的。</li><li>两次代码版本不一样。</li><li>所以不能直接比快慢。</li><li>旧记录还没开加速开关。</li><li>这次开了加速开关。</li><li>两个差别混在一起。</li><li>分不清谁带来的变化。</li><li>小测试两条全过。</li><li>还带十一个小检查全过。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工部署。</li><li>分工就是读题生成分开。</li><li>猜词常和分工一起开。</li><li>这条正对猜词的验算。</li><li>验算就是检查草稿对不对。</li><li>省地方的存法有个代价。</li><li>代价是别的代码读不到存档。</li><li>开新存法前要查谁在读。</li><li>读存档的代码不止一处。</li><li>加速开关就是一处。</li><li>英伟达那边也有一处。</li><li>那边作者没测。</li><li>可能有同样的毛病。</li><li>你的卡没直接测。</li><li>测的是同族新卡。</li><li>上你的卡前要先跑启动。</li><li>启动过了再测速度。</li><li>速度对比要同版本比。</li><li>版本不同就分不清原因。</li></ul>
+<h2>术语表</h2>
+<ul><li>验算：检查草稿对不对。</li><li>草稿：小模型先猜的词。</li><li>状态：算到一半的存档。</li><li>中间数：算到一半的数。</li><li>单核模式：多步并成一步算。</li><li>录步骤：录下计算再重放。</li><li>混合模型：两种计算混着用。</li><li>同族：同一代的芯片。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/54360">https://github.com/sgl-project/sglang/pull/54360</a></p>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键数据已抄录在上面。</p></body></html>
