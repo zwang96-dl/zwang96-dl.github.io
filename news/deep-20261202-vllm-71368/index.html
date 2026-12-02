@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：检查点退让改手动开"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #71368"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T23:09:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：检查点退让改手动开</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：检查点退让改手动开</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #71368</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/71368">https://github.com/vllm-project/vllm/pull/71368</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是英伟达新卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是分工切口。</p>
+<p>分工就是分开干活。</p>
+<p>读题机先读题。</p>
+<p>读题机就是读题的机器。</p>
+<p>生成机再出词。</p>
+<p>生成机就是出词的机器。</p>
+<p>对象只限一类模型。</p>
+<p>这类模型带记忆状态。</p>
+<p>状态就是模型记着的东西。</p>
+<p>状态有固定存档点。</p>
+<p>存档点就是能复用的位置。</p>
+<p>旧法会停在存档点。</p>
+<p>停下就是读题机收手。</p>
+<p>尾巴交给生成机补算。</p>
+<p>尾巴就是没读完的后段。</p>
+<p>好处在下一轮。</p>
+<p>下一轮直达生成机时。</p>
+<p>生成机能命中存档。</p>
+<p>命中就是不用重算。</p>
+<p>坏处也在生成机。</p>
+<p>它要边生成边读题。</p>
+<p>生成步被读题污染。</p>
+<p>污染就是混进别的活。</p>
+<p>新法默认不退让。</p>
+<p>退让就是停到存档点。</p>
+<p>读题机读到倒数一词。</p>
+<p>生成机只补一词。</p>
+<p>下一轮直达时不命中。</p>
+<p>命中要靠手动开开关。</p>
+<p>开关就是可选设置。</p>
+<h2>核心方法</h2>
+<ul><li>开关默认关着。</li><li>关着就走普通切口。</li><li>普通切口就是旧切法。</li><li>读题机停在倒数一词。</li><li>生成机只补一词。</li><li>开关打开才退让。</li><li>退让就是停到存档点。</li><li>生成机补算整段尾巴。</li><li>尾巴最长一个存档间隔。</li><li>间隔就是两点距离。</li><li>开关名要记清。</li><li>名字是 mamba_checkpoint_backoff。</li><li>两边都要设成真。</li><li>两边就是读题和生成。</li><li>推送模式会查一致。</li><li>推送就是读题机主动送。</li><li>不一致就拒绝握手。</li><li>握手就是开工前对暗号。</li><li>拉取模式不拒绝。</li><li>拉取就是生成机来拿。</li><li>不一致只丢缓存机会。</li><li>缓存就是存好的草稿纸。</li><li>后续想传状态存档。</li><li>这条还没做。</li><li>不能当已有功能。</li></ul>
+<h2>关键数据</h2>
+<ul><li>先看本条直测。</li><li>摆法是一读一生成。</li><li>摆法就是机器分工方式。</li><li>测的是小混合模型。</li><li>首轮题有六千五百一十二词。</li><li>默认时生成机算一词。</li><li>默认时载入六千五百一十一词。</li><li>打开时生成机算一百一十二词。</li><li>打开时载入六千四百词。</li><li>次轮题有六千五百三十八词。</li><li>次轮直达生成机。</li><li>默认时命中零词。</li><li>默认时重算六千五百三十八词。</li><li>打开时命中六千四百词。</li><li>打开时只算一百三十八词。</li><li>搬运量也差很多。</li><li>搬运就是传缓存数据。</li><li>默认时搬四十三点九三兆字节。</li><li>打开时搬零兆字节。</li><li>有个保留要记住。</li><li>两边输出会分叉。</li><li>分叉就是后面不一样。</li><li>原因是切口位置变了。</li><li>这组没开同题同答。</li><li>同题同答就是换邻居不变。</li><li>小测试输出仍对上。</li><li>再看文中引用对照。</li><li>对照来自另一条改动。</li><li>那条改动没有合入。</li><li>测的是大混合模型。</li><li>存档间隔是一万六千三百八十四词。</li><li>关掉退让后产出涨了。</li><li>每卡产出涨百分之三十七点七。</li><li>每词间隔降百分之六十。</li><li>间隔就是出词等待。</li><li>首字却慢了。</li><li>首字就是第一个字。</li><li>慢批首字涨百分之十三。</li><li>慢批就是最慢的那一档。</li><li>原因是读题机算尾巴。</li><li>整题慢批降百分之三十。</li><li>整题就是从头到尾。</li><li>有个保留要记住。</li><li>引用数不是本条直测。</li><li>测的都是英伟达卡。</li><li>你的卡没测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>先分清路由方式。</li><li>路由就是请求走哪条路。</li><li>每轮都走分工时。</li><li>默认关更值得先测。</li><li>生成机能专心生成。</li><li>后续直达生成机时。</li><li>要测手动打开版。</li><li>它能保住本地命中。</li><li>本地就是生成机自己。</li><li>两种摆法分开报。</li><li>不能只报总速度。</li><li>首字要单独报。</li><li>每词间隔单独报。</li><li>命中词数单独报。</li><li>生成机补算量单独报。</li><li>补算量就是尾巴长度。</li><li>存档间隔要写清。</li><li>间隔越大尾巴越长。</li><li>推送模式查两边开关。</li><li>不一致会直接拒绝。</li><li>拉取模式更阴险。</li><li>不一致不报错。</li><li>只会悄悄丢命中。</li><li>测前要查命中计数。</li><li>计数就是命中统计。</li><li>答案也要单独对。</li><li>切口变了答案可能变。</li><li>不能把分叉怪给缓存。</li><li>你的卡上要重测。</li><li>重测就是自己再测。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：分开干活。</li><li>读题机：读题的机器。</li><li>生成机：出词的机器。</li><li>存档点：能复用的位置。</li><li>尾巴：没读完的后段。</li><li>缓存：存好的草稿纸。</li><li>首字：第一个字。</li><li>命中：不用重算。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/71368">https://github.com/vllm-project/vllm/pull/71368</a></p>
+<p>原文是合并说明。</p>
+<p>没有配图。</p>
+<p>关键数据已抄录。</p></body></html>
