@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：分工发送别等调度"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #54294"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T21:10:46"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：分工发送别等调度</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：分工发送别等调度</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #54294</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/54294">https://github.com/sgl-project/sglang/pull/54294</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是小模型两卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是分工发送。</p>
+<p>分工就是分开干活。</p>
+<p>读题机先读完题。</p>
+<p>读题机就是读题的机器。</p>
+<p>生成机才分地方。</p>
+<p>生成机就是出词的机器。</p>
+<p>地方就是缓存位置。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>所以每条请求都会停住。</p>
+<p>停住就是等生成机地址。</p>
+<p>地址就是往哪发送。</p>
+<p>最后一包缓存等地址。</p>
+<p>最后一包就是尾巴数据。</p>
+<p>旧法发送要等调度。</p>
+<p>调度就是每步排活。</p>
+<p>地址中途到了也要等。</p>
+<p>等到这一步结束。</p>
+<p>生成机跟着一起等。</p>
+<p>新法先把发送备好。</p>
+<p>备好就是先打包。</p>
+<p>地址一到马上排队。</p>
+<p>排队就是进发送队列。</p>
+<p>调度只补记账。</p>
+<p>记账就是补登记。</p>
+<p>等待从毫秒级降到近零。</p>
+<p>毫秒就是千分之一秒。</p>
+<p>首字只降了一点。</p>
+<p>首字就是第一个字。</p>
+<p>作者说这在噪声里。</p>
+<p>噪声就是测量的小波动。</p>
+<h2>核心方法</h2>
+<ul><li>读题结果出来就备发送。</li><li>备发送就是先打包好。</li><li>发送先交给仓库保管。</li><li>仓库就是缓存仓库。</li><li>地址一到仓库就排队。</li><li>排队在联络线程上做。</li><li>线程就是并行干活线。</li><li>调度只补最后记账。</li><li>记账就是补登记。</li><li>条件很窄要记住。</li><li>只限读完再分地方。</li><li>生成机不能有旧前文。</li><li>前文就是已有的开头。</li><li>不能开分片打包。</li><li>分片就是分开存数据。</li><li>不能开统一内存。</li><li>统一内存就是共用内存。</li><li>读题不能分段。</li><li>分段就是拆成几段。</li><li>其他情况走旧法。</li><li>旧法就是等调度排队。</li><li>房间失败就丢发送。</li><li>房间就是一条联络通道。</li><li>中途取消也忘掉发送。</li><li>取消就是用户不要了。</li><li>超时有个已知毛病。</li><li>毛病就是抢时机出错。</li><li>地址刚到就可能超时。</li><li>发送已在路上。</li><li>房间却被标成失败。</li><li>修法留到后面再做。</li></ul>
+<h2>关键数据</h2>
+<ul><li>平均等待三点五五毫秒。</li><li>新法约零点零一毫秒。</li><li>中位等待一点一毫秒。</li><li>新法约零点零一毫秒。</li><li>中位就是中间那一档。</li><li>慢批十三点六毫秒。</li><li>新法约零点零二毫秒。</li><li>慢批就是最慢的那一档。</li><li>首字一百三十三点六毫秒。</li><li>新法一百一十九点三毫秒。</li><li>作者说这在噪声里。</li><li>噪声就是测量的小波动。</li><li>测了三百条随机请求。</li><li>每条三千五百词输入。</li><li>每条三十二词输出。</li><li>每秒三十条请求。</li><li>摆法是一读一生成。</li><li>摆法就是机器分工方式。</li><li>模型是小模型。</li><li>小测试八条全过。</li><li>有个保留要记住。</li><li>测的是小模型两卡。</li><li>你的卡没测。</li><li>大模型忙时没测。</li><li>只测了仓库搬运路。</li><li>搬运路就是传缓存的路。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工速度。</li><li>分工就是分开干活。</li><li>这条直指首字账。</li><li>首字账就是首字耗时。</li><li>排队慢会污染首字账。</li><li>污染就是算进错误项。</li><li>测时要分三段记。</li><li>第一段是等地址。</li><li>第二段是排队发送。</li><li>第三段是真正搬运。</li><li>搬运就是传缓存数据。</li><li>三段混着报会误判。</li><li>误判就是结论看错。</li><li>先查你的分配方式。</li><li>分配就是分地方的规矩。</li><li>不是这种方式不受影响。</li><li>再查分片和分段。</li><li>开了也走旧法。</li><li>超时毛病要单独测。</li><li>故意让地址晚到。</li><li>看发送会不会乱。</li><li>乱就是状态对不上。</li><li>你的卡上要重测一遍。</li><li>重测就是自己再测。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：分开干活。</li><li>读题机：读题的机器。</li><li>生成机：出词的机器。</li><li>缓存：存好的草稿纸。</li><li>调度：每步排活。</li><li>首字：第一个字。</li><li>噪声：测量的小波动。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/54294">https://github.com/sgl-project/sglang/pull/54294</a></p>
+<p>原文是合并说明。</p>
+<p>没有配图。</p>
+<p>关键数据已抄录。</p></body></html>
