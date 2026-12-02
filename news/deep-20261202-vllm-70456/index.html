@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：标准答案先错了"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #70456"/>
+<meta name="doc-date" content="2026-12-02"/>
+<meta name="doc-ts" content="2026-12-02T01:06:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：标准答案先错了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：标准答案先错了</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #70456</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/70456">https://github.com/vllm-project/vllm/pull/70456</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是同族新卡</li><li>同族就是同一代芯片</li><li>你的卡没直接测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是精度检查。</p>
+<p>精度就是答案对不对。</p>
+<p>检查就是给引擎打分。</p>
+<p>对象是调度精度测试。</p>
+<p>调度就是排活的程序。</p>
+<p>测试拿参考答案打分。</p>
+<p>参考就是对照的标准。</p>
+<p>参考跑在同一张卡上。</p>
+<p>参考用的是低精度。</p>
+<p>低精度就是数字存得粗。</p>
+<p>参考自己也会舍入。</p>
+<p>舍入就是把数字凑整。</p>
+<p>有些位置天生敏感。</p>
+<p>敏感就是一点误差就放大。</p>
+<p>参考在那里偏得更远。</p>
+<p>偏得比容忍线还远。</p>
+<p>容忍线就是允许的偏差。</p>
+<p>测试就怪引擎答错。</p>
+<p>其实错的是参考。</p>
+<p>这种失败时好时坏。</p>
+<p>时好时坏就是偶尔才犯。</p>
+<p>新法先跑原来的检查。</p>
+<p>原来的过了就结束。</p>
+<p>没过才再打一次分。</p>
+<p>第二次用高精度参考。</p>
+<p>高精度就是数字存得细。</p>
+<p>宽容多少按位置算。</p>
+<p>看参考自己偏了多少。</p>
+<p>放行的请求会打印出来。</p>
+<p>打印就是写进日志里。</p>
+<h2>核心方法</h2>
+<ul><li>先分清谁在打分。</li></ul>
+<p>引擎是被测的那个。</p>
+<p>参考是打分的那个。</p>
+<p>两边都跑低精度。</p>
+<p>两边都会有舍入。</p>
+<ul><li>再看错在哪一步。</li></ul>
+<p>旧法只比一个容忍线。</p>
+<p>引擎离参考太远就判错。</p>
+<p>不问参考离真值多远。</p>
+<p>真值就是高精度的结果。</p>
+<p>参考偏了也怪引擎。</p>
+<ul><li>新法多打一次分。</li></ul>
+<p>原来的检查先跑。</p>
+<p>过了就什么都不变。</p>
+<p>没过才建高精度参考。</p>
+<p>高精度参考只建一次。</p>
+<p>建就是把模型复制一份。</p>
+<ul><li>宽容按位置量出来。</li></ul>
+<p>参考用三种批大小各跑一遍。</p>
+<p>批大小就是一次算几条。</p>
+<p>看它离真值最远多少。</p>
+<p>最远的那个当宽容额度。</p>
+<p>额度就是多放宽多少。</p>
+<ul><li>最后划清边界。</li></ul>
+<p>贪心检查不放宽。</p>
+<p>贪心就是每步选最可能的词。</p>
+<p>只看真值那边的差距。</p>
+<p>别的预算全都不变。</p>
+<p>预算就是整条的容忍总额。</p>
+<h2>关键数据</h2>
+<p>先说失败有多常见。</p>
+<p>同族卡上跑了十五次。</p>
+<p>八次在旧法下会失败。</p>
+<p>新法十五次全过了。</p>
+<p>两次撞上同一个位置。</p>
+<p>位置就是生成到第几词。</p>
+<p>再说录像回放的结果。</p>
+<p>录像就是存下来的输出。</p>
+<p>回放就是拿录像重打分。</p>
+<p>五份录像旧法都失败。</p>
+<p>失败数是一到十八条。</p>
+<p>新法五份全过。</p>
+<p>失败数全是零。</p>
+<p>再说真毛病还抓不抓。</p>
+<p>故意弄坏了归一化。</p>
+<p>归一化就是把数字拉齐。</p>
+<p>旧法抓到一百八十条。</p>
+<p>新法抓到一百六十一条。</p>
+<p>故意把分数放大一成。</p>
+<p>旧法抓到五十四条。</p>
+<p>新法抓到四十三条。</p>
+<p>别的毛病抓得一样多。</p>
+<p>有个保留要记住。</p>
+<p>作者自己说这是放宽。</p>
+<p>有两次失败被放行了。</p>
+<p>那两次引擎偏得更远。</p>
+<p>引擎离真值零点五六。</p>
+<p>参考只离零点一八。</p>
+<p>作者没能复现那两次。</p>
+<p>复现就是再跑出同样结果。</p>
+<p>分不清是舍入还是真毛病。</p>
+<p>新法两种情况都放行。</p>
+<p>测的是同族新卡。</p>
+<p>你的卡没直接测。</p>
+<p>没有配图。</p>
+<p>原文是合并说明。</p>
+<p>关键数据已抄录。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你做精度对比时最怕一件事。</p>
+<p>怕把噪声当成结论。</p>
+<p>噪声就是测出来的假差距。</p>
+<p>这条正好是个例子。</p>
+<p>测时注意四件事。</p>
+<p>第一件是参考也要验。</p>
+<p>参考离真值多远先量。</p>
+<p>量不出来就别怪引擎。</p>
+<p>第二件是放行要留痕。</p>
+<p>留痕就是把放行记下来。</p>
+<p>放行了几条要报出来。</p>
+<p>放行的位置也要报。</p>
+<p>第三件是故意弄坏测一遍。</p>
+<p>弄坏了还抓得到才算数。</p>
+<p>抓得少了多少也要报。</p>
+<p>少报的就是放宽的代价。</p>
+<p>第四件是你的卡要重测。</p>
+<p>这条测的是同族新卡。</p>
+<p>你的卡舍入可能不同。</p>
+<p>重测就是再跑一次确认。</p>
+<p>还有一点要记住。</p>
+<p>检查变松不等于引擎变好。</p>
+<p>变松就是容忍线放宽了。</p>
+<p>结论要把放宽说在前面。</p>
+<h2>术语表</h2>
+<ul><li>参考：对照的标准。</li><li>舍入：把数字凑整。</li><li>容忍线：允许的偏差。</li><li>真值：高精度的结果。</li><li>贪心：每步选最可能的词。</li><li>预算：整条的容忍总额。</li><li>放行：判错后又判过。</li><li>复现：再跑出同样结果。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/70456">https://github.com/vllm-project/vllm/pull/70456</a></p></body></html>
