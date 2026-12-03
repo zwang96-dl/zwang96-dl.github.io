@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：同批图片别互相看"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #53127"/>
+<meta name="doc-date" content="2026-12-03"/>
+<meta name="doc-ts" content="2026-12-03T01:02:24"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：同批图片别互相看</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：同批图片别互相看</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #53127</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/53127">https://github.com/sgl-project/sglang/pull/53127</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报实测</li><li>测的是英伟达旧卡</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是图片串扰。</p>
+<p>串扰就是互相偷看。</p>
+<p>对象是一类看图模型。</p>
+<p>这类模型先看图。</p>
+<p>看完再读题出词。</p>
+<p>旧法把图片拼成一串。</p>
+<p>拼就是接成一长串。</p>
+<p>每张图切成小块。</p>
+<p>小块就是图片碎片。</p>
+<p>所有小块排成一串。</p>
+<p>只靠一张遮挡表隔开。</p>
+<p>遮挡表就是谁不能看谁。</p>
+<p>问题出在底层计算。</p>
+<p>多数后端不读这张表。</p>
+<p>后端就是底层计算路。</p>
+<p>只有一条路会读表。</p>
+<p>其余路直接全看。</p>
+<p>图片就互相看了。</p>
+<p>调度还会凑批。</p>
+<p>调度就是每步排活。</p>
+<p>没缓存的图片凑一起。</p>
+<p>凑就是拼进同一批。</p>
+<p>单图请求也会中招。</p>
+<p>并发时更明显。</p>
+<p>答错了还不报错。</p>
+<p>这是最阴险的地方。</p>
+<p>新法给每张图划边界。</p>
+<p>边界就是各看各的。</p>
+<p>遮挡表直接不要了。</p>
+<h2>核心方法</h2>
+<ul><li>每张图先数小块。</li><li>数目本来就在主机上。</li><li>主机就是卡外处理器。</li><li>按数目划出边界。</li><li>边界就是每图起止位置。</li><li>边界交给底层计算。</li><li>底层按边界分开算。</li><li>每图只看自家小块。</li><li>大遮挡表不再生成。</li><li>表越大省得越多。</li><li>会读表的那条路也改了。</li><li>它按边界逐图算。</li><li>不用再同步等数据。</li><li>同步就是停下来等。</li><li>原生格式那条路没动。</li><li>它自带读表逻辑。</li><li>共用底层没改。</li><li>作者怕影响别的模型。</li><li>别家模型要另查。</li></ul>
+<h2>关键数据</h2>
+<ul><li>先看整机实测。</li><li>每条请求一张图。</li><li>每张图带自己的票号。</li><li>十六条同时发。</li><li>旧法只对三条。</li><li>十三条读错了页。</li><li>有一条读了别人的票号。</li><li>新法十六条全对。</li><li>再看两图一请求。</li><li>旧法两页糊成一页。</li><li>糊就是内容混在一起。</li><li>新法两页都读对了。</li><li>再看特征对不对。</li><li>特征就是看图的结果。</li><li>两张图合算比单算。</li><li>旧法相似度只有零点六八。</li><li>相似度就是像不像。</li><li>一点零才是完全一样。</li><li>新法逐位完全一样。</li><li>逐位就是每个数都对。</li><li>单张图新旧也逐位一样。</li><li>说明单图没被改坏。</li><li>再看速度。</li><li>九张图旧法七十二毫秒。</li><li>毫秒就是千分之一秒。</li><li>新法只要三十八毫秒。</li><li>内存峰值也降了。</li><li>峰值就是最高占用。</li><li>七百零六降到四百六十五兆。</li><li>兆就是内存单位。</li><li>有个保留要记住。</li><li>旧法多图数字是错算的。</li><li>错算就是看了别家图。</li><li>快慢不能直接比。</li><li>有一条路单图慢一点。</li><li>慢了约一点七毫秒。</li><li>这条路不是默认路。</li><li>测的都是英伟达旧卡。</li><li>新卡那条路没跑。</li><li>你的卡没测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条直指多模态评估。</li><li>拼批会悄悄改答案。</li><li>单图测全过也会漏。</li><li>测时要故意造拼批。</li><li>多条单图请求一起发。</li><li>每条图带不同标记。</li><li>标记就是能认出的记号。</li><li>看答案串没串图。</li><li>两图一请求也要测。</li><li>合算要和单算对。</li><li>特征逐位对才算过。</li><li>总分一样不算过。</li><li>答对的题可能换了。</li><li>换批伙伴再测一遍。</li><li>伙伴就是同批其他请求。</li><li>结果变了就是串扰。</li><li>后端要写进报告。</li><li>后端就是底层计算路。</li><li>默认路和备用路分开测。</li><li>你的卡走哪条路先查。</li><li>查清再套这条结论。</li><li>别家看图模型也要查。</li><li>共用底层这次没改。</li><li>同类毛病可能还在。</li><li>速度要等答案对了再比。</li><li>错算的速度没有意义。</li></ul>
+<h2>术语表</h2>
+<ul><li>串扰：互相偷看。</li><li>小块：图片碎片。</li><li>遮挡表：谁不能看谁。</li><li>后端：底层计算路。</li><li>边界：每图起止位置。</li><li>特征：看图的结果。</li><li>逐位：每个数都对。</li><li>拼批：凑进同一批。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/53127">https://github.com/sgl-project/sglang/pull/53127</a></p>
+<p>原文是合并说明。</p>
+<p>没有配图。</p>
+<p>关键数据已抄录。</p></body></html>
