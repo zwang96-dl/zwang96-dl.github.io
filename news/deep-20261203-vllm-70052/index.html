@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：本地命中也要放手"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #70052"/>
+<meta name="doc-date" content="2026-12-03"/>
+<meta name="doc-ts" content="2026-12-03T11:02:10"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：本地命中也要放手</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：本地命中也要放手</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #70052</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/70052">https://github.com/vllm-project/vllm/pull/70052</a></li><li>合入时间：2026-12-03</li><li>验证方式：作者自报整机小测</li><li>测的是英伟达卡</li><li>你的卡没测</li><li>没宣称整机变快</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修的是什么。</p>
+<p>它修的是分工占位。</p>
+<p>分工就是分开干活。</p>
+<p>读题机先读题。</p>
+<p>生成机再出词。</p>
+<p>缓存就是草稿纸。</p>
+<p>生成机本地有缓存。</p>
+<p>本地就是自己手边。</p>
+<p>这单不用读题机搬运。</p>
+<p>搬运就是把缓存送过去。</p>
+<p>旧法有个毛病。</p>
+<p>读题机还占着不放。</p>
+<p>占着就是锁住不放。</p>
+<p>锁住的东西别人用不了。</p>
+<p>要等六十秒才放手。</p>
+<p>六十秒是默认等待。</p>
+<p>别人想用只能干等。</p>
+<p>这就像占了座位。</p>
+<p>人却不在座位上。</p>
+<p>新法请求结束就放手。</p>
+<p>占位马上清零。</p>
+<p>别人马上能用。</p>
+<h2>核心方法</h2>
+<ul><li>生成机本地命中时触发。</li><li>命中就是本地有缓存。</li><li>本地命中分两种。</li><li>一种在显卡里。</li><li>一种在内存里。</li><li>请求结束时发信号。</li><li>信号就是放手通知。</li><li>读题机收到就放手。</li><li>放手就是解除锁定。</li><li>真搬运的请求不受影响。</li><li>真搬运就是真送了缓存。</li><li>对称请求也不受影响。</li><li>对称就是两边互送。</li><li>晚到的存入也要拒。</li><li>晚到就是信号后才来。</li><li>拒了就不会再占位。</li><li>占位就是被锁住的量。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是小模型。</li><li>模型只有一亿多参数。</li><li>测的是英伟达卡。</li><li>题长约四千词。</li><li>每单只出十六个词。</li><li>显卡命中时占位清零。</li><li>占位从全满降到零。</li><li>排队任务从十二降到零。</li><li>内存命中时也清零。</li><li>排队任务也从十二降到零。</li><li>真搬运那组没变化。</li><li>没变化说明没误伤。</li><li>误伤就是不该动也动了。</li><li>答案逐词一样。</li><li>一共八百九十四词全对上。</li><li>本地命中没多搬运。</li><li>多搬运字节是零。</li><li>分配失败从四次降到零。</li><li>分配失败就是没地方放。</li><li>等待中位快了约一成。</li><li>中位就是中间那个数。</li><li>但整段范围有重叠。</li><li>重叠就是分不出高下。</li><li>作者没宣称整机变快。</li><li>晚到存入也测了。</li><li>晚一秒晚两秒都清零。</li><li>小测试三百多条全过。</li><li>你的卡没测。</li><li>数字是作者自报。</li></ul>
+<h2>跟你的研究有什么关系</h2>
+<p>这条直指你的分工评估。</p>
+<p>你测分工不能只测冷启动。</p>
+<p>冷启动就是缓存是空的。</p>
+<p>本地命中也要单独测。</p>
+<p>先让生成机本地命中。</p>
+<p>再看读题机放没放手。</p>
+<p>放手时间要记下来。</p>
+<p>还要记占位清没清零。</p>
+<p>还要记排队任务剩几个。</p>
+<p>再看别人能不能用上。</p>
+<p>别人就是后面的请求。</p>
+<p>后面请求等多久要记。</p>
+<p>真搬运那组也要测。</p>
+<p>真搬运不能被误伤。</p>
+<p>晚到的存入也要测。</p>
+<p>信号后来的不能再占位。</p>
+<p>答案要逐词对。</p>
+<p>逐词对就是一个词一个词比。</p>
+<p>等待时间要分开报。</p>
+<p>本地命中和真搬运分开报。</p>
+<p>整段范围重叠就别报变快。</p>
+<p>这条没测你的卡。</p>
+<p>上卡前先跑本地命中组。</p>
+<p>放手对了再比速度。</p>
+<p>速度对比才站得住。</p>
+<h2>术语表</h2>
+<ul><li>分工：分开干活</li><li>缓存：草稿纸</li><li>本地：自己手边</li><li>命中：本地有缓存</li><li>占位：被锁住的量</li><li>搬运：把缓存送过去</li><li>放手：解除锁定</li><li>中位：中间那个数</li><li>误伤：不该动也动了</li><li>分配失败：没地方放</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/70052">https://github.com/vllm-project/vllm/pull/70052</a></p>
+<p>原文是合并说明。</p>
+<p>合并说明没有配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
