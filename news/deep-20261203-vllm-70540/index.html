@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：写草稿纸快了整机没快"/>
+<meta name="doc-description" content="- 原文：vLLM 团队，GitHub PR #70540"/>
+<meta name="doc-date" content="2026-12-03"/>
+<meta name="doc-ts" content="2026-12-03T21:02:34"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：写草稿纸快了整机没快</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：写草稿纸快了整机没快</h1>
+<ul><li>原文：vLLM 团队，GitHub PR #70540</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/70540">https://github.com/vllm-project/vllm/pull/70540</a></li><li>合入时间：2026-12-03</li><li>验证方式：作者自报小测和同族新卡实测</li><li>测的是同族新卡</li><li>你的卡没直接测</li><li>旧卡那代没改</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是写缓存的速度。</p>
+<p>缓存就是草稿纸。</p>
+<p>草稿纸存的是算过的结果。</p>
+<p>写缓存就是把结果存下来。</p>
+<p>对象是你的卡那一代。</p>
+<p>旧法一次派四队人。</p>
+<p>四队人就是四组并行工人。</p>
+<p>新法只派一队人。</p>
+<p>写得反而更快。</p>
+<p>小部件快了近四倍。</p>
+<p>小部件就是写缓存这一步。</p>
+<p>存下的内容完全一样。</p>
+<p>有个反差要记住。</p>
+<p>整机速度基本没变。</p>
+<p>写缓存只是整步一小块。</p>
+<p>一小块快了整机不一定快。</p>
+<h2>核心方法</h2>
+<ul><li>只改你的卡那一代。</li><li>其他卡走法不变。</li><li>旧卡那代没改。</li><li>英伟达卡也没改。</li><li>写缓存有三种精度。</li><li>精度就是数字存多细。</li><li>三种精度都改了。</li><li>每份活只派一队人。</li><li>活就是一个词一个头。</li><li>头就是注意力的一份。</li><li>注意力就是看上下文的机制。</li><li>派队数写死一种。</li><li>不按情况换派法。</li><li>存下的字节不变。</li><li>字节就是存的最小单位。</li><li>有个例外要记住。</li><li>特殊坏数行是例外。</li><li>坏数就是无效数字。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是同族新卡。</li><li>一万六千词时最快。</li><li>第一种精度快近四倍。</li><li>第二种快约二点八倍。</li><li>第三种快约二点九倍。</li><li>二百五十次测量里。</li><li>二百二十九次更快。</li><li>二十次在噪声里。</li><li>噪声就是重跑的抖动。</li><li>一次慢了百分之零点二四。</li><li>慢的那次只慢五纳秒。</li><li>纳秒就是极短时间。</li><li>存下的内容逐行对过。</li><li>一亿多行零行不同。</li><li>有个保留要记住。</li><li>少数形状没变快。</li><li>形状就是尺寸组合。</li><li>读题耗时变化很小。</li><li>变化在噪声范围里。</li><li>出词速度变化很小。</li><li>变化也在噪声里。</li><li>作者没宣称整机变快。</li><li>测的是两个小模型。</li><li>你的卡没直接测。</li><li>数字是作者自报。</li></ul>
+<h2>跟你的研究有什么关系</h2>
+<p>这条正对你的卡那一代。</p>
+<p>你测缓存优化时。</p>
+<p>小部件和整机分开记。</p>
+<p>小部件快了先别报喜。</p>
+<p>整机速度要单独测。</p>
+<p>读题耗时要单独记。</p>
+<p>出词速度要单独记。</p>
+<p>三层数字别混成一个。</p>
+<p>存下的内容要逐行对。</p>
+<p>内容对不上速度白测。</p>
+<p>特殊坏数要故意造。</p>
+<p>坏数行是已知例外。</p>
+<p>形状要故意换着测。</p>
+<p>少数形状没变快。</p>
+<p>缓存大小也要换着测。</p>
+<p>大缓存下结论可能变。</p>
+<p>旧卡那代别套这条。</p>
+<p>旧卡走法根本没改。</p>
+<p>你的卡要自己复测。</p>
+<p>这条测的是同族新卡。</p>
+<p>同族不等于同卡。</p>
+<h2>术语表</h2>
+<ul><li>草稿纸：缓存</li><li>缓存：存算过结果的地方</li><li>小部件：写缓存这一步</li><li>精度：数字存多细</li><li>噪声：重跑的抖动</li><li>坏数：无效数字</li><li>形状：尺寸组合</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/70540">https://github.com/vllm-project/vllm/pull/70540</a></p>
+<p>原文是合并说明。</p>
+<p>合并说明没有配图。</p>
+<p>关键结果已抄录在上。</p></body></html>
