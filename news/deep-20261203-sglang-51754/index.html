@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：路由选看图机"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #51754"/>
+<meta name="doc-date" content="2026-12-03"/>
+<meta name="doc-ts" content="2026-12-03T18:59:54"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：路由选看图机</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：路由选看图机</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #51754</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/51754">https://github.com/sgl-project/sglang/pull/51754</a></li><li>合入时间：2026-12-03</li><li>验证方式：作者自报小测和单卡实测</li><li>没测速度</li><li>视频和音频没跑过</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是看图分工的派活方式。</p>
+<p>看图机就是编码器。</p>
+<p>编码器负责把图算成数字。</p>
+<p>数字就是图算出的特征。</p>
+<p>语言机只负责出词。</p>
+<p>路由就是派活的调度员。</p>
+<p>旧法有个死结。</p>
+<p>新服务的语言机没法纯语言。</p>
+<p>它没有派看图机的本事。</p>
+<p>外部路由也选不了看图机。</p>
+<p>选不了就没法分工。</p>
+<p>新法让路由先选好。</p>
+<p>语言机照单接收。</p>
+<p>单子要写清选了哪台。</p>
+<p>语言机只收单子上那台。</p>
+<h2>核心方法</h2>
+<ul><li>新法只在新服务里。</li><li>新服务就是 Rust 服务。</li><li>Rust 是写服务的语言。</li><li>还要打开一个开关。</li><li>开关就是外部交接开关。</li><li>打开后语言机纯语言。</li><li>它不再自己处理图片。</li><li>路由先给看图机派活。</li><li>看图机用原生接口收活。</li><li>原生接口就是它自己的接口。</li><li>路由再给语言机下单。</li><li>单子里写明选了哪台。</li><li>单子必须带请求编号。</li><li>编号就是这单的身份证。</li><li>看图机按编号对号。</li><li>编号不能被改写。</li><li>语言机登记自己的收件地址。</li><li>看图机把数字寄到这个地址。</li><li>地址就是接收位置。</li><li>有名单时只能选名单里的。</li><li>名单就是允许的看图机。</li><li>单子写错直接拒绝。</li><li>直接塞原图也拒绝。</li><li>旧入口会拒绝这种单子。</li><li>旧入口就是 Python 入口。</li><li>Python 是另一种语言。</li><li>看图机本身没改。</li><li>数字搬运走老路。</li><li>老路就是已有的通道。</li><li>通道就是传数字的路。</li><li>高速搬运没包含。</li><li>单子签名也没包含。</li><li>签名就是防伪标记。</li></ul>
+<h2>关键数据</h2>
+<ul><li>小测跑了两千多条。</li><li>新服务小测六百多条。</li><li>旧服务小测四百多条。</li><li>全都通过了。</li><li>单卡实测跑了看图模型。</li><li>模型是 Qwen2.5-VL-3B。</li><li>一张图答对了颜色。</li><li>红色和蓝色都对。</li><li>两张图换顺序也对。</li><li>顺序换了答案跟着换。</li><li>纯文字不派看图机。</li><li>名单外的看图机被拒绝。</li><li>直接塞原图被拒绝。</li><li>拒绝码都是四百。</li><li>四百就是请求不合规。</li><li>有个保留要记住。</li><li>没测速度。</li><li>没测首字耗时。</li><li>首字就是第一个词。</li><li>没测搬运耗时。</li><li>视频没跑过。</li><li>音频没跑过。</li><li>只测了一张卡。</li><li>只测了一个模型。</li><li>你的卡没测。</li><li>你的卡那条自动检查有警告。</li><li>警告就是没全绿。</li><li>数字是作者自报。</li></ul>
+<h2>跟你的研究有什么关系</h2>
+<p>这条直指你的看图分工评估。</p>
+<p>你测看图分工时。</p>
+<p>派活方式要写清条件。</p>
+<p>路由选和本地选分开测。</p>
+<p>两种选法答案要对上。</p>
+<p>请求编号要故意测错。</p>
+<p>编号错了应直接拒绝。</p>
+<p>编号被改写也要测。</p>
+<p>改写后看图机对不上号。</p>
+<p>名单外看图机要测。</p>
+<p>名单外应直接拒绝。</p>
+<p>原图直塞也要测。</p>
+<p>原图直塞应直接拒绝。</p>
+<p>两张图换顺序要测。</p>
+<p>顺序换了答案应跟着换。</p>
+<p>纯文字要单独测。</p>
+<p>纯文字不应派看图机。</p>
+<p>派了就是白等。</p>
+<p>搬运耗时要单独记。</p>
+<p>看图耗时也要单独记。</p>
+<p>首字耗时要单独记。</p>
+<p>三段时间别混成一个数。</p>
+<p>视频和音频要自己补测。</p>
+<p>这条没跑过这两样。</p>
+<p>旧入口要单独测。</p>
+<p>旧入口会拒绝这种单子。</p>
+<p>混用两种入口会翻车。</p>
+<p>你的卡要自己复测。</p>
+<p>这条没在你的卡测过。</p>
+<h2>术语表</h2>
+<ul><li>看图机：编码器</li><li>编码器：把图算成数字的机器</li><li>语言机：只负责出词的机器</li><li>路由：派活的调度员</li><li>编号：这单的身份证</li><li>名单：允许的看图机</li><li>首字：第一个词</li><li>签名：防伪标记</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/51754">https://github.com/sgl-project/sglang/pull/51754</a></p>
+<p>原文是合并说明。</p>
+<p>合并说明没有配图。</p>
+<p>关键结果已抄录在上。</p></body></html>
