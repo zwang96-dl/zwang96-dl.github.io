@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：读题取消要告诉生成机"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #54554"/>
+<meta name="doc-date" content="2026-12-03"/>
+<meta name="doc-ts" content="2026-12-03T05:05:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：读题取消要告诉生成机</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：读题取消要告诉生成机</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #54554</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/54554">https://github.com/sgl-project/sglang/pull/54554</a></li><li>合入时间：2026-12-02</li><li>验证方式：作者自报事故复盘</li><li>小测试结果前后不变</li><li>没给速度数字</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是分工取消通知。</p>
+<p>分工就是分开干活。</p>
+<p>读题机先读题。</p>
+<p>生成机再出词。</p>
+<p>生成机会先留好地方。</p>
+<p>地方就是缓存位置。</p>
+<p>缓存就是存好的草稿纸。</p>
+<p>读题机有时会取消请求。</p>
+<p>取消就是不再继续了。</p>
+<p>取消原因可能是加载失败。</p>
+<p>加载就是取外部缓存。</p>
+<p>旧法只在本地记失败。</p>
+<p>本地就是读题机自己这边。</p>
+<p>随后它删掉联络记录。</p>
+<p>记录删了就没法通知。</p>
+<p>生成机不知道请求没了。</p>
+<p>生成机还留着地方。</p>
+<p>请求就卡在队列里。</p>
+<p>队列就是等待名单。</p>
+<p>客户端只能等超时。</p>
+<p>超时就是等太久放弃。</p>
+<p>两边机器都闲着。</p>
+<p>活却一直没人收尾。</p>
+<p>新法把失败通知发过去。</p>
+<p>生成机收到就取消请求。</p>
+<p>取消后把地方还回去。</p>
+<p>这就像餐厅取消订单。</p>
+<p>后厨取消了要告诉前台。</p>
+<p>前台别再给客人留桌。</p>
+<h2>核心方法</h2>
+<ul><li>只改一种启动方式。</li><li>这种方式不延迟联络。</li><li>延迟就是晚点再对接。</li><li>另一种方式本来会通知。</li><li>所以另一种方式不变。</li><li>读题机取消时发失败信号。</li><li>信号发给生成机目标。</li><li>目标就是等这条请求的人。</li><li>信号走原有状态通道。</li><li>通道就是传状态的路。</li><li>生成机收到后取消请求。</li><li>生成机再回一个取消确认。</li><li>确认就是我知道了。</li><li>读题机等搬运结束。</li><li>搬运就是传缓存数据。</li><li>没有未完搬运才回确认。</li><li>这样不会提前释放地方。</li><li>地方可能还有数据在路上。</li><li>提前释放会写错地方。</li><li>模型输出本身不变。</li><li>改的只是失败收尾。</li></ul>
+<h2>关键数据</h2>
+<ul><li>事故里有五十六次加载失败。</li><li>加载失败触发读题取消。</li><li>读题机取消了四百九十条请求。</li><li>三百五十一条卡在生成机。</li><li>卡住时间约一千八百秒。</li><li>一千八百秒就是半小时。</li><li>最后靠客户端超时结束。</li><li>超时就是等太久放弃。</li><li>两边机器大部分时间闲着。</li><li>闲着就是没活可干。</li><li>小测试结果前后不变。</li><li>小测试就是部件级测试。</li><li>没报修复后的等待时间。</li><li>没报吞吐变化。</li><li>吞吐就是每秒做多少。</li><li>没报首字变化。</li><li>首字就是第一个字。</li><li>没新增专门小测试。</li><li>作者清单里这一项没勾。</li><li>数字是作者自报。</li></ul>
+<h2>跟你的研究有什么关系</h2>
+<p>这条直指分工评估。</p>
+<p>你的主线是分工评估。</p>
+<p>分工慢不一定是算得慢。</p>
+<p>也可能是失败没通知。</p>
+<p>请求卡住会拉长尾部。</p>
+<p>尾部就是最慢那几条。</p>
+<p>尾部慢会污染结论。</p>
+<p>污染就是算进错误项。</p>
+<p>评估时要故意造取消。</p>
+<p>取消要发生在留地方之后。</p>
+<p>留地方就是生成机先占位。</p>
+<p>再看生成机多久释放。</p>
+<p>释放就是把地方还回去。</p>
+<p>还要看客户端多久报错。</p>
+<p>报错太晚说明通知缺失。</p>
+<p>两种启动方式要分开测。</p>
+<p>一种本来就会通知。</p>
+<p>另一种这次才补上。</p>
+<p>混在一起会看错版本。</p>
+<p>还要看搬运中途取消。</p>
+<p>搬运没完不能提前释放。</p>
+<p>提前释放会写错地方。</p>
+<p>只测正常请求测不出这条。</p>
+<p>正常请求不会触发取消。</p>
+<h2>术语表</h2>
+<ul><li>分工：分开干活</li><li>读题机：读题的机器</li><li>生成机：出词的机器</li><li>缓存：存好的草稿纸</li><li>取消：不再继续了</li><li>超时：等太久放弃</li><li>搬运：传缓存数据</li><li>尾部：最慢那几条</li><li>吞吐：每秒做多少</li><li>小测试：部件级测试</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/54554">https://github.com/sgl-project/sglang/pull/54554</a></p>
+<p>原文是合并说明。</p>
+<p>合并说明没有配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
