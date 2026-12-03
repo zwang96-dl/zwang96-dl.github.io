@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：换图别全重算"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #54426"/>
+<meta name="doc-date" content="2026-12-03"/>
+<meta name="doc-ts" content="2026-12-03T17:02:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：换图别全重算</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：换图别全重算</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #54426</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/54426">https://github.com/sgl-project/sglang/pull/54426</a></li><li>合入时间：2026-12-03</li><li>验证方式：作者自报小测和显卡实测</li><li>显卡实测是旧一版代码</li><li>最后一版没重跑显卡</li><li>没测整机速度</li><li>你的卡没测</li><li>数字来自作者自报</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是多图请求的缓存共享。</p>
+<p>缓存就是草稿纸。</p>
+<p>共享就是复用算过的部分。</p>
+<p>旧法按整份图清单分组。</p>
+<p>清单就是这单带了哪些图。</p>
+<p>清单不同就互不共享。</p>
+<p>图前面的文字也白算。</p>
+<p>换一张图等于全重算。</p>
+<p>多轮聊天更吃亏。</p>
+<p>每轮追加一张截图。</p>
+<p>每轮清单都变了。</p>
+<p>整段历史每轮重算。</p>
+<p>新法给每张图编暗号。</p>
+<p>暗号就写在题面里。</p>
+<p>系统能认出是哪张图。</p>
+<p>图前文字照样共享。</p>
+<p>追加新图也不丢旧账。</p>
+<h2>核心方法</h2>
+<ul><li>每张图占一段题面。</li><li>段里填四个暗号词。</li><li>暗号词由图的身份算出。</li><li>四个暗号词循环填满整段。</li><li>系统按题面就能认图。</li><li>认得出就不用再分组。</li><li>图前文字正常共享。</li><li>追加新图也正常共享。</li><li>认不出时才单独分组。</li><li>段太短就认不出。</li><li>位置对不上也认不出。</li><li>暗号对不上也认不出。</li><li>分组只圈到认不出的图。</li><li>后面追加的图还能共享。</li><li>有三类模型是例外。</li><li>它们整图一起看。</li><li>例外模型仍单独分组。</li><li>直接喂特征的请求也例外。</li><li>特征就是图算出的数字。</li><li>还有一个强制开关。</li><li>打开就回到旧法。</li><li>旧法就是整份清单分组。</li></ul>
+<h2>关键数据</h2>
+<ul><li>小测跑了六十二条。</li><li>子测试跑了三百五十五条。</li><li>子测试就是小测试里的小项。</li><li>全都通过了。</li><li>显卡实测在旧一版代码上。</li><li>测的是英伟达 H200 卡。</li><li>H200 是英伟达的卡。</li><li>一个模型追加和换图都测了。</li><li>第二轮复用了上一轮。</li><li>第三轮也复用了上一轮。</li><li>九个词全对上。</li><li>分数差最大零点零四三。</li><li>分数就是选词的把握。</li><li>另一个模型十三词全对上。</li><li>分数差不超过零点零零五。</li><li>分工实测也跑过。</li><li>分工就是分工流水线。</li><li>读题和生成分开干。</li><li>冷启动命中零词。</li><li>冷启动就是第一次算。</li><li>重放命中二百七十二词。</li><li>追加新图命中二百八十八词。</li><li>换掉第一张图命中零词。</li><li>换分组标记命中零词。</li><li>有个保留要记住。</li><li>显卡实测不是最后一版。</li><li>最后一版只跑了小测。</li><li>分工追加没在真权重重测。</li><li>作者没报整机速度。</li><li>作者没报慢尾耗时。</li><li>慢尾就是最慢那批请求。</li><li>你的卡没测。</li><li>数字是作者自报。</li></ul>
+<h2>跟你的研究有什么关系</h2>
+<p>这条直指你的多图评估。</p>
+<p>你测多图缓存命中时。</p>
+<p>换图组要单独测。</p>
+<p>图前文字应继续命中。</p>
+<p>换掉第一张图应全不命中。</p>
+<p>追加新图应命中旧部分。</p>
+<p>这三组要分开报。</p>
+<p>命中词数要逐组记。</p>
+<p>别只报一个总命中率。</p>
+<p>总命中率会把差别盖住。</p>
+<p>答案也要逐词对。</p>
+<p>命中和未命中各跑一遍。</p>
+<p>两遍答案要对上。</p>
+<p>分数差也要记。</p>
+<p>分数差大说明图没对齐。</p>
+<p>分工摆法要单独测。</p>
+<p>读题机和生成机分开时。</p>
+<p>追加图还要能命中。</p>
+<p>这条分工实测没重跑。</p>
+<p>上卡后要自己复测。</p>
+<p>短图要单独测。</p>
+<p>段太短会单独分组。</p>
+<p>分组变了命中就变了。</p>
+<p>强制开关也要测一遍。</p>
+<p>打开后应回到旧行为。</p>
+<p>旧行为就是换图全不命中。</p>
+<p>测之前先写清分组规则。</p>
+<p>规则不同结论就不同。</p>
+<h2>术语表</h2>
+<ul><li>缓存：草稿纸</li><li>共享：复用算过的部分</li><li>清单：这单带了哪些图</li><li>暗号词：认图用的标记词</li><li>分工：分工流水线</li><li>冷启动：第一次算</li><li>分数：选词的把握</li><li>慢尾：最慢那批请求</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/54426">https://github.com/sgl-project/sglang/pull/54426</a></p>
+<p>原文是合并说明。</p>
+<p>合并说明没有配图。</p>
+<p>关键结果已抄录在上。</p></body></html>
