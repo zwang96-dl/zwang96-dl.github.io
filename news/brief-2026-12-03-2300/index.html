@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月3日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-03"/>
+<meta name="doc-ts" content="2026-12-03T23:02:09"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-03（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-03（23点版）</h1>
+<p>这轮扫描合入三十九条。</p>
+<p>SGLang 有十三条。</p>
+<p>TRT-LLM 有十三条。</p>
+<p>vLLM 有六条。</p>
+<p>Mooncake 有四条。</p>
+<p>Dynamo 有两条。</p>
+<p>llama.cpp 有一条。</p>
+<p>剩下三家合入挂零。</p>
+<p>正式版这轮没动。</p>
+<p>llama.cpp 快照走了一格。</p>
+<p>最值得看的是跨分段复用。</p>
+<p>缓存就是草稿纸。</p>
+<p>旧法按工位编号存。</p>
+<p>换个分段就对不上。</p>
+<p>新法按层段编号存。</p>
+<p>换分段也能读回来。</p>
+<p>这轮深读就讲它。</p>
+<p>你的旧卡也有新调优。</p>
+<p>测的是同族另一张卡。</p>
+<p>你的卡没直接测。</p>
+<p>论文这轮没有新批次。</p>
+<p>业内和访谈没有新消息。</p>
+<p>上一期报过的没重复。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版没动</strong></p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>新标签还是那两个。</p>
+<p>正式发布页还是没找到。</p>
+<p>SGLang 正式版还是 v0.5.23。</p>
+<p>新标签 v1.0.0 还在。</p>
+<p>正式发布页还是没找到。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.0。</p>
+<p>快照走到 b12974。</p>
+<p>快照不是正式版。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b12974">https://github.com/ggml-org/llama.cpp/releases/tag/b12974</a></p>
+<p><strong>vLLM：换分段也能读回缓存</strong></p>
+<p>#67532 改的是缓存编号。</p>
+<p>缓存就是草稿纸。</p>
+<p>对象是外置仓库。</p>
+<p>外置仓库叫 Mooncake Store。</p>
+<p>旧法按工位编号存。</p>
+<p>工位就是分段位置。</p>
+<p>两段版的零号工位。</p>
+<p>存的是前四十层。</p>
+<p>一段版的零号工位。</p>
+<p>存的是全部八十层。</p>
+<p>同名不同物就读失败。</p>
+<p>新法按层段编号存。</p>
+<p>层段就是哪几层。</p>
+<p>新开关把层切成固定段。</p>
+<p>边界对齐的实例共用对象。</p>
+<p>边界不对齐直接拒绝启动。</p>
+<p>测试配置双向都能读回。</p>
+<p>可复用块全都读到了。</p>
+<p>七十亿参数模型实测。</p>
+<p>三万二千词题读题。</p>
+<p>跨分段命中用一点六九一秒。</p>
+<p>同分段命中用一点七一五秒。</p>
+<p>重算要用四点三八五秒。</p>
+<p>考试分数两边基本一样。</p>
+<p>拆成两份或四份存。</p>
+<p>六十四路命中变化不大。</p>
+<p>中位首字变化不超过百分之五点五。</p>
+<p>首字就是第一个词。</p>
+<p>有个保留要记住。</p>
+<p>验证在英伟达新卡上。</p>
+<p>你的卡没测。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>编号要写内容别写工位。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/67532">https://github.com/vllm-project/vllm/pull/67532</a></p>
+<p><strong>SGLang：旧仓库别装没命中</strong></p>
+<p>#55216 修的是静默未命中。</p>
+<p>静默就是错了不报错。</p>
+<p>对象是旧版缓存管家。</p>
+<p>管家就是管仓库的服务。</p>
+<p>新查法旧管家不支持。</p>
+<p>旧管家会回失败码。</p>
+<p>客户端把失败读成未命中。</p>
+<p>窗口类缓存永远不命中。</p>
+<p>窗口类就是只记最近段。</p>
+<p>新法开机先探一次。</p>
+<p>探不到就退回旧查法。</p>
+<p>同时提醒升级管家。</p>
+<p>旧管家实测六千三百九十九词。</p>
+<p>修前命中零词。</p>
+<p>修后命中六千三百三十六词。</p>
+<p>新管家命中数一样。</p>
+<p>有个保留要记住。</p>
+<p>这条没测速度。</p>
+<p>新管家路径不变。</p>
+<p>你的卡没测。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>失败码不能当未命中。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55216">https://github.com/sgl-project/sglang/pull/55216</a></p>
+<p><strong>vLLM：你的旧卡同族调优</strong></p>
+<p>#66484 改的是计算块形状。</p>
+<p>计算块就是底层小部件。</p>
+<p>对象是 gfx942 卡族。</p>
+<p>你的旧卡 MI300X 在这族。</p>
+<p>实测用的是 MI325X。</p>
+<p>两者不是同一张卡。</p>
+<p>这族没有四位计算指令。</p>
+<p>四位就是一种低精度。</p>
+<p>旧法在块内临时放大。</p>
+<p>默认形状对这模型偏慢。</p>
+<p>新法把形状钉住。</p>
+<p>单路解码快二点六倍。</p>
+<p>单路每词从九点六毫秒。</p>
+<p>降到三点六毫秒。</p>
+<p>十六路吞吐涨四到五成。</p>
+<p>六十四路涨二到三成。</p>
+<p>吞吐就是每秒出词量。</p>
+<p>大模型也有类似涨幅。</p>
+<p>考试分数没测出变化。</p>
+<p>有个保留要记住。</p>
+<p>用的是假权重测速。</p>
+<p>吞吐含题目和答案。</p>
+<p>你的卡没直接测。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>假权重数字别当整机结论。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/66484">https://github.com/vllm-project/vllm/pull/66484</a></p>
+<p><strong>vLLM：换权重后别用旧图特征</strong></p>
+<p>#70949 修的是看图缓存。</p>
+<p>看图缓存存图特征。</p>
+<p>特征就是图转成的数字。</p>
+<p>换权重后会清缓存。</p>
+<p>清缓存就是作废旧账。</p>
+<p>旧法内存那层没清。</p>
+<p>显卡没命中时读旧特征。</p>
+<p>旧特征是旧权重算的。</p>
+<p>答案就可能带着旧账。</p>
+<p>新法清缓存时一并作废。</p>
+<p>正在搬的先留到搬完。</p>
+<p>搬完再回收地方。</p>
+<p>旧事件也不再往外报。</p>
+<p>事件就是状态通知。</p>
+<p>有个保留要记住。</p>
+<p>整机换权重还没测完。</p>
+<p>只测了处理器小测。</p>
+<p>已发出的搬运单仍可能失败。</p>
+<p>你的卡没测。</p>
+<p>划重点看这一句。</p>
+<p>换权重后要重问旧图。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70949">https://github.com/vllm-project/vllm/pull/70949</a></p>
+<p><strong>SGLang：外挂专家九条补齐</strong></p>
+<p>二十一点版报了前五条。</p>
+<p>这轮后四条合入了。</p>
+<p>改的还是外挂专家计算。</p>
+<p>外挂就是 LoRA 适配器。</p>
+<p>适配器就是小补丁。</p>
+<p>专家就是分工的子模型。</p>
+<p>新法把低精度专家接上。</p>
+<p>低精度就是粗一点的数。</p>
+<p>启动时自动选计算路。</p>
+<p>计算路就是走哪套算法。</p>
+<p>后面两条调执行顺序。</p>
+<p>单层实测有快有慢。</p>
+<p>三例快百分之一到二点四。</p>
+<p>一例慢百分之一点八。</p>
+<p>六十四词生成也变快。</p>
+<p>从四百九十二微秒降到四百二十四。</p>
+<p>微秒就是百万分之一秒。</p>
+<p>另一台新卡也有类似结果。</p>
+<p>有个保留要记住。</p>
+<p>测的是英伟达新卡。</p>
+<p>有些测试在合并前跑的。</p>
+<p>你的卡不在支持名单。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>九条补齐不等于你的卡能跑。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51994">https://github.com/sgl-project/sglang/pull/51994</a></p>
+<p><strong>TRT-LLM：读题别算空位</strong></p>
+<p>#19694 改的是读题图执行。</p>
+<p>图执行就是预录流程。</p>
+<p>读题会凑成整档大小。</p>
+<p>不够的位子填空位。</p>
+<p>空位就是假词。</p>
+<p>旧法空位也走专家计算。</p>
+<p>专家就是分工的子模型。</p>
+<p>空算会拖慢整档。</p>
+<p>新法给空位打标记。</p>
+<p>标记就是跳过名单。</p>
+<p>支持的计算路直接跳过。</p>
+<p>十六张英伟达新卡实测。</p>
+<p>比不跳过快一成六到五成三。</p>
+<p>这是每秒处理请求数。</p>
+<p>首字快一成六到二成七。</p>
+<p>有个保留要记住。</p>
+<p>题目命中率约九成六。</p>
+<p>命中率就是复用比例。</p>
+<p>测的是英伟达新卡。</p>
+<p>你的卡没测。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>空位占比要单独记。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/19694">https://github.com/NVIDIA/TensorRT-LLM/pull/19694</a></p>
+<p><strong>TRT-LLM：新请求别堵显卡</strong></p>
+<p>#22638 去掉几次等待。</p>
+<p>等待发生在新请求入场时。</p>
+<p>对象是惩罚记账。</p>
+<p>惩罚就是少重复用词。</p>
+<p>猜词生成会用到它。</p>
+<p>猜词就是先猜再验。</p>
+<p>旧法入场要等显卡回话。</p>
+<p>回话就是把数传回主机。</p>
+<p>显卡队列会被堵空。</p>
+<p>新法不再等回话。</p>
+<p>回话从三四次变零次。</p>
+<p>主机等待从二百三十三毫秒。</p>
+<p>降到零点二四毫秒。</p>
+<p>显卡空转从百分之二十一。</p>
+<p>降到百分之零点一。</p>
+<p>有个保留要记住。</p>
+<p>这是小部件微测。</p>
+<p>不是整机服务实测。</p>
+<p>只走惩罚记账路径。</p>
+<p>你的卡没测。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>入场等待要单独记。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22638">https://github.com/NVIDIA/TensorRT-LLM/pull/22638</a></p>
+<p><strong>Mooncake：缓存按种类定去留</strong></p>
+<p>#5471 给缓存加了种类。</p>
+<p>种类就是哪种记忆。</p>
+<p>混合模型有好几种记忆。</p>
+<p>一种记完整前文。</p>
+<p>一种只记最近窗口。</p>
+<p>还有索引类的小状态。</p>
+<p>旧法淘汰时一视同仁。</p>
+<p>淘汰就是删旧腾地方。</p>
+<p>新法按种类定策略。</p>
+<p>有的可以先缓一缓。</p>
+<p>有的可以保护起来。</p>
+<p>正在用的仍受保护。</p>
+<p>没标种类的照旧处理。</p>
+<p>有个保留要记住。</p>
+<p>新测试本地没跑成。</p>
+<p>缺的是构建依赖。</p>
+<p>只做了格式检查。</p>
+<p>你的卡没测。</p>
+<p>划重点看这一句。</p>
+<p>淘汰要按种类分开测。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5471">https://github.com/kvcache-ai/Mooncake/pull/5471</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>vLLM 修了旧卡低精度加载。</p>
+<p>对象是 DeepSeek 新模型。</p>
+<p>实测卡过了一百零三条测试。</p>
+<p>新卡单核模式会拒绝这开关。</p>
+<p>理由是那个开关更慢。</p>
+<p>vLLM 修了专家启动卡死。</p>
+<p>某段没有专家层时会卡。</p>
+<p>修后无分段行为不变。</p>
+<p>vLLM 多模态支持云存储引用。</p>
+<p>引用就是外置张量地址。</p>
+<p>实测输出和内嵌版一样。</p>
+<p>SGLang 分工回包补齐专家信息。</p>
+<p>回包就是返回结果。</p>
+<p>这条只补信息不提速。</p>
+<p>SGLang 外挂时关掉窗口重放。</p>
+<p>窗口重放就是尾段重算。</p>
+<p>这条没跑显卡测试。</p>
+<p>TRT-LLM 修了多卡图混跑卡死。</p>
+<p>代价是启动开销可能变高。</p>
+<p>测的是十六张英伟达新卡。</p>
+<p>TRT-LLM 短生成专家链改可选。</p>
+<p>最快一档步时少约百分之六。</p>
+<p>有几档反而慢约百分之一点五。</p>
+<p>TRT-LLM 大档专家调优改可选。</p>
+<p>混杂负载先别默认开。</p>
+<p>覆盖测试还要跟进。</p>
+<p>TRT-LLM 启动爆显存能留现场。</p>
+<p>现场就是失败时内存快照。</p>
+<p>Dynamo 运行时外挂请求激活了。</p>
+<p>作者没宣称变快。</p>
+<p>超时隔离策略保持不变。</p>
+<p>隔离就是暂时不用那台机器。</p>
+<p>Dynamo 修了服务发现旧事件重放。</p>
+<p>重放会误报机器离开。</p>
+<p>Mooncake 落盘等待加了超时。</p>
+<p>落盘就是写到持久层。</p>
+<p>超时不等于没写成。</p>
+<p>超时后不能无条件重放。</p>
+<p>Mooncake 修了连接地址保留。</p>
+<p>正文没给测试结果。</p>
+<p>llama.cpp 快照更新了卷积切分。</p>
+<p>对象是手机类加速器。</p>
+<p>与你的服务关系不大。</p>
+<p><strong>三家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<p>FlashInfer 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>最新批次还是上一期那批。</p>
+<p>上一期报过的没重复。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新消息。</p>
+<p>搜到的都是旧闻讲解。</p>
+<p>前面几期报过的没重复。</p>
+<h2>访谈与深度</h2>
+<p>这轮没有新访谈。</p>
+<p>最新单集与推理服务关系不大。</p>
+<p>前面几期报过的没重复。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM：换分段也能读回缓存</strong></p>
+<p>这条直指你的缓存评估。</p>
+<p>编号写错会假装未命中。</p>
+<p>跨分段复用要双向测。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/67532">https://github.com/vllm-project/vllm/pull/67532</a></p></body></html>
