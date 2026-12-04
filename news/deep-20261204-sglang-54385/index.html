@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：加新图不用重算旧图"/>
+<meta name="doc-description" content="- 原文：SGLang 团队"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T06:59:38"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：加新图不用重算旧图</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：加新图不用重算旧图</h1>
+<ul><li>原文：SGLang 团队</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/54385">https://github.com/sgl-project/sglang/pull/54385</a></li><li>合入时间：2026-12-04</li><li>验证方式：作者自报测试</li><li>实测卡是英伟达 H200</li><li>你的卡还没直接测</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条解决什么问题。</p>
+<p>问题出在多轮看图聊天。</p>
+<p>第一轮有一段文字和图甲。</p>
+<p>第二轮又追加了图乙。</p>
+<p>旧法按全部图片算钥匙。</p>
+<p>钥匙就是分组编号。</p>
+<p>第一轮钥匙只含图甲。</p>
+<p>第二轮钥匙含甲和乙。</p>
+<p>两把钥匙不一样。</p>
+<p>旧草稿纸就看不见了。</p>
+<p>草稿纸就是缓存。</p>
+<p>整段前文只能重算。</p>
+<p>发的图越多重算越贵。</p>
+<p>新法换了绑钥匙的位置。</p>
+<p>钥匙绑在每张图开头。</p>
+<p>开头就是第一词位置。</p>
+<p>追加图乙不影响图甲。</p>
+<p>图甲之前的账还能用。</p>
+<p>换掉图甲就从图甲停。</p>
+<p>停就是后面不再复用。</p>
+<p>这条接着换图那条走。</p>
+<p>上一条先解决了换图复用。</p>
+<p>这一条补上追加场景。</p>
+<h2>核心方法</h2>
+<ul><li>钥匙不再按全部图片算</li><li>钥匙绑到每张图第一词</li><li>图片身份用完整编号</li><li>编号就是三十二字节身份</li><li>追加新图保留旧复用</li><li>换掉旧图从那里停</li><li>停就是后面不再复用</li><li>调用方的隔离标记保留</li><li>隔离标记就是分组盐值</li><li>复用只到完整缓存页</li><li>缓存页就是整页草稿纸</li><li>填充对不上就封住后面</li><li>封住就是后面不复用</li><li>视频从第一段起封后面</li><li>只对三类模型开新法</li><li>没验过的模型走旧法</li><li>分工摆法走旧法</li><li>分工就是一读一生成</li><li>有开关能退回旧法</li><li>路由选机没有改动</li></ul>
+<h2>关键图表</h2>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键数字抄录如下。</p>
+<h3>表 1：命中率数字要分开看</h3>
+<table><thead><tr><th>口径</th><th>命中率</th><th>说明</th></tr></thead><tbody><tr><td>旧实现实测</td><td>百分之五点七</td><td>十四条请求</td></tr><tr><td>旧实现实测</td><td>百分之八十六点四</td><td>同一批请求</td></tr><tr><td>新版实测</td><td>没有给</td><td>只测了答案</td></tr></tbody></table>
+<p>表注：八成多是旧版数字。</p>
+<p>旧版数字不是新版实测。</p>
+<p>命中率就是复用占比。</p>
+<p>不能拿旧数字套新版。</p>
+<h2>关键数据</h2>
+<ul><li>旧版命中从五点七涨到八十六点四</li><li>旧版只测了十四条请求</li><li>请求是智能体风格</li><li>智能体就是连环干活的请求</li><li>新版小测一千二百七十七条通过</li><li>子测试三百三十五条通过</li><li>跳过了八十七条</li><li>实测模型是 Qwen2.5-VL-3B</li><li>实测卡是英伟达 H200</li><li>追加两张图答案对齐</li><li>对齐就是冷热答案一样</li><li>热请求复用了图后缓存</li><li>热请求就是第二次请求</li><li>另外两类模型没全测</li><li>没全测就是没跑完整权重</li><li>整机速度没有给</li><li>首字时间没有给</li><li>首字就是第一个词多久出来</li><li>数字是作者自报</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工摆法</li><li>分工摆法还走旧法</li><li>这条收益先到不了分工</li><li>单机多轮看图先受益</li><li>追加和换图要分开测</li><li>换第一张图单独测</li><li>命中词数要报出来</li><li>只报命中率不够</li><li>答案要逐词对齐</li><li>冷请求和热请求分开</li><li>冷请求就是第一次请求</li><li>三类模型分开测</li><li>没验过的模型别默认开</li><li>视频场景单独测</li><li>视频会封住后面复用</li><li>退回旧法的开关要测</li><li>你的卡没直接测</li><li>数字不能套你的卡</li></ul>
+<h2>术语表</h2>
+<ul><li>缓存：草稿纸</li><li>钥匙：分组编号</li><li>前文：题目开头部分</li><li>复用：旧账接着用</li><li>命中率：复用占比</li><li>分工：一台读题一台生成</li><li>智能体：连环干活的请求</li><li>首字：第一个词多久出来</li></ul></body></html>
