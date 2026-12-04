@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：读题流水线不再空转"/>
+<meta name="doc-description" content="- 原文：SGLang 团队"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T09:00:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：读题流水线不再空转</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：读题流水线不再空转</h1>
+<ul><li>原文：SGLang 团队</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/53143">https://github.com/sgl-project/sglang/pull/53143</a></li><li>合入时间：2026-12-04</li><li>验证方式：作者自报测试</li><li>实测卡是英伟达 B300</li><li>你的卡还没直接测</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条解决什么问题。</p>
+<p>场景是分工读题机。</p>
+<p>分工就是一读一生成。</p>
+<p>读题机还切成两段流水线。</p>
+<p>流水线就是接力干活。</p>
+<p>读题机要查外部仓库。</p>
+<p>外部仓库存旧草稿纸。</p>
+<p>草稿纸就是缓存。</p>
+<p>旧版每段各查各的。</p>
+<p>下一小段还要等结果。</p>
+<p>结果没回流水线就空转。</p>
+<p>忙时约四分之一时间空着。</p>
+<p>新版先把请求攒一轮。</p>
+<p>第一段统一查一次仓库。</p>
+<p>查完公布能复用多长。</p>
+<p>后面各段照这个长度走。</p>
+<p>各段不再重复查仓库。</p>
+<p>读失败就整条请求停掉。</p>
+<p>停掉比各段意见不一好。</p>
+<h2>核心方法</h2>
+<ul><li>每轮只查一次仓库</li><li>第一工位统一发起查询</li><li>查询覆盖每段需要的钥匙</li><li>钥匙就是缓存编号</li><li>查完公布可复用边界</li><li>边界就是能复用多长</li><li>后面工位只认这个边界</li><li>后面工位不再查仓库</li><li>每段都收下同一段前文</li><li>前文就是题目开头部分</li><li>本地草稿被删就重算尾巴</li><li>尾巴就是没查过的后段</li><li>读结果随第一批计算带回</li><li>读失败就整条请求停掉</li><li>各段批次不一致就报错</li><li>报错比流水线挂住好</li><li>存回仓库要全员确认</li><li>全员确认后同一步放手</li><li>放手就是释放旧节点</li><li>暂停前要等存回完成</li><li>没存完不能报空闲</li><li>只支持分工读题机</li><li>只支持一种外部仓库</li><li>这种仓库就是 Mooncake</li><li>不支持注意力分片摆法</li><li>分片就是把注意力拆开</li></ul>
+<h2>关键图表</h2>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键表格抄录如下。</p>
+<h3>表 1：每秒完成请求数</h3>
+<table><thead><tr><th>题目</th><th>不用外仓</th><th>旧版</th><th>新版</th></tr></thead><tbody><tr><td>短题</td><td>3.52</td><td>6.94 / 6.98</td><td>10.45 / 10.46</td></tr><tr><td>长题</td><td>0.15</td><td>1.40 / 1.37</td><td>2.25 / 2.27</td></tr></tbody></table>
+<p>表注：短题约一万五千词。</p>
+<p>长题约十万五千词。</p>
+<p>每组跑了两遍。</p>
+<p>外仓命中率约九成六。</p>
+<p>命中率就是复用占比。</p>
+<p>两版命中率基本一样。</p>
+<h2>关键数据</h2>
+<ul><li>模型是六十一层测试模型</li><li>权重是假权重</li><li>假权重就是占位参数</li><li>读题机是两段流水线</li><li>每段横向用两张卡</li><li>生成机用四张卡</li><li>读题和生成真分工</li><li>缓存真走外部仓库</li><li>短题同时压四十八条</li><li>长题同时压三十二条</li><li>每条只生成一个词</li><li>短题新版约十点四五条每秒</li><li>短题旧版约六点九六条每秒</li><li>长题新版约二点二六条每秒</li><li>长题旧版约一点三九条每秒</li><li>第一工位批次约一百一十三批每分钟</li><li>旧版约八十五批每分钟</li><li>两版批大小一样</li><li>故意弄坏了一百零八次读缓存</li><li>坏请求都被整条停掉</li><li>没有出现流水线挂住</li><li>没有出现批次对不上</li><li>首字时间没有给</li><li>首字就是第一个词多久出来</li><li>每词时间没有给</li><li>数字是作者自报</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工摆法</li><li>这条正中分工读题机</li><li>流水线空转要单独记</li><li>查仓库次数要单独记</li><li>命中率不能只看总数</li><li>各段收下的长度要对齐</li><li>读失败要故意造出来</li><li>看坏请求会不会拖住全队</li><li>本地草稿被删也要造</li><li>重算尾巴要单独计时</li><li>存回没确认不能算空闲</li><li>暂停和清空要单独测</li><li>短题和长题分开测</li><li>只生成一词不够完整</li><li>完整生成还要再测一遍</li><li>假权重不能当真模型</li><li>你的卡没直接测</li><li>数字不能套你的卡</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：一台读题一台生成</li><li>流水线：几段接力干活</li><li>草稿纸：缓存</li><li>外部仓库：显卡外存缓存处</li><li>钥匙：缓存编号</li><li>边界：能复用多长</li><li>命中率：复用占比</li><li>首字：第一个词多久出来</li></ul></body></html>
