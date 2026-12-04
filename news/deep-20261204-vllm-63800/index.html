@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：专家只找本地人"/>
+<meta name="doc-description" content="- 原文：vLLM 团队"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T11:01:15"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：专家只找本地人</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：专家只找本地人</h1>
+<ul><li>原文：vLLM 团队</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/63800">https://github.com/vllm-project/vllm/pull/63800</a></li><li>合入时间：2026-12-04</li><li>验证方式：作者自报测试</li><li>实测卡是你的两个卡族</li><li>新卡族是 MI350X 那代</li><li>旧卡族是 MI300X 那代</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条解决什么问题。</p>
+<p>对象是专家分工模型。</p>
+<p>专家就是分工干活的小组。</p>
+<p>每个词只找几个专家。</p>
+<p>专家分工就是专家拆到多卡。</p>
+<p>找专家要先做路由。</p>
+<p>路由就是给词找专家。</p>
+<p>旧法按全局编号路由。</p>
+<p>全局编号就是全队总编号。</p>
+<p>新法只在本地专家里路由。</p>
+<p>本地就是自己这张卡上。</p>
+<p>好比点菜只找本桌厨师。</p>
+<p>不用满场喊外桌的人。</p>
+<p>对象是低精度专家模型。</p>
+<p>低精度就是把数压粗。</p>
+<p>压粗能省显存和搬运。</p>
+<p>新法出词快了一倍多。</p>
+<p>分数大体接近旧法。</p>
+<h2>核心方法</h2>
+<ul><li>只改专家分工的路由</li><li>旧法用全局专家编号</li><li>新法改用本地专家编号</li><li>找专家的结果先喂给排序</li><li>排序就是把词按专家排队</li><li>排完只送本地专家</li><li>两种低精度都改了</li><li>一档是权重压粗</li><li>一档是权重激活都压粗</li><li>激活就是中间算出的数</li><li>另修了一个编号错误</li><li>旧法拿全局号查本地权重</li><li>权重就是模型参数</li><li>查错号等于用错专家</li><li>这次把编号对齐了</li><li>做法跟同厂另一引擎一致</li><li>不改模型本身</li><li>不改找专家的规则</li></ul>
+<h2>关键图表</h2>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键表格抄录如下。</p>
+<h3>表 1：你的新卡族出词速度</h3>
+<table><thead><tr><th>模型</th><th>做法</th><th>每秒出词数</th><th>考试分数</th></tr></thead><tbody><tr><td>大模型甲</td><td>新法</td><td>68 / 481 / 1402 / 2159 / 3322</td><td>0.935</td></tr><tr><td>大模型甲</td><td>旧法</td><td>63 / 311 / 651 / 888 / 1275</td><td>0.930</td></tr><tr><td>大模型甲</td><td>另一旧法</td><td>59 / 356 / 883 / 1258 / 1684</td><td>0.935</td></tr><tr><td>大模型乙</td><td>新法</td><td>286 / 1722 / 6138 / 11080 / 17622</td><td>0.905</td></tr><tr><td>大模型乙</td><td>旧法</td><td>263 / 1384 / 3722 / 5784 / 8920</td><td>0.920</td></tr><tr><td>大模型乙</td><td>另一旧法</td><td>180 / 1185 / 3499 / 5286 / 7545</td><td>0.905</td></tr></tbody></table>
+<p>表注：五个数是五档并发。</p>
+<p>并发就是同时跑几条。</p>
+<p>原文没写每档具体路数。</p>
+<p>考试分数是数学题得分。</p>
+<h3>表 2：你的旧卡族出词速度</h3>
+<table><thead><tr><th>模型</th><th>做法</th><th>每秒出词数</th><th>考试分数</th></tr></thead><tbody><tr><td>大模型丙</td><td>新法</td><td>96 / 592 / 1732 / 2584 / 3660</td><td>0.945</td></tr><tr><td>大模型丙</td><td>旧法</td><td>87 / 402 / 920 / 1335 / 1924</td><td>0.970</td></tr><tr><td>大模型乙</td><td>新法</td><td>261 / 1280 / 3570 / 6531 / 9428</td><td>0.900</td></tr><tr><td>大模型乙</td><td>旧法</td><td>243 / 883 / 2099 / 3127 / 4449</td><td>0.880</td></tr></tbody></table>
+<p>表注：五个数是五档并发。</p>
+<p>原文没写每档具体路数。</p>
+<h2>关键数据</h2>
+<ul><li>实测用了八卡专家分工</li><li>新卡族大模型甲涨一倍多</li><li>最高一档涨约二点六倍</li><li>旧法最高每秒一千二百七十五词</li><li>新法最高每秒三千三百二十二词</li><li>新卡族大模型乙涨约两倍</li><li>最高一档涨约二点零倍</li><li>一路并发时没有变慢</li><li>旧卡族大模型丙涨约一点九倍</li><li>旧卡族大模型乙涨约二点一倍</li><li>新法每档都赢另一旧法</li><li>考试分数大体接近</li><li>有两项分数略低一点</li><li>一项从零点九二零降到零点九零五</li><li>一项从零点九七零降到零点九四五</li><li>另两项分数略高一点</li><li>首字时间没有给</li><li>首字就是第一个词多久出来</li><li>每词时间没有给</li><li>双压粗一档只部分测过</li><li>部分测的是未来卡族</li><li>数字是作者自报</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你的卡族被直接测了</li><li>专家分工要分开测路由</li><li>本地路由和全局路由分开报</li><li>并发档位要写清路数</li><li>每档速度和分数一起报</li><li>分数略低不能只看速度</li><li>编号对齐要故意造错测</li><li>查错号会悄悄用错专家</li><li>双压粗一档先别急着用</li><li>它只在未来卡族部分测过</li><li>首字和每词时间要自己测</li><li>吞吐涨不等于延迟达标</li><li>延迟门槛要单独记账</li><li>数字不能套别的模型</li></ul>
+<h2>术语表</h2>
+<ul><li>专家：分工干活的小组</li><li>路由：给词找专家</li><li>专家分工：专家拆到多卡</li><li>低精度：把数压粗</li><li>权重：模型参数</li><li>激活：中间算出的数</li><li>并发：同时跑几条</li><li>首字：第一个词多久出来</li></ul></body></html>
