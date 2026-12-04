@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：状态池变瘦了"/>
+<meta name="doc-description" content="- 原文：SGLang 团队"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T03:00:57"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：状态池变瘦了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：状态池变瘦了</h1>
+<ul><li>原文：SGLang 团队</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/49036">https://github.com/sgl-project/sglang/pull/49036</a></li><li>合入时间：2026-12-04</li><li>验证方式：作者自报实测</li><li>实测卡是 MI355X</li><li>你的新卡没直接测</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条解决什么问题。</p>
+<p>问题出在状态池。</p>
+<p>状态池就是存中间状态的地方。</p>
+<p>中间状态就是层层传下去的结果。</p>
+<p>有一类层要一直记着状态。</p>
+<p>这类层叫 KDA 层。</p>
+<p>KDA 就是一种递推式注意力。</p>
+<p>递推就是一步步往下传。</p>
+<p>旧法用细精度存状态。</p>
+<p>细精度就是数字记很细。</p>
+<p>细精度占地方又费搬运。</p>
+<p>生成时要反复读写状态。</p>
+<p>生成就是逐词出答案。</p>
+<p>状态池还和缓存抢显存。</p>
+<p>缓存就是草稿纸。</p>
+<p>草稿纸装不下批就加不大。</p>
+<p>批就是同时处理的请求数。</p>
+<p>新法用粗精度存状态。</p>
+<p>粗精度就是数字记粗一点。</p>
+<p>计算时仍用细精度算。</p>
+<p>只有存下来的那份变粗。</p>
+<p>对象是 gfx950 卡族。</p>
+<p>你的 MI350X 在这族。</p>
+<p>实测卡是 MI355X。</p>
+<p>两者同族但不是同一张卡。</p>
+<h2>核心方法</h2>
+<ul><li>状态池改用粗精度存</li><li>计算仍用细精度算</li><li>生成快路接受粗精度状态池</li><li>快路就是专门优化的路</li><li>读题快路也接受粗精度</li><li>读题就是先读题目</li><li>旧法粗精度会绕慢路</li><li>慢路就是通用实现</li><li>每种卡数配一张启动表</li><li>启动表就是预先测好的配置</li><li>表格在 MI355X 上测的</li><li>少数批大小仍走慢路</li><li>那些批大小慢路实测更快</li><li>细精度老路完全不变</li><li>开关打开才走新法</li><li>依赖另一条先行改动</li></ul>
+<h2>关键图表</h2>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键表格抄录如下。</p>
+<h3>表 1：状态更新时间</h3>
+<table><thead><tr><th>卡数</th><th>批大小</th><th>旧法微秒</th><th>新法微秒</th></tr></thead><tbody><tr><td>四卡</td><td>一</td><td>2.69</td><td>2.37</td></tr><tr><td>四卡</td><td>十六</td><td>6.40</td><td>4.47</td></tr><tr><td>四卡</td><td>六十四</td><td>21.00</td><td>10.36</td></tr><tr><td>八卡</td><td>六十四</td><td>10.81</td><td>6.75</td></tr><tr><td>八卡</td><td>五百一十二</td><td>88.04</td><td>41.73</td></tr></tbody></table>
+<p>表注：这是每层更新状态的时间。</p>
+<p>微秒就是百万分之一秒。</p>
+<p>时间越小越快。</p>
+<p>批越大涨幅越明显。</p>
+<p>最大涨幅约一半。</p>
+<h3>表 2：智能体负载整机结果</h3>
+<table><thead><tr><th>存法</th><th>每卡出词</th><th>慢尾等待</th></tr></thead><tbody><tr><td>旧法直写</td><td>43202</td><td>67.85</td></tr><tr><td>新法直写</td><td>49610</td><td>53.96</td></tr><tr><td>旧法回写</td><td>81437</td><td>20.87</td></tr><tr><td>新法回写</td><td>87873</td><td>16.73</td></tr></tbody></table>
+<p>表注：每卡出词是每秒词数。</p>
+<p>词数越大越快。</p>
+<p>慢尾等待单位是毫秒。</p>
+<p>等待越小越好。</p>
+<p>直写组出词涨一成五。</p>
+<p>回写组出词涨百分之八。</p>
+<p>慢尾等待都降约两成。</p>
+<h2>关键数据</h2>
+<ul><li>实测模型是 GLM-5.3-Flash</li><li>模型有三十四层 KDA</li><li>读题绕慢路慢二到四倍</li><li>新法读题和旧细精度一样快</li><li>四卡整机出词涨百分之一到三</li><li>每词间隔降百分之一到五</li><li>每词间隔就是词与词的间隔</li><li>首字基本没变</li><li>首字就是第一个词多久出来</li><li>八卡整机出词涨百分之零点四到一点七</li><li>智能体直写组出词涨一成五</li><li>智能体回写组出词涨百分之八</li><li>状态位置从八百四十一涨到一千六百三十</li><li>位置就是能同时存的状态数</li><li>草稿纸容量从一千二百三十五万词涨到一千三百零三万词</li><li>前缀命中率也有小涨</li><li>前缀命中就是复用相同开头</li><li>数学分数四卡是九六点八九</li><li>数学分数八卡是九六点五一</li><li>分数没给旧法对照</li><li>不能说分数没变</li><li>猜词接受长度降百分之二点三</li><li>猜词就是先猜再验</li><li>整机数字来自稍早版本</li><li>稍早版本多了一步拷贝</li><li>拷贝就是来回搬数据</li><li>新版本应该不慢于旧数字</li><li>这点作者没重测整机</li><li>依赖另一条先行改动</li><li>你的卡没直接测</li><li>数字是作者自报</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工摆法</li><li>分工就是一读一生成</li><li>这条管状态和缓存抢显存</li><li>抢显存会影响批大小</li><li>批大小会影响吞吐</li><li>吞吐就是每秒出词量</li><li>测分工要记状态池大小</li><li>还要记草稿纸容量</li><li>两边容量要分开报</li><li>状态变粗要单独对答案</li><li>速度涨不等于答案对</li><li>猜词接受长度也要记</li><li>接受长度变了速度会变</li><li>智能体负载单独测一组</li><li>长题负载单独测一组</li><li>两组涨幅差很多</li><li>你的卡同族但没直测</li><li>数字不能直接套你的卡</li><li>这条只管一类模型结构</li><li>换模型要先看有没有这类层</li></ul>
+<h2>术语表</h2>
+<ul><li>状态池：存中间状态的地方</li><li>中间状态：层层传下去的结果</li><li>KDA：一种递推式注意力</li><li>细精度：数字记很细</li><li>粗精度：数字记粗一点</li><li>缓存：存好的旧计算结果</li><li>草稿纸：缓存的比喻</li><li>生成：逐词出答案</li><li>读题：先读题目</li><li>批：同时处理的请求数</li><li>吞吐：每秒出多少词</li><li>猜词：先猜再验</li><li>分工：一台读题一台生成</li></ul></body></html>
