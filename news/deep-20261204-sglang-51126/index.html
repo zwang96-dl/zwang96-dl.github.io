@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：猜词验算一步到位"/>
+<meta name="doc-description" content="- 原文：SGLang 团队"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T13:10:06"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：猜词验算一步到位</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：猜词验算一步到位</h1>
+<ul><li>原文：SGLang 团队</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/51126">https://github.com/sgl-project/sglang/pull/51126</a></li><li>合入时间：2026-12-04</li><li>验证方式：作者自报实测</li><li>实测卡是 MI355X</li><li>你的新卡没直接测</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条解决什么问题。</p>
+<p>问题出在猜词验算。</p>
+<p>猜词就是先猜再验。</p>
+<p>验算就是核对猜的词。</p>
+<p>有一类层要一直记着状态。</p>
+<p>这类层叫 KDA 层。</p>
+<p>KDA 就是一种递推式注意力。</p>
+<p>递推就是一步步往下传。</p>
+<p>验算时每层跑两个小部件。</p>
+<p>小部件就是底层计算。</p>
+<p>第一个小部件算出中间结果。</p>
+<p>中间结果要写回显存。</p>
+<p>第二个小部件再读回来。</p>
+<p>写回再读回白费时间。</p>
+<p>批越大白费得越多。</p>
+<p>批就是同时处理的请求数。</p>
+<p>新法把两步合成一步。</p>
+<p>合成后只启动一次。</p>
+<p>启动就是派一次活。</p>
+<p>中间结果留在手边算。</p>
+<p>不用再写回显存。</p>
+<p>对象是 gfx950 卡族。</p>
+<p>你的 MI350X 在这族。</p>
+<p>实测卡是 MI355X。</p>
+<p>两者同族但不是同一张卡。</p>
+<h2>核心方法</h2>
+<ul><li>两步计算合成一次启动</li><li>中间结果留在寄存器里</li><li>寄存器就是手边的暂存处</li><li>状态留在手边不写回</li><li>结果和旧法逐位一样</li><li>逐位就是每个数都对上</li><li>开了重放状态才走新法</li><li>重放就是按记录重演状态</li><li>草稿词数要合条件</li><li>草稿就是先猜的词</li><li>不合条件走旧路</li><li>编译失败退回旧路</li><li>编译就是把代码备好</li><li>状态池粗精度也能读</li><li>粗精度就是数字记粗一点</li><li>验算不写状态只读状态</li><li>读时把粗精度放大再算</li><li>还省了一个没用的小计算</li><li>没用计算每层都白跑</li></ul>
+<h2>关键图表</h2>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键表格抄录如下。</p>
+<h3>表 1：每次验算时间</h3>
+<table><thead><tr><th>批大小</th><th>旧法微秒</th><th>新法微秒</th></tr></thead><tbody><tr><td>六</td><td>8.6</td><td>7.2</td></tr><tr><td>十六</td><td>13.6</td><td>9.6</td></tr><tr><td>六十四</td><td>38.9</td><td>28.2</td></tr></tbody></table>
+<p>表注：这是每次调用的时间。</p>
+<p>微秒就是百万分之一秒。</p>
+<p>时间越小越快。</p>
+<p>批越大省得越多。</p>
+<p>四路以内两边打平。</p>
+<h2>关键数据</h2>
+<ul><li>实测模型是 GLM-5.3-Flash</li><li>实测用了四张卡一起跑</li><li>六路时七点二对八点六微秒</li><li>十六路时九点六对十三点六微秒</li><li>六十四路时二十八点二对三十八点九微秒</li><li>四路以内两边打平</li><li>结果和旧法逐位一样</li><li>这条没给整机数字</li><li>整机就是整台服务一起测</li><li>只测了小部件时间</li><li>别的形状仍走旧路</li><li>形状就是计算的尺寸</li><li>你的卡没直接测</li><li>数字是作者自报</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工摆法</li><li>分工就是一读一生成</li><li>验算在生成机上跑</li><li>生成机慢了整单都慢</li><li>这条接着状态池往下走</li><li>状态池上一期刚变瘦</li><li>变瘦就是占地方变小</li><li>验算要读状态池</li><li>状态变粗要单独对答案</li><li>速度涨不等于答案对</li><li>测时批大小要分开报</li><li>小批打平大批才省</li><li>草稿词数写进条件</li><li>条件不对就走旧路</li><li>旧路慢多少也要测</li><li>你的卡同族但没直测</li><li>数字不能直接套你的卡</li></ul>
+<h2>术语表</h2>
+<ul><li>猜词：先猜再验</li><li>验算：核对猜的词</li><li>KDA：一种递推式注意力</li><li>小部件：底层计算</li><li>批：同时处理的请求数</li><li>重放：按记录重演状态</li><li>状态池：存中间状态的地方</li><li>粗精度：数字记粗一点</li><li>分工：一台读题一台生成</li></ul></body></html>

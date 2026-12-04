@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月4日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T13:09:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-04（5点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-04（5点版）</h1>
+<p>这轮扫描合入十八条。</p>
+<p>vLLM 有八条。</p>
+<p>SGLang 有四条。</p>
+<p>TRT-LLM 有两条。</p>
+<p>llama.cpp 有四条。</p>
+<p>剩下五家合入挂零。</p>
+<p>正式版这轮没动。</p>
+<p>快照走到 b12981。</p>
+<p>快照不是正式版。</p>
+<p>最值得看的是验算合并。</p>
+<p>验算就是核对猜的词。</p>
+<p>对象是你的新卡同族。</p>
+<p>新卡就是 MI350X。</p>
+<p>实测卡是 MI355X。</p>
+<p>你的卡还没直接测。</p>
+<p>论文这轮没有新批次。</p>
+<p>业内和访谈没有新消息。</p>
+<p>上一期报过的没重复。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是那两个。</p>
+<p>候选标签没有发布页。</p>
+<p>SGLang 正式版还是 v0.5.23。</p>
+<p>新标签 v1.0.0 还在。</p>
+<p>正式发布页还是没找到。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照从 b12977 走到 b12981。</p>
+<p><strong>SGLang：猜词验算一步到位</strong></p>
+<p>#51126 改的是猜词验算。</p>
+<p>猜词就是先猜再验。</p>
+<p>旧法每层跑两个小部件。</p>
+<p>小部件就是底层计算。</p>
+<p>中间结果要写回显存。</p>
+<p>写回还要再读回来。</p>
+<p>新法合成一次启动。</p>
+<p>一次启动就是只派一次活。</p>
+<p>对象是 gfx950 卡族。</p>
+<p>你的 MI350X 在这族。</p>
+<p>实测卡是 MI355X。</p>
+<p>六路时每次七点二微秒。</p>
+<p>旧法是八点六微秒。</p>
+<p>十六路时九点六对十三点六。</p>
+<p>六十四路时二十八点二对三十八点九。</p>
+<p>四路以内两边打平。</p>
+<p>结果和旧法逐位一样。</p>
+<p>逐位就是每个数都对上。</p>
+<p>有个保留要记住。</p>
+<p>开了重放状态才走新法。</p>
+<p>重放就是按记录重演状态。</p>
+<p>草稿词数也有条件。</p>
+<p>编译失败会退回旧路。</p>
+<p>这条没给整机数字。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>验算提速先看批大小。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51126">https://github.com/sgl-project/sglang/pull/51126</a></p>
+<p><strong>vLLM：查表不用逐个比了</strong></p>
+<p>#69380 改的是查表方式。</p>
+<p>查表就是找词属于哪行。</p>
+<p>旧法每个词逐个比。</p>
+<p>行越多比得越慢。</p>
+<p>最慢一次要三十四毫秒。</p>
+<p>毫秒就是千分之一秒。</p>
+<p>新法改成查找定位。</p>
+<p>查找就是按顺序找位置。</p>
+<p>同一情况只要零点二到零点三毫秒。</p>
+<p>查出的表和旧法一样。</p>
+<p>默认摆法很少碰到这情况。</p>
+<p>长题分段时才是常态。</p>
+<p>分段就是把长题切开读。</p>
+<p>这条没给整机数字。</p>
+<p>数字是作者自报。</p>
+<p>划重点看这一句。</p>
+<p>长题分段先看查表耗时。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69380">https://github.com/vllm-project/vllm/pull/69380</a></p>
+<p><strong>vLLM：分工配方补了新卡版</strong></p>
+<p>#71832 补的是分工配方。</p>
+<p>分工就是一读一生成。</p>
+<p>配方就是现成配置单。</p>
+<p>对象是 MI355X。</p>
+<p>给了五个负载档位。</p>
+<p>档位就是并发大小。</p>
+<p>这条只是文档。</p>
+<p>没有新跑显卡验证。</p>
+<p>不能当测速结果看。</p>
+<p>划重点看这一句。</p>
+<p>配方能抄验证要自己跑。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71832">https://github.com/vllm-project/vllm/pull/71832</a></p>
+<p><strong>vLLM：编码器位置差两位修好了</strong></p>
+<p>#70577 修的是位置偏移。</p>
+<p>编码器就是读入的部件。</p>
+<p>位置差两位答案就偏。</p>
+<p>修后相似度回到一。</p>
+<p>相似度就是像不像。</p>
+<p>五十条评论没再翻转。</p>
+<p>翻转就是结论变了。</p>
+<p>测试卡是英伟达旧卡。</p>
+<p>这条只修正确性。</p>
+<p>划重点看这一句。</p>
+<p>编码器先对位置再对答案。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70577">https://github.com/vllm-project/vllm/pull/70577</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>vLLM 前端补了词分数支持。</p>
+<p>词分数就是每个词的把握。</p>
+<p>模型文件改成本地逐个取。</p>
+<p>十六路同时取全成功。</p>
+<p>SGLang 英伟达卡重叠省了等待。</p>
+<p>重叠就是两件事一起做。</p>
+<p>这条数字还没核实。</p>
+<p>你的卡也用不上。</p>
+<p>TRT-LLM 两条都是测试整理。</p>
+<p>llama.cpp 修了信号死锁。</p>
+<p>死锁就是互相等着不动。</p>
+<p>超限批次改成报错。</p>
+<p>报错就是返回错误不崩。</p>
+<p><strong>五家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<p>Dynamo 这轮没合入。</p>
+<p>Mooncake 这轮没合入。</p>
+<p>FlashInfer 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>最新一篇还是昨天的批次。</p>
+<p>上一期报过的没重复。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新消息。</p>
+<p>搜到的都是旧闻讲解。</p>
+<p>前面几期报过的没重复。</p>
+<h2>访谈与深度</h2>
+<p>这轮没有新访谈。</p>
+<p>最新单集与推理服务关系不大。</p>
+<p>前面几期报过的没重复。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang：猜词验算一步到位</strong></p>
+<p>这条在你的新卡同族测过。</p>
+<p>它接着上一期状态池往下走。</p>
+<p>批越大省得越多。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51126">https://github.com/sgl-project/sglang/pull/51126</a></p></body></html>

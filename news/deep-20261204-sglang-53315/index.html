@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：缓存别被淘汰拆散"/>
+<meta name="doc-description" content="- 原文：SGLang 团队，GitHub PR #53315"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T03:04:08"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：缓存别被淘汰拆散</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：缓存别被淘汰拆散</h1>
+<ul><li>原文：SGLang 团队，GitHub PR #53315</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/53315">https://github.com/sgl-project/sglang/pull/53315</a></li><li>合入时间：2026-12-03</li><li>验证方式：作者自报处理器小测</li><li>没跑整机首字基准</li><li>你的卡没测</li><li>原文没有配图</li><li>关键数据已抄录</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条改的是什么。</p>
+<p>它改的是缓存复用。</p>
+<p>缓存就是草稿纸。</p>
+<p>草稿纸存算过的结果。</p>
+<p>对象是混合模型。</p>
+<p>混合模型有两种记忆。</p>
+<p>一种记完整前文。</p>
+<p>一种只记最近窗口。</p>
+<p>窗口就是最近一段。</p>
+<p>只记窗口的叫滑动窗口。</p>
+<p>滑动窗口只看最近内容。</p>
+<p>另一种记忆会压缩状态。</p>
+<p>状态就是读完后的记忆。</p>
+<p>提示检查点是存档点。</p>
+<p>存档点在题目末尾。</p>
+<p>它能让下一题少算。</p>
+<p>问题出在跨节点。</p>
+<p>节点就是缓存树的一段。</p>
+<p>存档点跨了两个节点。</p>
+<p>窗口一半在父节点。</p>
+<p>一半在当前节点。</p>
+<p>淘汰时父节点被删。</p>
+<p>淘汰就是删旧缓存腾地方。</p>
+<p>窗口就缺了一半。</p>
+<p>完整前文还在。</p>
+<p>末尾状态也还在。</p>
+<p>整段前缀还是不能用。</p>
+<p>前缀就是题目开头。</p>
+<p>下一题只能从头算。</p>
+<p>复用词数变成零。</p>
+<p>这事很隐蔽。</p>
+<p>缓存命中看着还在。</p>
+<p>真正能用的却是零。</p>
+<p>新法在请求结束时刷新。</p>
+<p>刷新就是把旧账续上。</p>
+<p>存档点和祖先行都续。</p>
+<p>祖先行就是上游窗口行。</p>
+<p>短回复也覆盖到了。</p>
+<p>短回复没存下新存档点。</p>
+<p>结束时照样刷新旧点。</p>
+<h2>核心方法</h2>
+<ul><li>请求结束时刷新存档点。</li><li>存档点就是题目末尾记号。</li><li>同时刷新窗口祖先行。</li><li>祖先行在父节点上。</li><li>刷新用已有前缀触碰。</li><li>触碰就是更新使用时间。</li><li>更新后不容易被淘汰。</li><li>短回复也走这条路。</li><li>短回复可能没新存档点。</li><li>重算后只刷到旧边界。</li><li>旧边界在原题里面。</li><li>不越过原题末尾。</li><li>最后插入已刷新就跳过。</li><li>跳过就是不重复触碰。</li><li>树节点边界保持不变。</li></ul>
+<h2>关键数据</h2>
+<ul><li>回归题是一百九十二词。</li><li>页大小是六十四词。</li><li>页就是缓存一块。</li><li>窗口是一百二十八词。</li><li>窗口跨两个节点。</li><li>第二题来抢窗口。</li><li>第一题结束后触发淘汰。</li><li>淘汰只删一页窗口。</li><li>回复五词时看复用。</li><li>完整缓存命中一百九十二词。</li><li>修前可复用零词。</li><li>修后可复用一百九十二词。</li><li>回复二百五十六词时看复用。</li><li>完整缓存命中一百九十二词。</li><li>修前可复用零词。</li><li>修后可复用一百九十二词。</li><li>两种回复都复现过。</li><li>两种回复修后都通过。</li><li>测了两种树后端。</li><li>后端就是底层实现。</li><li>Python 后端过五百零四条。</li><li>Python 后端跳过六十二条。</li><li>Rust 后端过四百九十二条。</li><li>Rust 后端跳过六十二条。</li><li>还有一条边界回归。</li><li>重算后边界没被改坏。</li><li>有个保留要记住。</li><li>没跑二十四会话首字基准。</li><li>首字就是第一个词。</li><li>测的是处理器小测。</li><li>你的卡没测。</li><li>数字是作者自报。</li></ul>
+<h2>跟你的研究有什么关系</h2>
+<p>这条正对你的缓存评估。</p>
+<p>你看前缀缓存命中率。</p>
+<p>命中率就是复用比例。</p>
+<p>只看完整缓存会误判。</p>
+<p>完整缓存命中不等于能用。</p>
+<p>窗口缺一半就全废。</p>
+<p>测淘汰要压满池子。</p>
+<p>池子不满删不到父节点。</p>
+<p>删不到就测不出问题。</p>
+<p>要故意造跨节点窗口。</p>
+<p>窗口跨节点是触发条件。</p>
+<p>短回复也要单独测。</p>
+<p>短回复没有新存档点。</p>
+<p>长回复也要单独测。</p>
+<p>两种回复结果可能不同。</p>
+<p>命中词数要报可复用数。</p>
+<p>完整命中数只能作参考。</p>
+<p>首字时间要自己测。</p>
+<p>这条没报首字变化。</p>
+<p>复用恢复不等于首字变快。</p>
+<p>你的卡要自己复测。</p>
+<p>这条测的是处理器。</p>
+<p>处理器结论不能套显卡。</p>
+<p>分工场景也要留意。</p>
+<p>分工就是读题生成分开。</p>
+<p>生成机收到缓存后。</p>
+<p>淘汰压力可能不同。</p>
+<p>命中率要按场景分开报。</p>
+<h2>术语表</h2>
+<ul><li>草稿纸：缓存</li><li>缓存：存算过结果的地方</li><li>前缀：题目开头</li><li>存档点：题目末尾记号</li><li>窗口：最近一段内容</li><li>节点：缓存树的一段</li><li>祖先行：上游窗口行</li><li>淘汰：删旧缓存腾地方</li><li>首字：第一个词</li><li>分工：读题生成分开</li></ul></body></html>
