@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：省显存的缓存也能提速"/>
+<meta name="doc-description" content="- 原文：vLLM 团队"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T13:01:13"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：省显存的缓存也能提速</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：省显存的缓存也能提速</h1>
+<ul><li>原文：vLLM 团队</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/69734">https://github.com/vllm-project/vllm/pull/69734</a></li><li>合入时间：2026-12-04</li><li>验证方式：作者自报测试</li><li>实测卡是 MI355X</li><li>不是你的 MI350X</li><li>同属你的新卡族</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条解决什么问题。</p>
+<p>生成就是一个词一个词出。</p>
+<p>生成时要回头看前文。</p>
+<p>前文的中间结果存成缓存。</p>
+<p>缓存好比草稿纸。</p>
+<p>草稿纸越省显存越好。</p>
+<p>省显存的缓存叫低精度缓存。</p>
+<p>低精度就是把数压粗。</p>
+<p>压粗能装下更多词。</p>
+<p>生成有个提速法。</p>
+<p>提速法把一层合成一步跑。</p>
+<p>好比流水线合成一台机器。</p>
+<p>旧提速法只认一种缓存。</p>
+<p>那种缓存占显存多一点。</p>
+<p>碰上更省的新缓存就停用。</p>
+<p>只能在提速和省显存里选一。</p>
+<p>新法让提速法认新缓存。</p>
+<p>两样好处能一起拿。</p>
+<p>一路并发涨约一点七倍。</p>
+<p>缓存容量涨约一点七倍。</p>
+<p>有个保留要记住。</p>
+<p>数学分数略低一点。</p>
+<p>差还没测清真假。</p>
+<h2>核心方法</h2>
+<ul><li>只改生成提速法的缓存支持</li><li>旧法只认一种缓存精度</li><li>新法多认一种更省的缓存</li><li>新缓存叫 NVFP4</li><li>NVFP4 就是四位低精度</li><li>四位就是每个数只用四位存</li><li>索引缓存也一起支持</li><li>索引就是帮着找前文的目录</li><li>长题时索引能分工算</li><li>分工算就是拆给多卡一起算</li><li>不加新开关</li><li>用哪种缓存就走哪条路</li><li>旧缓存那条路没改动</li><li>作者核对过旧路的机器码</li><li>机器码就是显卡执行的指令</li><li>新旧机器码逐行一样</li><li>做法从同厂另一引擎搬来</li><li>两边缓存格式逐字节一样</li><li>不改模型本身</li></ul>
+<h2>关键图表</h2>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键表格抄录如下。</p>
+<h3>表 1：出词速度对照</h3>
+<table><thead><tr><th>猜词档</th><th>场景</th><th>新法每秒出词</th><th>旧法每秒出词</th></tr></thead><tbody><tr><td>三档</td><td>一路短题</td><td>333</td><td>192</td></tr><tr><td>三档</td><td>两路短题</td><td>474</td><td>325</td></tr><tr><td>三档</td><td>四路短题</td><td>697</td><td>570</td></tr><tr><td>三档</td><td>一路长题</td><td>225</td><td>174</td></tr><tr><td>七档</td><td>一路短题</td><td>268</td><td>197</td></tr><tr><td>七档</td><td>一路长题</td><td>237</td><td>159</td></tr></tbody></table>
+<p>表注：猜词就是先打草稿再验算。</p>
+<p>短题是两千词输入。</p>
+<p>长题是一万六千词输入。</p>
+<p>每条都生成五百一十二词。</p>
+<p>一路就是同时跑一条。</p>
+<h3>表 2：缓存容量对照</h3>
+<table><thead><tr><th>缓存</th><th>每卡能装的词</th></tr></thead><tbody><tr><td>新缓存加提速</td><td>约一千二百九十三万</td></tr><tr><td>旧缓存加提速</td><td>约七百五十七万</td></tr></tbody></table>
+<p>表注：新缓存约是旧缓存一点七倍。</p>
+<h3>表 3：数学考试分数</h3>
+<table><thead><tr><th>做法</th><th>猜词档</th><th>分数</th></tr></thead><tbody><tr><td>新法</td><td>三档</td><td>0.952</td></tr><tr><td>旧法</td><td>三档</td><td>0.957</td></tr><tr><td>新法</td><td>七档</td><td>0.952</td></tr><tr><td>旧法</td><td>七档</td><td>0.960</td></tr></tbody></table>
+<p>表注：考试是数学应用题。</p>
+<p>一共一千三百一十九题。</p>
+<p>每组只跑了一遍。</p>
+<h2>关键数据</h2>
+<ul><li>实测用了八张新卡</li><li>四卡一组跑一个服务</li><li>两组服务并排同时测</li><li>模型是低精度专家模型</li><li>一路短题涨约一点七倍</li><li>一路长题涨约三成</li><li>跟旧缓存提速比略慢</li><li>慢在每词间隔上</li><li>三档时慢百分之五到八</li><li>七档时慢百分之零到二</li><li>缓存容量涨约一点七倍</li><li>数学分数低零点五到零点八个点</li><li>这个差在误差范围内</li><li>但每次都朝同一个方向低</li><li>旧缓存那组只低零点一个点</li><li>长题找信息测试全对</li><li>五万词长题也全对</li><li>题目用的是随机词</li><li>随机词让猜词很难猜中</li><li>每个点只测了一遍</li><li>有几组是另一天测的</li><li>显卡测试在自动检查里没有</li><li>只跑了处理器小测</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条正中你的卡族</li><li>你的卡是同族上一代</li><li>提速和容量要一起报</li><li>只报速度会漏掉容量账</li><li>只报容量会漏掉速度账</li><li>分数差要多跑几遍确认</li><li>一遍测不出零点几个点</li><li>随机词测不出真实猜词收益</li><li>真实题目要单独再测</li><li>长题和短题分开报</li><li>并发路数写进报告</li><li>猜词档位写进报告</li><li>数字均为作者自报</li></ul>
+<h2>术语表</h2>
+<ul><li>生成：一个词一个词往外出</li><li>缓存：存前文中间结果的草稿纸</li><li>低精度：把数压粗来省显存</li><li>提速法：把一层合成一步跑</li><li>索引：帮着找前文的目录</li><li>猜词：先打草稿再验算</li><li>并发：同时跑几条请求</li><li>每词间隔：出两个词之间的时间</li></ul></body></html>
