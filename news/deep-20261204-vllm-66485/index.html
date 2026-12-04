@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：旧卡小批生成提速"/>
+<meta name="doc-description" content="- 原文：vLLM 团队"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T01:02:57"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：旧卡小批生成提速</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：旧卡小批生成提速</h1>
+<ul><li>原文：vLLM 团队</li><li>原文链接：<a href="https://github.com/vllm-project/vllm/pull/66485">https://github.com/vllm-project/vllm/pull/66485</a></li><li>合入时间：2026-12-04</li><li>验证方式：作者自报实测</li><li>主测卡是 MI325X</li><li>独立验证测了 MI300X</li><li>你的新卡没直接测</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条解决什么问题。</p>
+<p>问题出在小批生成。</p>
+<p>生成就是逐词出答案。</p>
+<p>生成时要读旧缓存。</p>
+<p>缓存就是草稿纸。</p>
+<p>旧法把草稿纸切十六段。</p>
+<p>段数少时并行度不够。</p>
+<p>并行度就是同时干活的份数。</p>
+<p>小批时很多计算单元闲着。</p>
+<p>计算单元就是干活的核。</p>
+<p>长题时草稿纸很厚。</p>
+<p>厚草稿纸读起来更慢。</p>
+<p>新法把草稿纸切六十四段。</p>
+<p>更多段一起读。</p>
+<p>显卡更容易吃饱。</p>
+<p>对象是 gfx942 卡族。</p>
+<p>你的 MI300X 在这族。</p>
+<p>主测卡是 MI325X。</p>
+<p>两者同族但不是同一张卡。</p>
+<p>独立验证补了 MI300X。</p>
+<p>这点对你最有用。</p>
+<h2>核心方法</h2>
+<ul><li>只改生成读缓存的切段数</li><li>小批时从十六段改六十四段</li><li>大批时仍用十六段</li><li>启用线按请求数算</li><li>还看缓存头数</li><li>还看计算单元数</li><li>八个缓存头时启用线是四路</li><li>四路以内才切六十四段</li><li>超过四路保持旧法</li><li>只对 CDNA3 开新路</li><li>CDNA3 就是旧卡那一代</li><li>CDNA4 仍用十六段</li><li>CDNA4 就是新卡那一代</li><li>新路没在新卡测过</li><li>两核一份是旧卡调法</li><li>两核就是每个单元两份活</li><li>这个调法来自 MI325X</li><li>分区设备没测过</li><li>分区就是把卡切小块用</li></ul>
+<h2>关键图表</h2>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键表格抄录如下。</p>
+<h3>表 1：小部件读缓存速度</h3>
+<table><thead><tr><th>形状</th><th>十六段</th><th>六十四段</th></tr></thead><tbody><tr><td>一路三万二千词</td><td>1287</td><td>2985</td></tr><tr><td>一路十二万八千词</td><td>1066</td><td>2924</td></tr><tr><td>四路三万二千词</td><td>2429</td><td>3221</td></tr><tr><td>一路十二万八千词大头</td><td>388</td><td>1370</td></tr></tbody></table>
+<p>表注：数字是每秒读多少数据。</p>
+<p>单位是 GB/s。</p>
+<p>GB/s 就是每秒读多少吉字节。</p>
+<p>数字越大读得越快。</p>
+<p>一路长题涨幅最明显。</p>
+<p>四路时也还有涨幅。</p>
+<h3>表 2：整机每词时间</h3>
+<table><thead><tr><th>题长</th><th>改前毫秒</th><th>改后毫秒</th></tr></thead><tbody><tr><td>八千词</td><td>5.49</td><td>4.74</td></tr><tr><td>三万二千词</td><td>9.05</td><td>5.77</td></tr><tr><td>十万词</td><td>18.57</td><td>8.57</td></tr><tr><td>三万二千词四路</td><td>64.49</td><td>62.09</td></tr></tbody></table>
+<p>表注：这是每词时间。</p>
+<p>每词时间越小越快。</p>
+<p>八千词快约一成四。</p>
+<p>三万二千词快约三成六。</p>
+<p>十万词快约五成四。</p>
+<p>四路那组变化不大。</p>
+<p>四路那组更像读题受限。</p>
+<p>读题受限就是卡在读题。</p>
+<p>它主要证明没退步。</p>
+<h2>关键数据</h2>
+<ul><li>主测模型是 Qwen3-8B</li><li>主测用了假权重</li><li>假权重就是占位参数</li><li>主测关闭了前缀缓存</li><li>前缀缓存就是复用旧前文</li><li>单路八千词快一成四</li><li>单路三万二千词快三成六</li><li>单路十万词快五成四</li><li>四路三万二千词变化不大</li><li>独立验证测了 MI300X</li><li>模型含 Qwen2.5-7B</li><li>模型含 Llama-3.1-8B</li><li>三万词小批吞吐涨一成六到四成九</li><li>吞吐就是每秒出词量</li><li>十六路八千词基本没变</li><li>十六路已超过启用线</li><li>低精度缓存也有小涨幅</li><li>低精度就是粗一点的数</li><li>涨幅是百分之二到三点五</li><li>这不是精度正确性结果</li><li>找密码测试三十题全对</li><li>改前改后都是三十题全对</li><li>二十九题输出逐字一样</li><li>数学分数从八八八到八九五</li><li>分数测试混了另一条改动</li><li>不能全算这条的功劳</li><li>更新后的测试没本地跑完</li><li>作者说等持续集成确认</li><li>持续集成就是自动测试</li><li>真草稿模型没测</li><li>草稿就是先猜再验</li><li>数字是作者自报</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工摆法</li><li>分工就是一读一生成</li><li>这条管生成机那侧</li><li>生成机小批时容易吃不饱</li><li>长题时这个问题更明显</li><li>测分工要加小批长题</li><li>还要测启用线上下</li><li>启用线下看提速</li><li>启用线上看有没有退步</li><li>批大小要写进报告</li><li>题长也要写进报告</li><li>缓存头数也要写进报告</li><li>低精度缓存要单独对答案</li><li>速度涨不等于答案对</li><li>你的旧卡已有独立验证</li><li>你的新卡不在新路范围</li><li>新卡不能直接套这个数字</li><li>这条是 vLLM 的改动</li><li>SGLang 没跟着改</li><li>比引擎时要分开记</li></ul>
+<h2>术语表</h2>
+<ul><li>生成：逐词出答案</li><li>缓存：存好的旧计算结果</li><li>草稿纸：缓存的比喻</li><li>切段：把缓存分开并行读</li><li>每词时间：出一个词要多久</li><li>吞吐：每秒出多少词</li><li>启用线：开始用新法的门槛</li><li>假权重：只为测速的占位参数</li><li>前缀缓存：复用相同开头</li><li>低精度：用粗一点的数</li><li>分工：一台读题一台生成</li></ul></body></html>
