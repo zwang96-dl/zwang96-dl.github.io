@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · FlashInfer：换写法答案逐位不变"/>
+<meta name="doc-description" content="原文：FlashInfer 团队，GitHub PR #10371（2026-12-05 合入，2026-12-04 21点版深读）"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T20:59:51"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>FlashInfer：换写法答案逐位不变</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>FlashInfer：换写法答案逐位不变</h1>
+<p>原文：FlashInfer 团队，GitHub PR #10371（2026-12-05 合入，2026-12-04 21点版深读） 链接：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10371">https://github.com/flashinfer-ai/flashinfer/pull/10371</a></p>
+<h2>人话解读</h2>
+<p>这条换的是生成部件的写法。</p>
+<p>对象是 KDA 注意力部件。</p>
+<p>KDA 是一种注意力算法。</p>
+<p>旧法用旧工具写部件。</p>
+<p>新法换成新工具重写。</p>
+<p>旧代码直接删掉了。</p>
+<p>没有留两套切换。</p>
+<p>换写法最怕答案变了。</p>
+<p>这条把每一步都钉死了。</p>
+<p>输出逐位一模一样。</p>
+<p>部件还快了百分之三到八。</p>
+<p>实测全在英伟达新卡上。</p>
+<p>你的卡没测。</p>
+<h2>核心方法</h2>
+<ul><li>每一步浮点运算都钉死。</li><li>钉死就是不许编译器自作主张。</li><li>加法乘法用固定舍入方式。</li><li>融合乘加显式写出来。</li><li>指数运算跟读题用同一条指令。</li><li>指令不同答案就会变。</li><li>矩阵运算顺序跟读题一致。</li><li>顺序就是先算谁后算谁。</li><li>旧代码的检查搬到上层。</li><li>形状不对直接拒绝。</li><li>旧法有个越界写的漏洞。</li><li>新法把越界挡在门外。</li></ul>
+<h2>关键数据</h2>
+<p>数字是部件时间之比。</p>
+<p>新法除以旧法。</p>
+<p>小于一就是新法快。</p>
+<p>零点九三就是快百分之七。</p>
+<table><thead><tr><th>场景</th><th>结果</th></tr></thead><tbody><tr><td>生成单步</td><td>快百分之三到八</td></tr><tr><td>多词追加</td><td>快一成七到慢百分之四</td></tr><tr><td>输出逐位</td><td>一模一样</td></tr></tbody></table>
+<p>生成单步测了三代英伟达卡。</p>
+<p>三代都是新卡。</p>
+<p>多词追加有快有慢。</p>
+<p>慢的格子到百分之四。</p>
+<p>读题和生成逐位一致。</p>
+<p>这是这条的硬门槛。</p>
+<p>旧版记录的指纹全对上。</p>
+<p>指纹就是答案的校验码。</p>
+<p>没有放宽任何测试。</p>
+<h2>有个保留</h2>
+<ul><li>实测全是英伟达新卡。</li><li>你的卡没测。</li><li>数字是部件时间。</li><li>不是整机速度。</li><li>多词追加有慢的格子。</li><li>指纹本身变了。</li><li>指纹变了答案没变。</li><li>靠指纹做钥匙的缓存会未命中。</li><li>数字均为作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工服务。</p>
+<p>分工就是读题生成分开跑。</p>
+<p>读题和生成必须逐位一致。</p>
+<p>不一致答案就会翻转。</p>
+<p>拼批也不能改答案。</p>
+<p>拼批就是多条请求一起算。</p>
+<p>这条就是拼批不变的样板。</p>
+<p>你的评估要加这一关。</p>
+<p>同一条请求换批大小测。</p>
+<p>答案逐位对一遍。</p>
+<p>换写法先对逐位结果。</p>
+<p>只看总分会藏住翻转。</p>
+<p>指纹当钥匙要小心。</p>
+<p>指纹变了不等于答案变了。</p>
+<h2>术语表</h2>
+<ul><li>逐位一致：每一位都相同。</li><li>拼批不变：拼批不改答案。</li><li>指纹：答案的校验码。</li><li>钉死：不许编译器改顺序。</li></ul></body></html>
