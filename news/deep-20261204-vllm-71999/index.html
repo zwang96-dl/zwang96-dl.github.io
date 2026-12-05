@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：草稿头能装压过的权重了"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #71999（2026-12-05 合入，2026-12-04 19点版深读）"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T18:58:48"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：草稿头能装压过的权重了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：草稿头能装压过的权重了</h1>
+<p>原文：vLLM 团队，GitHub PR #71999（2026-12-05 合入，2026-12-04 19点版深读） 链接：<a href="https://github.com/vllm-project/vllm/pull/71999">https://github.com/vllm-project/vllm/pull/71999</a></p>
+<h2>人话解读</h2>
+<p>Qwen4 带一个草稿头。</p>
+<p>草稿头就是猜词的小助手。</p>
+<p>它先猜下一个词。</p>
+<p>主模型再验猜得对不对。</p>
+<p>猜对了就省一步。</p>
+<p>有些权重包把草稿头压过。</p>
+<p>压过就是用低精度存。</p>
+<p>体积小了搬运也快。</p>
+<p>旧法给草稿头漏了配置。</p>
+<p>压过的权重装不上。</p>
+<p>引擎启动直接失败。</p>
+<p>新法把配置补上了。</p>
+<p>引擎能正常起来了。</p>
+<p>出词还快了约两成五。</p>
+<p>数学考试一分没丢。</p>
+<p>但你的卡那条路还没修。</p>
+<p>作者明确说没测那条路。</p>
+<h2>核心方法</h2>
+<ul><li>主模型头早就带了量化配置。</li><li>草稿头建的时候漏了配置。</li><li>新法把同一份配置传过去。</li><li>没压过的权重包不受影响。</li><li>草稿头照旧跟主模型共用。</li></ul>
+<h2>关键数据</h2>
+<p>实测机器是 DGX Spark。</p>
+<p>显卡是英伟达 GB10。</p>
+<p>模型是 Qwen4-35B-A3B。</p>
+<p>草稿一次猜一个词。</p>
+<p>缓存用了低精度。</p>
+<table><thead><tr><th>场景</th><th>旧法</th><th>新法</th></tr></thead><tbody><tr><td>单路出词</td><td>每秒约 58 到 61 词</td><td>每秒约 73 到 75 词</td></tr><tr><td>四路一起</td><td>每秒约 179 词</td><td>每秒约 200 词</td></tr><tr><td>模型权重</td><td>约 22.52 吉字节</td><td>约 22.05 吉字节</td></tr><tr><td>数学考试</td><td>对 1261 道</td><td>对 1261 道</td></tr></tbody></table>
+<p>数学考试共 1319 道。</p>
+<p>两边对的题数一样。</p>
+<p>翻转的题两边各 16 道。</p>
+<p>作者说差异不显著。</p>
+<p>草稿头为什么这么吃时间。</p>
+<p>两个头读词表占四分之一。</p>
+<p>读词表就是扫全部候选词。</p>
+<p>压粗后读取量减半。</p>
+<p>所以出词明显变快。</p>
+<h2>有个保留</h2>
+<ul><li>实测卡不是你的卡。</li><li>你的卡那条路没改。</li><li>作者说没法测那条路。</li><li>没有新增自动测试。</li><li>速度只测了这一种摆法。</li><li>数字均为作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估 Qwen4 服务。</p>
+<p>草稿头是生成机的活。</p>
+<p>分工评估要单测这一段。</p>
+<p>压粗草稿头先对答案。</p>
+<p>翻转题数要成对报。</p>
+<p>只报总分会藏住翻转。</p>
+<p>你的卡上先查这条路。</p>
+<p>启动失败先看草稿头。</p>
+<p>别先怀疑主模型。</p>
+<h2>术语表</h2>
+<ul><li>草稿头：先猜词的小部件。</li><li>量化配置：权重怎么压的说明。</li><li>词表：模型能选的全部词。</li><li>成对比较：同一道题两边比。</li></ul></body></html>
