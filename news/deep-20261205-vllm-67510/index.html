@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：读题分片省首字（#67510 精读）"/>
+<meta name="doc-description" content="这条讲读题分片。"/>
+<meta name="doc-date" content="2026-12-05"/>
+<meta name="doc-ts" content="2026-12-05T06:58:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：读题分片省首字（#67510 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：读题分片省首字（#67510 精读）</h1>
+<h2>人话解读</h2>
+<p>这条讲读题分片。</p>
+<p>读题就是先读问题。</p>
+<p>分片就是拆到多张卡。</p>
+<p>每张卡只读自己那段。</p>
+<p>旧法有个限制。</p>
+<p>开了主机缓存就停用分片。</p>
+<p>主机缓存就是借内存存草稿。</p>
+<p>草稿就是算好的中间结果。</p>
+<p>停用后每张卡读全题。</p>
+<p>全题重复读就浪费。</p>
+<p>新法把限制打开了。</p>
+<p>主机缓存和分片能一起用。</p>
+<p>长题首字明显变快。</p>
+<p>短题基本没有变化。</p>
+<h2>核心方法</h2>
+<ul><li>分片读题在主机缓存下启用。</li><li>每张卡读自己的词段。</li><li>词段就是一段连续的词。</li><li>每张卡带全部注意力头。</li><li>注意力头就是并行看题的组。</li><li>搬运计划和全批共用。</li><li>共用能让编号对齐。</li><li>编号就是请求的名字。</li><li>生成边界改用最大生成长。</li><li>生成就是逐字出答案。</li><li>生成长短不一就跳过分片。</li><li>跳过是怕结果对不齐。</li><li>另一种分片模式仍停用。</li><li>停用是因为没验过。</li><li>没有新增配置开关。</li></ul>
+<h2>关键数据</h2>
+<p>测试环境如下。</p>
+<ul><li>测试在八张新卡上。</li><li>另一种测试在八张旧新卡上。</li><li>题目是随机生成的。</li><li>每组测前都重启服务。</li><li>数字是作者自测的。</li></ul>
+<p>新卡长题结果如下。</p>
+<ul><li>三万二千词首字快约三成。</li><li>首字就是第一个字。</li><li>出词涨约一到三成。</li><li>并发十六时涨得最多。</li><li>一万六千词也快约三成。</li></ul>
+<p>旧新卡长题结果如下。</p>
+<ul><li>三万二千词首字快约两成。</li><li>出词涨约一到两成。</li><li>一万六千词首字快一成多。</li></ul>
+<p>短题结果如下。</p>
+<ul><li>一千词短题基本没变。</li><li>短题没到启用门槛。</li><li>门槛是两千零四十八词。</li><li>没启用就别指望收益。</li></ul>
+<p>容量代价如下。</p>
+<ul><li>缓存容量少约百分之二。</li><li>容量就是能存多少词。</li><li>显存用量也略有增加。</li></ul>
+<p>分数结果如下。</p>
+<ul><li>数学考试分数基本没变。</li><li>新卡上略涨一点点。</li><li>旧新卡上略降一点点。</li><li>两边都在误差范围里。</li><li>没有请求失败。</li></ul>
+<p>保留也写清楚。</p>
+<ul><li>题目是随机词。</li><li>随机词不等于真实题。</li><li>你的卡没有测过。</li><li>分工摆法没有测过。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究方向</h2>
+<p>你研究多模态推理优化。</p>
+<p>你也在评估分工摆法。</p>
+<p>分工就是读题生成分开。</p>
+<p>这条能帮你查读题账。</p>
+<ul><li>读题时间单独记。</li><li>首字时间单独记。</li><li>出词速度单独记。</li><li>题长分开报。</li><li>短题长题分开测。</li><li>主机缓存开和关各测一遍。</li><li>分片开和关各测一遍。</li><li>容量变化也要记下。</li><li>分数要成对对答案。</li></ul>
+<p>分工评估要多加一问。</p>
+<p>读题机分片了没有。</p>
+<p>没分片时读题会重复。</p>
+<p>重复读会拖慢首字。</p>
+<p>首字慢不等于生成慢。</p>
+<p>两段时间要拆开看。</p>
+<h2>术语表</h2>
+<ul><li>读题：先读完问题那一步。</li><li>生成：逐字出答案那一步。</li><li>分片：把活拆到多张卡。</li><li>主机缓存：借内存存中间结果。</li><li>首字：第一个字出来多久。</li><li>出词：每秒生成多少词。</li><li>容量：缓存能存多少词。</li><li>并发：同时跑几条请求。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/67510">https://github.com/vllm-project/vllm/pull/67510</a></p>
+<p>原文没有静态配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
