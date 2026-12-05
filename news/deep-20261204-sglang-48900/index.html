@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：量化能按层混着压了（#48900 精读）"/>
+<meta name="doc-description" content="量化就是把权重压窄。"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T22:58:22"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：量化能按层混着压了（#48900 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：量化能按层混着压了（#48900 精读）</h1>
+<h2>人话解读</h2>
+<p>量化就是把权重压窄。</p>
+<p>压窄能省显存。</p>
+<p>压窄也能提速度。</p>
+<p>旧法全模型只有一个档位。</p>
+<p>要么全部压窄。</p>
+<p>要么全部用宽档。</p>
+<p>问题是各层敏感度不一样。</p>
+<p>有的层压窄就坏质量。</p>
+<p>有的层压窄完全没事。</p>
+<p>新法能按层点名换档。</p>
+<p>敏感层留宽一点。</p>
+<p>不敏感层压到最窄。</p>
+<p>说白了就是分层下菜。</p>
+<h2>核心方法</h2>
+<ul><li>新增一个按层换档的开关。</li><li>规则写成层名等于档位。</li><li>规则按顺序逐条试。</li><li>先命中的规则算数。</li><li>具体的规则要写在前面。</li><li>原来的忽略名单优先级最高。</li><li>只支持加载后现压的格式。</li><li>预压好的权重不能混。</li><li>每种档位保留自己的跳过规则。</li><li>构建完会打印最终分层计划。</li><li>没匹配上的规则会报警。</li></ul>
+<p>层名匹配有两种写法。</p>
+<p>普通写法按路径段匹配。</p>
+<p>写块一不会误伤块十。</p>
+<p>带星号的写法按整段匹配。</p>
+<p>一种写法能点名所有块的同层。</p>
+<h2>关键数据</h2>
+<p>实测对象是视频模型 H3。</p>
+<p>H3 就是 MiniMax 的视频模型。</p>
+<p>机器是八张 MI355X。</p>
+<p>对照基准是宽档输出。</p>
+<ul><li>宽档：二十七点五秒。</li><li>全压八位档：二十四点二秒。</li><li>全压八位档快了约一成二。</li><li>全压四位档：二十二点四秒。</li><li>全压四位档快了约一成九。</li><li>全压四位档画面明显坏了。</li><li>混压：二十三点七秒。</li><li>混压快了约一成四。</li></ul>
+<p>质量分看画面接近程度。</p>
+<p>分数越高越接近宽档。</p>
+<ul><li>全压八位档：十七点六分。</li><li>全压四位档：十五点零分。</li><li>混压：二十点零分。</li></ul>
+<p>混压的画面分最高。</p>
+<p>混压比全八位档还接近宽档。</p>
+<p>分层是二百六十层里分两拨。</p>
+<p>二百一十二层走八位档。</p>
+<p>四十八层留四位档。</p>
+<p>数字全是作者自测的。</p>
+<p>没有独立复测。</p>
+<p>只测了一个视频模型。</p>
+<h2>跟你的研究方向</h2>
+<p>你手里有 MI350X。</p>
+<p>实测就在同代 AMD 卡上。</p>
+<p>这条路对你直接可用。</p>
+<p>调参时多了一个维度。</p>
+<p>档位不再是全模型一刀切。</p>
+<p>敏感层可以单独留宽。</p>
+<p>压窄的速度账要分开算。</p>
+<p>质量账也要分开算。</p>
+<p>分工评估时也要注意。</p>
+<p>读题机和生成机档位不同。</p>
+<p>答案可能悄悄变样。</p>
+<p>混压计划要进实验记录。</p>
+<p>不然结果没法复现。</p>
+<h2>术语表</h2>
+<ul><li>量化：把权重压窄存。</li><li>宽档：不压窄的原始精度。</li><li>八位档：每数八位的格式。</li><li>四位档：每数四位的格式。</li><li>在线量化：加载后再现压。</li><li>敏感层：压窄就掉质量的层。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/48900">https://github.com/sgl-project/sglang/pull/48900</a></p>
+<p>原文没有静态配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
