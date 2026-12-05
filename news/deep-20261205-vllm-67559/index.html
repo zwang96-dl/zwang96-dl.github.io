@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：分工搬运按规格切（#67559 精读）"/>
+<meta name="doc-description" content="这条讲分工搬运。"/>
+<meta name="doc-date" content="2026-12-05"/>
+<meta name="doc-ts" content="2026-12-05T08:58:01"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：分工搬运按规格切（#67559 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：分工搬运按规格切（#67559 精读）</h1>
+<h2>人话解读</h2>
+<p>这条讲分工搬运。</p>
+<p>分工就是读题生成分开。</p>
+<p>读题机先算好草稿。</p>
+<p>草稿就是缓存。</p>
+<p>生成机等草稿送到。</p>
+<p>送草稿就是搬运。</p>
+<p>两边卡数可以不一样。</p>
+<p>卡数不同就要切草稿。</p>
+<p>切错了答案就错。</p>
+<p>旧法另有一套对位表。</p>
+<p>对位表记谁对应谁。</p>
+<p>新法让规格自己切。</p>
+<p>规格就是缓存说明书。</p>
+<p>搬运只照着切法搬。</p>
+<h2>核心方法</h2>
+<ul><li>每种缓存自己定切法。</li><li>切法写在规格身上。</li><li>注意力按头配对切。</li><li>头就是并行看题的组。</li><li>压窄的缓存按自己布局切。</li><li>记忆类状态也按自己布局切。</li><li>每层都登记成搬运区。</li><li>搬运按字节范围复制。</li><li>字节就是最小数据单位。</li><li>旧的对位表删掉了。</li><li>状态的单独通道也删了。</li><li>推送时只送自己那份。</li><li>重复草稿只送一次。</li><li>生成机只等相关读题机。</li><li>拉取时用同一套配对。</li><li>空切片就是不配对。</li><li>空切片就是没我的份。</li></ul>
+<h2>关键数据</h2>
+<p>先说清一件事。</p>
+<p>这条没给速度数字。</p>
+<p>它只验对错。</p>
+<p>数字是作者自测的。</p>
+<p>小测试结果如下。</p>
+<ul><li>切片小测一百二十四条全过。</li><li>对位小测三十二条全过。</li><li>搬运小测一百九十五条全过。</li><li>另有一条预期失败。</li><li>推送小测八十九条全过。</li><li>形状小测二百七十六条全过。</li></ul>
+<p>整机测试结果如下。</p>
+<ul><li>测试在英伟达新卡上。</li><li>一读一生成过了。</li><li>一读两生成过了。</li><li>两读一生成过了。</li><li>推送拉取都过了。</li><li>睡眠唤醒也过了。</li><li>看图模型小测过了。</li><li>记忆类模型小测过了。</li><li>滑窗模型小测过了。</li><li>滑窗就是只看近处。</li><li>多搬运家精度过了。</li></ul>
+<p>保留也写清楚。</p>
+<ul><li>有个测试退出时崩了。</li><li>崩在测试结束之后。</li><li>测试本身标了通过。</li><li>日志没公开放出来。</li><li>你的卡没有测过。</li><li>速度没有测过。</li><li>没有独立复测。</li></ul>
+<p>边界也要记下。</p>
+<ul><li>对方规格靠本地推算。</li><li>握手不传对方规格。</li><li>握手就是开机对暗号。</li><li>记忆类卡数不同会拒绝。</li><li>拒绝发生在握手时。</li><li>别的搬运家没改。</li><li>别的搬运家还用旧对位。</li></ul>
+<h2>跟你的研究方向</h2>
+<p>你研究多模态推理优化。</p>
+<p>你也在评估分工摆法。</p>
+<p>这条能帮你查搬运账。</p>
+<ul><li>读题生成卡数换着测。</li><li>一读两生成单独测。</li><li>两读一生成单独测。</li><li>重复草稿查送几次。</li><li>生成机等谁要记清。</li><li>切错和没送分开查。</li><li>记忆类模型单独测。</li><li>看图模型单独测。</li><li>答案逐词对。</li><li>搬运时间单独记。</li></ul>
+<p>分工评估要多加一问。</p>
+<p>两边卡数一样吗。</p>
+<p>不一样时切法谁定。</p>
+<p>切法说不清就先别比速度。</p>
+<p>先对答案再比快慢。</p>
+<h2>术语表</h2>
+<ul><li>读题：先读完问题那一步。</li><li>生成：逐字出答案那一步。</li><li>分工：读题生成分开跑。</li><li>草稿：算好的中间结果。</li><li>搬运：把草稿送到生成机。</li><li>规格：缓存的说明书。</li><li>切片：切给某张卡的那份。</li><li>握手：开机时先对暗号。</li><li>首字：第一个字出来多久。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/67559">https://github.com/vllm-project/vllm/pull/67559</a></p>
+<p>原文没有静态配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
