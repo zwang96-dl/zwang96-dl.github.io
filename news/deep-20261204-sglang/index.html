@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：加张图不再全盘失效"/>
+<meta name="doc-description" content="- 原文：SGLang 团队"/>
+<meta name="doc-date" content="2026-12-04"/>
+<meta name="doc-ts" content="2026-12-04T17:05:14"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：加张图不再全盘失效</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：加张图不再全盘失效</h1>
+<ul><li>原文：SGLang 团队</li><li>原文链接：<a href="https://github.com/sgl-project/sglang/pull/55209">https://github.com/sgl-project/sglang/pull/55209</a></li><li>发布时间：2026-12-04</li><li>验证方式：官方合并说明</li><li>数字均为官方自报</li><li>你的卡没直接测</li></ul>
+<h2>人话解读</h2>
+<p>先说清这条修什么问题。</p>
+<p>场景是多轮看图聊天。</p>
+<p>第一轮只有文字。</p>
+<p>第二轮加一张截图。</p>
+<p>第三轮再加一张图。</p>
+<p>以前每加一张图。</p>
+<p>整条请求的缓存名就变了。</p>
+<p>缓存名就是草稿纸的标签。</p>
+<p>标签一变就找不到旧草稿。</p>
+<p>没变的文字也查不到。</p>
+<p>没变的图片也查不到。</p>
+<p>每轮都从头算一遍。</p>
+<p>还多占一份缓存空间。</p>
+<p>缓存空间被切成小块。</p>
+<p>旧草稿更容易被挤掉。</p>
+<p>新法把图片身份写进题目。</p>
+<p>身份写在图片占的位置里。</p>
+<p>缓存靠位置就能分清图片。</p>
+<p>不用再改整条请求的标签。</p>
+<p>没变的片段继续复用。</p>
+<p>不同调用方仍互相隔离。</p>
+<p>隔离就是各用各的草稿。</p>
+<p>修复在 1.0 分支上。</p>
+<p>还没进现在的正式包。</p>
+<p>等下一个小版本带上。</p>
+<h2>核心方法</h2>
+<ul><li>旧法把所有图片身份打包</li><li>打包结果进缓存标签</li><li>加一张图标签就全变</li><li>每轮命中词数归零</li><li>每轮还新建一棵缓存树</li><li>缓存树就是草稿的目录</li><li>新法给图片位置加标记</li><li>标记由图片身份生成</li><li>标记是四个数轮流重复</li><li>缓存靠标记分清图片</li><li>请求标签保持调用方的</li><li>查找和存入用同一套标记</li><li>两边口径必须一致</li><li>图片太短就走保守路</li><li>太短就是占位不足四个</li><li>保守路把身份写进标签</li><li>位置对不上也走保守路</li><li>有些模型天生走保守路</li><li>这类模型文字看全图状态</li><li>带会话的请求走保守路</li><li>有开关能强制走旧路</li><li>修复是回移主线改动</li><li>回移就是搬回旧分支</li><li>没搬主线的大重构</li><li>路由协议也没动</li></ul>
+<h2>关键图表</h2>
+<p>原文是合并说明。</p>
+<p>原文没有配图。</p>
+<p>关键表格抄录如下。</p>
+<h3>表 1：加图时缓存怎么变</h3>
+<table><thead><tr><th>轮次</th><th>旧法</th><th>新法</th></tr></thead><tbody><tr><td>纯文字</td><td>正常命中</td><td>正常命中</td></tr><tr><td>加第一张图</td><td>命中归零</td><td>前文继续命中</td></tr><tr><td>再加一张图</td><td>命中归零</td><td>前文继续命中</td></tr><tr><td>换掉一张图</td><td>命中归零</td><td>图前文字命中</td></tr><tr><td>换调用方</td><td>互不命中</td><td>互不命中</td></tr></tbody></table>
+<p>表注：命中就是复用旧草稿。</p>
+<p>换调用方就是换隔离标签。</p>
+<h3>表 2：什么时候走保守路</h3>
+<table><thead><tr><th>情况</th><th>处理</th></tr></thead><tbody><tr><td>图片占位太短</td><td>身份写进标签</td></tr><tr><td>图片位置对不上</td><td>身份写进标签</td></tr><tr><td>模型文字看全图</td><td>身份写进标签</td></tr><tr><td>请求带会话信息</td><td>身份写进标签</td></tr><tr><td>打开强制开关</td><td>身份写进标签</td></tr></tbody></table>
+<p>表注：保守路就是旧办法。</p>
+<p>旧办法复用少但更稳。</p>
+<h3>表 3：验证到哪一步</h3>
+<table><thead><tr><th>项目</th><th>状态</th></tr></thead><tbody><tr><td>重复图片测试</td><td>已覆盖</td></tr><tr><td>追加图片测试</td><td>已覆盖</td></tr><tr><td>替换图片测试</td><td>已覆盖</td></tr><tr><td>调用方隔离测试</td><td>已覆盖</td></tr><tr><td>显卡实测</td><td>还没跑完</td></tr><tr><td>进正式包</td><td>还没有</td></tr></tbody></table>
+<p>表注：测试看缓存计数和答案。</p>
+<p>显卡实测指整机服务验证。</p>
+<h2>关键数据</h2>
+<ul><li>旧法每轮命中词数归零</li><li>系统提示也跟着丢</li><li>前几轮文字也跟着丢</li><li>早先的图片也跟着丢</li><li>主线原版测过一组数</li><li>同文字换图片测的</li><li>复用从零涨到五百一十二词</li><li>同图片复用没变</li><li>看图说话场景测过</li><li>命中从近零涨到约两成</li><li>两成指读题词数占比</li><li>这组数不是回移版的</li><li>回移版没给新数字</li><li>回移版显卡实测待跑</li><li>数字均为官方自报</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估多模态服务</li><li>多轮看图是典型负载</li><li>加图失效会虚增读题量</li><li>读题量就是要重算的量</li><li>分工评估要造加图负载</li><li>每轮加一张图测命中</li><li>命中词数逐轮记录</li><li>换图和换人也要测</li><li>换人就是换隔离标签</li><li>小图片单独测一遍</li><li>小图可能走保守路</li><li>保守路命中会掉一截</li><li>你的卡没直接测</li><li>修复还没进正式包</li><li>升级后先确认版本号</li><li>测速前先查命中计数</li><li>命中没涨先查保守路</li><li>数字均为官方自报</li></ul>
+<h2>术语表</h2>
+<ul><li>缓存：存前文中间结果的草稿纸</li><li>缓存标签：草稿纸上的隔离标签</li><li>命中：直接复用旧草稿</li><li>读题：模型先读懂输入</li><li>保守路：复用少但更稳的旧办法</li><li>回移：把主线改动搬回旧分支</li><li>分工：读题和生成分开跑</li></ul></body></html>
