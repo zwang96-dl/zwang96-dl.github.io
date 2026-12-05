@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：草稿回收等猜词写完（#69905 精读）"/>
+<meta name="doc-description" content="这条讲分工加猜词。"/>
+<meta name="doc-date" content="2026-12-05"/>
+<meta name="doc-ts" content="2026-12-05T14:59:01"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：草稿回收等猜词写完（#69905 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：草稿回收等猜词写完（#69905 精读）</h1>
+<h2>人话解读</h2>
+<p>这条讲分工加猜词。</p>
+<p>分工就是读题生成分开。</p>
+<p>读题机先把题读完。</p>
+<p>生成机接着往外吐词。</p>
+<p>两台机器之间要搬草稿。</p>
+<p>草稿就是算好的中间结果。</p>
+<p>猜词就是先猜一串再验。</p>
+<p>猜词的人叫草稿手。</p>
+<p>草稿手也会写草稿。</p>
+<p>它写的是猜词用的草稿。</p>
+<p>旧法有个时间窗口。</p>
+<p>一步的结果先报出去了。</p>
+<p>草稿手还没写完。</p>
+<p>调度以为这一步结束了。</p>
+<p>它把草稿位置回收了。</p>
+<p>回收就是把位置还回去。</p>
+<p>搬运可能把新草稿搬进来。</p>
+<p>草稿手回头把新草稿盖掉。</p>
+<p>答案就可能坏掉。</p>
+<p>读题机那边也一样。</p>
+<p>它可能先把草稿发出去。</p>
+<p>草稿手其实还没写完。</p>
+<p>发出去的草稿不完整。</p>
+<p>新法让结果等草稿手。</p>
+<p>等它写完再报结束。</p>
+<p>回收和发送都排在后面。</p>
+<h2>核心方法</h2>
+<p>先说清旧法的问题。</p>
+<ul><li>结果就绪信号记早了。</li><li>它记在草稿手开工前。</li><li>这样本来能省一点时间。</li><li>结果和猜词能重叠做。</li><li>重叠就是两件事同时做。</li><li>但调度把信号当结束。</li><li>它以为显卡都写完了。</li><li>于是它回收草稿位置。</li><li>位置可能马上被再用。</li><li>搬运走的是另一条路。</li><li>它不排在计算后面。</li><li>新草稿可能先搬进来。</li><li>草稿手随后把它盖掉。</li></ul>
+<p>新法把信号往后挪。</p>
+<ul><li>结果先等草稿手写完。</li><li>等的是主计算那条路。</li><li>等完再重新记信号。</li><li>调度看到信号才回收。</li><li>搬运看到信号才发送。</li><li>两边用的还是同一个信号。</li></ul>
+<p>不是所有情况都要等。</p>
+<ul><li>有草稿手才需要等。</li><li>搬运会乱序才需要等。</li><li>乱序就是不按计算顺序搬。</li><li>接收方默认算乱序。</li><li>双向搬运也算乱序。</li><li>双向就是两边互搬。</li><li>组合搬运家看子项。</li><li>有一个乱序就算乱序。</li><li>按顺序搬的不用等。</li><li>它的搬运排在计算后。</li><li>没有草稿手的也不用等。</li><li>不写草稿的猜词也等。</li><li>检查只看有没有草稿手。</li></ul>
+<p>代价也写清楚了。</p>
+<ul><li>每步结果要等草稿手。</li><li>等待可能让显卡空转。</li><li>空转只在一种情况出现。</li><li>处理器调度比计算还慢时。</li><li>作者说还没测这个代价。</li><li>这一版没测。</li></ul>
+<p>作者还想过另一种修法。</p>
+<ul><li>晚一步再回收位置。</li><li>他最后没用这种修法。</li><li>晚回收可能把调度卡死。</li><li>空步子推进不了计数。</li><li>卡住后没人能解开。</li></ul>
+<h2>关键数据</h2>
+<p>先说清一件事。</p>
+<p>数字是作者自测的。</p>
+<p>没有独立复测。</p>
+<p>测试结果长这样。</p>
+<ul><li>三个测试文件一起跑。</li><li>一共七十九条通过。</li><li>四条失败和旧版一样。</li><li>旧版在单卡上也失败。</li><li>新测试专门查这个窗口。</li><li>长活儿假装成草稿手。</li><li>结果不能先于长活儿返回。</li></ul>
+<p>真机验证长这样。</p>
+<ul><li>用的是稍早一版修法。</li><li>两张英伟达桌面卡。</li><li>一台读题一台生成。</li><li>猜词每步猜三个词。</li><li>故意把草稿池调小。</li><li>这样能逼出回收。</li><li>异步调度回收了七百零五次。</li><li>四十二块位置被再用。</li><li>同步调度回收了六百一十六次。</li><li>四十三块位置被再用。</li><li>两轮都没撞上窗口。</li><li>搬运到时草稿手已写完。</li></ul>
+<p>还有一个保留。</p>
+<ul><li>别人跑出过窗口打开。</li><li>二十次回收都打开过。</li><li>但校验结果还是对的。</li><li>那模型只写猜词层位置。</li><li>盖掉的只是那一小块。</li><li>另一种布局还没测。</li><li>草稿手和主层共用草稿。</li><li>共用时盖掉的会更多。</li><li>这种布局窗口没覆盖。</li></ul>
+<h2>跟你的研究方向</h2>
+<p>你研究多模态推理优化。</p>
+<p>你也在评估分工摆法。</p>
+<p>这条能帮你查回收账。</p>
+<ul><li>分工和猜词一起开。</li><li>故意把草稿池调小。</li><li>逼出回收和再用。</li><li>记每次回收的时刻。</li><li>记草稿手写完的时刻。</li><li>两者顺序要对。</li><li>答案逐词对。</li><li>校验值也一起对。</li></ul>
+<p>还要多查两件事。</p>
+<ul><li>共用草稿的布局单独测。</li><li>这种布局风险最大。</li><li>同步和异步各测一遍。</li><li>同步时窗口更宽。</li><li>双向搬运单独测。</li><li>它两边都会乱序。</li><li>等待代价单独记。</li><li>处理器慢时空转多少。</li></ul>
+<p>先对答案再比快慢。</p>
+<p>窗口没撞上不等于没窗口。</p>
+<h2>术语表</h2>
+<ul><li>分工：读题和生成分开做。</li><li>草稿：算好的中间结果。</li><li>猜词：先猜一串再验。</li><li>草稿手：负责猜词的部件。</li><li>回收：把草稿位置还回去。</li><li>乱序搬运：不按计算顺序搬。</li><li>空转：显卡等着没活干。</li><li>校验值：核对用的摘要。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/69905">https://github.com/vllm-project/vllm/pull/69905</a></p>
+<p>原文没有静态配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
