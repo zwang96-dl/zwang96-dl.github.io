@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：看图内存满了能兜底（#52230 精读）"/>
+<meta name="doc-description" content="这条讲看图服务兜底。"/>
+<meta name="doc-date" content="2026-12-05"/>
+<meta name="doc-ts" content="2026-12-05T10:59:17"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：看图内存满了能兜底（#52230 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：看图内存满了能兜底（#52230 精读）</h1>
+<h2>人话解读</h2>
+<p>这条讲看图服务兜底。</p>
+<p>兜底就是失败了有后路。</p>
+<p>看图前要先备图。</p>
+<p>备图就是把图处理好。</p>
+<p>备图在分词进程里跑。</p>
+<p>分词进程就是收题的人。</p>
+<p>它和首卡共用显卡。</p>
+<p>首卡就是第一张显卡。</p>
+<p>显存快满时备图会爆。</p>
+<p>爆了旧法也会重试。</p>
+<p>重试藏在报错处理里。</p>
+<p>失败那份显存还占着。</p>
+<p>清缓存也清不掉它。</p>
+<p>调度器下一步就没显存了。</p>
+<p>调度器就是排队管家。</p>
+<p>严重时整个服务退出。</p>
+<p>新法先跳出报错处理。</p>
+<p>先把失败那份显存放掉。</p>
+<p>再改用中央处理器备图。</p>
+<p>服务就不用退出了。</p>
+<h2>核心方法</h2>
+<ul><li>备图失败先离开报错处理。</li><li>离开后先清一遍显存缓存。</li><li>清完再改用处理器备图。</li><li>处理器就是中央处理器。</li><li>两种爆法都能认出来。</li><li>一种是专门的显存报错。</li><li>一种是普通运行时报错。</li><li>普通报错要带显存字样。</li><li>别的报错还是照常抛出。</li><li>比如非法访问不会被吞。</li><li>没有新增开关。</li><li>没有新增环境变量。</li><li>没爆时路径完全不变。</li><li>没爆时速度没有变化。</li></ul>
+<h2>关键数据</h2>
+<p>先说清一件事。</p>
+<p>数字是作者自测的。</p>
+<p>没有独立复测。</p>
+<p>真实故障长这样。</p>
+<ul><li>部署用了四张英伟达卡。</li><li>首卡显存占了一百三十五。</li><li>总量约一百三十九点八。</li><li>单位是吉字节。</li><li>备图想再要一点三吉字节。</li><li>这一步直接爆了。</li></ul>
+<p>复现测试长这样。</p>
+<ul><li>测试只用一张英伟达卡。</li><li>另一个进程把显存填满。</li><li>只剩三百兆字节空闲。</li><li>每条请求带四张大图。</li><li>大图是四千像素宽的。</li></ul>
+<p>旧法结果如下。</p>
+<ul><li>连接直接断了。</li><li>调度器下一步分配失败。</li><li>整个服务退出了。</li><li>填充进程退出也没用。</li><li>服务已经没了。</li><li>分词进程显存涨了约一百兆。</li></ul>
+<p>新法结果如下。</p>
+<ul><li>两条请求都成功了。</li><li>两条都改走处理器备图。</li><li>填充进程退出后服务还在。</li><li>健康检查也正常。</li><li>分词进程显存没再涨。</li><li>另一组四十九条全跑完。</li><li>四十九条都走处理器备图。</li></ul>
+<p>保留也写清楚。</p>
+<ul><li>你的卡没有测过。</li><li>备图改走处理器会变慢。</li><li>变慢多少没有测。</li><li>只测了单卡和四卡部署。</li><li>分工摆法没有测过。</li></ul>
+<h2>跟你的研究方向</h2>
+<p>你研究多模态推理优化。</p>
+<p>你也在评估分工摆法。</p>
+<p>这条能帮你查兜底账。</p>
+<ul><li>故意把首卡显存填满。</li><li>大图请求连续发。</li><li>看服务会不会退出。</li><li>看备图有没有改走处理器。</li><li>分词进程显存单独记。</li><li>调度器显存单独记。</li><li>答案逐词对。</li><li>备图时间单独记。</li></ul>
+<p>分工评估要多加一问。</p>
+<p>备图和读题抢不抢显存。</p>
+<p>抢的时候谁先让路。</p>
+<p>让路后答案还对不对。</p>
+<p>先保服务活着再比速度。</p>
+<h2>术语表</h2>
+<ul><li>备图：把图片先处理好。</li><li>分词进程：负责收题的进程。</li><li>首卡：第一张显卡。</li><li>显存：显卡的内存。</li><li>调度器：负责排队的管家。</li><li>兜底：失败了走后路。</li><li>首字：第一个字出来多久。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/52230">https://github.com/sgl-project/sglang/pull/52230</a></p>
+<p>原文没有静态配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
