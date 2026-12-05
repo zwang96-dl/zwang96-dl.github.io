@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：换权重先清旧缓存（#71809 精读）"/>
+<meta name="doc-description" content="这条讲同进程换权重。"/>
+<meta name="doc-date" content="2026-12-05"/>
+<meta name="doc-ts" content="2026-12-05T04:58:14"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：换权重先清旧缓存（#71809 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：换权重先清旧缓存（#71809 精读）</h1>
+<h2>人话解读</h2>
+<p>这条讲同进程换权重。</p>
+<p>权重就是模型参数。</p>
+<p>训练程序和服务同进程。</p>
+<p>同进程就是住一个屋。</p>
+<p>旧法直接塞新权重。</p>
+<p>装完检查会被跳过。</p>
+<p>收尾处理也会跳过。</p>
+<p>检查就是查齐不齐。</p>
+<p>收尾就是装后加工。</p>
+<p>新法走完整换装流程。</p>
+<p>先开始。</p>
+<p>再换权重。</p>
+<p>最后收尾。</p>
+<p>多模态还要清图片缓存。</p>
+<p>图片缓存存看图结果。</p>
+<p>旧权重算的结果要丢。</p>
+<p>不清就会拿旧结果答新题。</p>
+<h2>核心方法</h2>
+<ul><li>新增本地换权重通道。</li><li>通道就是传权重的路。</li><li>权重按引用直接传。</li><li>引用就是不复制本体。</li><li>工人只在同进程收。</li><li>工人就是干活的部件。</li><li>不在同进程就报错。</li><li>每张卡都要有全参数。</li><li>参数就是权重里的数。</li><li>网络客户端会被拒绝。</li><li>网络传不了活引用。</li><li>换装分三步走。</li><li>第一步是开始换。</li><li>第二步是传权重。</li><li>第三步是收尾。</li><li>收尾会做完整检查。</li><li>图片缓存接口也露出来了。</li><li>调用方负责清缓存。</li><li>清理不自动发生。</li></ul>
+<h2>关键数据</h2>
+<p>测试环境如下。</p>
+<ul><li>测试在英伟达新卡上。</li><li>模型是小号千问模型。</li><li>数字格式是十六位浮点。</li><li>解码用贪心方式。</li><li>贪心就是每步选最高分。</li></ul>
+<p>通过结果如下。</p>
+<ul><li>单卡测试通过。</li><li>双卡测试通过。</li><li>双卡两边都通过。</li><li>旧测试一百五十三条通过。</li><li>旧测试二十三条跳过。</li><li>旧测试用了四百多秒。</li></ul>
+<p>回滚结果如下。</p>
+<ul><li>改乱权重后答案变了。</li><li>恢复权重后答案不变。</li><li>累计分数和冷启动一样。</li><li>冷启动就是重新开机跑。</li></ul>
+<p>失败证据如下。</p>
+<ul><li>同进程开共享句柄会报错。</li><li>句柄就是共享入口。</li><li>报错是设备上下文无效。</li><li>这说明旧共享路走不通。</li></ul>
+<p>保留也写清楚。</p>
+<ul><li>没有给出速度收益。</li><li>清缓存仍靠调用方。</li><li>分层装时不能提前复用。</li><li>复用就是拿旧张量再用。</li><li>张量就是多维数字表。</li><li>数字是作者自测的。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究方向</h2>
+<p>你研究多模态推理优化。</p>
+<p>这条能帮你查缓存过期。</p>
+<p>权重版本要进缓存账。</p>
+<ul><li>换权重前记版本号。</li><li>换权重后清图片缓存。</li><li>换权重后清前缀缓存。</li><li>前缀就是开头那段话。</li><li>同图换权重前后各跑一次。</li><li>两次答案要逐字对。</li><li>累计分数也要对。</li><li>恢复旧权重再跑一次。</li><li>恢复结果要回冷启动。</li></ul>
+<p>分工评估也要加这一项。</p>
+<p>读图机和生成机分开时。</p>
+<p>旧图片结果更容易串。</p>
+<p>串了不会报错。</p>
+<p>只会让答案悄悄变。</p>
+<p>速度比较前先查版本。</p>
+<p>版本对齐后再比速度。</p>
+<h2>术语表</h2>
+<ul><li>权重：模型里的参数。</li><li>同进程：住在同一个程序里。</li><li>引用：指向本体不复制。</li><li>图片缓存：存看图结果的地方。</li><li>前缀缓存：存开头计算结果的地方。</li><li>冷启动：重新开机从头跑。</li><li>贪心解码：每步选最高分。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/71809">https://github.com/vllm-project/vllm/pull/71809</a></p>
+<p>原文没有静态配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
