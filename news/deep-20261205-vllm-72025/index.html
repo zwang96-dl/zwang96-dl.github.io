@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：图片入口统一了（#72025 精读）"/>
+<meta name="doc-description" content="多模态服务先收图片。"/>
+<meta name="doc-date" content="2026-12-05"/>
+<meta name="doc-ts" content="2026-12-05T02:58:40"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：图片入口统一了（#72025 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：图片入口统一了（#72025 精读）</h1>
+<h2>人话解读</h2>
+<p>多模态服务先收图片。</p>
+<p>图片就是请求里的图。</p>
+<p>图片有几种进门方式。</p>
+<p>一种是现成图片对象。</p>
+<p>一种是数字数组。</p>
+<p>一种是数字张量。</p>
+<p>张量就是多维数字表。</p>
+<p>旧法只统一第一种。</p>
+<p>数组图会多留一层。</p>
+<p>多留的是透明层。</p>
+<p>张量图会被认错。</p>
+<p>它会被当成特征包。</p>
+<p>特征包是算好的数字。</p>
+<p>新法先把入口统一。</p>
+<p>带透明层的先铺白底。</p>
+<p>再转成三色图。</p>
+<p>三色图是红绿蓝。</p>
+<p>数字张量先认成图片。</p>
+<p>同一张图结果一样了。</p>
+<h2>核心方法</h2>
+<ul><li>新增数组图片整理法。</li><li>新增张量图片整理法。</li><li>新增单图入口整理法。</li><li>一二四层图都转三色。</li><li>三色图直接原样通过。</li><li>原样通过不复制数据。</li><li>只认中央处理器上的张量。</li><li>只认八位整数张量。</li><li>最后一维只认一到四。</li><li>浮点张量仍走特征包。</li><li>显卡张量仍走特征包。</li><li>文档写明内存图规则。</li></ul>
+<h2>关键数据</h2>
+<p>同一张带透明层的图。</p>
+<p>旧法结果分三样。</p>
+<ul><li>图片对象变成三色图。</li><li>数组图还留四层。</li><li>张量图被认成特征包。</li></ul>
+<p>新法结果合成一样。</p>
+<ul><li>三种入口都变三色图。</li><li>三种入口像素完全一样。</li></ul>
+<p>测试结果如下。</p>
+<ul><li>新增九条测试全过。</li><li>旧代码跑九条全失败。</li><li>整文件六十四条通过。</li><li>一条失败与本改动无关。</li><li>失败是少装测试包。</li></ul>
+<p>保留也写清楚。</p>
+<ul><li>没跑整机看图服务。</li><li>没测模型答案质量。</li><li>只测了入口解析层。</li><li>数字是作者自测的。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究方向</h2>
+<p>你研究多模态推理优化。</p>
+<p>入口错了后面全白算。</p>
+<p>分工评估先统一入口。</p>
+<ul><li>同图走三种入口。</li><li>三种入口逐像素对。</li><li>透明图单独造一例。</li><li>灰度图单独造一例。</li><li>张量图单独造一例。</li><li>特征包单独造一例。</li></ul>
+<p>速度比较前先对像素。</p>
+<p>像素不同速度没意义。</p>
+<h2>术语表</h2>
+<ul><li>图片入口：图片进服务的地方。</li><li>透明层：表示透不透的一层。</li><li>三色图：红绿蓝三层图。</li><li>张量：多维数字表。</li><li>特征包：算好的数字结果。</li><li>解析层：先认输入的部件。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/72025">https://github.com/vllm-project/vllm/pull/72025</a></p>
+<p>原文没有静态配图。</p>
+<p>关键数据已抄录在上。</p></body></html>
