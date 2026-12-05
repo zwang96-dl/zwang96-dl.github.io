@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月5日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-05"/>
+<meta name="doc-ts" content="2026-12-05T00:58:35"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-05（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-05（01点版）</h1>
+<p>这轮扫描合入八条。</p>
+<p>vLLM 有四条。</p>
+<p>SGLang 有一条。</p>
+<p>TRT-LLM 有一条。</p>
+<p>llama.cpp 有一条。</p>
+<p>FlashInfer 有一条。</p>
+<p>剩下四家合入挂零。</p>
+<p>正式版这轮没动。</p>
+<p>快照这轮也没动。</p>
+<p>头条是旧回复不再串单。</p>
+<p>缓存休眠能松绑上限。</p>
+<p>验算部件换了新写法。</p>
+<p>论文这轮没有新批次。</p>
+<p>访谈没有新的服务内容。</p>
+<p>前面报过的没重复。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc1。</p>
+<p>候选标签没有发布页。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13004。</p>
+<p>快照不是正式版。</p>
+<p><strong>vLLM：旧回复不再串单</strong></p>
+<p>#70454 改的是多机通信。</p>
+<p>通信就是机器之间传话。</p>
+<p>旧法回复不带编号。</p>
+<p>一台机器先失败时。</p>
+<p>另一台的回复留在队列里。</p>
+<p>下一轮就拿错了回复。</p>
+<p>超时后迟到的回复也一样。</p>
+<p>错位会一直传下去。</p>
+<p>新法每轮带一个编号。</p>
+<p>旧编号的回复直接丢掉。</p>
+<p>不用等队列排空。</p>
+<p>实测在两张 H200 上复现过。</p>
+<p>划重点看这一句。</p>
+<p>回复要带轮次编号。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70454">https://github.com/vllm-project/vllm/pull/70454</a></p>
+<p><strong>vLLM：缓存休眠能松绑上限</strong></p>
+<p>#71851 改的是缓存上限。</p>
+<p>缓存就是草稿纸。</p>
+<p>旧法休眠后上限还在。</p>
+<p>同机别的活儿借不到显存。</p>
+<p>新法休眠时先松绑上限。</p>
+<p>醒来时再把上限装回去。</p>
+<p>实测在 H200 上。</p>
+<p>休眠时多借到约一吉字节。</p>
+<p>醒来后答案和睡前一样。</p>
+<p>划重点看这一句。</p>
+<p>上限跟着缓存走。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71851">https://github.com/vllm-project/vllm/pull/71851</a></p>
+<p><strong>TRT-LLM：引擎通信换了标准格式</strong></p>
+<p>#23147 改的是引擎通信。</p>
+<p>旧法传的是打包对象。</p>
+<p>新法传标准帧格式。</p>
+<p>通道还是原来的消息队列。</p>
+<p>默认还是关着的。</p>
+<p>打开后装不下的字段走旧路。</p>
+<p>严格模式下不许走旧路。</p>
+<p>分工交接也进了新格式。</p>
+<p>四万六千多行新代码。</p>
+<p>划重点看这一句。</p>
+<p>先当新路刚铺好。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23147">https://github.com/NVIDIA/TensorRT-LLM/pull/23147</a></p>
+<p><strong>FlashInfer：验算部件换了新写法</strong></p>
+<p>#10378 改的是验算部件。</p>
+<p>验算就是检查草稿对不对。</p>
+<p>旧写法是最后一块旧代码。</p>
+<p>新写法直接替换旧代码。</p>
+<p>不留切换开关。</p>
+<p>输出逐位没有变。</p>
+<p>部件时间快了百分之三到十七。</p>
+<p>实测在英伟达三代新卡上。</p>
+<p>数字是作者自测的。</p>
+<p>划重点看这一句。</p>
+<p>换写法先对逐位结果。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10378">https://github.com/flashinfer-ai/flashinfer/pull/10378</a></p>
+<p><strong>llama.cpp：猜词草稿猜得更准了</strong></p>
+<p>#33778 改的是猜词草稿。</p>
+<p>猜词就是先打草稿再验算。</p>
+<p>旧法归一化分段算。</p>
+<p>归一化就是把数值拉齐。</p>
+<p>新法整段一起算。</p>
+<p>代码题接受率从六成七到七成三。</p>
+<p>聊天题只涨了一点五。</p>
+<p>目标模型输出没有变。</p>
+<p>实测草稿深度为三层。</p>
+<p>划重点看这一句。</p>
+<p>接受率要分题型看。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33778">https://github.com/ggml-org/llama.cpp/pull/33778</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>vLLM 一条加了部署配方。</p>
+<p>配方还没跑整机验证。</p>
+<p>SGLang 一条是文档改自动解析。</p>
+<p>vLLM 一条修测试的假对象。</p>
+<p>前面报过的没重复。</p>
+<p><strong>四家挂零</strong></p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<p>Dynamo 这轮没合入。</p>
+<p>Mooncake 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>最新提交还是三号的。</p>
+<p>上一期报过的没重复。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新的业内新闻。</p>
+<p>窗口内没看到新报道。</p>
+<p>上一期报过的没重复。</p>
+<h2>访谈与深度</h2>
+<p>访谈没有新的服务内容。</p>
+<p>最新三集都在四号。</p>
+<p>讲的都不是推理服务。</p>
+<p>前面几期报过的没重复。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM：旧回复不再串单</strong></p>
+<p>这条跟你的多机评估直接相关。</p>
+<p>一台机器失败就可能串单。</p>
+<p>串单不会报错。</p>
+<p>只会把答案对错人。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70454">https://github.com/vllm-project/vllm/pull/70454</a></p></body></html>
