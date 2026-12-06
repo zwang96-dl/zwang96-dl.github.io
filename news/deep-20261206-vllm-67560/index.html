@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：缓存多装一成多（#67560 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/67560"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T06:58:01"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：缓存多装一成多（#67560 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：缓存多装一成多（#67560 精读）</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/67560">https://github.com/vllm-project/vllm/pull/67560</a></p>
+<h2>人话解读</h2>
+<p>这条讲缓存怎么多装词。</p>
+<p>缓存就是草稿纸。</p>
+<p>对象是 DeepSeek 新模型。</p>
+<p>卡是 gfx950 那一代。</p>
+<p>你的卡也是这一代。</p>
+<p>测的卡是 MI355X。</p>
+<p>不是你的 MI350X。</p>
+<p>旧存法每行多带缩放表。</p>
+<p>缩放表就是校准用的小表。</p>
+<p>每行占五百八十四字节。</p>
+<p>新存法只带一个缩放数。</p>
+<p>每行占五百一十二字节。</p>
+<p>同内存多装一成三六的词。</p>
+<p>生成快路也支持新存法。</p>
+<p>快路就是合并成一步的核。</p>
+<p>默认存法完全不变。</p>
+<p>不用新存法就没影响。</p>
+<h2>核心方法</h2>
+<p>新存法叫普通八位存法。</p>
+<p>八位就是每个数占八位。</p>
+<p>整张表共用一个缩放数。</p>
+<p>旧存法每块各带缩放表。</p>
+<p>快路原来只认旧存法。</p>
+<p>这条让它也认新存法。</p>
+<p>核的计算部分没改。</p>
+<p>一百五十个核比对过。</p>
+<p>计算指令逐条相同。</p>
+<p>只有标量部分变了。</p>
+<p>标量就是单个数的运算。</p>
+<p>默认存法速度不变。</p>
+<p>跟主线差百分之零点八内。</p>
+<p>在重复测量的波动里面。</p>
+<p>快路只管纯生成步。</p>
+<p>每步最多四十八行。</p>
+<p>带草稿时每请求占六行。</p>
+<p>所以最多八个请求。</p>
+<p>超了就走回旧路。</p>
+<p>十六路就是走旧路的。</p>
+<p>上一代卡只走一半快路。</p>
+<p>八卡合并的快路还没做。</p>
+<p>新存法八卡要跑两次。</p>
+<p>这是留给后续的活。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>双卡 MI355X 测的。</p>
+<p>模型是 DeepSeek 新闪版。</p>
+<p>单路每秒五百七十六词。</p>
+<p>不用快路只有四百零四词。</p>
+<p>快了四成二五。</p>
+<p>四路每秒一千四百零二词。</p>
+<p>不用快路一千一百七十五词。</p>
+<p>快了一成九三。</p>
+<p>八路每秒一千九百五十八词。</p>
+<p>不用快路一千八百九十二词。</p>
+<p>快了百分之三点五。</p>
+<p>每词时间单路短三成。</p>
+<p>四路短一成六五。</p>
+<p>八路短百分之三点四。</p>
+<p>跟旧存法比基本持平。</p>
+<p>八路以内差百分之零点五内。</p>
+<p>十六路新存法快百分之二点六。</p>
+<p>缓存容量三千零八十万词。</p>
+<p>旧存法二千七百一十万词。</p>
+<p>多了一成三六。</p>
+<p>分数变化在误差里面。</p>
+<p>长文找针八千到二十五万全对。</p>
+<p>数学题九十七点四对九十七点七。</p>
+<p>知识题八十八点七对八十八点七。</p>
+<p>难题九十点七对九十一点五。</p>
+<p>难题的差在误差里面。</p>
+<h2>没覆盖的地方</h2>
+<p>测速把接受数钉死了。</p>
+<p>接受数就是草稿对几个。</p>
+<p>钉死在三点五一。</p>
+<p>真实接受数会飘。</p>
+<p>钉死只为各组同工。</p>
+<p>真实负载要自己复测。</p>
+<p>准确率那组没钉死。</p>
+<p>用的是真草稿核对。</p>
+<p>那组并发只有八路。</p>
+<p>快路只管四十八行内。</p>
+<p>请求一多就走旧路。</p>
+<p>十六路的快跟快路无关。</p>
+<p>那是新存法本身省的。</p>
+<p>只测了双卡摆法。</p>
+<p>八卡合并快路没做。</p>
+<p>只测了这一个模型。</p>
+<p>读题步不在快路范围。</p>
+<p>首词时间没有数字。</p>
+<p>看图请求没有数字。</p>
+<p>测的是 MI355X。</p>
+<p>你的 MI350X 没测过。</p>
+<p>同架构也要自己复测。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条直接进你的容量账。</p>
+<p>容量账就是缓存装多少。</p>
+<p>多一成三六不是小数目。</p>
+<p>排队和淘汰都会跟着变。</p>
+<p>你的服务评估要分开记。</p>
+<p>存法不同容量就不同。</p>
+<p>比速度先对齐存法。</p>
+<p>不然结论会记错账。</p>
+<p>低并发时快路收益大。</p>
+<p>单路快四成多。</p>
+<p>请求一多收益就摊薄。</p>
+<p>八路只剩百分之三点五。</p>
+<p>你的评估要拆并发看。</p>
+<p>别只看一个总吞吐。</p>
+<p>接受数要放开测。</p>
+<p>钉死的数字会高估。</p>
+<p>分工服务里也一样。</p>
+<p>生成机那侧先确认行数。</p>
+<p>超四十八行快路不走。</p>
+<p>这条边界要写进评估。</p>
+<h2>术语表</h2>
+<p>缓存：存中间结果的草稿纸。</p>
+<p>缩放表：校准用的小表。</p>
+<p>缩放数：整表共用的校准数。</p>
+<p>快路：合并成一步的核。</p>
+<p>行数：同时算的词数。</p>
+<p>接受数：草稿对了几个。</p>
+<p>每词时间：出一个词等多久。</p>
+<p>容量账：缓存装多少的账。</p></body></html>
