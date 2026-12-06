@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月6日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T12:59:40"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-06（5点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-06（5点版）</h1>
+<p>这轮合入五条。</p>
+<p>vLLM 有一条。</p>
+<p>llama.cpp 有三条。</p>
+<p>FlashInfer 有一条。</p>
+<p>剩下六家合入挂零。</p>
+<p>正式版这轮没动。</p>
+<p>快照升到 b13026。</p>
+<p>头条是单人生成快一成多。</p>
+<p>测的是英伟达的卡。</p>
+<p>专家计算快百分之七左右。</p>
+<p>苹果卡上缓存虚占修好了。</p>
+<p>论文补报一篇漏掉的。</p>
+<p>访谈没有新的服务内容。</p>
+<p>前面报过的没重复。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc1。</p>
+<p>候选标签没有发布页。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13026。</p>
+<p>快照不是正式版。</p>
+<p><strong>vLLM：单人生成快一成多</strong></p>
+<p>#72187 改的是生成计算。</p>
+<p>模型是 Qwen4-35B-A3B。</p>
+<p>单卡跑不切分。</p>
+<p>旧法生成走通用库。</p>
+<p>通用库就是现成计算库。</p>
+<p>生成时每步行数很少。</p>
+<p>通用库带宽用得很差。</p>
+<p>这些计算占每步一半。</p>
+<p>新法给每种形状配计划。</p>
+<p>计划就是预先测好的排法。</p>
+<p>没测出好处的形状不换。</p>
+<p>共享专家故意不换。</p>
+<p>它会跟别的专家抢算力。</p>
+<p>单人时每步快一成三。</p>
+<p>每步从六点二毫秒。</p>
+<p>降到五点五毫秒。</p>
+<p>两人时快约百分之六。</p>
+<p>四人时基本打平。</p>
+<p>精度误差不比旧法大。</p>
+<p>数学题分数基本持平。</p>
+<p>测的是 H200。</p>
+<p>你的卡没测过。</p>
+<p>划重点看这一句。</p>
+<p>生成小计算要单独配计划。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72187">https://github.com/vllm-project/vllm/pull/72187</a></p>
+<p><strong>FlashInfer：专家计算快百分之七</strong></p>
+<p>#10108 改的是专家计算。</p>
+<p>专家就是分工的小部件。</p>
+<p>对象是最新一代英伟达卡。</p>
+<p>权重压到四位在跑。</p>
+<p>新法解压和排活都改了。</p>
+<p>排活就是安排计算顺序。</p>
+<p>生成侧整体快百分之七点六。</p>
+<p>读题侧快百分之四点一。</p>
+<p>单双词时最高快两成六。</p>
+<p>分布式版本快百分之四点六。</p>
+<p>数字是同卡交错测的。</p>
+<p>交错就是轮流跑两边比。</p>
+<p>你的卡不在支持范围。</p>
+<p>划重点看这一句。</p>
+<p>专家计算的排活方式很值钱。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10108">https://github.com/flashinfer-ai/flashinfer/pull/10108</a></p>
+<p><strong>llama.cpp：苹果卡缓存虚占修好了</strong></p>
+<p>#33887 修的是缓存记账。</p>
+<p>对象是苹果芯片的后端。</p>
+<p>缓存压过之后会算错大小。</p>
+<p>旧法把临时区放大三十二倍。</p>
+<p>临时区就是干活的草稿区。</p>
+<p>四位缓存时多占十五吉。</p>
+<p>八位缓存时多占三十一吉。</p>
+<p>新法按真实大小算。</p>
+<p>计算区回到三点七吉。</p>
+<p>测的是苹果新款芯片。</p>
+<p>跟你的卡没关系。</p>
+<p>但记账错会吃光内存。</p>
+<p>划重点看这一句。</p>
+<p>缓存压法先查大小算法。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33887">https://github.com/ggml-org/llama.cpp/pull/33887</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>llama.cpp 一条关直达内存。</p>
+<p>一种直达方式在苹果上不安全。</p>
+<p>新法在苹果转译层关掉它。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33865">https://github.com/ggml-org/llama.cpp/pull/33865</a></p>
+<p>llama.cpp 一条改聊天界面。</p>
+<p>长对话打字不再卡顿。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33845">https://github.com/ggml-org/llama.cpp/pull/33845</a></p>
+<p><strong>六家挂零</strong></p>
+<p>SGLang 这轮没合入。</p>
+<p>TRT-LLM 这轮没合入。</p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<p>Dynamo 这轮没合入。</p>
+<p>Mooncake 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>最新提交还是三号的。</p>
+<p>补报一篇漏掉的旧论文。</p>
+<p><strong>补报：代理现做专用引擎</strong></p>
+<p>这篇一号就提交了。</p>
+<p>前面几期漏扫了它。</p>
+<p>做法是让编码代理写引擎。</p>
+<p>一个模型配一个专用引擎。</p>
+<p>通用引擎要照顾所有模型。</p>
+<p>专用引擎只管一个模型。</p>
+<p>六个模型全在英伟达新卡测。</p>
+<p>同等流畅度下吞吐最高十六倍。</p>
+<p>十六倍在曲线远端。</p>
+<p>单人时快一点四到一点七倍。</p>
+<p>有个保留要说清。</p>
+<p>对手是已发表的最好成绩。</p>
+<p>不是专家同预算调过的。</p>
+<p>成本也不低。</p>
+<p>一个模型花了十六天。</p>
+<p>算力约八千卡时。</p>
+<p>论文没给代码链接。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.02898">https://arxiv.org/abs/2612.02898</a></p>
+<h2>业内新闻</h2>
+<p>这轮没有新的业内新闻。</p>
+<p>窗口内没看到新报道。</p>
+<p>上一期报过的没重复。</p>
+<h2>访谈与深度</h2>
+<p>访谈没有新的服务内容。</p>
+<p>新一集是论文盘点。</p>
+<p>讲的不是推理服务。</p>
+<p>前面几期报过的没重复。</p>
+<h2>值得深读</h2>
+<p><strong>补报论文：代理现做专用引擎</strong></p>
+<p>这篇跟你的自动调参想法相关。</p>
+<p>它把调参推到了写引擎。</p>
+<p>部署分工也由代理自己选。</p>
+<p>但成本和基线口径要看清。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.02898">https://arxiv.org/abs/2612.02898</a></p></body></html>
