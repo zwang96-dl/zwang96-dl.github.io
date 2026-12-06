@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · llama.cpp：模板改字别丢图（#33933 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/ggml-org/llama.cpp/pull/33933"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T23:04:34"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>llama.cpp：模板改字别丢图（#33933 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>llama.cpp：模板改字别丢图（#33933 精读）</h1>
+<p>原文：<a href="https://github.com/ggml-org/llama.cpp/pull/33933">https://github.com/ggml-org/llama.cpp/pull/33933</a></p>
+<h2>人话解读</h2>
+<p>这条修图片入口。</p>
+<p>入口就是收图的地方。</p>
+<p>有人报告图片处理坏了。</p>
+<p>坏在 b13000 之后。</p>
+<p>报错是标记零个。</p>
+<p>图片却有一个。</p>
+<p>标记就是占位暗号。</p>
+<p>它占着图片的位置。</p>
+<p>模板就是拼题模板。</p>
+<p>模板拼好整道题。</p>
+<p>服务再找标记。</p>
+<p>找到标记才放图片。</p>
+<p>问题出在找法上。</p>
+<p>旧法只查标记段。</p>
+<p>标记段就是带标记的那段。</p>
+<p>模板改字会丢标记段。</p>
+<p>标记文字还在。</p>
+<p>标记段没了。</p>
+<p>旧法就找不到。</p>
+<p>像信封丢了。</p>
+<p>信还在桌上。</p>
+<p>只查信封就说没信。</p>
+<h2>核心方法</h2>
+<p>新法改成全文找。</p>
+<p>先把整道题拼成文字。</p>
+<p>再在全文里找标记。</p>
+<p>不再只查标记段。</p>
+<p>标记每单新生成。</p>
+<p>普通文字撞不上。</p>
+<p>所以全文找也安全。</p>
+<p>改字写法有好几种。</p>
+<p>替换文字是一种。</p>
+<p>拼接文字是一种。</p>
+<p>切开再拼也是一种。</p>
+<p>这些写法会丢标记段。</p>
+<p>但标记文字还在。</p>
+<p>全文找就能找到。</p>
+<p>数量对不上仍报错。</p>
+<p>标记数要等于图片数。</p>
+<p>错类改成参数错。</p>
+<p>参数错就是输入不对。</p>
+<p>以前算运行错。</p>
+<p>现在归类更准了。</p>
+<h2>关键数据</h2>
+<p>原文没有配图。</p>
+<p>关键数据抄在下面。</p>
+<p>改动有三个文件。</p>
+<p>新增三十八行。</p>
+<p>删掉二十二行。</p>
+<p>新增四种改字测试。</p>
+<p>两种是替换文字。</p>
+<p>一种是拼接文字。</p>
+<p>一种是切开再拼。</p>
+<p>两个入口都测了。</p>
+<p>一个是正常聊天入口。</p>
+<p>一个是数词入口。</p>
+<p>数词就是数题目长度。</p>
+<p>四种写法乘两个入口。</p>
+<p>一共八种组合。</p>
+<p>评审实测一款模板。</p>
+<p>模型是 Mistral Medium 3.5 128B。</p>
+<p>它的模板用了拼接。</p>
+<p>旧主线会失败。</p>
+<p>带上这条能过。</p>
+<p>另一款输出没变。</p>
+<p>模型是 Gemma 4 E4B。</p>
+<p>说明没改坏它。</p>
+<h2>没覆盖的地方</h2>
+<p>这条没给速度数。</p>
+<p>只验对错。</p>
+<p>合入时检查没全绿。</p>
+<p>一项显卡检查失败。</p>
+<p>几项还在跑。</p>
+<p>不能说全过。</p>
+<p>你的卡没单独测。</p>
+<p>快照含没含没核。</p>
+<p>用前先查快照说明。</p>
+<p>合入主线不等于已发布。</p>
+<p>正式版要等下个版本。</p>
+<p>数字全是作者自报。</p>
+<p>没有独立复测。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条能进看图评估。</p>
+<p>看图入口先对齐。</p>
+<p>模板改字要造用例。</p>
+<p>替换写法测一遍。</p>
+<p>拼接写法测一遍。</p>
+<p>切开再拼测一遍。</p>
+<p>标记数和图片数对齐。</p>
+<p>数词入口也要测。</p>
+<p>数词错了长度就错。</p>
+<p>分工前先验入口。</p>
+<p>入口错了后面全错。</p>
+<p>读题机收到错题。</p>
+<p>生成机再快也没用。</p>
+<p>比速度前先对题面。</p>
+<p>题面一样再比快慢。</p>
+<h2>术语表</h2>
+<p>标记：占图片位置的暗号。</p>
+<p>模板：拼题用的模板。</p>
+<p>入口：收请求的地方。</p>
+<p>数词：数题目长度。</p>
+<p>参数错：输入不对的错。</p>
+<p>主线：最新开发代码。</p></body></html>
