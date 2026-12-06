@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：长生成越跑越慢修好了（#71901 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/71901"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T08:57:27"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：长生成越跑越慢修好了（#71901 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：长生成越跑越慢修好了（#71901 精读）</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/71901">https://github.com/vllm-project/vllm/pull/71901</a></p>
+<h2>人话解读</h2>
+<p>这条讲调度为什么越跑越慢。</p>
+<p>调度就是排队管家。</p>
+<p>对象是分级缓存服务。</p>
+<p>分级就是显存内存硬盘三层。</p>
+<p>模型带滑动窗口层。</p>
+<p>窗口就是只看最近一段。</p>
+<p>旧法每步重扫旧块。</p>
+<p>扫的是可能过期的块。</p>
+<p>生成越长扫得越多。</p>
+<p>扫的全是存不下的块。</p>
+<p>新法扫到上限就停。</p>
+<p>单步时间不再往上涨。</p>
+<h2>核心方法</h2>
+<p>缓存搬运有个上限。</p>
+<p>上限就是最多存多少词。</p>
+<p>默认只存题面部分。</p>
+<p>生成部分不进缓存。</p>
+<p>旧扫描不知道上限。</p>
+<p>它从上限扫到结尾。</p>
+<p>结尾随生成一直变长。</p>
+<p>每步都把生成块重扫一遍。</p>
+<p>请求越多扫得越多。</p>
+<p>窗口组越多扫得越多。</p>
+<p>总开销随长度平方涨。</p>
+<p>平方涨就是越长越夸张。</p>
+<p>新法把上限写进请求状态。</p>
+<p>扫描只扫到上限以内。</p>
+<p>上限外的块直接跳过。</p>
+<p>可续传请求保留全扫。</p>
+<p>续传就是中途能改题面。</p>
+<p>改了上限会跟着涨。</p>
+<p>这类请求不能提前停。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>四张英伟达卡测的。</p>
+<p>十六个请求同时生成。</p>
+<p>每请求生成到十四万词。</p>
+<p>旧法单步十四毫秒起步。</p>
+<p>八万词时涨到一百二十三毫秒。</p>
+<p>显卡忙碌从七成掉到一成四。</p>
+<p>新法单步稳在十五毫秒上下。</p>
+<p>十四万词时还是十八毫秒内。</p>
+<p>十一万词时吞吐差九倍。</p>
+<p>两万词时新法快八成。</p>
+<p>四万词时新法快两倍多。</p>
+<p>八万词时新法快五倍多。</p>
+<p>新测试里扫描读取归零。</p>
+<p>旧法要读两千零十六次。</p>
+<h2>没覆盖的地方</h2>
+<p>只测了这一种混合模型。</p>
+<p>窗口组超过二十组才明显。</p>
+<p>组数少时影响小得多。</p>
+<p>只测了分级缓存配置。</p>
+<p>不用分级缓存没这问题。</p>
+<p>测的是英伟达的卡。</p>
+<p>你的卡没测过。</p>
+<p>只跑了一组对照。</p>
+<p>两边在不同机器上跑。</p>
+<p>首词时间没有数字。</p>
+<p>看图请求没有数字。</p>
+<p>分工服务没有数字。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条直接进你的评估方法。</p>
+<p>调度空转能吃掉九成吞吐。</p>
+<p>显卡闲着不等于卡不行。</p>
+<p>瓶颈可能在排队管家。</p>
+<p>你的评估要单测调度开销。</p>
+<p>长生成场景要单独测。</p>
+<p>短生成测不出这个坑。</p>
+<p>吞吐随长度掉先查调度。</p>
+<p>别急着怪模型和卡。</p>
+<p>分工服务里也一样。</p>
+<p>生成机调度同样会空转。</p>
+<p>固定开销要单独进账。</p>
+<p>这条边界要写进评估。</p>
+<h2>术语表</h2>
+<p>调度：管排队和派活的程序。</p>
+<p>分级缓存：显存内存硬盘三层存。</p>
+<p>滑动窗口：只看最近一段的做法。</p>
+<p>单步时间：生成一步花多久。</p>
+<p>上限：最多存多少词的界线。</p>
+<p>可续传：中途能改题面的请求。</p></body></html>

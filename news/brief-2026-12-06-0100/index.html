@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月6日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T08:57:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-06（1点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-06（1点版）</h1>
+<p>这轮合入六条。</p>
+<p>六条全在 vLLM。</p>
+<p>剩下八家合入挂零。</p>
+<p>正式版这轮没动。</p>
+<p>快照也没动。</p>
+<p>头条是长生成越跑越慢。</p>
+<p>慢的根子在调度扫描。</p>
+<p>修完吞吐差出九倍。</p>
+<p>缓存压法扩到新卡。</p>
+<p>你的卡不在里面。</p>
+<p>有个记账错会拖垮引擎。</p>
+<p>论文这轮没有新批次。</p>
+<p>访谈没有新的服务内容。</p>
+<p>前面报过的没重复。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc1。</p>
+<p>候选标签没有发布页。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13024。</p>
+<p>快照不是正式版。</p>
+<p><strong>vLLM：长生成越跑越慢修好了</strong></p>
+<p>#71901 修的是调度扫描。</p>
+<p>调度就是排队管家。</p>
+<p>对象是分级缓存服务。</p>
+<p>分级就是显存内存硬盘三层。</p>
+<p>旧法每步重扫旧块。</p>
+<p>扫的是滑动窗口的块。</p>
+<p>窗口就是只看最近一段。</p>
+<p>生成越长扫得越多。</p>
+<p>扫的全是存不下的块。</p>
+<p>单步从十四毫秒涨到一百多。</p>
+<p>显卡忙碌从七成掉到一成多。</p>
+<p>新法扫到上限就停。</p>
+<p>单步稳在十五到十八毫秒。</p>
+<p>十一万词时吞吐差九倍。</p>
+<p>有个保留要说清。</p>
+<p>测的是英伟达的卡。</p>
+<p>模型是滑动窗口混合型。</p>
+<p>你的卡没测过。</p>
+<p>划重点看这一句。</p>
+<p>调度空转也会拖慢整机。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71901">https://github.com/vllm-project/vllm/pull/71901</a></p>
+<p><strong>vLLM：缓存压法扩到新卡</strong></p>
+<p>#65696 扩的是缓存压法。</p>
+<p>压法就是把草稿纸压小。</p>
+<p>新卡是消费级一体机芯片。</p>
+<p>不是你的数据中心卡。</p>
+<p>同内存多装近四倍的词。</p>
+<p>十万词首词快两倍半。</p>
+<p>分数变化在误差里面。</p>
+<p>有个保留要说清。</p>
+<p>验证信息还有空缺没填。</p>
+<p>数字是作者自测的。</p>
+<p>划重点看这一句。</p>
+<p>压法收益要按卡复测。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/65696">https://github.com/vllm-project/vllm/pull/65696</a></p>
+<p><strong>vLLM：记账错会拖垮引擎</strong></p>
+<p>#71923 修的是记账残留。</p>
+<p>对象是分级缓存服务。</p>
+<p>搬运中途取消会留残账。</p>
+<p>残账就是没清掉的记录。</p>
+<p>仪表盘会一直报高。</p>
+<p>极端时会触发断言崩溃。</p>
+<p>断言就是自检报警。</p>
+<p>崩溃会带走整个引擎。</p>
+<p>新法取消时顺手清账。</p>
+<p>划重点看这一句。</p>
+<p>取消路径也要对账。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71923">https://github.com/vllm-project/vllm/pull/71923</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>一条修分工服务的取消回执。</p>
+<p>回执晚到会认错新请求。</p>
+<p>新法把回执单独记账。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/56471">https://github.com/vllm-project/vllm/pull/56471</a></p>
+<p>一条让二级缓存后台初始化。</p>
+<p>引擎不用等它就能接活。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69997">https://github.com/vllm-project/vllm/pull/69997</a></p>
+<p>一条给请求带上会话编号。</p>
+<p>只是铺路没有行为变化。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70251">https://github.com/vllm-project/vllm/pull/70251</a></p>
+<p><strong>八家挂零</strong></p>
+<p>SGLang 这轮没合入。</p>
+<p>TRT-LLM 这轮没合入。</p>
+<p>LMDeploy 这轮没合入。</p>
+<p>llama.cpp 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<p>Dynamo 这轮没合入。</p>
+<p>FlashInfer 这轮没合入。</p>
+<p>Mooncake 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>最新提交还是三号的。</p>
+<p>上一期报过的没重复。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新的业内新闻。</p>
+<p>窗口内没看到新报道。</p>
+<p>上一期报过的没重复。</p>
+<h2>访谈与深度</h2>
+<p>访谈没有新的服务内容。</p>
+<p>新节目讲的不是推理服务。</p>
+<p>前面几期报过的没重复。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM：长生成越跑越慢修好了</strong></p>
+<p>这条跟你的评估方法相关。</p>
+<p>调度空转能吃掉九成吞吐。</p>
+<p>只看显卡会误判瓶颈。</p>
+<p>你的评估要单测调度开销。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71901">https://github.com/vllm-project/vllm/pull/71901</a></p></body></html>
