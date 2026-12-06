@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：空闲显存借给共享池（#53975 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/53975"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T14:58:27"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：空闲显存借给共享池（#53975 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：空闲显存借给共享池（#53975 精读）</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/53975">https://github.com/sgl-project/sglang/pull/53975</a></p>
+<h2>人话解读</h2>
+<p>这条让机器把空闲显存借出去。</p>
+<p>显存就是显卡上的内存。</p>
+<p>借给共享缓存池一起用。</p>
+<p>共享池就是大家共用的仓库。</p>
+<p>缓存就是算好的中间结果。</p>
+<p>旧法每台机器各存一份。</p>
+<p>闲着的缓存别人看不见。</p>
+<p>每台还各存一份重复的。</p>
+<p>新法每台只留够用的。</p>
+<p>剩下的显存全进共享池。</p>
+<p>别的机器能直接读到。</p>
+<p>生成机也能把显存借出。</p>
+<p>生成机就是负责写答案的。</p>
+<p>读题机能读生成机借的。</p>
+<h2>核心方法</h2>
+<p>借多少可以自己定。</p>
+<p>也可以让程序自动算。</p>
+<p>自动算就是留够自用。</p>
+<p>多出来的全借出去。</p>
+<p>借出的显存要先挂上。</p>
+<p>挂上就是登记进共享池。</p>
+<p>不用了先摘下再释放。</p>
+<p>生成机没有共享后端时。</p>
+<p>它自己建一个小客户端。</p>
+<p>小客户端只管借出的部分。</p>
+<p>不带主机缓存那一套。</p>
+<p>这条要配上一条改动。</p>
+<p>上一条是整包读缓存。</p>
+<p>不配的话读别人显存很慢。</p>
+<p>速度只有每秒十吉左右。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>先看两台机器随机分活。</p>
+<p>随机就是每轮换台机器。</p>
+<p>旧法每秒零点九五条。</p>
+<p>新法每秒二点零二条。</p>
+<p>命中率从五成六。</p>
+<p>涨到八成三。</p>
+<p>首词时间从九点四秒。</p>
+<p>降到零点七一秒。</p>
+<p>固定一台时基本打平。</p>
+<p>旧法每秒二点三八条。</p>
+<p>新法每秒二点三零条。</p>
+<p>再看另一组机器。</p>
+<p>随机时旧法每秒二点四九条。</p>
+<p>新法每秒三点五零条。</p>
+<p>首词时间从二点二五秒。</p>
+<p>降到零点二二秒。</p>
+<p>借太多反而没好处。</p>
+<p>池子太小时借了也白借。</p>
+<p>再看分工场景。</p>
+<p>池子装不下常用题面时。</p>
+<p>生成机借出一百二十吉。</p>
+<p>吞吐快三成八。</p>
+<p>首词时间从五点七二秒。</p>
+<p>降到一点五五秒。</p>
+<p>池子够用时借了没用。</p>
+<p>吞吐基本没有变化。</p>
+<p>有个大坑要单独说。</p>
+<p>生成机留太少会崩。</p>
+<p>高并发时吞吐掉七成六。</p>
+<p>首词时间涨到二百七十秒。</p>
+<p>原因是生成机排队等缓存。</p>
+<p>等不到就把请求退回去。</p>
+<p>精度这边基本对齐。</p>
+<p>跨机命中和本地命中一样。</p>
+<p>有一组误差在正常范围。</p>
+<h2>没覆盖的地方</h2>
+<p>测的全是英伟达新卡。</p>
+<p>你的卡没有测过。</p>
+<p>题面是合成的多轮对话。</p>
+<p>不是真实业务负载。</p>
+<p>看图请求没有数字。</p>
+<p>多模态没有单独测。</p>
+<p>借多少最合适没给公式。</p>
+<p>要靠自己试出来。</p>
+<p>跨机网络的账要分开看。</p>
+<p>同机直连和跨机不一样。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条直接进你的分工评估。</p>
+<p>生成机显存能借给读题机。</p>
+<p>借多少是关键变量。</p>
+<p>先保住生成机在跑的请求。</p>
+<p>再谈借多少出去。</p>
+<p>池子够用时别指望收益。</p>
+<p>池子太小时收益才明显。</p>
+<p>高并发要单独测一档。</p>
+<p>崩的那档首词涨到二百七十秒。</p>
+<p>整包读那条要一起开。</p>
+<p>不然读别人显存很慢。</p>
+<p>命中率和首词要一起报。</p>
+<p>只报吞吐会藏住崩的那档。</p>
+<h2>术语表</h2>
+<p>显存：显卡上的内存。</p>
+<p>共享池：大家共用的缓存仓库。</p>
+<p>缓存：算好的中间结果。</p>
+<p>生成机：负责写答案的机器。</p>
+<p>读题机：负责读题目的机器。</p>
+<p>命中率：缓存直接命中的比例。</p>
+<p>首词时间：等第一个词的时间。</p></body></html>
