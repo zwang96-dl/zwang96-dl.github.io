@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：生成机别交空白行（#51942 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/51942"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T02:58:33"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：生成机别交空白行（#51942 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：生成机别交空白行（#51942 精读）</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/51942">https://github.com/sgl-project/sglang/pull/51942</a></p>
+<h2>人话解读</h2>
+<p>这条讲分工下的专家记录。</p>
+<p>分工就是读题生成分开。</p>
+<p>专家记录就是每词找了谁。</p>
+<p>找了谁就是用了哪个专家。</p>
+<p>专家就是分工的小部件。</p>
+<p>读题机先算题目部分。</p>
+<p>它把专家记录交出来。</p>
+<p>生成机只算后面新词。</p>
+<p>它没算题目那部分。</p>
+<p>旧法生成机从头收集。</p>
+<p>题目部分它没算过。</p>
+<p>没算过的位置是空白。</p>
+<p>空白里可能是零。</p>
+<p>也可能是上一题的旧记录。</p>
+<p>旧记录就是上次剩下的。</p>
+<p>两边记录拼起来。</p>
+<p>中间多出一截空白。</p>
+<p>行数对不上。</p>
+<p>内容也是假的。</p>
+<p>下游拿记录去训练。</p>
+<p>假行会混进训练数据。</p>
+<h2>核心方法</h2>
+<p>新法只改收集起点。</p>
+<p>起点就是从哪行开始收。</p>
+<p>生成机先看题目长度。</p>
+<p>起点最少从题目末尾算。</p>
+<p>调用方给了更小的起点。</p>
+<p>生成机也按题目末尾算。</p>
+<p>题目部分只认读题机。</p>
+<p>生成机只收自己算的新词。</p>
+<p>单步生成时收零行。</p>
+<p>零行就是没有新记录。</p>
+<p>非分工摆法不受影响。</p>
+<p>改动只在分工生成机生效。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>小测八十五条过了。</p>
+<p>小测带六十个子情形。</p>
+<p>真机两张 H100 测过。</p>
+<p>摆法是一读一生成。</p>
+<p>搬运走的是 Mooncake 通道。</p>
+<p>每组七种摆法。</p>
+<p>旧法每组错四种。</p>
+<p>新法二十一种全对上。</p>
+<p>对的是不分工的基准。</p>
+<p>空白行一条没剩。</p>
+<p>警告一条没出。</p>
+<p>另一个模型四种全对。</p>
+<p>校验工具也跑过了。</p>
+<h2>没覆盖的地方</h2>
+<p>流式返回还没拼记录。</p>
+<p>流式就是边算边发。</p>
+<p>流式只回生成机那段。</p>
+<p>路由拼记录是另一条。</p>
+<p>那条不在这次范围。</p>
+<p>整段返回已经拼好了。</p>
+<p>速度数字没有给。</p>
+<p>这条只验对错。</p>
+<p>你的卡没有测过。</p>
+<h2>跟你研究方向的关联</h2>
+<p>你评估分工会碰到记录拼接。</p>
+<p>记录拼错不会报错。</p>
+<p>它只会悄悄多出假行。</p>
+<p>答案对了记录也可能错。</p>
+<p>测的时候要单独查记录。</p>
+<p>先查总行数对不对。</p>
+<p>再查中间有没有空白行。</p>
+<p>再查旧记录有没有串进来。</p>
+<p>造一题只生成一个词。</p>
+<p>单步最容易查出边界。</p>
+<p>起点给零和给中间都测。</p>
+<p>先对记录再比快慢。</p>
+<h2>术语表</h2>
+<p>分工：读题生成分开算。</p>
+<p>专家记录：每词找了谁。</p>
+<p>空白行：没算过的位置。</p>
+<p>起点：从哪行开始收。</p>
+<p>流式：边算边发结果。</p>
+<p>基准：不分工的对照组。</p></body></html>
