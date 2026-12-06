@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月6日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T16:59:22"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-06（9点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-06（9点版）</h1>
+<p>这轮合入二十六条。</p>
+<p>SGLang 有二十二条。</p>
+<p>Dynamo 有三条。</p>
+<p>FlashInfer 有一条。</p>
+<p>剩下六家合入挂零。</p>
+<p>正式版这轮没动。</p>
+<p>快照升到 b13032。</p>
+<p>头条是算错不报错修好了。</p>
+<p>有个外存回执会抢跑。</p>
+<p>抢跑能让旧槽位被重写。</p>
+<p>扩散模型占了大头。</p>
+<p>单项收益大多几个百分点。</p>
+<p>论文这轮没有新批次。</p>
+<p>访谈没有新的服务内容。</p>
+<p>前面报过的没重复。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc1。</p>
+<p>候选标签没有发布页。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13032。</p>
+<p>快照不是正式版。</p>
+<p><strong>FlashInfer：算错不报错修好了</strong></p>
+<p>#10409 修了四个坑。</p>
+<p>坑里算错了也不报错。</p>
+<p>第一个坑是公式用错了。</p>
+<p>该用无界公式时用了有界的。</p>
+<p>误差最大到零点六左右。</p>
+<p>第二个坑更阴险。</p>
+<p>读题没后端接时掉进生成路。</p>
+<p>生成路一次只算一个词。</p>
+<p>多词读题从第二个词就错。</p>
+<p>误差最大涨到九倍。</p>
+<p>第三个坑在新卡调度上。</p>
+<p>从第三十二个词开始错。</p>
+<p>误差最大涨到两千七百倍。</p>
+<p>第四个坑是精度对不上。</p>
+<p>细精度状态池会直接报错。</p>
+<p>新法该报错就明确报错。</p>
+<p>能算的路现在算对了。</p>
+<p>测的是英伟达新卡。</p>
+<p>另一款新卡没测过。</p>
+<p>你的卡没测过。</p>
+<p>划重点看这一句。</p>
+<p>没后端就报错别硬算。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10409">https://github.com/flashinfer-ai/flashinfer/pull/10409</a></p>
+<p><strong>SGLang：外存回执别抢跑</strong></p>
+<p>#54455 修的是回执顺序。</p>
+<p>外存就是把缓存放卡外。</p>
+<p>没活干的那台立刻回执。</p>
+<p>排在前面的还没写完。</p>
+<p>调度以为前面的也完了。</p>
+<p>于是把缓存位置放掉。</p>
+<p>后台还在读那个位置。</p>
+<p>位置被重用后会被重写。</p>
+<p>存进去的可能是错的。</p>
+<p>多卡分工时更容易中招。</p>
+<p>新法没活也排队等。</p>
+<p>轮到它再回执。</p>
+<p>这条没给速度数字。</p>
+<p>划重点看这一句。</p>
+<p>回执顺序就是数据安全。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/54455">https://github.com/sgl-project/sglang/pull/54455</a></p>
+<p><strong>SGLang：小卡缓存多装二十倍</strong></p>
+<p>#53423 删了四个空缓冲。</p>
+<p>缓冲就是预留的内存区。</p>
+<p>四个缓冲从来没人读。</p>
+<p>却按词表大小占地方。</p>
+<p>删掉后省了两点四吉。</p>
+<p>缓存池从零点一二五吉。</p>
+<p>涨到二点四八四吉。</p>
+<p>能装的词从九百多。</p>
+<p>涨到一万八千多。</p>
+<p>测的是二十四吉小卡。</p>
+<p>只在两种适配都开时中招。</p>
+<p>答案逐词完全对上。</p>
+<p>划重点看这一句。</p>
+<p>没人读的缓冲最吃显存。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53423">https://github.com/sgl-project/sglang/pull/53423</a></p>
+<p><strong>SGLang：扩散模型一串小修</strong></p>
+<p>这轮扩散占了九条。</p>
+<p>视频拼接快了百分之五点八。</p>
+<p>条件复用快了百分之四点七。</p>
+<p>像素转换快了百分之二。</p>
+<p>残差复用快了百分之零点九五。</p>
+<p>图片注意力快了百分之一点三。</p>
+<p>大图那档和噪声分不开。</p>
+<p>测的全是英伟达新卡。</p>
+<p>输出逐字节对上旧版。</p>
+<p>还有一条跨卡压传输。</p>
+<p>传输量少了约一半。</p>
+<p>每步快百分之七点七。</p>
+<p>慢链路上快三成五。</p>
+<p>慢链路是本地模拟的。</p>
+<p>不是真跨机测的。</p>
+<p>这条是有损的。</p>
+<p>画质分掉得很明显。</p>
+<p>默认不开。</p>
+<p>要无损时直接拒绝。</p>
+<p>划重点看这一句。</p>
+<p>压传输先看画质掉多少。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55342">https://github.com/sgl-project/sglang/pull/55342</a></p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55350">https://github.com/sgl-project/sglang/pull/55350</a></p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55398">https://github.com/sgl-project/sglang/pull/55398</a></p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55382">https://github.com/sgl-project/sglang/pull/55382</a></p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55300">https://github.com/sgl-project/sglang/pull/55300</a></p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55161">https://github.com/sgl-project/sglang/pull/55161</a></p>
+<p><strong>SGLang：验算小步快了一点</strong></p>
+<p>#55370 改的是验算排法。</p>
+<p>验算就是核对草稿词。</p>
+<p>这条不在主线分支上。</p>
+<p>在专门的模型分支上。</p>
+<p>整步快百分之零点三。</p>
+<p>最高快百分之一点五。</p>
+<p>小部件本身快两成四。</p>
+<p>结果和旧法逐位一样。</p>
+<p>测的是英伟达桌面新卡。</p>
+<p>单人猜词场景测的。</p>
+<p>整套九条的账没重测。</p>
+<p>划重点看这一句。</p>
+<p>小部件快不等于整步快。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55370">https://github.com/sgl-project/sglang/pull/55370</a></p>
+<p><strong>Dynamo：三条都是回移</strong></p>
+<p>三条都进了一点八分支。</p>
+<p>不是主线新功能。</p>
+<p>健康检查那条报过了。</p>
+<p>升级框架那条也报过了。</p>
+<p>剩下一条只改镜像清单。</p>
+<p>核心代码零行变化。</p>
+<p>划重点看这一句。</p>
+<p>回移别当新功能报。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20118">https://github.com/ai-dynamo/dynamo/pull/20118</a></p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20154">https://github.com/ai-dynamo/dynamo/pull/20154</a></p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20128">https://github.com/ai-dynamo/dynamo/pull/20128</a></p>
+<p><strong>剩下的小事</strong></p>
+<p>SGLang 五条是代码重构。</p>
+<p>没给速度数字。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55787">https://github.com/sgl-project/sglang/pull/55787</a></p>
+<p>SGLang 一条补你的卡族文档。</p>
+<p>只测了同族新卡。</p>
+<p>你的卡没有现成格子。</p>
+<p>文档没重跑测速。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55406">https://github.com/sgl-project/sglang/pull/55406</a></p>
+<p>SGLang 一条补共享池文档。</p>
+<p>是7点版那条的后续。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55796">https://github.com/sgl-project/sglang/pull/55796</a></p>
+<p>SGLang 一条拒掉错配请求。</p>
+<p>文字题配词编号会拒绝。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53639">https://github.com/sgl-project/sglang/pull/53639</a></p>
+<p>SGLang 一条加强缓存测试。</p>
+<p>运行代码没有变化。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/46801">https://github.com/sgl-project/sglang/pull/46801</a></p>
+<p><strong>六家挂零</strong></p>
+<p>vLLM 这轮没合入。</p>
+<p>TRT-LLM 这轮没合入。</p>
+<p>LMDeploy 这轮没合入。</p>
+<p>llama.cpp 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<p>Mooncake 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>最新提交还是三号的。</p>
+<p>上一期报过的没重复。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新的业内新闻。</p>
+<p>窗口内没看到新报道。</p>
+<p>上一期报过的没重复。</p>
+<h2>访谈与深度</h2>
+<p>访谈没有新的服务内容。</p>
+<p>新一集是论文盘点。</p>
+<p>讲的不是推理服务。</p>
+<p>前面几期报过的没重复。</p>
+<h2>值得深读</h2>
+<p><strong>FlashInfer：算错不报错修好了</strong></p>
+<p>这条跟你的精度门直接相关。</p>
+<p>四个坑全是静默算错。</p>
+<p>自动选路会掉进错的路。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10409">https://github.com/flashinfer-ai/flashinfer/pull/10409</a></p></body></html>

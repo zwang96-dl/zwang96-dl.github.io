@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · FlashInfer：算错不报错修好了（#10409 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/flashinfer-ai/flashinfer/pull/10409"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T16:59:49"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>FlashInfer：算错不报错修好了（#10409 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>FlashInfer：算错不报错修好了（#10409 精读）</h1>
+<p>原文：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10409">https://github.com/flashinfer-ai/flashinfer/pull/10409</a></p>
+<h2>人话解读</h2>
+<p>这条修了四个静默算错。</p>
+<p>静默就是错了也不报错。</p>
+<p>对象是循环状态部件。</p>
+<p>循环状态就是边读边记。</p>
+<p>记的是前面读过的内容。</p>
+<p>四个坑全在读题路上。</p>
+<p>读题就是一次读很多词。</p>
+<p>生成是一次写一个词。</p>
+<p>两条路不能混着走。</p>
+<p>混走就会算错。</p>
+<p>新法该算的算对。</p>
+<p>不该算的明确报错。</p>
+<p>报错比算错强得多。</p>
+<p>算错会污染后面的答案。</p>
+<p>报错至少能停下来查。</p>
+<h2>核心方法</h2>
+<p>第一个坑是公式用错。</p>
+<p>门控公式有两种。</p>
+<p>一种有上下界。</p>
+<p>一种没有上下界。</p>
+<p>旧法该用无界时。</p>
+<p>却用了有界的公式。</p>
+<p>新法直接拒绝这种组合。</p>
+<p>自动选路也不再这样选。</p>
+<p>第二个坑是选路掉队。</p>
+<p>自动选路找不到读题后端。</p>
+<p>旧法就掉进生成后端。</p>
+<p>生成后端一次只算一词。</p>
+<p>多词读题被当单词算。</p>
+<p>新法找不到就报错。</p>
+<p>不再硬算下去。</p>
+<p>第三个坑是调度选错。</p>
+<p>新卡有一种快调度。</p>
+<p>状态活过三十二词时。</p>
+<p>这种调度会算错。</p>
+<p>新法停用这种调度。</p>
+<p>改走慢一点的正确路。</p>
+<p>第四个坑是精度对不上。</p>
+<p>细精度状态池进错后端。</p>
+<p>旧法在绑定层直接崩。</p>
+<p>新法提前拦住。</p>
+<p>能算的改走正确后端。</p>
+<p>不能算的明确报错。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>对照是六十四位高精度结果。</p>
+<p>误差按最差的头算。</p>
+<p>超过百分之五算错。</p>
+<p>第一个坑误差约零点六。</p>
+<p>八千词时三个形状都错。</p>
+<p>有界公式那档没变。</p>
+<p>误差还是零点四四左右。</p>
+<p>第二个坑从第二词错。</p>
+<p>误差最大涨到九倍。</p>
+<p>单词生成那档没变。</p>
+<p>新旧两版都算对。</p>
+<p>第三个坑从第三十二词错。</p>
+<p>每个头都算错。</p>
+<p>误差最大涨到二千七百倍。</p>
+<p>新法误差回到千分之四。</p>
+<p>自动选路在一种组合下。</p>
+<p>旧法也会踩中这个坑。</p>
+<p>新法同样算对了。</p>
+<p>第四个坑修好后。</p>
+<p>六个形状现在都算对。</p>
+<p>以前这些形状直接崩。</p>
+<p>测的是英伟达新卡。</p>
+<p>另一款新卡没测过。</p>
+<p>作者明说没测那款。</p>
+<h2>没覆盖的地方</h2>
+<p>你的卡没有测过。</p>
+<p>这条只管英伟达卡。</p>
+<p>多模态请求没单独测。</p>
+<p>看图走不走这条路没说。</p>
+<p>整机速度没给数字。</p>
+<p>只验了算得对不对。</p>
+<p>分工服务没测过。</p>
+<p>读题和生成分开时。</p>
+<p>这条路对不对没验。</p>
+<p>数字全是作者自报。</p>
+<p>没有独立复测。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条直接进你的精度门。</p>
+<p>自动选路是最危险的。</p>
+<p>选不到就该报错。</p>
+<p>掉进错路比报错惨。</p>
+<p>分工评估要造这种场景。</p>
+<p>故意让后端选不到。</p>
+<p>看它报错还是硬算。</p>
+<p>状态活过三十二词。</p>
+<p>这个边界要单独测。</p>
+<p>三十二词内对不算数。</p>
+<p>长题才能踩中第三坑。</p>
+<p>精度分开报每个头。</p>
+<p>平均误差会藏住坏头。</p>
+<p>最差的头才是真账。</p>
+<p>换后端先对答案。</p>
+<p>速度排在后面。</p>
+<h2>术语表</h2>
+<p>静默算错：错了也不报错。</p>
+<p>读题：一次读很多词。</p>
+<p>生成：一次写一个词。</p>
+<p>门控：控制记多少忘多少。</p>
+<p>状态池：存中间状态的地方。</p>
+<p>后端：真正干活的计算路。</p>
+<p>自动选路：程序自己挑后端。</p></body></html>
