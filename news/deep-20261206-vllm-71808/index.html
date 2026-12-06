@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：分工生成改用原生压法（#71808 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/71808"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T10:58:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：分工生成改用原生压法（#71808 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：分工生成改用原生压法（#71808 精读）</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/71808">https://github.com/vllm-project/vllm/pull/71808</a></p>
+<h2>人话解读</h2>
+<p>这条给分工服务换了生成压法。</p>
+<p>分工就是读题生成分开。</p>
+<p>对象是同架构的卡。</p>
+<p>就是 gfx950 那一代。</p>
+<p>你的卡也是这一代。</p>
+<p>测的是 MI355X。</p>
+<p>不是你的 MI350X。</p>
+<p>模型是 MiniMax 新款。</p>
+<p>专家就是分工的小部件。</p>
+<p>旧法生成机先转压一遍。</p>
+<p>转压就是换个压法再存。</p>
+<p>新法按原压法直接跑。</p>
+<p>原压法就是四位压法。</p>
+<p>读题机那边照旧不变。</p>
+<h2>核心方法</h2>
+<p>配方新增一个预设。</p>
+<p>预设就是配好的参数包。</p>
+<p>预设只改生成机三处。</p>
+<p>一处是去掉转压开关。</p>
+<p>专家按原样加载。</p>
+<p>一处是关掉共享专家融合。</p>
+<p>融合就是合并成一步算。</p>
+<p>共享专家改回单独跑。</p>
+<p>一处是钉住专用镜像。</p>
+<p>镜像就是打包好的运行环境。</p>
+<p>专用镜像带全搬运通道。</p>
+<p>搬运通道就是传草稿的路。</p>
+<p>草稿就是算好的中间结果。</p>
+<p>现成镜像缺这条通道。</p>
+<p>缺了分工启动会失败。</p>
+<p>读题机只换镜像。</p>
+<p>读题参数完全不变。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>一张卡读题四张卡生成。</p>
+<p>准确说是各四张卡。</p>
+<p>六十四路时看吞吐。</p>
+<p>旧法每秒四千九百七十一词。</p>
+<p>新法每秒五千九百零二词。</p>
+<p>快了约一成九。</p>
+<p>每步时间从四十一点五毫秒。</p>
+<p>降到三十四点七毫秒。</p>
+<p>单路时吞吐快一成五。</p>
+<p>全网格每格都更快。</p>
+<p>每步快百分之六点六到二九点六。</p>
+<p>吞吐快百分之七到二八。</p>
+<p>分数基本没有变化。</p>
+<p>数学题九十点一对九十点零。</p>
+<p>差距在误差范围里面。</p>
+<p>搬运失败次数是零。</p>
+<p>请求失败次数也是零。</p>
+<h2>没覆盖的地方</h2>
+<p>测的是 MI355X。</p>
+<p>你的 MI350X 没测过。</p>
+<p>测速用了合成接受率。</p>
+<p>接受率就是猜词猜对多少。</p>
+<p>真实接受率会飘。</p>
+<p>每格只跑了两遍。</p>
+<p>题面是随机生成的。</p>
+<p>不是真实业务负载。</p>
+<p>看图请求没有数字。</p>
+<p>多模态没有单独测。</p>
+<p>现成镜像的问题没修。</p>
+<p>配方只是绕开它。</p>
+<p>换镜像要自己确认通道。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条直接进你的分工评估。</p>
+<p>生成机压法能单独选。</p>
+<p>不用跟读题机绑死。</p>
+<p>原生压法省了转压开销。</p>
+<p>但共享专家要关融合。</p>
+<p>这笔代价要一起算。</p>
+<p>镜像通道是启动前提。</p>
+<p>通道缺失分工直接起不来。</p>
+<p>评估前先查镜像带不带通道。</p>
+<p>合成接受率会带偏速度账。</p>
+<p>你的评估要用真实接受率。</p>
+<p>同架构也要自己复测。</p>
+<p>MI355X 数字不能直接搬。</p>
+<h2>术语表</h2>
+<p>分工：读题和生成分开跑。</p>
+<p>专家：模型里分工的小部件。</p>
+<p>转压：加载时换个压法再存。</p>
+<p>原生压法：按模型原样压法跑。</p>
+<p>预设：配好的参数包。</p>
+<p>镜像：打包好的运行环境。</p>
+<p>搬运通道：机器间传草稿的路。</p>
+<p>接受率：猜词猜对的比例。</p></body></html>
