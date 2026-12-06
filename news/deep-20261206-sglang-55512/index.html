@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：同一张图两种读法（#55512 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/55512"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T18:59:39"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：同一张图两种读法（#55512 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：同一张图两种读法（#55512 精读）</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/55512">https://github.com/sgl-project/sglang/pull/55512</a></p>
+<h2>人话解读</h2>
+<p>这条修的是看图预处理。</p>
+<p>预处理就是先把图缩好。</p>
+<p>缩好再喂给模型看。</p>
+<p>旧法在显卡上缩图。</p>
+<p>用的是浮点算法。</p>
+<p>处理器上是整数算法。</p>
+<p>两套算法结果不一样。</p>
+<p>同一张图两种读法。</p>
+<p>模型看到的特征会变。</p>
+<p>换个部署答案就飘。</p>
+<p>新法在显卡上照处理器算。</p>
+<p>算出来逐位完全一样。</p>
+<p>顺带还省了显存。</p>
+<h2>核心方法</h2>
+<p>新法先定一个对照标准。</p>
+<p>对照就是处理器的算法。</p>
+<p>显卡照着这个标准算。</p>
+<p>不许偷偷换别的标准。</p>
+<p>缩图分两个方向做。</p>
+<p>先缩哪个方向有讲究。</p>
+<p>顺序照对照标准的来。</p>
+<p>中间结果用整数存。</p>
+<p>不留一堆浮点副本。</p>
+<p>缩完直接写进最终结果。</p>
+<p>省掉中间搬来搬去。</p>
+<p>覆盖范围有边界。</p>
+<p>默认缩法在覆盖里。</p>
+<p>另一种常见缩法也在。</p>
+<p>没覆盖的组合走处理器。</p>
+<p>走处理器会记一条警告。</p>
+<p>每种原因只记一次。</p>
+<p>覆盖的模型是一串。</p>
+<p>从二代看到三代多。</p>
+<p>另外两家模型还没跟上。</p>
+<p>它们是后续单独的改动。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>测的是英伟达 H200 卡。</p>
+<p>旧法两成多的数对不上。</p>
+<p>差得最多的到零点三五。</p>
+<p>四十二张测试图里。</p>
+<p>旧法只对上一张。</p>
+<p>新法四十二张全对上。</p>
+<p>显存省了很多。</p>
+<p>大图旧法多占二百一十五兆。</p>
+<p>新法只多占二十五兆。</p>
+<p>小图从五十四兆降到六兆。</p>
+<p>单图时间基本没变。</p>
+<p>小图二点八五毫秒对二点九四。</p>
+<p>大图十三点一对十三点九。</p>
+<p>整机速度也基本没变。</p>
+<p>每秒请求十二点零一对十一点九三。</p>
+<p>首词九百三十六毫秒对九百二十六。</p>
+<p>改走处理器备图更慢。</p>
+<p>首词平均慢五成三。</p>
+<p>分词进程显存低两百多兆。</p>
+<p>冷启动第一次要一秒左右。</p>
+<p>后面就不用再编译了。</p>
+<p>扩散模型输出没变。</p>
+<p>指纹逐个对上旧版。</p>
+<h2>没覆盖的地方</h2>
+<p>你的卡不在覆盖里。</p>
+<p>这条只管英伟达卡。</p>
+<p>精度影响没有测过。</p>
+<p>作者明说没测。</p>
+<p>答案会不会变没给数。</p>
+<p>只验了特征逐位一样。</p>
+<p>另外两家模型没跟上。</p>
+<p>跟上要等后续改动。</p>
+<p>有种处理器没验过。</p>
+<p>是苹果那种架构的主机。</p>
+<p>没覆盖的组合走处理器。</p>
+<p>走处理器会慢多少没测。</p>
+<p>分工摆法没单独测。</p>
+<p>数字全是作者自报。</p>
+<p>没有独立复测。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条直接进多模态评估。</p>
+<p>预处理在读题之前。</p>
+<p>特征飘了后面全飘。</p>
+<p>分工评估要钉死这一步。</p>
+<p>读题机在哪备图要写清。</p>
+<p>显卡备和处理器备分开测。</p>
+<p>两种备法先对特征。</p>
+<p>特征对上再比速度。</p>
+<p>警告日志要查。</p>
+<p>走了处理器备图要知道。</p>
+<p>它会偷偷吃首词时间。</p>
+<p>分词进程占的显存。</p>
+<p>要单独进显存账。</p>
+<p>它和服务共用一张卡。</p>
+<p>同图换部署逐词对答案。</p>
+<p>这是最便宜的精度门。</p>
+<h2>术语表</h2>
+<p>预处理：喂模型前先把图缩好。</p>
+<p>逐位一样：每个数都完全相同。</p>
+<p>特征：模型真正看到的数。</p>
+<p>对照标准：处理器那套算法。</p>
+<p>分词进程：负责备图的进程。</p>
+<p>首词时间：等第一个词的时间。</p></body></html>
