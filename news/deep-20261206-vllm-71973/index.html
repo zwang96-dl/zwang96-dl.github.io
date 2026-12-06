@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：你的卡生成快了三成（#71973 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/71973"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T04:58:32"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：你的卡生成快了三成（#71973 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：你的卡生成快了三成（#71973 精读）</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/71973">https://github.com/vllm-project/vllm/pull/71973</a></p>
+<h2>人话解读</h2>
+<p>这条讲生成步怎么变快。</p>
+<p>生成步就是每步出一个词。</p>
+<p>对象是你的同款卡。</p>
+<p>就是 MI350X 那张。</p>
+<p>模型是 Qwen4 新模型。</p>
+<p>这模型有四十层。</p>
+<p>旧法一步要发几百次令。</p>
+<p>发令就是启动一次小计算。</p>
+<p>每次发令都有固定开销。</p>
+<p>请求少时开销占大头。</p>
+<p>卡没在算。</p>
+<p>卡在等发令。</p>
+<p>新法把一步合成十一次长跑。</p>
+<p>长跑就是一次启动干一串。</p>
+<p>发令次数少了几十倍。</p>
+<p>步时就短下来了。</p>
+<p>开关要自己打开。</p>
+<p>不开时行为完全不变。</p>
+<h2>核心方法</h2>
+<p>新法只管纯生成步。</p>
+<p>纯生成就是只出新词的步。</p>
+<p>每步最多十六行。</p>
+<p>全量模式最多二十行。</p>
+<p>行数就是同时算的词数。</p>
+<p>超了行数走旧路。</p>
+<p>读题步走旧路。</p>
+<p>混合步也走旧路。</p>
+<p>全量模式十一次长跑。</p>
+<p>十一次覆盖整个解码器。</p>
+<p>草稿手也各跑一次长跑。</p>
+<p>草稿手就是先打草稿的。</p>
+<p>专家权重原地读。</p>
+<p>不用搬来搬去。</p>
+<p>共享部件多占二点五 G。</p>
+<p>这是打包副本占的。</p>
+<p>不支持的摆法启动就拒绝。</p>
+<p>拒绝时会列清所有原因。</p>
+<p>多卡摆法会被拒绝。</p>
+<p>多流水线摆法会被拒绝。</p>
+<p>别的卡会被拒绝。</p>
+<p>别的模型形状会被拒绝。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>单卡 MI350X 测的。</p>
+<p>单路每词两点一一毫秒。</p>
+<p>新法降到一点四零毫秒。</p>
+<p>短了约三成三。</p>
+<p>每秒四百五十一词。</p>
+<p>新法升到六百六十三词。</p>
+<p>四路每词两点五八毫秒。</p>
+<p>新法降到一点九一毫秒。</p>
+<p>短了约二成六。</p>
+<p>每秒一千四百二十五词。</p>
+<p>新法升到一千八百九十词。</p>
+<p>配上草稿修法更快。</p>
+<p>单路降到一点三二毫秒。</p>
+<p>每秒升到七百零三词。</p>
+<p>四路降到一点八五毫秒。</p>
+<p>每秒升到一千九百五十一词。</p>
+<p>十六路没有变化。</p>
+<p>十六路有六十四行。</p>
+<p>超了上限走旧路。</p>
+<p>首词时间没有变化。</p>
+<p>分数变化在误差里面。</p>
+<p>九十六条测试过了。</p>
+<p>二十四条跳过了。</p>
+<p>跳过的是超上限的情形。</p>
+<h2>没覆盖的地方</h2>
+<p>测速把接受数钉死了。</p>
+<p>接受数就是草稿对几个。</p>
+<p>钉死在三点零。</p>
+<p>真实接受数会飘。</p>
+<p>飘起来步时就变。</p>
+<p>作者说随机题飘得很厉害。</p>
+<p>所以钉死只比步时。</p>
+<p>真实负载要自己复测。</p>
+<p>多卡摆法完全没测。</p>
+<p>多卡会被直接拒绝。</p>
+<p>你的多卡评估用不上。</p>
+<p>读题步没有加速。</p>
+<p>读题还是走旧路。</p>
+<p>首词时间没变就是证据。</p>
+<p>只测了这一个模型。</p>
+<p>别的模型形状不支持。</p>
+<p>测试在整卡上跑的。</p>
+<p>持续集成跑的是分区卡。</p>
+<p>分区卡没验过这个核。</p>
+<p>视觉编码器是加载着的。</p>
+<p>但没给看图请求的数字。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条就是你的卡。</p>
+<p>低并发时快三成多。</p>
+<p>低并发就是请求很少时。</p>
+<p>你的服务评估要分开看。</p>
+<p>请求少时发令是瓶颈。</p>
+<p>请求多时计算是瓶颈。</p>
+<p>这条只治前一种。</p>
+<p>测的时候别只看总吞吐。</p>
+<p>先把并发拆开看。</p>
+<p>单路四路单独测。</p>
+<p>十六路以上别指望它。</p>
+<p>真实接受数要放开测。</p>
+<p>钉死的数字会高估。</p>
+<p>草稿修法要一起开。</p>
+<p>不开草稿手走旧路。</p>
+<p>多卡摆法先别试。</p>
+<p>启动会被直接拒绝。</p>
+<p>看图请求单独测一遍。</p>
+<p>原文没给看图数字。</p>
+<h2>术语表</h2>
+<p>生成步：每步出一个词。</p>
+<p>发令：启动一次小计算。</p>
+<p>长跑：一次启动干一串。</p>
+<p>行数：同时算的词数。</p>
+<p>草稿手：先打草稿的。</p>
+<p>接受数：草稿对了几个。</p>
+<p>步时：一步花的时间。</p>
+<p>首词时间：第一个词等多久。</p></body></html>
