@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · llama.cpp：小卷积别让线程闲着（#33791 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/ggml-org/llama.cpp/pull/33791"/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-06T21:01:57"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>llama.cpp：小卷积别让线程闲着（#33791 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>llama.cpp：小卷积别让线程闲着（#33791 精读）</h1>
+<p>原文：<a href="https://github.com/ggml-org/llama.cpp/pull/33791">https://github.com/ggml-org/llama.cpp/pull/33791</a></p>
+<h2>人话解读</h2>
+<p>这条改的是小卷积。</p>
+<p>卷积就是窗口滑着算。</p>
+<p>小卷积窗口特别小。</p>
+<p>旧法一个位置开一组活。</p>
+<p>一组活里线程很多。</p>
+<p>真正有活的线程很少。</p>
+<p>多数线程在旁边闲着。</p>
+<p>像一桌人只分到一口菜。</p>
+<p>新法把几个位置拼一起。</p>
+<p>几个位置共用一组活。</p>
+<p>线程不再大半闲着。</p>
+<p>算的还是同一件事。</p>
+<p>只是排活方式变了。</p>
+<h2>核心方法</h2>
+<p>新法先看窗口够不够小。</p>
+<p>窗口大小乘通道数。</p>
+<p>这个乘积要足够小。</p>
+<p>能拼三个位置才拼。</p>
+<p>拼不下就走旧法。</p>
+<p>大窗口保持旧法。</p>
+<p>旧法本来就不闲。</p>
+<p>新法不去改它。</p>
+<p>目标形状来自新模型。</p>
+<p>它每组只有四个线程干活。</p>
+<p>四个线程太少了。</p>
+<p>拼位置后线程用满些。</p>
+<p>还加了两个检查形状。</p>
+<p>一个查目标形状。</p>
+<p>一个查超大输出。</p>
+<p>超大输出要能分段跑。</p>
+<h2>关键数据</h2>
+<p>数字是作者自测的。</p>
+<p>测的是英伟达桌面新卡。</p>
+<p>目标形状旧法七千九百一十七。</p>
+<p>单位是微秒每次。</p>
+<p>新法三百九十二微秒。</p>
+<p>快了约二十倍。</p>
+<p>另一种小卷积也快了。</p>
+<p>旧法二百七十四微秒。</p>
+<p>新法二十四微秒。</p>
+<p>快了约十一倍。</p>
+<p>还有一种快了约九倍。</p>
+<p>旧法二千七百八十六微秒。</p>
+<p>新法三百二十微秒。</p>
+<p>彩色入口形状也快了。</p>
+<p>旧法三十二点六微秒。</p>
+<p>新法十一点五微秒。</p>
+<p>整机读题也快了。</p>
+<p>读题就是先读完题目。</p>
+<p>长题每秒读更多词。</p>
+<p>旧法一万二千二百九十七词。</p>
+<p>新法一万二千八百四十七词。</p>
+<p>快了百分之四点五。</p>
+<p>分数说没有变化。</p>
+<p>分数就是困惑度。</p>
+<p>困惑度越低越好。</p>
+<p>这里说两边一样。</p>
+<p>大窗口基本没变。</p>
+<p>变化在零点九八到一点零三倍。</p>
+<h2>没覆盖的地方</h2>
+<p>这条只改英伟达路。</p>
+<p>你的卡没有测过。</p>
+<p>不能把数字搬到你的卡。</p>
+<p>小部件快不等于整机快。</p>
+<p>这里整机只给了读题。</p>
+<p>生成速度没给数。</p>
+<p>首词时间没给数。</p>
+<p>只测了一个模型。</p>
+<p>只测了一张卡。</p>
+<p>分数只说一样。</p>
+<p>没有给分数明细。</p>
+<p>分工摆法没测。</p>
+<p>看图请求没单独测。</p>
+<p>数字全是作者自报。</p>
+<p>没有独立复测。</p>
+<h2>跟你研究方向的关联</h2>
+<p>这条能进读题评估。</p>
+<p>读题慢不一定是模型大。</p>
+<p>也可能是小活排得差。</p>
+<p>线程闲着就是浪费。</p>
+<p>评估时先看形状。</p>
+<p>窗口乘通道数要记。</p>
+<p>小形状和大形状分开报。</p>
+<p>小部件时间单独记。</p>
+<p>整机读题单独记。</p>
+<p>生成速度单独记。</p>
+<p>分数要和速度一起报。</p>
+<p>你的卡要自己复测。</p>
+<p>英伟达数字不能直接搬。</p>
+<p>形状对不上别套收益。</p>
+<h2>术语表</h2>
+<p>卷积：窗口滑着算特征。</p>
+<p>线程：显卡里干活的小工。</p>
+<p>读题：先把题目算完。</p>
+<p>困惑度：分数越低越好。</p>
+<p>拼批：几个小活合一起干。</p>
+<p>首词时间：等第一个词的时间。</p></body></html>
