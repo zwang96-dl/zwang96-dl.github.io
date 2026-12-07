@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月6日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-07T00:58:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-06（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-06（17点版）</h1>
+<p>这轮 SGLang 集中合入 12 条。</p>
+<p>头条是 PD 解耦的卡死坑。</p>
+<p>decode 拒了请求。</p>
+<p>prefill 还在傻等五分钟。</p>
+<p>TRT-LLM 也有一条。</p>
+<p>其他七家挂零。</p>
+<p>正式版这轮没动。</p>
+<p>快照升到 b13041。</p>
+<p>论文这轮没有新批次。</p>
+<p>访谈没有新的服务内容。</p>
+<p>前面报过的没重复。</p>
+<p>网页版恢复了。</p>
+<p>15点版页面能打开了。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>候选标签没有发布页。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13041。</p>
+<p>主分支最新提交还是 22:41 的 #33933。</p>
+<p>这轮没有新合入。</p>
+<p>快照只是重新打包。</p>
+<p><strong>SGLang：decode 拒了，prefill 别傻等</strong></p>
+<p>#54417 修的是 PD 解耦的卡死坑。</p>
+<p>PD 解耦就是 prefill 和 decode 分开干。</p>
+<p>prefill 是读题算草稿纸。</p>
+<p>decode 是一字一字往外吐。</p>
+<p>两边用路由器串起来。</p>
+<p>路由器就是 sgl-router。</p>
+<p>问题是 decode 拒了请求。</p>
+<p>prefill 那边还不知道。</p>
+<p>prefill 卡在等 KV 传过来。</p>
+<p>KV 就是草稿纸。</p>
+<p>默认要等 300 秒。</p>
+<p>300 秒就是五分钟。</p>
+<p>这五分钟 prefill 白占着位置。</p>
+<p>路由器的负载护栏也被占着。</p>
+<p>护栏就是记哪台机器有多忙。</p>
+<p>护栏被占着，负载就记错了。</p>
+<p>后来的请求会被分错地方。</p>
+<p>修法是把两边绑死。</p>
+<p>decode 一拒就立刻叫停 prefill。</p>
+<p>三种情况都管。</p>
+<p>decode 报错管。</p>
+<p>请求过期管。</p>
+<p>排队超时也管。</p>
+<p>叫停走现成的取消接口。</p>
+<p>HTTP 就发取消请求。</p>
+<p>gRPC 就发取消调用。</p>
+<p>划重点看这一句。</p>
+<p>PD 模式下拒一次别等五分钟。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/54417">https://github.com/sgl-project/sglang/pull/54417</a></p>
+<p><strong>SGLang：PD 传 KV 的校验码算错了</strong></p>
+<p>#49924 修的是解耦传 KV 的校验。</p>
+<p>校验码就是验货单。</p>
+<p>验货单要对得上搬的东西。</p>
+<p>Mamba 的状态按错位置读了。</p>
+<p>状态就是循环模型记的东西。</p>
+<p>按窗口页号去读 Mamba 的格子。</p>
+<p>格子根本对不上。</p>
+<p>传对了也可能判错。</p>
+<p>传错了也可能放过。</p>
+<p>还可能读出界。</p>
+<p>读出界会让 decode 直接死掉。</p>
+<p>修法是按请求自己的位置算。</p>
+<p>每种状态各读各的格子。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/49924">https://github.com/sgl-project/sglang/pull/49924</a></p>
+<p><strong>SGLang：其他合入</strong></p>
+<p>EAGLE 草稿采样放进图里了。</p>
+<p>#46385 修的是推测解码。</p>
+<p>推测解码就是先让小模型打草稿。</p>
+<p>大模型再批量改。</p>
+<p>旧法每步多算一次采样。</p>
+<p>采样就是挑下一个词。</p>
+<p>新法把采样塞进图里算。</p>
+<p>图就是提前编好的计算图。</p>
+<p>GLM 通信打包省了一半。</p>
+<p>#46813 改的是 GLM-5.3。</p>
+<p>每 token 从 8192 字节降到 4304 字节。</p>
+<p>少了百分之四十七点五。</p>
+<p>做法是先量化再打包发。</p>
+<p>量化就是把数字压窄。</p>
+<p>缓存窗口保留加了价目表。</p>
+<p>#51685 和 #51682 管的是混合窗口。</p>
+<p>窗口就是只留最近一段的草稿纸。</p>
+<p>草稿扩展还修了一串。</p>
+<p>#46472、#46386、#46384、#46375、#45668。</p>
+<p>都是草稿步的图和状态小修。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/46385">https://github.com/sgl-project/sglang/pull/46385</a></p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/46813">https://github.com/sgl-project/sglang/pull/46813</a></p>
+<p><strong>TRT-LLM：Kimi 解码先推再等</strong></p>
+<p>#23451 改的是 Kimi K3.1 解码。</p>
+<p>每步各卡先挑自己的候选。</p>
+<p>候选就是最可能的那批键。</p>
+<p>再互相交换合并。</p>
+<p>旧法是排好序再推。</p>
+<p>推就是把候选发给别的卡。</p>
+<p>排好序花时间。</p>
+<p>这段时间别的卡都在等。</p>
+<p>新法是先推再排序。</p>
+<p>等的时间不干活。</p>
+<p>干活的时间不等。</p>
+<p>开关是可选的。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23451">https://github.com/NVIDIA/TensorRT-LLM/pull/23451</a></p>
+<p><strong>七家挂零</strong></p>
+<p>vLLM 这轮没合入。</p>
+<p>LMDeploy 这轮没合入。</p>
+<p>llama.cpp 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<p>Dynamo 这轮没合入。</p>
+<p>FlashInfer 这轮没合入。</p>
+<p>Mooncake 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>最新提交还是三号的。</p>
+<p>arXiv 新批次还没出来。</p>
+<p>µSmith 已在 5点版报过。</p>
+<p>这轮不重复。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新的业内新闻。</p>
+<p>窗口内没看到新报道。</p>
+<p>上一期报过的没重复。</p>
+<h2>访谈与深度</h2>
+<p>访谈没有新的服务内容。</p>
+<p>前面几期报过的没重复。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang：decode 拒了，prefill 别傻等</strong></p>
+<p>这条跟你的 PD 解耦评估直接相关。</p>
+<p>评估里 decode 拒请求是常事。</p>
+<p>拒一次就卡五分钟。</p>
+<p>吞吐账会全乱。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/54417">https://github.com/sgl-project/sglang/pull/54417</a></p></body></html>
