@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月6日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-07T05:01:03"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-06（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-06（21点版）</h1>
+<p>这轮合入 28 条。</p>
+<p>论文补了一批 12 月 4 日的。</p>
+<p>之前几期漏了这批。</p>
+<p>头条是 PD 按层切的新论文。</p>
+<p>正式版这轮没动。</p>
+<p>快照升到 b13043。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13043。</p>
+<p>上一版还是 b13041。</p>
+<p>这轮连出 b13042 和 b13043。</p>
+<p><strong>SGLang：看图显存爆了，改走 CPU 兜底</strong></p>
+<p>#55647 修的是图片预处理爆显存。</p>
+<p>分词进程和调度器共用一张卡。</p>
+<p>卡上显存剩得少就爆。</p>
+<p>以前只有两个模型会自己重试。</p>
+<p>Qwen-VL 和 MiniMax-M3。</p>
+<p>别的模型直接回 500。</p>
+<p>请求就这么死了。</p>
+<p>现在所有模型都会重试。</p>
+<p>GPU 爆了就改走 CPU 重做。</p>
+<p>实测用的是 GLM-4.6V-Flash。</p>
+<p>H200 上只剩 2 GiB 显存。</p>
+<p>一次 8 张图，并发 8。</p>
+<p>以前 32 条全挂。</p>
+<p>现在 32 条全过。</p>
+<p>承压下的速度和没压力时一样。</p>
+<p>每秒 0.211 条对 0.204 条。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55647">https://github.com/sgl-project/sglang/pull/55647</a></p>
+<p><strong>SGLang：JPEG 改走 GPU 解码，三个老 bug 一起修</strong></p>
+<p>#46123 换了 JPEG 的解码路。</p>
+<p>以前用 torchvision 在 GPU 上解。</p>
+<p>它有三个已知毛病。</p>
+<p>一是会写坏别的图的显存。</p>
+<p>被波及的图会变成 NaN。</p>
+<p>模型就开始说胡话。</p>
+<p>二是灰度图返回单通道。</p>
+<p>后面归一化会直接报错。</p>
+<p>三是不认 EXIF 方向。</p>
+<p>手机竖拍的照片会横过来。</p>
+<p>现在改走 torchcodec 解码。</p>
+<p>这三个毛病一起没了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/46123">https://github.com/sgl-project/sglang/pull/46123</a></p>
+<p><strong>SGLang：DFlash2 候选选择融成三个核</strong></p>
+<p>#50621 是推测解码的提速。</p>
+<p>DFlash2 就是第二代草稿解码。</p>
+<p>它挑候选词那步拆成三个核。</p>
+<p>lm_head 矩阵乘、各卡取 Top-K、走格子挑词。</p>
+<p>只在 SM100 上默认开。</p>
+<p>SM100 就是 Blackwell 这一代。</p>
+<p>关掉用环境变量就行。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/50621">https://github.com/sgl-project/sglang/pull/50621</a></p>
+<p><strong>SGLang：分段读题超时，客户端终于能认出来</strong></p>
+<p>#53541 修的是超时原因丢失。</p>
+<p>请求超时分两种死法。</p>
+<p>解码时超时回 503。</p>
+<p>客户端一看就知道要重试。</p>
+<p>分段读题时超时却回 200。</p>
+<p>finish_reason 只写通用 abort。</p>
+<p>重试逻辑认不出来。</p>
+<p>也不会记成超时。</p>
+<p>现在原因会跟着 abort 一起传。</p>
+<p>客户端能正确重试了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53541">https://github.com/sgl-project/sglang/pull/53541</a></p>
+<p><strong>SGLang：其他合入</strong></p>
+<p>#54072 修 DeepSeek V4.1 工具调用。</p>
+<p>递归的根引用会定位错。</p>
+<p>合法的嵌套参数会被拒。</p>
+<p>#51579 修 Qwen3.5 的权重热更新。</p>
+<p>热更新就是不重启换权重。</p>
+<p>MoE 专家的缩放表会被漏掉。</p>
+<p>更新报成功，实际还是旧值。</p>
+<p>#54424 只是升了个依赖版本。</p>
+<p>#55183 是 NPU 的测试基线调整。</p>
+<p>#52617 是多模态生成的参数校验。</p>
+<p>#55853 是 Intel 的文档更新。</p>
+<p>#53728 是打分接口拒空条目。</p>
+<p><strong>vLLM：DeepSeek-V4.1-Flash 进 AMD 解耦测试</strong></p>
+<p>#71246 是 AMD 解耦测试的扩围。</p>
+<p>MoRIIO 就是 AMD 的解耦测试集。</p>
+<p>DeepSeek-V4.1-Flash 新加进来。</p>
+<p>覆盖 1P1D 和 2P2D。</p>
+<p>EP8、EP16 的宽专家并行也在内。</p>
+<p>都在 MI355X 上跑。</p>
+<p>跟你的 MI350X 是同代架构。</p>
+<p>还把配好的参数写进了配置。</p>
+<p>比如显存利用率 0.75。</p>
+<p>太高会在启动时报内存不足。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71246">https://github.com/vllm-project/vllm/pull/71246</a></p>
+<p><strong>vLLM：Rust 前端补了个渲染接口</strong></p>
+<p>#71286 补了 /v1/messages/render。</p>
+<p>这个接口是给路由器用的。</p>
+<p>路由器先分词再决定发给谁。</p>
+<p>llm-d 的精确前缀缓存打分就要它。</p>
+<p>以前 Rust 前端直接回 501。</p>
+<p>路由器就不知道该怎么走。</p>
+<p>现在补上了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71286">https://github.com/vllm-project/vllm/pull/71286</a></p>
+<p><strong>vLLM：其他合入</strong></p>
+<p>#71457、#71046、#71504、#69845 都是 XPU 和 CI。</p>
+<p>XPU 就是英特尔显卡那条线。</p>
+<p>#71349 是 Rust 前端的测试修修补补。</p>
+<p><strong>TRT-LLM：注意力库创建时能自选了</strong></p>
+<p>#22616 让 FMHA 库可以自选。</p>
+<p>FMHA 就是融合多头注意力。</p>
+<p>以前用哪套库是写死的。</p>
+<p>现在创建时能指定。</p>
+<p>环境变量也能加减。</p>
+<p>其余四条是测试和文档。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22616">https://github.com/NVIDIA/TensorRT-LLM/pull/22616</a></p>
+<p><strong>FlashInfer：Blackwell 上新的稀疏注意力核</strong></p>
+<p>#10362 加了 NVFP4 的稀疏注意力核。</p>
+<p>Q 用 BF16，KV 用 NVFP4。</p>
+<p>只覆盖 Blackwell 这一代。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10362">https://github.com/flashinfer-ai/flashinfer/pull/10362</a></p>
+<p><strong>Mooncake：淘汰器改动，给异步落盘铺路</strong></p>
+<p>#5821 是淘汰逻辑的重构。</p>
+<p>被占住的内存不再进淘汰索引。</p>
+<p>软钉按截止时间归档。</p>
+<p>这是异步落盘淘汰的前置。</p>
+<p>落盘本身是下一条 PR。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5821">https://github.com/kvcache-ai/Mooncake/pull/5821</a></p>
+<p><strong>llama.cpp：工具调用的 schema 修好了</strong></p>
+<p>#33927 修的是工具调用解析。</p>
+<p>schema 同时有 properties 和 oneOf。</p>
+<p>以前 oneOf 会把 properties 丢掉。</p>
+<p>Qwen3-Coder 这类解析器就拿不到参数。</p>
+<p>工具调用规则变成空的。</p>
+<p>现在 properties 优先。</p>
+<p>测试 64 条全过。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33927">https://github.com/ggml-org/llama.cpp/pull/33927</a></p>
+<p><strong>Dynamo、LMDeploy、TGI</strong></p>
+<p>Dynamo 这轮只有一条清理。</p>
+<p>删了没用的快照辅助函数。</p>
+<p>LMDeploy 这轮没合入。</p>
+<p>TGI 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>DepthPivot：PD 解耦按层切，别等读完再交接</strong></p>
+<p>这是今天的头条。</p>
+<p>也是 12 月 4 日那批论文里最对口的。</p>
+<p>PD 解耦以前只在最后一层交接。</p>
+<p>读题卡要算完整篇才交班。</p>
+<p>读题一忙就排长队。</p>
+<p>生成卡却在旁边闲着。</p>
+<p>DepthPivot 把交接点挪到中间层。</p>
+<p>读题卡算前几层就交班。</p>
+<p>生成卡接着算剩下的层。</p>
+<p>一边算剩下的，一边接着生成。</p>
+<p>像流水线中途换人接手。</p>
+<p>不用等整道工序走完。</p>
+<p>交接点由控制器在线调。</p>
+<p>读题越堵，切得越早。</p>
+<p>生成越忙，切得越晚。</p>
+<p>还配了个截止期调度。</p>
+<p>快超时的请求先插队。</p>
+<p>急请求能打断正在跑的读题。</p>
+<p>断点续跑，不用重算。</p>
+<p>在 vLLM 上实现，约 8 千行代码。</p>
+<p>19 组设置里 SLO 达标率都涨了。</p>
+<p>中位数涨 23 个百分点。</p>
+<p>最高涨 44 个百分点。</p>
+<p>1P1D 下 Azure Code 从 17% 涨到 61%。</p>
+<p>2P2D 下从 29% 涨到 65%。</p>
+<p>短输出的任务赚得最多。</p>
+<p>因为生成卡空闲最多。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.07221">https://arxiv.org/abs/2612.07221</a></p>
+<p><strong>CENT$：远程 KV 缓存，拿小显存撑大池子</strong></p>
+<p>KV 复用省了重复计算。</p>
+<p>代价是上下文越存越多。</p>
+<p>纯 DRAM 的缓存又快又贵。</p>
+<p>SSD 便宜但取回来慢。</p>
+<p>CENT$ 混着用。</p>
+<p>CXL 是一种高速内存互联。</p>
+<p>有限的 DRAM 只当暂存区。</p>
+<p>跟着取回和传卡的节奏走。</p>
+<p>TB 级的共享 KV 池照样跑。</p>
+<p>三组负载上达到纯 DRAM 速度的八成多。</p>
+<p>Opus 4.5 上 82.7%。</p>
+<p>Kimi-K2 上 95.2%。</p>
+<p>聊天负载上 75.5%。</p>
+<p>比纯 SSD 方案快 2.04 倍。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.07902">https://arxiv.org/abs/2612.07902</a></p>
+<p><strong>StateTier：混合模型的状态缓存，跑着精确、歇着压缩</strong></p>
+<p>混合模型大多是线性注意力层。</p>
+<p>它们不存 KV，存一个定长状态。</p>
+<p>服务时这个状态是稀缺资源。</p>
+<p>要么每请求留几个全精度槽。</p>
+<p>并发上不去，显存还闲着。</p>
+<p>要么把跑着的状态也压缩。</p>
+<p>推理分数最多掉 11 分。</p>
+<p>StateTier 把两种用法分开。</p>
+<p>跑着的状态用 fp32 全精度。</p>
+<p>歇着的快照压成 int8。</p>
+<p>跑着的状态每步都在改。</p>
+<p>误差会越攒越多。</p>
+<p>歇着的只舍入一次。</p>
+<p>误差还会被递推收掉。</p>
+<p>实测保住了全精度分数。</p>
+<p>吞吐最高是 SGLang 最优配置的 2.2 倍。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.07603">https://arxiv.org/abs/2612.07603</a></p>
+<p><strong>OpKV：看图导航的 KV 能压 18 倍</strong></p>
+<p>这篇管的是视觉导航智能体。</p>
+<p>要留哪些 KV、压到几位。</p>
+<p>以前两个决定共用一个排序。</p>
+<p>作者发现这俩不该绑在一起。</p>
+<p>有的条目删不得。</p>
+<p>但压粗一点完全没事。</p>
+<p>注意力强弱和耐压程度是两回事。</p>
+<p>新法 OpKV 把两个决定分开。</p>
+<p>删谁看注意力。</p>
+<p>压几位看重建误差。</p>
+<p>1 万 8 千多场闭环实测。</p>
+<p>导航成功率基本没掉。</p>
+<p>KV 压了约 18 倍。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.06975">https://arxiv.org/abs/2612.06975</a></p>
+<p><strong>PACE：GUI 智能体的 KV 压缩，留 3% 还能点对位置</strong></p>
+<p>GUI 智能体靠高清截图操作界面。</p>
+<p>多轮下来 KV 越攒越长。</p>
+<p>旧法按读题时的注意力挑。</p>
+<p>但点按钮要的是坐标信息。</p>
+<p>读题注意力不一定看得准。</p>
+<p>PACE 先训了个重要性预测器。</p>
+<p>用完整 KV 跑出的老师答案当监督。</p>
+<p>坐标相关的查询权重给更高。</p>
+<p>ScreenSpot-Pro 上只留 3% 的 KV。</p>
+<p>准确率 38.01%。</p>
+<p>比最强基线留 10% 时还高。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.07418">https://arxiv.org/abs/2612.07418</a></p>
+<p><strong>其他论文，一句话带过</strong></p>
+<p>MiniMax 稀疏注意力第二代。</p>
+<p>每词每层 KV 少 4 倍。</p>
+<p>FP8 读题速度是上一代的 4.48 倍。</p>
+<p>生成速度是 8.00 倍。</p>
+<p>已用在 MiniMax-M4 每一层注意力上。</p>
+<p>JS² 把调度和推测解码联动起来。</p>
+<p>Agent 任务最快快 2.10 倍。</p>
+<p>KV 缓存轨迹那篇是方法论。</p>
+<p>讲复现实验要留哪些信息。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.07395">https://arxiv.org/abs/2612.07395</a></p>
+<p>来源：<a href="https://arxiv.org/abs/2611.38629">https://arxiv.org/abs/2611.38629</a></p>
+<p>来源：<a href="https://arxiv.org/abs/2612.07778">https://arxiv.org/abs/2612.07778</a></p>
+<h2>业内新闻</h2>
+<p><strong>NEAR AI 复盘：SGLang 漏洞被利用，先看好自家部署</strong></p>
+<p>NEAR AI 11 月 9 日发了事故报告。</p>
+<p>攻击者用 SGLang 的代码执行漏洞。</p>
+<p>先拿下一台推理服务器。</p>
+<p>再摸进内网其他系统。</p>
+<p>约 100 个用户的资料被下载。</p>
+<p>两个云客户的密钥进了日志。</p>
+<p>文章是 12 月 1 日的复盘。</p>
+<p>之前几期没报过，补一条。</p>
+<p>教训是内网端口要隔离。</p>
+<p>SGLang 和 vLLM 的内部端口都没鉴权。</p>
+<p>API 密钥也只拦住部分接口。</p>
+<p>前面最好再架一道网关。</p>
+<p>来源：<a href="https://9io.ai/blog/sglang-vllm-inference-server-security">https://9io.ai/blog/sglang-vllm-inference-server-security</a></p>
+<h2>访谈与深度</h2>
+<p>这轮没有新的访谈。</p>
+<p>Latent Space 的 NeurIPS 盘点。</p>
+<p>19点版已经报过。</p>
+<p>这轮不重复。</p>
+<h2>值得深读</h2>
+<p><strong>DepthPivot：PD 解耦按层切，别等读完再交接</strong></p>
+<p>这是 12 月 4 日那批里最对口的。</p>
+<p>你的评估正好在 PD 解耦这条线上。</p>
+<p>标准 PD 只在最后一层交接。</p>
+<p>这篇把交接点挪到中间层。</p>
+<p>读题卡和生成卡能动态分活。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.07221">https://arxiv.org/abs/2612.07221</a></p></body></html>
