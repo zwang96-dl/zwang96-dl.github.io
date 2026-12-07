@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T19:00:32"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（11点版）</h1>
+<p>这轮合入 20 条。</p>
+<p>头条是 GLM 看图预处理修准了。</p>
+<p>正式版全没动。</p>
+<p>快照升到 b13047。</p>
+<p>arXiv 没新货。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13047。</p>
+<p>发布时间是 18:56 UTC。</p>
+<p>正好落在本轮窗口里。</p>
+<p><strong>SGLang：GLM 看图预处理修准了</strong></p>
+<p>这条跟多模态直接相关。</p>
+<p>GLM 是智谱的视觉语言模型。</p>
+<p>看图之前要先把图片缩放到位。</p>
+<p>以前 GPU 上算出来的像素不对。</p>
+<p>跟 CPU 版比，最多能差 20 级。</p>
+<p>一张 4K 图，归一化后差 0.29。</p>
+<p>这回修到跟 CPU 逐位一致。</p>
+<p>另外还省了显存。</p>
+<p>一张 1200 万像素照片。</p>
+<p>处理用的额外显存从 314 MB 降到 60 MB。</p>
+<p>8 张 720p 图从 323 MB 降到 21 MB。</p>
+<p>速度也快了一点。</p>
+<p>4K 图从 1.33 毫秒降到 0.71 毫秒。</p>
+<p>对你来说，这条是正确性修复。</p>
+<p>跑 GLM 视觉模型的人都该升级。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55648">https://github.com/sgl-project/sglang/pull/55648</a></p>
+<p><strong>SGLang：HiCache 跨节点搬运有了仪表盘</strong></p>
+<p>HiCache 是 SGLang 的分层缓存。</p>
+<p>说白了就是把草稿纸分层存放。</p>
+<p>KVCR 是它的跨节点搬运后端。</p>
+<p>以前搬了多少块、失败没有，全看不见。</p>
+<p>这次加了个可选开关。</p>
+<p>打开后每 5 秒记一次搬运数据。</p>
+<p>搬了多少、写没写重、失败没有，都有数。</p>
+<p>默认是关的，想看才开。</p>
+<p>跟你研究的 PD 解耦直接相关。</p>
+<p>跨节点传 KV 最怕黑盒。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55824">https://github.com/sgl-project/sglang/pull/55824</a></p>
+<p><strong>SGLang：机器人扩散模型上了在线 FP8</strong></p>
+<p>pi0.5 是机器人用的扩散模型。</p>
+<p>说白了就是让机器人边看边动的模型。</p>
+<p>它的前缀编码器很吃算力。</p>
+<p>5090 上每请求要 25 毫秒。</p>
+<p>这回给投影层加了在线 FP8 量化。</p>
+<p>FP8 是一种 8 位浮点格式。</p>
+<p>权重和激活都压到 8 位。</p>
+<p>不用校准数据，也不用新权重。</p>
+<p>sm89 及以上就能用。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53802">https://github.com/sgl-project/sglang/pull/53802</a></p>
+<p><strong>vLLM：SM120 的 DeepSeek 索引器能开了</strong></p>
+<p>SM120 是 Blackwell 工作站卡。</p>
+<p>比如 RTX PRO 6000。</p>
+<p>以前 DeepSeek V4.1 的索引器后端不认它。</p>
+<p>自适应验证根本启动不了。</p>
+<p>配置检查那步就直接报错。</p>
+<p>这次把 SM120 加进白名单。</p>
+<p>只影响工作站卡用户。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/65527">https://github.com/vllm-project/vllm/pull/65527</a></p>
+<p><strong>FlashInfer：B300 上 MoE 预填提速近三成</strong></p>
+<p>SM103 就是 B300 和 GB300。</p>
+<p>这次给 FP8 的 MoE 预填写了新核。</p>
+<p>MoE 是混合专家模型。</p>
+<p>预填就是第一遍读提示词。</p>
+<p>测的是 Qwen3.5-397B-A17B-FP8。</p>
+<p>首 token 时间少了 27.9%。</p>
+<p>整体吞吐涨了 2.6%。</p>
+<p>内核本身快 1.1 到 1.78 倍。</p>
+<p>另外一条是 Nemotron 的小修。</p>
+<p>换权重不用重抓 CUDA 图。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9616（#10411">https://github.com/flashinfer-ai/flashinfer/pull/9616（#10411</a> 同批）</p>
+<p><strong>llama.cpp：快照升到 b13047，闪电索引器上了 FP8</strong></p>
+<p>闪电索引器是稀疏注意力的加速器。</p>
+<p>说白了就是只看关键位置的查表器。</p>
+<p>这次 CUDA 版也支持 F8_E4M3 了。</p>
+<p>F8_E4M3 是一种 8 位浮点格式。</p>
+<p>FP8 的索引缓存可以留在 GPU 上。</p>
+<p>不用再来回搬。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13047">https://github.com/ggml-org/llama.cpp/releases/tag/b13047</a></p>
+<p><strong>llama.cpp：Qwen4 的 8 位缓存解码提速了</strong></p>
+<p>稀疏注意力解码现在也支持 q8_0 缓存。</p>
+<p>q8_0 是一种 8 位量化缓存。</p>
+<p>以前这种缓存只能走慢速稠密核。</p>
+<p>现在只转换挑中的行。</p>
+<p>Qwen4-35B-A3B 跑 128K 上下文。</p>
+<p>5090 笔记本卡从 68 涨到 122 token 每秒。</p>
+<p>RTX PRO 6000 从 108 涨到 137。</p>
+<p>差不多追平了半精度缓存的速度。</p>
+<p>只用一半显存。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33682">https://github.com/ggml-org/llama.cpp/pull/33682</a></p>
+<p><strong>TRT-LLM：3 条都是 Rubin 内核小修</strong></p>
+<p>Rubin 是英伟达下一代芯片。</p>
+<p>修的是 Kimi K3.1 的路由器和注意力核。</p>
+<p>还有融合全连接核的同步问题。</p>
+<p>都是未上市硬件的打磨。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23211（#23210、#23209">https://github.com/NVIDIA/TensorRT-LLM/pull/23211（#23210、#23209</a> 同批）</p>
+<p><strong>Dynamo：5 条都是小修</strong></p>
+<p>路由器、性能分析和 Qwen3-ASR 解码各修了一处。</p>
+<p>Qwen3-ASR 是通义的语音模型。</p>
+<p>另外还对齐了传输库的依赖版本。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20162（#20005、#19881、#19799、#18637">https://github.com/ai-dynamo/dynamo/pull/20162（#20005、#19881、#19799、#18637</a> 同批）</p>
+<p>LMDeploy、TGI 和 Mooncake 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮 arXiv 没新货。</p>
+<p>最新还是 12 月 4 日那批。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是周一下午四点。</p>
+<p>17 点版起可以带新论文。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的都是 12 月 2 日到 6 日的旧闻。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p>这轮没有。</p>
+<p>最接近的是 GLM 预处理修准。</p>
+<p>但它是个正确性修复。</p>
+<p>没有方法论可挖。</p>
+<p>就不单独出笔记了。</p></body></html>
