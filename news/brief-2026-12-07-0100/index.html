@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T09:07:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（01点版）</h1>
+<p>这轮合入 43 条。</p>
+<p>GitHub 九个仓库都扫了。</p>
+<p>arXiv 没新货。</p>
+<p>头条是 vLLM 的 KV 卸载提速。</p>
+<p>FlashInfer 出了个新测试版。</p>
+<p>正式版全没动。</p>
+<p>快照还是 b13043。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：FlashInfer 测试版升了</strong></p>
+<p>FlashInfer 测试版升到 v0.7.7rc2。</p>
+<p>发布时间是 07:55 UTC。</p>
+<p>正好落在本轮窗口里。</p>
+<p>正式版还是 v0.7.6.post1。</p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13043。</p>
+<p>这轮 11 条合入后还没出新快照。</p>
+<p><strong>vLLM：KV 卸载不再提前建索引，首字快了一大截</strong></p>
+<p>这是这轮最值得看的一条。</p>
+<p>KV 卸载就是把草稿纸搬到 CPU 内存上。</p>
+<p>显存不够时，先放 CPU 里顶着。</p>
+<p>以前要给每个前缀提前建好索引。</p>
+<p>2000 个前缀，要建 600 万个 key。</p>
+<p>现在改成用到了再建。</p>
+<p>同样 2000 个前缀，只建 6000 个。</p>
+<p>少了整整一千倍。</p>
+<p>CPU 那边的中位耗时也降了。</p>
+<p>从 0.806 秒降到 0.730 秒。</p>
+<p>原型上跑了个 40 请求的小回放。</p>
+<p>4 张 GB200，CPU 卸载开着。</p>
+<p>中位首字时间从 1.92 秒降到 0.73 秒。</p>
+<p>注意这是原型上的数，不是正式版。</p>
+<p>还有个细节值得说。</p>
+<p>请求还没注册完就跑完了。</p>
+<p>这种请求以前不留前缀索引。</p>
+<p>现在尾巴那段传的时候，会把前面已在的块也算上。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71493">https://github.com/vllm-project/vllm/pull/71493</a></p>
+<p><strong>vLLM：看图模型的视觉编码器也能走 CUDA 图了</strong></p>
+<p>Phi-4 推理视觉版是个看图模型。</p>
+<p>视觉编码器就是先看图的那部分。</p>
+<p>以前这部分走不了 CUDA 图。</p>
+<p>CUDA 图就是把一串操作预先排好。</p>
+<p>排好了一次发下去，省掉反复下令。</p>
+<p>现在加了个开关，默认还是关的。</p>
+<p>打开后小图和中图快得最多。</p>
+<p>编码延迟平均降 26.8% 到 61.4%。</p>
+<p>最慢的那批降 38.1% 到 66.4%。</p>
+<p>大图基本持平，最慢的也有改善。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69223">https://github.com/vllm-project/vllm/pull/69223</a></p>
+<p><strong>vLLM：语音转文字的编码器不再空转</strong></p>
+<p>GLM-ASR 是个语音转文字的模型。</p>
+<p>它的编码器有个固定窗口。</p>
+<p>每段音频都按 30 秒算。</p>
+<p>4 秒的短音频也要跑满整个窗口。</p>
+<p>空的那部分白白烧了算力。</p>
+<p>现在只打包真正有用的帧。</p>
+<p>算力跟着音频长度走，不跟窗口走。</p>
+<p>结果和以前等价，但不是逐位相同。</p>
+<p>不用改配置，默认就生效。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71298">https://github.com/vllm-project/vllm/pull/71298</a></p>
+<p><strong>vLLM：KV 连接器的抢占顺序修好了</strong></p>
+<p>这是个容易出脏数据的 bug。</p>
+<p>请求被抢占时，它的 KV 页可能正要被复用。</p>
+<p>旧顺序会先更新请求，再排空抢占。</p>
+<p>复用的页可能被清零或拷错。</p>
+<p>现在改成先排空抢占，再更新请求。</p>
+<p>跟 V1 引擎一直以来的顺序对齐了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/59410">https://github.com/vllm-project/vllm/pull/59410</a></p>
+<p><strong>vLLM：其他合入</strong></p>
+<p>#72071 是多声道音频的预算账。</p>
+<p>解码峰值按多声道算，不再按单声道结算。</p>
+<p>#70960 修混合 MLA 的页大小对齐。</p>
+<p>#71735 修编译后端的缓存清理。</p>
+<p>剩下几条是 XPU 测试和 CI。</p>
+<p><strong>SGLang：GLM-5.3-Flash 也能跑 FP8 了</strong></p>
+<p>GLM-5.3-Flash 有组线性注意力投影。</p>
+<p>FP8 检查点里这组还是 BF16。</p>
+<p>每批解码都要把整份 BF16 权重读一遍。</p>
+<p>现在多了个开关，打开就转 FP8。</p>
+<p>开关默认是关的，得自己开。</p>
+<p>H200 上实测，每词耗时最多降 10.4%。</p>
+<p>KV 缓存能多装 7.5% 到 13% 的词。</p>
+<p>首字时间也降 2.1% 到 4.5%。</p>
+<p>单看这组投影，解码里快了 1.62 倍。</p>
+<p>精度方面，数学和长文测试都在误差里。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/46426">https://github.com/sgl-project/sglang/pull/46426</a></p>
+<p><strong>SGLang：短读题跳过索引计算，首字快了约 5%</strong></p>
+<p>DSA 是种稀疏注意力。</p>
+<p>短读题时，本来就能跳过索引打分。</p>
+<p>但开了并行读题，这个捷径就被禁了。</p>
+<p>现在把捷径补回来了。</p>
+<p>8 张 H200 上测 GLM-5.2。</p>
+<p>单路首字快 4.6% 到 5.5%。</p>
+<p>4 路并发快 2.1% 到 4.0%。</p>
+<p>长上下文基本没变化。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/49161">https://github.com/sgl-project/sglang/pull/49161</a></p>
+<p><strong>SGLang：画图模型的文本编码器不用跑满全程了</strong></p>
+<p>FLUX.2 是个文生图模型。</p>
+<p>它的文本编码器有 40 层。</p>
+<p>但画图只读第 10、20、30 层的结果。</p>
+<p>后面的层算完也没人看。</p>
+<p>现在加载完就把不用的尾巴剪掉。</p>
+<p>小模型那边也一样。</p>
+<p>36 层的编码器只读 3 层。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/52898">https://github.com/sgl-project/sglang/pull/52898</a></p>
+<p><strong>SGLang：其他合入</strong></p>
+<p>#55578 加固 FP8 和 MXFP8 的 MoE 权重重排。</p>
+<p>#51819 把 ModelOpt FP8 的中间权重对齐。</p>
+<p>#40838 让 FlashInfer 的 FP8 矩阵乘接已量化的输入。</p>
+<p>#53610 让 KDA 读题在编译捕获下不再回主机同步。</p>
+<p>#55863 把 RoPE 和 KV 存不存的决定收进 RadixAttention。</p>
+<p>剩下几条是 NPU 菜谱、Intel CI 和内核小修。</p>
+<p><strong>TRT-LLM：V4.1-Flash 的 NVFP4 目标来了</strong></p>
+<p>这是给 GB300 准备的一套手写模型目标。</p>
+<p>DeepSeek-V4.1-Flash，NVFP4 精度。</p>
+<p>一共三个目标，分工各不相同。</p>
+<p>一个管读题，一个管低延迟生成。</p>
+<p>还有一个管高吞吐生成。</p>
+<p>匹配的部署默认就走这套。</p>
+<p>不想用可以关掉。</p>
+<p>改动不小，4.2 万行，221 个文件。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22792">https://github.com/NVIDIA/TensorRT-LLM/pull/22792</a></p>
+<p>剩下五条都是 CI、测试和小修。</p>
+<p><strong>FlashInfer：注意力输出直接出 MXFP8，省一次读写</strong></p>
+<p>以前注意力算完，再单独做一次量化。</p>
+<p>现在量化融进注意力核里了。</p>
+<p>B300 上实测，快 1.2 到 1.31 倍。</p>
+<p>#9767 是稀疏 MLA 的开销优化。</p>
+<p>复用张量视图，少建不少东西。</p>
+<p>TRT-LLM 的即时解码路正好用它。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9618">https://github.com/flashinfer-ai/flashinfer/pull/9618</a></p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9767">https://github.com/flashinfer-ai/flashinfer/pull/9767</a></p>
+<p><strong>llama.cpp：修了个能从服务器触发的堆溢出</strong></p>
+<p>这是个安全修复，值得单拎出来。</p>
+<p>分词转回文字时，长度用 32 位整数累加。</p>
+<p>有个别超长 token 能把它顶爆。</p>
+<p>爆了之后会越界读写堆内存。</p>
+<p>llama-server 的请求就能触发。</p>
+<p>现在改成 64 位累加。</p>
+<p>超限直接报错，不再悄悄越界。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33802">https://github.com/ggml-org/llama.cpp/pull/33802</a></p>
+<p><strong>llama.cpp：Vulkan 的 MLA 解码快了好几倍</strong></p>
+<p>5090 上测的，MLA 解码注意力。</p>
+<p>128 个头，4096 个 KV。</p>
+<p>从 124.8 微秒降到 37.7 微秒。</p>
+<p>GLM-4.7-Flash 整机生成快 15%。</p>
+<p>4070 上基本没变化。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33267">https://github.com/ggml-org/llama.cpp/pull/33267</a></p>
+<p><strong>llama.cpp：其他合入</strong></p>
+<p>#33915 是 Metal 的小优化。</p>
+<p>非量化 KV 不再预留反量化暂存。</p>
+<p>#33962 是聊天框下的工具权限模式。</p>
+<p>剩下几条是 SYCL、Vulkan、CUDA 和文档。</p>
+<p><strong>LMDeploy：Qwen3.5 的 GDN 读题少跑一趟显存</strong></p>
+<p>因果卷积和门控输入准备以前分开跑。</p>
+<p>中间结果要写一遍显存再读回来。</p>
+<p>现在融进一个 Triton 核里。</p>
+<p>每层 GDN 少一次往返。</p>
+<p>H200 上 140 条测试过了。</p>
+<p>来源：<a href="https://github.com/InternLM/lmdeploy/pull/5226">https://github.com/InternLM/lmdeploy/pull/5226</a></p>
+<p><strong>TGI、Dynamo、Mooncake</strong></p>
+<p>这三家这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮 arXiv 没新货。</p>
+<p>最新还是 12 月 4 日那批。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是周一下午四点。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的几篇都是 12 月 2 日到 5 日的旧闻。</p>
+<p>之前几期已经报过核心内容。</p>
+<h2>访谈与深度</h2>
+<p><strong>补一条实测：4090 上跑 SGLang 1.0</strong></p>
+<p>有篇 12 月 5 日的实测，值得你看一眼。</p>
+<p>同一张 4090，同一个 7B 模型。</p>
+<p>SGLang 1.0 和 vLLM 0.34 正面对打。</p>
+<p>总吞吐基本打平，1% 以内。</p>
+<p>首字时间 vLLM 赢得多。</p>
+<p>饱和时 777 毫秒对 2987 毫秒。</p>
+<p>每词耗时 SGLang 快约 15%。</p>
+<p>真正要改的是内存分数。</p>
+<p>默认 0.704 只分到 3.7 万个 KV 位置。</p>
+<p>吞吐只有 0.85 那档的 54%。</p>
+<p>首字中位时间拖到 24.4 秒。</p>
+<p>设到 0.85 能分到 10 万个位置。</p>
+<p>设到 0.9 会在抓 CUDA 图时直接爆显存。</p>
+<p>所以 4090 上先从 0.85 起步。</p>
+<p>来源：<a href="https://computingforgeeks.com/sglang-vs-vllm/">https://computingforgeeks.com/sglang-vs-vllm/</a></p>
+<h2>值得深读</h2>
+<p><strong>vLLM KV 卸载：首字 1.92 秒降到 0.73 秒</strong></p>
+<p>跟你正在做的 PD 评估直接相关。</p>
+<p>KV 卸载和 PD 传输走的是同一条账。</p>
+<p>前缀索引建多少、什么时候建，直接决定首字快慢。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71493">https://github.com/vllm-project/vllm/pull/71493</a></p></body></html>

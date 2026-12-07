@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：KV 卸载按需建索引，首字 1.92 秒降到 0.73 秒（#71493 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/71493"/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T09:07:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：KV 卸载按需建索引，首字 1.92 秒降到 0.73 秒（#71493 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：KV 卸载按需建索引，首字 1.92 秒降到 0.73 秒（#71493 精读）</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/71493">https://github.com/vllm-project/vllm/pull/71493</a></p>
+<h2>人话解读</h2>
+<p>这是给 KV 卸载提速的一条。</p>
+<p>KV 卸载就是把草稿纸搬到 CPU 内存上。</p>
+<p>显存装不下，就先放 CPU 里顶着。</p>
+<p>以后要用，再从 CPU 搬回来。</p>
+<p>搬回来之前，得先找到它在哪。</p>
+<p>找的办法是建索引，叫 offload key。</p>
+<p>以前的办法是提前全建好。</p>
+<p>2000 个前缀，建了 600 万个 key。</p>
+<p>大部分建完根本没人用。</p>
+<p>就像先把全城的路牌都立好。</p>
+<p>再看哪条路有人走。</p>
+<p>现在改成用到了再建。</p>
+<p>查的时候建，存的时候建。</p>
+<p>没人碰的前缀，一个 key 也不建。</p>
+<p>2000 个前缀只建 6000 个 key。</p>
+<p>少了整整一千倍。</p>
+<p>省下来的全是 CPU 时间。</p>
+<p>首字时间跟着下来了。</p>
+<p>这条对你正在做的评估很直接。</p>
+<p>PD 传输和 KV 卸载走的是同一条账。</p>
+<p>前缀索引建多少、什么时候建。</p>
+<p>直接决定首字要等多久。</p>
+<h2>核心方法</h2>
+<p>改动只在一处：key 什么时候建。</p>
+<p>以前是提前建，存在哪就建到哪。</p>
+<p>现在是按需建，跟着读写走。</p>
+<p>查前缀的时候，顺手把 key 建了。</p>
+<p>存 KV 的时候，也顺手把 key 建了。</p>
+<p>建出来的 key 按 token 顺序交给 KVCR。</p>
+<p>KVCR 是收这些 key 的那个部件。</p>
+<p>顺序这点很重要。</p>
+<p>只传尾巴的时候，前面已在的块也要算上。</p>
+<p>以前尾巴传了，前面的块没 key。</p>
+<p>等于前面那段白传了，匹配不上。</p>
+<p>现在整段按顺序给 key。</p>
+<p>前面已在的块也算进去。</p>
+<p>还有一种请求，以前会丢索引。</p>
+<p>请求跑得太快，注册还没完成就结束了。</p>
+<p>这种请求以前不留任何前缀 key。</p>
+<p>新办法里，读写走过的地方就有 key。</p>
+<p>请求跑完，索引自然就留下了。</p>
+<h2>关键数据</h2>
+<p>先看最直接的数。</p>
+<p>2000 个提示词哈希，3 组。</p>
+<p>每步完成一次存储。</p>
+<p>2000 个前缀全匹配上了。</p>
+<p>只建了 6000 个 key。</p>
+<p>旧办法要建 6003000 个。</p>
+<p>少了 99.9%。</p>
+<p>再看 CPU 耗时。</p>
+<p>get_finished_jobs 的中位耗时。</p>
+<p>三轮实测，0.806 秒降到 0.730 秒。</p>
+<p>降了约一成。</p>
+<p>再看端到端的效果。</p>
+<p>40 个请求的 Inkling-2-Small 回放。</p>
+<p>4 张 GB200，CPU 卸载开着。</p>
+<p>中位首字时间 1.92 秒降到 0.73 秒。</p>
+<p>快了约六成。</p>
+<p>注意这组数是原型上跑的。</p>
+<p>不是正式版的实测。</p>
+<p>7 个恢复探针全都对上了。</p>
+<p>877 条测试全过了。</p>
+<p>改动是 339 行新增，146 行删除。</p>
+<p>一共 7 个文件。</p>
+<h2>跟你研究的关联</h2>
+<p>你的评估正好在 PD 解耦这条线上。</p>
+<p>这条改动帮你算清一笔账。</p>
+<p>前缀索引不是免费的。</p>
+<p>建得越多，CPU 付得越多。</p>
+<p>首字时间里有一部分就是建索引的账。</p>
+<p>PD 传输也一样。</p>
+<p>读题机往生成机发 KV。</p>
+<p>发之前也要先找到、再建索引。</p>
+<p>这条的思路可以直接搬过去。</p>
+<p>索引按需建，别提前建。</p>
+<p>只传尾巴时，前面已在的块要算上。</p>
+<p>不然前缀命中率看着高。</p>
+<p>实际能用的没那么多。</p>
+<p>压测的时候可以照着这个思路查。</p>
+<p>先看索引建了多少。</p>
+<p>再看首字时间里索引占了多少。</p>
+<p>两边分开记账，别混在一起。</p>
+<p>你的卡是 MI350X。</p>
+<p>这条的数是在 GB200 上跑的。</p>
+<p>英伟达的数不能直接搬到你的卡上。</p>
+<p>思路能搬，数字要自己复测。</p>
+<h2>限制与坑</h2>
+<p>先说三个保留。</p>
+<p>第一，端到端的数是原型上的。</p>
+<p>40 个请求的小回放。</p>
+<p>不是正式版的实测。</p>
+<p>第二，CPU 耗时的降幅不算大。</p>
+<p>0.806 秒到 0.730 秒。</p>
+<p>只降了约一成。</p>
+<p>大头在原型回放的首字时间里。</p>
+<p>第三，只测了一种卸载配置。</p>
+<p>CPU 卸载，4 张 GB200。</p>
+<p>别的卸载配置没给数。</p>
+<p>另外注意一点。</p>
+<p>请求跑完才留索引这个细节。</p>
+<p>在线服务里请求来来去去很快。</p>
+<p>注册没完成就跑完的请求不少。</p>
+<p>这条修好了，但要自己验一验。</p>
+<h2>术语表</h2>
+<p>KV 卸载：把 KV 缓存搬到 CPU 内存上。</p>
+<p>offload key：卸载索引，找搬走的 KV 用的。</p>
+<p>KVCR：收卸载 key 的那个部件。</p>
+<p>前缀：提示词开头那段，多个请求共用。</p>
+<p>prompt hash：提示词的哈希值，用来认前缀。</p>
+<p>token 顺序：按 token 先后排，传的时候别乱。</p>
+<p>get_finished_jobs：取已完成任务的那一步。</p>
+<p>TTFT：首字延迟，从发请求到看见第一个字。</p>
+<p>GB200：英伟达的数据中心显卡。</p>
+<p>Inkling-2-Small：原型回放用的模型。</p>
+<h2>关于图</h2>
+<p>原文是代码 PR，没有配图。</p>
+<p>本笔记用表格代替。</p>
+<p>下面是新旧办法的对比。</p>
+<table><thead><tr><th>项目</th><th>旧办法</th><th>新办法</th></tr></thead><tbody><tr><td>建 key 的时机</td><td>提前全建</td><td>用到再建</td></tr><tr><td>2000 前缀建多少 key</td><td>6003000 个</td><td>6000 个</td></tr><tr><td>CPU 中位耗时</td><td>0.806 秒</td><td>0.730 秒</td></tr><tr><td>原型首字中位时间</td><td>1.92 秒</td><td>0.73 秒</td></tr></tbody></table>
+<h2>原文链接</h2>
+<p>PR：<a href="https://github.com/vllm-project/vllm/pull/71493">https://github.com/vllm-project/vllm/pull/71493</a></p>
+<p>改动文件：7 个，339 行新增，146 行删除</p></body></html>
