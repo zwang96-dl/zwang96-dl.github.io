@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T13:00:59"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（05点版）</h1>
+<p>这轮合入 30 条。</p>
+<p>GitHub 九个仓库都扫了。</p>
+<p>arXiv 没新货。</p>
+<p>头条是 SGLang 的 PD 解耦竞态修复。</p>
+<p>Qwen4 的稀疏解码也上路了。</p>
+<p>正式版全没动。</p>
+<p>快照升到 b13045。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13045。</p>
+<p>发布时间是 12:01 UTC。</p>
+<p>正好落在本轮窗口里。</p>
+<p><strong>SGLang：PD 解耦里有个竞态，修了</strong></p>
+<p>这条跟你正在做的评估直接相关。</p>
+<p>PD 解耦就是读题和生成分工。</p>
+<p>DeepSeek-V4 的解码节点有个清理动作。</p>
+<p>新请求到来时，它先清掉旧请求的状态。</p>
+<p>但这个清理没跟另外两路写操作排好队。</p>
+<p>一路是上一任请求的残留计算。</p>
+<p>它可能在清理之后才写进来。</p>
+<p>另一路是读题节点正在传过来的状态。</p>
+<p>清理可能在传完之后才执行。</p>
+<p>结果就是刚传过来的状态被清掉。</p>
+<p>或者旧状态赖在不该在的位置上。</p>
+<p>修法是把清理排到这两路之后。</p>
+<p>等上一任算完、传完再清。</p>
+<p>只改 DeepSeek-V4 这一路。</p>
+<p>其他模型和旧行为完全不变。</p>
+<p>这正是 PD 评估里最难查的那类问题。</p>
+<p>分工一宽，跨节点的状态账就容易乱。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/52417">https://github.com/sgl-project/sglang/pull/52417</a></p>
+<p><strong>SGLang：Qwen4 稀疏解码不再绕路搬数据</strong></p>
+<p>QSA 是一种稀疏注意力。</p>
+<p>说白了就是每步只看挑出来的关键位置。</p>
+<p>Blackwell 卡上跑 Qwen4-35B-A3B。</p>
+<p>以前要先把挑中的 KV 拷到一块临时地方。</p>
+<p>还要把 FP4 先反量化成 BF16。</p>
+<p>再交给 FlashInfer 去算。</p>
+<p>现在直接在 KV 池里原地读。</p>
+<p>反量化在寄存器里顺手做完。</p>
+<p>少了一次大搬运。</p>
+<p>精度反而比老路还好一点点。</p>
+<p>最大误差从 0.45% 降到 0.40%。</p>
+<p>这条走的是 Qwen4 分支。</p>
+<p>跟你观察清单里的 Qwen4-35B-A3B 对得上。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55371">https://github.com/sgl-project/sglang/pull/55371</a></p>
+<p><strong>vLLM：推测解码的 DFlash 也能走并行了</strong></p>
+<p>推测解码就是先让小模型打草稿。</p>
+<p>大模型再批量验一遍。</p>
+<p>DFlash 是其中一种草稿模型。</p>
+<p>以前能力检查会直接拒掉它。</p>
+<p>PCP 并行下跑不起来。</p>
+<p>现在补上了这块拼图。</p>
+<p>验证用的是 Mistral-Small-4-119B。</p>
+<p>4 张 H20 上跑通了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71571">https://github.com/vllm-project/vllm/pull/71571</a></p>
+<p><strong>vLLM：其他合入</strong></p>
+<p>Rust 前端一口气合了 5 条。</p>
+<p>解析器、渲染器、多模态表都换成注册表。</p>
+<p>都是内部重构，不改行为。</p>
+<p>#72413 修 Kimi K3 的 Mamba 状态对齐。</p>
+<p>#68946 修 ROCm 上 GLM 稀疏注意力的图默认。</p>
+<p>#71540 和 #71541 是 Nemotron 的小修。</p>
+<p>剩下几条是 CI 和类型检查迁移。</p>
+<p><strong>TRT-LLM：MoE 专家放哪张卡，在线现算</strong></p>
+<p>MoE 模型里专家是分工干活的小模块。</p>
+<p>哪个专家放哪张卡，决定了负载均不均匀。</p>
+<p>以前要离线先标定一轮。</p>
+<p>现在在线跟踪负载漂移。</p>
+<p>位置跟着实际流量动态换。</p>
+<p>作者称 GB300 上端到端快 1.10 倍。</p>
+<p>注意这是作者自报的数。</p>
+<p>没有独立验证。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23186">https://github.com/NVIDIA/TensorRT-LLM/pull/23186</a></p>
+<p>剩下那条是消息续接的小修。</p>
+<p><strong>llama.cpp：快照升到 b13045，只带了一条清理</strong></p>
+<p>快照发布时间是 12:01 UTC。</p>
+<p>里面只有一条 Metal 代码清理。</p>
+<p>删了几个没用的宏定义。</p>
+<p>本轮另外 6 条合入还没进快照。</p>
+<p>有 UI、模型转换和 Vulkan 小修。</p>
+<p>grove MoE 的专家路由也修了一个。</p>
+<p>下一轮快照才会带上。</p>
+<p><strong>LMDeploy、Mooncake、Dynamo</strong></p>
+<p>LMDeploy 一条：Qwen 的控制符不再被改写。</p>
+<p>Mooncake 一条：超大写入不再触发无效驱逐。</p>
+<p>Dynamo 一条：只是测试锁定。</p>
+<p>TGI 和 FlashInfer 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮 arXiv 没新货。</p>
+<p>最新还是 12 月 4 日那批。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是周一下午四点。</p>
+<p>17 点版起可以带新论文。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的都是 12 月 2 日到 5 日的旧闻。</p>
+<p>之前几期已经报过核心内容。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p>这轮没有。</p>
+<p>最接近的是 SGLang 那条 PD 竞态修复。</p>
+<p>但它是个竞态时序修。</p>
+<p>没有方法论和图表可挖。</p>
+<p>就不单独出笔记了。</p></body></html>
