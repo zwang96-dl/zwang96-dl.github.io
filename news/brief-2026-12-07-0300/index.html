@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T10:59:08"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（03点版）</h1>
+<p>这轮合入 17 条。</p>
+<p>GitHub 九个仓库都扫了。</p>
+<p>arXiv 没新货。</p>
+<p>头条是 SGLang 的 AMD 修复。</p>
+<p>Kimi 在 MI355X 上慢了 3 倍多。</p>
+<p>正式版全没动。</p>
+<p>快照升到 b13044。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13044。</p>
+<p>发布时间是 10:40 UTC。</p>
+<p>正好落在本轮窗口里。</p>
+<p><strong>SGLang：AMD 上 Kimi 的 MoE 慢了 3 倍，修好了</strong></p>
+<p>这条跟你手里的卡直接相关。</p>
+<p>MI355X 就是 gfx950 这一代。</p>
+<p>Kimi-K2.6 的 int4 模型跑在上面。</p>
+<p>4 卡并行输出只有 130 词每秒。</p>
+<p>换回旧版编译器能到 431 词每秒。</p>
+<p>差了整整 3.3 倍。</p>
+<p>根子在编译器选错了排布方向。</p>
+<p>每个字节被重复读了两次。</p>
+<p>缓存行的压力大了将近 10 倍。</p>
+<p>修法是让核一次只读半块打包权重。</p>
+<p>排布不再依赖编译器的默认选择。</p>
+<p>只改 gfx950 这一路。</p>
+<p>其他卡和旧版行为完全不变。</p>
+<p>你的 MI350X 也是 gfx950。</p>
+<p>跑 Kimi 这类 int4 模型会吃到这个修复。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55953">https://github.com/sgl-project/sglang/pull/55953</a></p>
+<p><strong>SGLang：其他合入</strong></p>
+<p>#55952 是测试小修。</p>
+<p><strong>vLLM：解码并行组能跨整组 KV 头了</strong></p>
+<p>DCP 是解码上下文并行。</p>
+<p>说白了就是生成阶段多卡分工。</p>
+<p>以前一组最多只能分到 2 个 KV 头。</p>
+<p>现在模型可以自己声明支持更宽的组。</p>
+<p>比如 16 卡并行、8 个 KV 头。</p>
+<p>可以设成 8 路解码并行组。</p>
+<p>前提是模型自己管得住注意力和缓存。</p>
+<p>现成的 GQA 模型上限不变。</p>
+<p>主要是给外挂模型留了个口子。</p>
+<p>跟你做的 PD 分工评估沾边。</p>
+<p>分工越宽，跨卡协调的账越要算清。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72222">https://github.com/vllm-project/vllm/pull/72222</a></p>
+<p><strong>vLLM：其他合入</strong></p>
+<p>#72348 是个 LoRA 小修。</p>
+<p>多模态编码器的 LoRA 被拒了。</p>
+<p><strong>LMDeploy：模型权重能直接从 S3 流式拉了</strong></p>
+<p>以前模型得先下到本地再加载。</p>
+<p>现在接了 Run:ai 的流式加载器。</p>
+<p>S3 上的 safetensors 可以边下边用。</p>
+<p>只拉需要的分片，不用整份搬下来。</p>
+<p>元数据会缓存，改了就换新目录。</p>
+<p>支持自定义 S3 地址。</p>
+<p>大模型上云部署能省不少等的时间。</p>
+<p>来源：<a href="https://github.com/InternLM/lmdeploy/pull/5241">https://github.com/InternLM/lmdeploy/pull/5241</a></p>
+<p><strong>llama.cpp：快照升到 b13044，内容全是界面小修</strong></p>
+<p>这轮 4 条合入都是聊天界面整理。</p>
+<p>删死代码、合并重复组件。</p>
+<p>没有内核和后端改动。</p>
+<p><strong>TRT-LLM、FlashInfer、Mooncake</strong></p>
+<p>这三家这轮只有杂事。</p>
+<p>TRT-LLM 两条是清理和文档。</p>
+<p>FlashInfer 一条是内核重构。</p>
+<p>Mooncake 几条是 CI 和构建。</p>
+<p>Dynamo 和 TGI 挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮 arXiv 没新货。</p>
+<p>最新还是 12 月 4 日那批。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是周一下午四点。</p>
+<h2>业内新闻</h2>
+<p><strong>阿里云自研 GPU 超节点又开了一个区</strong></p>
+<p>灵骏真武 M890 是阿里自研 GPU。</p>
+<p>12 月 7 日新增了中卫可用区。</p>
+<p>这是继 8 月乌兰察布之后的第二个区。</p>
+<p>单个集群能到 10 万卡规模。</p>
+<p>64 张卡连成一个计算单元。</p>
+<p>单实例显存 9TB，互联带宽 51.2TB 每秒。</p>
+<p>部署工具直接支持 vLLM 和 SGLang。</p>
+<p>国产算力上云的样本又多了一个。</p>
+<p>来源：<a href="https://news.mydrivers.com/1/1171/1171380.htm">https://news.mydrivers.com/1/1171/1171380.htm</a></p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的都是 12 月 2 日到 5 日的旧闻。</p>
+<p>之前几期已经报过核心内容。</p>
+<h2>值得深读</h2>
+<p>这轮没有。</p>
+<p>最接近的是 SGLang 那条 AMD 修复。</p>
+<p>但它是个内核 bug 修。</p>
+<p>没有方法论和图表可挖。</p>
+<p>就不单独出笔记了。</p></body></html>
