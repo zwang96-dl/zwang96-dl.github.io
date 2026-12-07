@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T23:00:20"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（15点版）</h1>
+<p>这轮合入 24 条。</p>
+<p>头条是 PD 控制面换了新协议。</p>
+<p>正式版全没动。</p>
+<p>快照升到 b13056。</p>
+<p>arXiv 没新货。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13056。</p>
+<p>b13054 是 21:15 UTC 发的。</p>
+<p>b13056 是 21:54 UTC 发的。</p>
+<p>两个都落在本轮窗口里。</p>
+<p><strong>SGLang：PD 控制面换上带版本号的协议</strong></p>
+<p>PD 解耦就是 prefill 和 decode 分开跑。</p>
+<p>Prefill 是先算一遍提示词。</p>
+<p>Decode 是一词一词往外吐。</p>
+<p>两边机器要互相传控制消息。</p>
+<p>以前消息没版本号。</p>
+<p>新旧版本混跑容易对不上。</p>
+<p>这次 Mooncake 的控制面用上 v1 格式。</p>
+<p>消息头带版本号。</p>
+<p>新老机器滚动升级也能共存。</p>
+<p>这是 RFC #53698 的第二步。</p>
+<p>跟你正在评估的 PD 解耦直接相关。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53950">https://github.com/sgl-project/sglang/pull/53950</a></p>
+<p><strong>SGLang：Qwen4 三件套一次到位</strong></p>
+<p>Qwen4 是阿里新出的模型系列。</p>
+<p>这次一次补了三个功能。</p>
+<p>权重能按 Qwen4-Exp 架构加载。</p>
+<p>推理解析器能认 Qwen4 的思考格式。</p>
+<p>工具调用检测器也支持 Qwen4。</p>
+<p>跑 Qwen4-35B-A3B 的人可以留意。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55674（#55675、#55676">https://github.com/sgl-project/sglang/pull/55674（#55675、#55676</a> 同批）</p>
+<p><strong>SGLang：另外 4 条都是小修</strong></p>
+<p>一条修了 DP 注意力的检查。</p>
+<p>DP 注意力是数据并行里的注意力分工。</p>
+<p>另外三条是纯代码重构。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56083（#56084、#56020、#55936">https://github.com/sgl-project/sglang/pull/56083（#56084、#56020、#55936</a> 同批）</p>
+<p><strong>vLLM：MoE 的 FP8 行直接喂给 DeepGEMM</strong></p>
+<p>MoE 就是多个专家分工算。</p>
+<p>DeepGEMM 是英伟达的矩阵乘库。</p>
+<p>以前 FP8 的行要先展开再算。</p>
+<p>现在展开后的行直接喂进去。</p>
+<p>省了一道中间手续。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/68224">https://github.com/vllm-project/vllm/pull/68224</a></p>
+<p><strong>vLLM：推测解码的辅助状态能自报类型了</strong></p>
+<p>推测解码是先让小模型打草稿。</p>
+<p>大模型再批量改。</p>
+<p>这次模型能自己声明辅助状态的数据类型。</p>
+<p>流水线并行下少踩坑。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71024">https://github.com/vllm-project/vllm/pull/71024</a></p>
+<p><strong>vLLM：其余 4 条多是小修和 CI</strong></p>
+<p>MiniMax-M3 的 ROCm 胶水路径修了一处。</p>
+<p>前端拒绝了 prompt_logprobs 配束搜索。</p>
+<p>束搜索就是一次留多条候选。</p>
+<p>其余是测试和基准小调整。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72521（#72107、#70423、#72556">https://github.com/vllm-project/vllm/pull/72521（#72107、#70423、#72556</a> 同批）</p>
+<p><strong>LMDeploy：Anthropic 接口支持推理力度</strong></p>
+<p>推理力度就是让模型多想还是少想。</p>
+<p>这次在 Anthropic 消息接口里加上了。</p>
+<p>来源：<a href="https://github.com/InternLM/lmdeploy/pull/5213">https://github.com/InternLM/lmdeploy/pull/5213</a></p>
+<p><strong>Dynamo：4 条都是小修</strong></p>
+<p>KV 索引器修了路由决策的顺序。</p>
+<p>Inkling 2 的图片占位符适配了一处。</p>
+<p>另外是文档和基准预热。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20072（#19629、#18686、#16698">https://github.com/ai-dynamo/dynamo/pull/20072（#19629、#18686、#16698</a> 同批）</p>
+<p><strong>FlashInfer：新卡上的 prefill 快了一点</strong></p>
+<p>这次优化了 sm_100a 和 sm_103a 的 prefill。</p>
+<p>sm_100a 是 Blackwell 新卡的代号。</p>
+<p>注意力头混合门控衰减率时更快。</p>
+<p>另外两条是测试调整。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10449（#10494、#10491">https://github.com/flashinfer-ai/flashinfer/pull/10449（#10494、#10491</a> 同批）</p>
+<p><strong>llama.cpp：快照升到 b13056</strong></p>
+<p>b13054 给 Vulkan 加了 IQ4_NL 矩阵乘。</p>
+<p>IQ4_NL 是一种 4 位量化格式。</p>
+<p>b13056 修了 CUDA 累加和的越界写。</p>
+<p>两个都是小步快跑。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13056">https://github.com/ggml-org/llama.cpp/releases/tag/b13056</a></p>
+<p>TRT-LLM、TGI 和 Mooncake 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮 arXiv 没新货。</p>
+<p>最新还是 12 月 4 日那批。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是今天下午四点。</p>
+<p>17 点版起可以带新论文。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的都是 12 月 4 日到 6 日的旧闻。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p>这轮没有。</p>
+<p>最接近的是 PD 控制面换协议。</p>
+<p>但它只是 RFC 里的一步实现。</p>
+<p>没有方法论可挖。</p>
+<p>就不单独出笔记了。</p></body></html>
