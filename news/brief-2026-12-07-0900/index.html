@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T16:59:47"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（09点版）</h1>
+<p>这轮合入 12 条。</p>
+<p>头条是 SGLang 的 HiCache 提速。</p>
+<p>正式版全没动。</p>
+<p>快照升到 b13046。</p>
+<p>arXiv 没新货。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13046。</p>
+<p>发布时间是 16:06 UTC。</p>
+<p>正好落在本轮窗口里。</p>
+<p><strong>SGLang：HiCache 搬运翻倍，追上拷贝引擎</strong></p>
+<p>HiCache 是 SGLang 的分层缓存。</p>
+<p>说白了就是把草稿纸分层存放。</p>
+<p>热的放显存，冷的放内存或硬盘。</p>
+<p>这次修的是页行拷贝内核。</p>
+<p>它负责在内存和显存之间搬页。</p>
+<p>原来一次搬运只开两个线程块。</p>
+<p>两个线程块喂不饱 NVLink-C2C。</p>
+<p>这条链路是 Grace 主机的高速通道。</p>
+<p>改成八个线程块之后。</p>
+<p>GB300 上四卡同时搬，每卡约 173 GB/s。</p>
+<p>原来只有约 78 GB/s。</p>
+<p>拷贝引擎的水平约 185 GB/s。</p>
+<p>已经追得很近了。</p>
+<p>对你来说，这条只影响 Grace 主机。</p>
+<p>你的 MI350X 不走这条路。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55753">https://github.com/sgl-project/sglang/pull/55753</a></p>
+<p><strong>vLLM：推测解码的草稿温度，现在能调了</strong></p>
+<p>推测解码就是先让小模型打草稿。</p>
+<p>大模型再批量改，改对了就省时间。</p>
+<p>草稿温度能影响接受率。</p>
+<p>温度很小的时候，数值会溢出。</p>
+<p>草稿的概率归一化就坏了。</p>
+<p>生成结果跟着被污染。</p>
+<p>这次加了个草稿温度缩放参数。</p>
+<p>给概率计算加一道保险。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72219">https://github.com/vllm-project/vllm/pull/72219</a></p>
+<p><strong>vLLM：Nemotron Shortcut 的选键动作只做一次</strong></p>
+<p>Nemotron Shortcut 是一种稀疏注意力。</p>
+<p>SDSA 是它挑关键位置的办法。</p>
+<p>多轮草稿预测时，每步都要重新挑。</p>
+<p>挑出来的位置其实是一样的。</p>
+<p>这次复用第一步的挑法。</p>
+<p>后面的草稿直接拿来用。</p>
+<p>省掉了重复的选择开销。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72213">https://github.com/vllm-project/vllm/pull/72213</a></p>
+<p><strong>vLLM：KV 卸载的已确认加载，先钉住再读</strong></p>
+<p>这条跟 07 点版的 KV 卸载修同源。</p>
+<p>KV 卸载就是把草稿纸挪到内存里。</p>
+<p>以前的查找动作有副作用。</p>
+<p>它边找边提拔数据块、还记来源。</p>
+<p>但这时还没定下来到底读哪些。</p>
+<p>读之前也没有任何东西被钉住。</p>
+<p>这次把查找改成只发现、不动手。</p>
+<p>定下来要读的键，再一次性提交。</p>
+<p>提交的加载会被钉住，直到读完。</p>
+<p>中途不会被淘汰策略扔掉。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71363">https://github.com/vllm-project/vllm/pull/71363</a></p>
+<p><strong>SGLang：结构化生成的放行，各分片要对齐</strong></p>
+<p>结构化生成就是强制按格式出答案。</p>
+<p>比如只出合法 JSON。</p>
+<p>上下文并行切分时，多个分片各管一段。</p>
+<p>以前只在张量并行组内同步放行。</p>
+<p>不同切分分片可能看到不同的完成状态。</p>
+<p>有的放行，有的超时，有的报错。</p>
+<p>这次把同步范围扩到切分分片。</p>
+<p>同一批请求要么一起放，要么一起等。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53515">https://github.com/sgl-project/sglang/pull/53515</a></p>
+<p><strong>SGLang：扩散模型这轮连推 6 个小优化</strong></p>
+<p>扩散模型就是文生图、文生视频那类。</p>
+<p>这轮 6 条全是性能打磨。</p>
+<p>SANA 视频的注意力输出直接写 BF16。</p>
+<p>Kandinsky 6 超分换了分块调制。</p>
+<p>anima 复用时间步调制。</p>
+<p>没有架构变化，都是省算力的零活。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55623（#55591、#55573、#55470、#55428、#55403">https://github.com/sgl-project/sglang/pull/55623（#55591、#55573、#55470、#55428、#55403</a> 同批）</p>
+<p><strong>TRT-LLM：Blackwell 上 MoE 路由器换了新写法</strong></p>
+<p>MoE 路由器就是决定 token 找哪个专家。</p>
+<p>这次加了 FusedRouterV4。</p>
+<p>用 CuTe-DSL 写，跑在 Blackwell 上。</p>
+<p>还修了一个 TMEM 加 PDL 的死锁。</p>
+<p>只影响 DeepSeek-V4 这类大 MoE。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23184">https://github.com/NVIDIA/TensorRT-LLM/pull/23184</a></p>
+<p><strong>TRT-LLM：Qwen4 的 KV 账本补了两项</strong></p>
+<p>QSA 是 Qwen4 的稀疏注意力。</p>
+<p>它的索引页和位置页也要占显存。</p>
+<p>以前拆预算时没算这两项。</p>
+<p>目标池和草稿池分到的钱就偏了。</p>
+<p>这次把账补齐。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23386">https://github.com/NVIDIA/TensorRT-LLM/pull/23386</a></p>
+<p><strong>TRT-LLM：另外 4 条都是小修</strong></p>
+<p>建模前端的单进程入口修了。</p>
+<p>GDN 卷积核只编译一次。</p>
+<p>MoE 的路由偏置不再塌缩。</p>
+<p>CPU 的 EPLB 自调优测试重新打开。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23467（#23388、#23368、#23454">https://github.com/NVIDIA/TensorRT-LLM/pull/23467（#23388、#23368、#23454</a> 同批）</p>
+<p><strong>FlashInfer：Nemotron Shortcut 的注意力核来了</strong></p>
+<p>SDSA 是 Nemotron Shortcut 的稀疏注意力。</p>
+<p>这次加了 NVFP4 KV 缓存上的核心注意力。</p>
+<p>每个查询只看自己挑出的关键位置。</p>
+<p>直接读 NVFP4 的页，用 FP8 算。</p>
+<p>跑在 SM100 和 SM103 上。</p>
+<p>跟 vLLM 那条 SDSA 复用是同一波。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10448">https://github.com/flashinfer-ai/flashinfer/pull/10448</a></p>
+<p><strong>FlashInfer：KDA 预填的 6 种组合走了快车道</strong></p>
+<p>KDA 是一种循环注意力。</p>
+<p>Cake 是 FlashInfer 的新后端。</p>
+<p>8 种组合里有 6 种被送进快车道。</p>
+<p>预备好的启动路径跑得更快。</p>
+<p>其余两种组合不在这次改动里。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10457">https://github.com/flashinfer-ai/flashinfer/pull/10457</a></p>
+<p><strong>llama.cpp：快照升到 b13046，苹果端 FP8 再进一步</strong></p>
+<p>Metal 是苹果芯片的加速接口。</p>
+<p>这次给闪电索引器加了 F8_E4M3 支持。</p>
+<p>F8_E4M3 是一种 8 位浮点格式。</p>
+<p>稀疏注意力在 F8 KV 缓存上也有了新路径。</p>
+<p>桌面卡用户这轮没啥变化。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13046">https://github.com/ggml-org/llama.cpp/releases/tag/b13046</a></p>
+<p>Dynamo 这轮只有两条算子侧重构。</p>
+<p>Mooncake 只有一条指标配置校验。</p>
+<p>LMDeploy 和 TGI 挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮 arXiv 没新货。</p>
+<p>最新还是 12 月 4 日那批。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是周一下午四点。</p>
+<p>17 点版起可以带新论文。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的都是 12 月 2 日到 6 日的旧闻。</p>
+<p>WeaveLayer 那篇是 12 月 2 日的论文。</p>
+<p>12 月 3 日那期已经报过核心内容。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p>这轮没有。</p>
+<p>最接近的是 SGLang 的 HiCache 提速。</p>
+<p>但它是个内核调参。</p>
+<p>有张小表，没有方法论可挖。</p>
+<p>就不单独出笔记了。</p></body></html>
