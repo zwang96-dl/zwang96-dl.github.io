@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T14:57:27"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（07点版）</h1>
+<p>这轮合入 5 条。</p>
+<p>头条是 vLLM 的 KV 卸载修。</p>
+<p>正式版全没动。</p>
+<p>arXiv 没新货。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13045。</p>
+<p>发布时间是 12:01 UTC。</p>
+<p>新快照还没出来。</p>
+<p><strong>vLLM：共用前缀的草稿纸，修了个记账 bug</strong></p>
+<p>这条跟前缀复用直接相关。</p>
+<p>KV 卸载就是把草稿纸挪到内存里。</p>
+<p>ARC 是一种淘汰策略。</p>
+<p>它把热数据放 T1，冷数据放 T2。</p>
+<p>之前有个记账短板。</p>
+<p>同一份前缀被两个请求共用时。</p>
+<p>系统只给其中一个记了账。</p>
+<p>另一个请求还在跑。</p>
+<p>它的前缀却可能被提前扔掉。</p>
+<p>结果就是后半截没了着落。</p>
+<p>修法是给每个共用者都记一笔。</p>
+<p>人走之前，草稿纸不许动。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72328">https://github.com/vllm-project/vllm/pull/72328</a></p>
+<p><strong>vLLM：EPLB 加 LoRA 一起开，现在直接报错</strong></p>
+<p>EPLB 是专家负载均衡。</p>
+<p>说白了就是让 MoE 专家干活别偏科。</p>
+<p>LoRA 是轻量微调。</p>
+<p>两者一起开现在是不安全的。</p>
+<p>专家权重搬家时 LoRA 跟不上。</p>
+<p>会配错权重。</p>
+<p>以前要等启动后才出问题。</p>
+<p>现在配置检查直接拦住。</p>
+<p>启动前就告诉你不行。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72374">https://github.com/vllm-project/vllm/pull/72374</a></p>
+<p><strong>vLLM：Param2MoE 交给 Transformers 后端</strong></p>
+<p>Param2MoE 是一种 MoE 架构。</p>
+<p>新版 Transformers 自带了实现。</p>
+<p>vLLM 删掉了自己的那份。</p>
+<p>以后直接走上游实现。</p>
+<p>少一份重复代码要维护。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72421">https://github.com/vllm-project/vllm/pull/72421</a></p>
+<p><strong>TRT-LLM：DSpark 的性能配方对齐了</strong></p>
+<p>DSpark 是 TRT-LLM 的推测解码。</p>
+<p>读题和生成两台工人要配一样的设置。</p>
+<p>B200 的性能配方漏了一边。</p>
+<p>读题工人注册时被拒。</p>
+<p>修法是把设置挪到共用位置。</p>
+<p>两边从同一份配置继承。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23483">https://github.com/NVIDIA/TensorRT-LLM/pull/23483</a></p>
+<p><strong>SGLang：这轮只有一条文档</strong></p>
+<p>加了一份 Ling-3.2-flash 的 cookbook。</p>
+<p>没有代码改动。</p>
+<p>LMDeploy、llama.cpp、TGI、Mooncake、Dynamo、FlashInfer 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮 arXiv 没新货。</p>
+<p>最新还是 12 月 4 日那批。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是周一下午四点。</p>
+<p>17 点版起可以带新论文。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的都是 12 月 2 日到 5 日的旧闻。</p>
+<p>之前几期已经报过核心内容。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p>这轮没有。</p>
+<p>最接近的是 vLLM 的 KV 卸载修。</p>
+<p>但它是个记账 bugfix。</p>
+<p>没有方法论和图表可挖。</p>
+<p>就不单独出笔记了。</p></body></html>
