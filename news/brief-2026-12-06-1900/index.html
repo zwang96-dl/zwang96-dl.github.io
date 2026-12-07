@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月6日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-07T03:00:57"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-06（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-06（19点版）</h1>
+<p>这轮合入 48 条。</p>
+<p>SGLang 占了 33 条。</p>
+<p>头条还是 PD 解耦的续集。</p>
+<p>流式拒请求那个洞补上了。</p>
+<p>多模态缓存命中率翻了十几倍。</p>
+<p>正式版这轮没动。</p>
+<p>快照还是 b13041。</p>
+<p>论文没有新批次。</p>
+<p>播客有一期 NeurIPS 盘点。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>候选标签没有发布页。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13041。</p>
+<p>这轮没有新快照。</p>
+<p><strong>SGLang：流式拒请求，prefill 别再等</strong></p>
+<p>#55844 是 #54417 的续集。</p>
+<p>#54417 已在 17点版报过。</p>
+<p>它修的是 decode 拒了 prefill 别等。</p>
+<p>但它只管了还没回应的情况。</p>
+<p>流式回答有个漏网。</p>
+<p>decode 回了 200。</p>
+<p>200 只是说接通了。</p>
+<p>第一个事件可能是报错。</p>
+<p>报错就是流式拒请求。</p>
+<p>路由器以前只看 200 就放手。</p>
+<p>prefill 还在等 KV 传过来。</p>
+<p>又卡满 300 秒。</p>
+<p>原生 /generate 也一样。</p>
+<p>它先发响应头再启动。</p>
+<p>过期或断开也一样卡。</p>
+<p>gRPC 早就没事。</p>
+<p>它会等第一条回复。</p>
+<p>修法是路由器先攥着 prefill。</p>
+<p>等到第一个真 token 再放手。</p>
+<p>收到报错事件就立刻叫停。</p>
+<p>流断了或没 token 也叫停。</p>
+<p>测试覆盖了两种情况。</p>
+<p>只有报错事件就取消。</p>
+<p>有 token 就继续跑。</p>
+<p>252 个代理测试全过。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55844">https://github.com/sgl-project/sglang/pull/55844</a></p>
+<p><strong>SGLang：多模态缓存算错账，命中率翻了十几倍</strong></p>
+<p>#55604 修的是图片预处理缓存。</p>
+<p>缓存是给图片预处理留的。</p>
+<p>每张图按整批的大小扣钱。</p>
+<p>一批多张图就多扣好几倍。</p>
+<p>预算只能装五分之一的图。</p>
+<p>命中率因此只有 0.05。</p>
+<p>修完按每张图自己的字节扣。</p>
+<p>16 GiB 预算命中率 0.05 涨到 0.62。</p>
+<p>并发 48 的多轮对话。</p>
+<p>32 GiB 预算 0.00 涨到 0.69。</p>
+<p>并发 96。</p>
+<p>首 token 中位时间 4.99 秒降到 1.99 秒。</p>
+<p>代价是内存占用涨了。</p>
+<p>因为缓存终于装满了。</p>
+<p>注意只覆盖部分模型。</p>
+<p>Kimi-K3.1 Pro 和 Muse Spark 在内。</p>
+<p>GLM-5.3-Flash 和 DeepSeek-V4.1-Flash 不在内。</p>
+<p>它们还没走这条缓存路。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55604">https://github.com/sgl-project/sglang/pull/55604</a></p>
+<p><strong>SGLang：统一内存的 KV 场地改从 Mooncake 池子里划</strong></p>
+<p>#53256 修的是统一内存配 KV 场地。</p>
+<p>统一内存就是 KV 和权重共用一块地。</p>
+<p>用 Mooncake 自选内存池会失败。</p>
+<p>因为场地不是从池子里划的。</p>
+<p>Mooncake 只认池子里的内存。</p>
+<p>KV 传一次败一次。</p>
+<p>修法是场地改从池子里划。</p>
+<p>多节点 NVLink 部署也通了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53256">https://github.com/sgl-project/sglang/pull/53256</a></p>
+<p><strong>SGLang：4090 的解码图上限抬到 128</strong></p>
+<p>#53433 抬了 20 到 35 GiB 卡的上限。</p>
+<p>解码图就是提前编好的计算图。</p>
+<p>这个档默认只到 48。</p>
+<p>4090、5090、A10 都在这个档。</p>
+<p>批量一大就退回慢速模式。</p>
+<p>新默认抬到 128。</p>
+<p>跟高一档的卡看齐了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53433">https://github.com/sgl-project/sglang/pull/53433</a></p>
+<p><strong>SGLang：其他合入</strong></p>
+<p>#53699 给 H200 加了 Hy4-Flash FP8 调参配置。</p>
+<p>#54533 把 DFlash 草稿步的小算子合起来了。</p>
+<p>#51229 让调度器按优先级排长前缀。</p>
+<p>#45776 给决策模型加了双向注意力。</p>
+<p>#54082 和 #54083 修了 DeepSeek-V4.1 图片预处理。</p>
+<p>#45862 给 GLM-5.2 解码投影加了小矩阵算子。</p>
+<p>#53285 让推测解码校验步传 64 位候选。</p>
+<p>#54840 让 FlashInfer 自动调参走每卡自己的存储。</p>
+<p><strong>vLLM：ROCm 接了 amd-kernels，MI355X 跑 DeepSeek-V4.1-Flash</strong></p>
+<p>#69415 接了 amd-kernels 的共享调用层。</p>
+<p>amd-kernels 就是 ROCm 的专用算子库。</p>
+<p>第一个用户是 DeepSeek-V4.1-Flash。</p>
+<p>DEP8 路跑在 MI355X 上。</p>
+<p>DEP8 就是 8 路并行解码。</p>
+<p>跟你的 MI350X 是同代架构。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69415">https://github.com/vllm-project/vllm/pull/69415</a></p>
+<p><strong>vLLM：EPD 代理不再吞掉上游报错</strong></p>
+<p>#54140 修的是解耦代理的报错透传。</p>
+<p>EPD 就是 prefill 和 decode 分开部署。</p>
+<p>以前一错就变通用 500。</p>
+<p>客户端看不到真正原因。</p>
+<p>流式回答还会先回 200 再断流。</p>
+<p>现在原样透传状态码和报错。</p>
+<p>流式回答先验再发。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/54140">https://github.com/vllm-project/vllm/pull/54140</a></p>
+<p><strong>vLLM：其他合入</strong></p>
+<p>#61644 让 Qwen3.5 在 XPU 上支持序列并行。</p>
+<p>#71746 给 Idefics3 加了多模态归一化开关。</p>
+<p>#56805 让 Terratorch 模型进了 v2 引擎。</p>
+<p>#71497 让 Mooncake 控制客户端不再空转刷 CPU。</p>
+<p><strong>FlashInfer：Colonels MoE 后端来了</strong></p>
+<p>#9662 加了 Colonels MoE 后端。</p>
+<p>覆盖 Hopper 和 Blackwell。</p>
+<p>专家上投影、激活、量化、下投影合成一个算子。</p>
+<p>#10124 补了 MoE EP 的 MXFP4 和 NVFP4 解码形态。</p>
+<p>#10325 修了 Rubin 调参采样下标越界。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9662">https://github.com/flashinfer-ai/flashinfer/pull/9662</a></p>
+<p><strong>LMDeploy：GLM-5.3-Flash 能用 DSpark 草稿了</strong></p>
+<p>#5236 让 GLM-5.3-Flash 接外挂草稿。</p>
+<p>DSpark 就是外挂的推测解码草稿模型。</p>
+<p>草稿跨 DP worker 还能复用前缀。</p>
+<p>来源：<a href="https://github.com/InternLM/lmdeploy/pull/5236">https://github.com/InternLM/lmdeploy/pull/5236</a></p>
+<p><strong>llama.cpp：MoE 专家钉在内存里，传卡更快</strong></p>
+<p>#33612 修的是 MoE 缓存下的专家传输。</p>
+<p>专家存在主机内存里。</p>
+<p>不钉住每次传卡都慢。</p>
+<p>钉住不用多拷一份。</p>
+<p>只占一半内存封顶。</p>
+<p>目前只在 Windows 上开。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33612">https://github.com/ggml-org/llama.cpp/pull/33612</a></p>
+<p><strong>TRT-LLM、TGI、Dynamo 挂零</strong></p>
+<p>TRT-LLM 这轮只有一条文档小修。</p>
+<p>改的是 Beam 说明里的链接。</p>
+<p>TGI 这轮没合入。</p>
+<p>Dynamo 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>arXiv 最新还是 12 月 3 日那批。</p>
+<p>µSmith 已在 5点版报过。</p>
+<p>这轮不重复。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新的业内新闻。</p>
+<p>窗口内没看到新报道。</p>
+<h2>访谈与深度</h2>
+<p>Latent Space 出了新一期。</p>
+<p>NeurIPS 2026 论文盘点。</p>
+<p>alphaXiv 年度百篇。</p>
+<p>12 月 6 日上线，1 小时 30 分。</p>
+<p>讲论文量爆炸和怎么筛。</p>
+<p>跟 serving 没有直接关系。</p>
+<p>当背景音听听就行。</p>
+<p>来源：<a href="https://vo.fm/podcast/latent-space-the-ai-engineer-podcast">https://vo.fm/podcast/latent-space-the-ai-engineer-podcast</a></p>
+<h2>值得深读</h2>
+<p><strong>SGLang：流式拒请求，prefill 别再等</strong></p>
+<p>这是 #54417 的续集。</p>
+<p>17点版那条只管了非流式。</p>
+<p>真实部署走的全是流式。</p>
+<p>评估里 decode 一拒就卡五分钟。</p>
+<p>吞吐账还是会乱。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55844">https://github.com/sgl-project/sglang/pull/55844</a></p></body></html>

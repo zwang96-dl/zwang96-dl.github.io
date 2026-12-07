@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：流式拒请求，prefill 别再等（#55844 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/55844"/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T03:01:41"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：流式拒请求，prefill 别再等（#55844 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：流式拒请求，prefill 别再等（#55844 精读）</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/55844">https://github.com/sgl-project/sglang/pull/55844</a></p>
+<p>相关 PR：<a href="https://github.com/sgl-project/sglang/pull/54417">https://github.com/sgl-project/sglang/pull/54417</a></p>
+<p>相关 issue：<a href="https://github.com/sgl-project/sglang/issues/54364">https://github.com/sgl-project/sglang/issues/54364</a></p>
+<h2>人话解读</h2>
+<p>这条是 #54417 的续集。</p>
+<p>#54417 已在 17点版深读过。</p>
+<p>它修的是 decode 拒了 prefill 别等。</p>
+<p>但它只堵了一半的洞。</p>
+<p>它管的是 decode 还没回应就拒。</p>
+<p>流式回答走另一条路。</p>
+<p>流式就是一字一字往外吐。</p>
+<p>吐之前先回一个 200。</p>
+<p>200 只是说接通了。</p>
+<p>第一个事件可能是报错。</p>
+<p>报错就是流式拒请求。</p>
+<p>引擎就是这么报拒的。</p>
+<p>路由器以前只看 200 就放手。</p>
+<p>以为 decode 已经收下了。</p>
+<p>prefill 还在等 KV 传过来。</p>
+<p>KV 就是草稿纸。</p>
+<p>decode 拒了就不会再传。</p>
+<p>prefill 又卡满 300 秒。</p>
+<p>300 秒就是五分钟。</p>
+<p>原生 /generate 也一样。</p>
+<p>它先发响应头再启动。</p>
+<p>请求过期了也会卡。</p>
+<p>客户端断开也会卡。</p>
+<p>只要第一个 token 还没出来。</p>
+<p>gRPC 早就没事。</p>
+<p>它会等第一条回复再放手。</p>
+<p>HTTP 这边一直漏着。</p>
+<p>像快递只看了签收单。</p>
+<p>没看箱子里是不是空的。</p>
+<h2>核心方法</h2>
+<p>修法是路由器先攥着 prefill。</p>
+<p>等到第一个真 token 再放手。</p>
+<p>改动只在路由器一层。</p>
+<p>不用动 prefill 引擎。</p>
+<p>也不用动 decode 引擎。</p>
+<p>第一步是改放手的时机。</p>
+<p>decode 回 200 不再直接放手。</p>
+<p>任务交给响应带着走。</p>
+<p>新机制叫 hold_prefill。</p>
+<p>攥住就是 hold 的意思。</p>
+<p>第二步是给流式身体包一层壳。</p>
+<p>壳的名字叫 HoldPrefill。</p>
+<p>壳的规矩很简单。</p>
+<p>第一个完整的非报错行一到。</p>
+<p>就把任务正常放掉。</p>
+<p>报错事件一到就丢掉任务。</p>
+<p>任务一丢就按编号取消 prefill。</p>
+<p>身体断了或没 token 也一样丢。</p>
+<p>第三步是缓冲身体和 gRPC 不变。</p>
+<p>它们本来就要等 KV 传完。</p>
+<p>所以还是老样子直接放手。</p>
+<p>测试补了两种情况。</p>
+<p>一种是 200 里只有报错事件。</p>
+<p>prefill 要被取消。</p>
+<p>结果是 cancelled。</p>
+<p>一种是 200 里带了真 token。</p>
+<p>prefill 要继续跑。</p>
+<h2>关键数据</h2>
+<ul><li>默认卡死时间还是 300 秒。</li><li>300 秒就是五分钟。</li><li>超时参数还叫 bootstrap timeout。</li><li>卡住的状态还叫 Bootstrapping。</li><li>Bootstrapping 就是等 KV 传过来。</li><li>触发点是第一个事件是报错。</li><li>或者身体结束前没出 token。</li><li>或者身体中途被丢掉。</li><li>放手点是第一个非报错行。</li><li>非报错行就是 SSE 行。</li><li>SSE 是流式事件的格式。</li><li>代理测试 252 个全过。</li><li>新测试在旧代码上会失败。</li><li>在新代码上通过。</li><li>合入时间是 2026-12-07 01:47 UTC。</li><li>对应 2026-12-06 17:47 PST。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>这条补的是 #54417 的最后一块。</p>
+<p>17点版那条只管非流式。</p>
+<p>真实部署走的全是流式。</p>
+<p>评估里 decode 一拒就卡五分钟。</p>
+<p>吞吐账还是会乱。</p>
+<p>做 PD 评估要两种拒法都造。</p>
+<p>一种是还没回应就拒。</p>
+<p>一种是回了 200 再报错。</p>
+<p>后者才是线上常见的样子。</p>
+<p>压测要看 prefill 是不是立刻松手。</p>
+<p>松手时间要进 SLA 的账。</p>
+<p>还要看护栏有没有及时放掉。</p>
+<p>护栏放不掉，分流就一直是错的。</p>
+<p>这条的修法也值得借鉴。</p>
+<p>放手条件要绑在第一个真信号上。</p>
+<p>不是绑在状态码上。</p>
+<p>状态码只能证明接通了。</p>
+<p>证明不了对方真的收下了。</p>
+<h2>术语表</h2>
+<ul><li>PD 解耦：prefill 和 decode 分开跑，各用一批机器。</li><li>prefill：读题阶段，算出 KV 草稿纸。</li><li>decode：一字一字生成答案的阶段。</li><li>KV cache：草稿纸，存着前面算好的注意力结果。</li><li>sgl-router：SGLang 的路由器，负责把请求分给 prefill 和 decode。</li><li>bootstrap：启动握手，decode 把 KV 落脚点告诉 prefill。</li><li>bootstrap timeout：等握手的最长时间，默认 300 秒。</li><li>KVPoll.Bootstrapping：prefill 等 KV 落脚点的状态。</li><li>SSE：服务器推送事件，流式回答一行的格式。</li><li>HoldPrefill：新加的壳，攥住 prefill 任务直到第一个真 token。</li><li>rid：请求编号，取消 prefill 时按它点名。</li><li>/generate：SGLang 原生生成接口，先发响应头再启动。</li><li>forward_grpc：路由器走 gRPC 转发请求的函数。</li></ul>
+<h2>原文链接</h2>
+<ul><li>PR：<a href="https://github.com/sgl-project/sglang/pull/55844">https://github.com/sgl-project/sglang/pull/55844</a></li><li>前作 PR：<a href="https://github.com/sgl-project/sglang/pull/54417">https://github.com/sgl-project/sglang/pull/54417</a></li><li>Issue：<a href="https://github.com/sgl-project/sglang/issues/54364">https://github.com/sgl-project/sglang/issues/54364</a></li></ul>
+<p>原文是 GitHub PR，没有配图。</p>
+<p>关键数据已全部转录在上面。</p></body></html>
