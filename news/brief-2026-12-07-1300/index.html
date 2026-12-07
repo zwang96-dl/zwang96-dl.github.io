@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T20:58:01"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（13点版）</h1>
+<p>这轮合入 25 条。</p>
+<p>头条是 Gemma 4 看图快了 27 倍。</p>
+<p>正式版全没动。</p>
+<p>快照升到 b13053。</p>
+<p>arXiv 没新货。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照升到 b13053。</p>
+<p>发布时间是 20:52 UTC。</p>
+<p>正好落在本轮窗口里。</p>
+<p><strong>vLLM：Gemma 4 看图快了 27 倍</strong></p>
+<p>这条跟多模态直接相关。</p>
+<p>Gemma 4 是谷歌的多模态模型。</p>
+<p>以前逐张图循环做空间池化。</p>
+<p>池化就是把图片特征压一压。</p>
+<p>现在按分辨率分组批量算。</p>
+<p>视觉池化最快提速 27.6 倍。</p>
+<p>还顺手融合了视觉和音频的归一化。</p>
+<p>归一化就是把数值拉到同一量级。</p>
+<p>2D 旋转位置编码也融合了。</p>
+<p>覆盖全部 5 个 Gemma 4 架构。</p>
+<p>跑 Gemma 4 的人升级就有收益。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/60478">https://github.com/vllm-project/vllm/pull/60478</a></p>
+<p><strong>SGLang：K3.1 和 M3.1 的 MoE 融合更彻底了</strong></p>
+<p>MegaMoE 是 SGLang 的 MoE 加速后端。</p>
+<p>这次把底层矩阵库升到 0.3.0。</p>
+<p>合并不止做矩阵乘。</p>
+<p>归一化、残差相加也一起做了。</p>
+<p>Kimi K3.1 和 MiniMax M3.1 都能用上。</p>
+<p>说白了就是少跑几趟显存。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55423">https://github.com/sgl-project/sglang/pull/55423</a></p>
+<p><strong>SGLang：强化学习训练的路由回放修准了</strong></p>
+<p>r3 是强化学习里的路由回放。</p>
+<p>训练器复用引擎采样时的专家路由。</p>
+<p>权重同步后会重新算一遍提示词。</p>
+<p>重新算也叫再预填。</p>
+<p>以前再预填会换一批专家。</p>
+<p>训练器回放的就不是采样那批了。</p>
+<p>现在第一次算出的专家会被复用。</p>
+<p>对不上的请求直接拒绝。</p>
+<p>跑 RL 训练的人值得留意。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/46209">https://github.com/sgl-project/sglang/pull/46209</a></p>
+<p><strong>SGLang：DP 注意力的跨卡通信换了更快的方式</strong></p>
+<p>DP 注意力是数据并行里的注意力分工。</p>
+<p>以前每层都要跨卡搬几百行解码数据。</p>
+<p>走 NCCL 固定开销占了大头。</p>
+<p>这次改成对称内存直推。</p>
+<p>说白了就是直接往对方显存里写。</p>
+<p>不用再等集合通信排队。</p>
+<p>用在 MiniMax-M3.1-Flash 这类模型上。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51605">https://github.com/sgl-project/sglang/pull/51605</a></p>
+<p><strong>SGLang：另外 3 条都是小修</strong></p>
+<p>一条修了 AMD 的分片读取。</p>
+<p>一条给内核合并状态加了校验。</p>
+<p>还有一条是纯代码重构。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55465（#55524、#55873">https://github.com/sgl-project/sglang/pull/55465（#55524、#55873</a> 同批）</p>
+<p><strong>vLLM：256 专家的路由换了更快的算子</strong></p>
+<p>MoE 路由就是给每个 token 挑专家。</p>
+<p>256 个专家、每 token 挑 8 个时。</p>
+<p>旧算子在有偏置的行上走得慢。</p>
+<p>这次改走 muse_spark_routing 算子。</p>
+<p>只影响符合条件的形状。</p>
+<p>其他情况原样不动。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71718">https://github.com/vllm-project/vllm/pull/71718</a></p>
+<p><strong>vLLM：其余 8 条多是小修和 CI</strong></p>
+<p>Qwen3-ASR 实时会话修了一处。</p>
+<p>语音模型就是把语音转文字的模型。</p>
+<p>DFlash 推测解码修了 KV 槽位越界。</p>
+<p>其余是前端、ROCm 和 CI 调整。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/61031（#71874、#65546、#72525、#71971、#69821、#71856、#62333">https://github.com/vllm-project/vllm/pull/61031（#71874、#65546、#72525、#71971、#69821、#71856、#62333</a> 同批）</p>
+<p><strong>TRT-LLM：4 条都是小修</strong></p>
+<p>Inkling 是个新模型系列。</p>
+<p>这次给它加了推理和工具解析器。</p>
+<p>另外修了混合 KV 缓存的解耦标记。</p>
+<p>解耦就是 prefill 和 decode 分开跑。</p>
+<p>其余两条是采样和测试覆盖。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22626（#23442、#22720、#22705">https://github.com/NVIDIA/TensorRT-LLM/pull/22626（#23442、#22720、#22705</a> 同批）</p>
+<p><strong>Dynamo：4 条都是小修</strong></p>
+<p>KV 索引器等一个节点下线再动手。</p>
+<p>图片哈希挪出主事件循环。</p>
+<p>实验性动作引擎可以直连模式跑。</p>
+<p>最后一条是 CI 的小调整。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20153（#19874、#20089、#20141">https://github.com/ai-dynamo/dynamo/pull/20153（#19874、#20089、#20141</a> 同批）</p>
+<p><strong>FlashInfer：通信里的 MoE 收尾支持 8192 维了</strong></p>
+<p>tp_moe_finalize_rmsnorm 是 MoE 收尾算子。</p>
+<p>这次支持 8192 的隐藏维度。</p>
+<p>每专家还能用 FP32 的归一化系数。</p>
+<p>属于通信库的小扩展。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10474">https://github.com/flashinfer-ai/flashinfer/pull/10474</a></p>
+<p><strong>llama.cpp：快照升到 b13053，Vulkan 注意力提速了</strong></p>
+<p>b13048 给苹果 Metal 加了直通矩阵乘。</p>
+<p>M5 Max 上测过，全通过。</p>
+<p>b13050 修了 SYCL 的整数溢出。</p>
+<p>b13051 给 SYCL 补了 top_k 掩码。</p>
+<p>b13053 是 Vulkan 的闪电注意力优化。</p>
+<p>解码注意力从 8.48 微秒降到 6.67 微秒。</p>
+<p>5090 上 Qwen3-30B-A3B 快了 3.3%。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13053">https://github.com/ggml-org/llama.cpp/releases/tag/b13053</a></p>
+<p>LMDeploy、TGI 和 Mooncake 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮 arXiv 没新货。</p>
+<p>最新还是 12 月 4 日那批。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是周一下午四点。</p>
+<p>17 点版起可以带新论文。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的都是 12 月 2 日到 6 日的旧闻。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p>这轮没有。</p>
+<p>最接近的是 Gemma 4 视觉池化提速。</p>
+<p>但它是个优化合入。</p>
+<p>没有方法论可挖。</p>
+<p>就不单独出笔记了。</p></body></html>
