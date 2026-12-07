@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：PD 解耦模拟器，先模拟再上真卡（#48858 精读）"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/48858"/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-07T07:03:50"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：PD 解耦模拟器，先模拟再上真卡（#48858 精读）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：PD 解耦模拟器，先模拟再上真卡（#48858 精读）</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/48858">https://github.com/sgl-project/sglang/pull/48858</a></p>
+<p>相关文档：SGLang 仓库里的模拟器 README，PD 解耦一节。</p>
+<h2>人话解读</h2>
+<p>这是给 PD 解耦配的沙盘。</p>
+<p>PD 解耦就是读题和生成分开跑。</p>
+<p>读题卡只管读题，生成卡只管往外吐字。</p>
+<p>两边分工，互不抢资源。</p>
+<p>以前想试这种分工，得先搭真机。</p>
+<p>搭一套 PD 环境要不少卡和时间。</p>
+<p>现在不用真卡也能试。</p>
+<p>模拟器在同一个进程里跑两边。</p>
+<p>读题实例和生成实例都是模拟的。</p>
+<p>KV 缓存不真的传过去。</p>
+<p>传输要花的时间按模型算出来。</p>
+<p>像先在沙盘上推演，再决定怎么布阵。</p>
+<p>CPU 上就能跑，不用 GPU 驱动。</p>
+<p>也不用装 Mooncake。</p>
+<p>这条对你正在做的评估最直接。</p>
+<p>先算清账，再决定真机怎么配。</p>
+<h2>核心方法</h2>
+<p>入口叫 PDDisaggBenchmarkRunner。</p>
+<p>一个 workload，同时跑多个读题实例和生成实例。</p>
+<p>全程走 SGLang 真正的解耦队列。</p>
+<p>但收发两端换成了假的实现。</p>
+<p>KV 不真的搬家，时间由模型算。</p>
+<p>整个过程分两遍跑，外加中间的传输。</p>
+<p>第一遍是读题。</p>
+<p>按 workload 的时间戳回放请求。</p>
+<p>每个读题实例跑自己的请求。</p>
+<p>记下每个分块读完的时刻。</p>
+<p>分块就是 chunked prefill 切出来的小段。</p>
+<p>第二遍之前先算传输。</p>
+<p>每个分块变成一次 KV 发送。</p>
+<p>生成端准备好之后才开始发。</p>
+<p>页对齐，不满一页的尾巴按整页算。</p>
+<p>同一个请求的分块一次只发一个。</p>
+<p>发送按生成实例分到不同的传输队列。</p>
+<p>每队列一次只发一波。</p>
+<p>同一台机器的队列共享带宽。</p>
+<p>第三遍是生成。</p>
+<p>每个请求从自己读题结束时起跑。</p>
+<p>先在传输队列里等着。</p>
+<p>等到没被读题盖住的那部分传输时间过去。</p>
+<p>才开始正式生成。</p>
+<p>路由器也能一起试。</p>
+<p>PDRouter 管请求往哪台读题机、哪台生成机走。</p>
+<p>读题默认轮询，也支持随机和按负载选。</p>
+<p>生成默认按负载的平方选，也支持轮询。</p>
+<p>RecordedPDRouter 能回放你记下来的真实分流。</p>
+<p>想复现某次线上分流就用它。</p>
+<h2>关键数据</h2>
+<p>这条 PR 本身不带提速数字。</p>
+<p>它是个工具，不是优化。</p>
+<p>它输出的是模拟结果。</p>
+<p>客户端视角的 TTFT 和 TPOT。</p>
+<p>TTFT 就是首字延迟。</p>
+<p>TPOT 就是每吐一个字的耗时。</p>
+<p>每个请求还带四个传输指标。</p>
+<p>kv_xfer_send_s 是发送总耗时。</p>
+<p>kv_xfer_visible_s 是生成端实际等到的时间。</p>
+<p>kv_xfer_n_waves 是传了几波。</p>
+<p>kv_xfer_wave_tokens 是每波多少 token。</p>
+<p>传输模型是固定开销加字节除以带宽。</p>
+<p>再加一个随机抖动。</p>
+<p>队列数默认 4 个。</p>
+<p>每队列默认一次只发一波。</p>
+<p>测试文件有 1247 行。</p>
+<p>端到端测试也一起合入了。</p>
+<h2>跟你研究的关联</h2>
+<p>你的评估正好在 PD 解耦这条线上。</p>
+<p>这个模拟器能帮你先算三笔账。</p>
+<p>第一笔，读题和生成各配几台。</p>
+<p>配比不对，一边闲着一边排队。</p>
+<p>第二笔，KV 传输到底遮不遮得住。</p>
+<p>读题算得快，传输跟不上也白搭。</p>
+<p>第三笔，路由策略换哪个更划算。</p>
+<p>轮询、随机、按负载选都能直接比。</p>
+<p>DepthPivot 那篇讲的是按层切。</p>
+<p>切点越早，读题卡越早交班。</p>
+<p>这个模拟器算的是标准 PD 的账。</p>
+<p>标准 PD 只在最后一层交接。</p>
+<p>先把标准 PD 的账算清。</p>
+<p>再决定要不要试更激进的切法。</p>
+<p>你的卡是 MI350X。</p>
+<p>模拟器的传输参数要自己填。</p>
+<p>官方没给现成的网络参数。</p>
+<p>文档里的数字是编的例子。</p>
+<p>不是实测校准过的。</p>
+<p>得用你自己的机房数据去校。</p>
+<p>带宽、延迟、抖动都要按实测填。</p>
+<p>不然算出来的账不准。</p>
+<h2>限制与坑</h2>
+<p>先说四个硬限制。</p>
+<p>只支持离线模式。</p>
+<p>在线模式的挂钟对不上模拟时间。</p>
+<p>直接拒绝启动，不会悄悄跑偏。</p>
+<p>只支持提前分配策略。</p>
+<p>延迟分配不在模型里。</p>
+<p>用了会报错。</p>
+<p>生成端用的是假后端。</p>
+<p>没有前缀缓存可用。</p>
+<p>整段提示词都得传过去。</p>
+<p>命中前缀能省多少，这里算不出来。</p>
+<p>跨请求的顺序和线上不完全一样。</p>
+<p>模型只比每个请求下一波的资格。</p>
+<p>不严格复现线上的排队顺序。</p>
+<p>这是计时模型的近似，不是排队回放。</p>
+<p>另外注意一点。</p>
+<p>配置里要填一个真实的传输后端。</p>
+<p>比如 mooncake。</p>
+<p>这样上游的参数检查还会走。</p>
+<p>但模拟过程里不会真的初始化它。</p>
+<p>所以 CPU 机器不用装 Mooncake。</p>
+<h2>术语表</h2>
+<p>PD 解耦：读题和生成分到不同机器上跑。</p>
+<p>prefill：读题阶段，把提示词算成 KV 缓存。</p>
+<p>decode：生成阶段，一个字一个字往外吐。</p>
+<p>KV 缓存：读题算出来的草稿纸，生成时反复查。</p>
+<p>TTFT：首字延迟，从发请求到看见第一个字。</p>
+<p>TPOT：每吐一个字的平均耗时。</p>
+<p>传输队列：读题机往生成机发 KV 的通道。</p>
+<p>wave：一波发送，队列一次只发一波。</p>
+<p>bootstrap：生成端准备好接收的那个时刻。</p>
+<p>radix 缓存：按前缀树复用 KV 的缓存。</p>
+<p>Mooncake：SGLang 解耦传输常用的后端。</p>
+<p>chunked prefill：长提示词切成小段，分批读。</p>
+<h2>关于图</h2>
+<p>原文是代码 PR，没有配图。</p>
+<p>本笔记用配置示例和表格代替。</p>
+<p>下面是传输模型的配置示例。</p>
+<p>来自官方文档，不是实测值。</p>
+<p>文档给的例子是这样的。</p>
+<p>固定开销 100 微秒，带宽 10 GB 每秒，种子是 0。</p>
+<table><thead><tr><th>参数</th><th>意思</th></tr></thead><tbody><tr><td>alpha_us</td><td>每次发送的固定开销，单位微秒</td></tr><tr><td>bandwidth_gbps</td><td>一路发送分到的有效带宽</td></tr><tr><td>transfer_queues</td><td>每台读题机的传输队列数，默认 4</td></tr><tr><td>max_inflight_waves</td><td>一队列里能重叠几波发送，默认 1</td></tr><tr><td>visible_scale</td><td>只缩放生成端等到的时间</td></tr><tr><td>chunked_prefill</td><td>关掉就是每个请求一次发完</td></tr><tr><td>seed</td><td>抖动采样的种子，保证能复现</td></tr></tbody></table>
+<h2>原文链接</h2>
+<p>PR：<a href="https://github.com/sgl-project/sglang/pull/48858">https://github.com/sgl-project/sglang/pull/48858</a></p>
+<p>模拟器入口：benchmark/simulator/pd_bench_runner.py</p>
+<p>传输模型：tools/sglang-simulator/src/sglang_simulator/simulation/sglang/kv_transfer.py</p>
+<p>分波逻辑：tools/sglang-simulator/src/sglang_simulator/simulation/sglang/kv_waves.py</p>
+<p>测试：tools/sglang-simulator/test/test_pd_bench_runner.py</p></body></html>

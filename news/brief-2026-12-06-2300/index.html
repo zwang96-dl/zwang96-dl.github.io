@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月6日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-06"/>
+<meta name="doc-ts" content="2026-12-07T07:02:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-06（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-06（23点版）</h1>
+<p>这轮合入 31 条。</p>
+<p>GitHub 九个仓库都扫了。</p>
+<p>arXiv 没新货。</p>
+<p>头条是 SGLang 的 PD 模拟器。</p>
+<p>正式版全没动。</p>
+<p>快照还是 b13043。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>候选标签还是 v0.35.0rc2。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>FlashInfer 还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc1。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13043。</p>
+<p>这轮没出 b13044。</p>
+<p><strong>SGLang：PD 解耦先模拟，不用先烧真卡</strong></p>
+<p>这是这轮最对你胃口的。</p>
+<p>你的评估正好在 PD 解耦这条线上。</p>
+<p>以前想试 PD 配比，得先搭真机。</p>
+<p>现在模拟器里就能跑。</p>
+<p>一个 workload，同时跑多个读题实例和生成实例。</p>
+<p>KV 缓存不真传，传输时间按模型算。</p>
+<p>像先在沙盘上推演，再决定怎么布阵。</p>
+<p>不用 Mooncake，不用 GPU 驱动。</p>
+<p>CPU 上就能跑。</p>
+<p>跑完给 TTFT 和 TPOT。</p>
+<p>TTFT 就是首字延迟。</p>
+<p>TPOT 就是每吐一个字的耗时。</p>
+<p>每个请求还能看到传输花了多久。</p>
+<p>传了几波，每波多少 token。</p>
+<p>传输模型可以自己配。</p>
+<p>固定开销加字节除以带宽，再加随机抖动。</p>
+<p>队列数默认 4 个。</p>
+<p>每队列一次只发一波。</p>
+<p>限制也有，要先说清楚。</p>
+<p>只支持离线模式。</p>
+<p>生成端没有前缀缓存。</p>
+<p>整段提示词都得传过去。</p>
+<p>官方没给现成的网络参数。</p>
+<p>文档里的数字是编的例子。</p>
+<p>得用你自己的实测数据去校。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/48858">https://github.com/sgl-project/sglang/pull/48858</a></p>
+<p><strong>SGLang：MiniCPM-V 4.5 的精度修回来了</strong></p>
+<p>两个独立 bug，一起修了。</p>
+<p>位置编码加错了地方。</p>
+<p>本该加到 key 上，结果加到了 value 上。</p>
+<p>视觉 token 直接被污染。</p>
+<p>MMMU 掉了 7.8 个百分点。</p>
+<p>olmOCR 掉了 11.1 个百分点。</p>
+<p>思考标签还漏得到处都是。</p>
+<p>关了思考模式，还有约 90% 泄漏。</p>
+<p>现在两个都修了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55849">https://github.com/sgl-project/sglang/pull/55849</a></p>
+<p><strong>SGLang：调度器空闲时别空转 CPU</strong></p>
+<p>DP 控制器闲着也在烧 CPU。</p>
+<p>一个核的 37.5% 就这么没了。</p>
+<p>改成带上限的轮询。</p>
+<p>最长等 100 毫秒。</p>
+<p>空闲占用掉到 0.04%。</p>
+<p>代价很小，分发延迟多了十几微秒。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55238">https://github.com/sgl-project/sglang/pull/55238</a></p>
+<p><strong>SGLang：视频采样终于能配了</strong></p>
+<p>Nano-Nemotron VL 的视频采样以前写死了。</p>
+<p>每秒几帧、最多几帧都改不了。</p>
+<p>现在从模型配置里读。</p>
+<p>不配就走老默认值。</p>
+<p>行为不变，只是多了个口子。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/27115">https://github.com/sgl-project/sglang/pull/27115</a></p>
+<p><strong>SGLang：混合 Mamba 前缀缓存补了个洞</strong></p>
+<p>HiCache 管着前缀缓存。</p>
+<p>混合 Mamba 模型的前缀，尾巴正好落在块边界上。</p>
+<p>这种情况以前没备份。</p>
+<p>缓存可能就丢了。</p>
+<p>现在补上了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/39745">https://github.com/sgl-project/sglang/pull/39745</a></p>
+<p><strong>SGLang：其他合入</strong></p>
+<p>#54328 是 MLP 同步的显存检查。</p>
+<p>跟 AWS 的 Trainium 适配有关。</p>
+<p>剩下几条是 NPU 的 cookbook 和测试。</p>
+<p>给昇腾 A3 写部署场景。</p>
+<p>模型有 Qwen3.8、Kimi-K2.6 这些。</p>
+<p><strong>vLLM：ColQwen3 上车端归一化</strong></p>
+<p>ColQwen3 是个图文检索模型。</p>
+<p>以前要加 --trust-remote-code 才能跑。</p>
+<p>因为归一化参数要靠远程代码解析。</p>
+<p>现在参数改从配置文件读。</p>
+<p>不用再信任远程代码了。</p>
+<p>像素以 uint8 传上去，卡上再归一化。</p>
+<p>三个检查点实测，输出和以前一模一样。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71390">https://github.com/vllm-project/vllm/pull/71390</a></p>
+<p><strong>vLLM：Rust 前端修了个参数 bug</strong></p>
+<p>repetition_penalty 显式传 0 会被当成没传。</p>
+<p>结果悄悄用了模型默认值。</p>
+<p>HTTP 和 gRPC 两头还不一致。</p>
+<p>现在 0 会按规矩报错。</p>
+<p>省得你查半天不知道哪边在捣鬼。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72051">https://github.com/vllm-project/vllm/pull/72051</a></p>
+<p><strong>vLLM：其他合入</strong></p>
+<p>#71801 删了 Rust 前端的 Render 服务。</p>
+<p>剩下三条是 XPU 的 CI 和发版。</p>
+<p>XPU 就是英特尔显卡那条线。</p>
+<p><strong>FlashInfer：prefill 走 cuDNN 的门槛放宽了</strong></p>
+<p>自动选后端时，cuDNN 只接短请求。</p>
+<p>H100 上最多 32768 个 key。</p>
+<p>实测发现长请求 cuDNN 也更快。</p>
+<p>现在上限抬到 131072 个 key。</p>
+<p>H200 也放进来了。</p>
+<p>只限因果注意力。</p>
+<p>其他条件一个没动。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10353">https://github.com/flashinfer-ai/flashinfer/pull/10353</a></p>
+<p><strong>FlashInfer：MegaMOE 快了约四分之一</strong></p>
+<p>优化的是 BF16xMXFP8 的 MoE 核。</p>
+<p>B200 上 EP16 跑的。</p>
+<p>DeepSeek V4 Pro 从 626 微秒降到 468 微秒。</p>
+<p>Qwen3.5 从 236 微秒降到 179 微秒。</p>
+<p>大约快了 25%。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10075">https://github.com/flashinfer-ai/flashinfer/pull/10075</a></p>
+<p><strong>Dynamo：SGLang 的强制工具调用找回来了</strong></p>
+<p>强制工具调用时，前端以为后端会锁死 JSON 格式。</p>
+<p>混元模型却吐了自家原生格式。</p>
+<p>旧逻辑认不出来，直接当普通文本回了。</p>
+<p>用户就看不到工具调用。</p>
+<p>现在原生格式也能接住。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/18235">https://github.com/ai-dynamo/dynamo/pull/18235</a></p>
+<p><strong>llama.cpp：闪电索引支持 F8</strong></p>
+<p>lightning indexer 就是个快速查表的东西。</p>
+<p>现在 K 张量能用 F8_E4M3。</p>
+<p>CUDA 和 Metal 两边都加了。</p>
+<p>还修了 qwen3-coder 的解析器。</p>
+<p>空字符串参数以前会吞掉下一个参数。</p>
+<p>现在三个模型都受益。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33913">https://github.com/ggml-org/llama.cpp/pull/33913</a></p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33772">https://github.com/ggml-org/llama.cpp/pull/33772</a></p>
+<p><strong>LMDeploy：日志改异步了</strong></p>
+<p>以前日志是同步写的。</p>
+<p>输出一卡，请求也跟着卡。</p>
+<p>健康检查都可能超时。</p>
+<p>现在队列加后台线程写。</p>
+<p>队列上限 8192 条。</p>
+<p>满了就丢，不堵请求。</p>
+<p>来源：<a href="https://github.com/InternLM/lmdeploy/pull/5248">https://github.com/InternLM/lmdeploy/pull/5248</a></p>
+<p><strong>TRT-LLM、Mooncake、TGI</strong></p>
+<p>TRT-LLM 三条都是 CI 和测试。</p>
+<p>Mooncake 一条，删了 macOS 的 CI。</p>
+<p>TGI 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p><strong>补一条 21 点版漏掉的：CED-Loop</strong></p>
+<p>它把 PD 解耦和两种省显存的办法拼在一起。</p>
+<p>CED 架构把读题计算砍一半。</p>
+<p>循环 Transformer 把权重存量压到 r 分之一。</p>
+<p>r 就是循环复用的层数。</p>
+<p>长上下文的 agent 推理用得上。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.07005">https://arxiv.org/abs/2612.07005</a></p>
+<p>这轮 arXiv 没新货。</p>
+<p>周末没有新批次。</p>
+<p>下一批周二凌晨 UTC 才发。</p>
+<p>换算成你那边是周一下午四点。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>搜到的几篇都是 12 月 2 日到 5 日的旧闻。</p>
+<p>之前几期已经报过核心内容。</p>
+<h2>访谈与深度</h2>
+<p>这轮没有新的访谈。</p>
+<p>Latent Space 的 NeurIPS 盘点 19 点版报过。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang PD 解耦模拟器：先模拟再上真卡</strong></p>
+<p>跟你正在做的 PD 评估直接相关。</p>
+<p>不用真卡就能试 prefill 和 decode 怎么配。</p>
+<p>KV 传输的代价按模型算给你看。</p>
+<p>深读已单独生成。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/48858">https://github.com/sgl-project/sglang/pull/48858</a></p></body></html>
