@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-08T19:00:28"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（11点版）</h1>
+<p>这轮合入 19 条 PR。 主角是 vLLM 和 Dynamo。 SGLang 这轮挂零。 版本水位全没动。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：全没动</strong></p>
+<p>vLLM 正式版还是 v0.35.0。 SGLang 正式版还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 正式版还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.7rc2。 llama.cpp 正式版还是 v1.1.1。 快照还是 b13077。</p>
+<p><strong>vLLM：MI300 上跑 MXFP4 权重，精度不再白白掉</strong></p>
+<p>MXFP4 是一种 4 位量化格式。 W4A16 的意思是权重 4 位、激活 16 位。 以前在 MI300 上跑这种权重有个坑。 激活会被顺手也压成 MXFP4。 权重精度没变，激活精度先丢了。 速度也没快，纯属白亏。 现在按卡分情况处理。 没原生 MX 的卡上，激活保持 16 位。 只压权重，不动激活。 有原生 MX 的卡不受影响。 Qwen3-30B-A3B 的 MXFP4 版已进测试。 跟你手里的 MI300X 直接相关。 来源：<a href="https://github.com/vllm-project/vllm/pull/72165">https://github.com/vllm-project/vllm/pull/72165</a></p>
+<p><strong>FlashInfer：FP8 DeCo 注意力来了，视频模型先受益</strong></p>
+<p>DeCo 注意力是把注意力拆开算。 主路走 FP8，快。 再补一小块修正，保精度。 输入输出还是 BF16，不用改模型。 新后端叫 Cake，覆盖 SM90 到 SM107。 实测拿视频模型 Wan2.2 测的。 序列越长，赢得越多。 7.5 万 token 那档快 1.67 倍。 短序列那档只快 1.18 倍。 B200 上短序列反而慢一截。 数字是 PR 自报，没独立复测。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10484">https://github.com/flashinfer-ai/flashinfer/pull/10484</a></p>
+<p><strong>vLLM：KV 卸载修了两处，都是缓存别算错账</strong></p>
+<p>KV 卸载是把草稿纸搬到 CPU 或磁盘上。 第一处是淘汰逻辑的 bug。 共享前缀被钉住时，淘汰直接跳过。 结果根块先被清，后缀悬在半空。 等于后半截还在，前半截没了。 现在会绕过被钉住的块往下找。 第二处是事件记录改成纯数据。 不再依赖请求上下文对象。 来源：<a href="https://github.com/vllm-project/vllm/pull/72778（#70047">https://github.com/vllm-project/vllm/pull/72778（#70047</a> 同批）</p>
+<p><strong>Dynamo：压测先等索引跟上，别拿过期路由测</strong></p>
+<p>压测时请求发得比路由更新快。 路由手里的 KV 索引落后 1450 万条事件。 结果每次都挑错机器。 缓存命中率从 0.84 掉到 0.31。 测出来的速度其实是落后路由的速度。 现在索引落后超 1 万条就先等等。 压测结果还会标明瓶颈在哪。 只改压测代码，不动路由。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20248">https://github.com/ai-dynamo/dynamo/pull/20248</a></p>
+<p><strong>Dynamo：v1.10 要换默认响应面，提前打招呼</strong></p>
+<p>响应面是前后端之间传数据的通道。 v1.10 起默认从 tcp 换成 velo。 现在还是 tcp，用着没变化。 但会打一条启动警告提醒你。 想继续用 tcp 就显式指定。 用 TLS 的部署会继续走 tcp。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20271">https://github.com/ai-dynamo/dynamo/pull/20271</a></p>
+<p><strong>其余小修</strong></p>
+<p>TRT-LLM 修了个精度小坑。 自定义掩码加 FP8 缓存时，Q 保持原精度。 以前 Q 会被压成 FP8，现在不会了。 llama.cpp：Anthropic 文本块做了归一化。 换种写法发同一请求，缓存照样命中。 vLLM：DeepSeek V4.1 的解码核测试上了 MI355。 Dynamo 其余 6 条是文档、CI 和部署杂项。 SGLang、LMDeploy、TGI、Mooncake 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。 arXiv 最新还是 12 月 7 日那批。 下一批约 00:00 UTC 12 月 9 日才到。</p>
+<h2>访谈与深度</h2>
+<p><strong>六引擎横评：TGI 已进维护，别再新选它</strong></p>
+<p>Nodus 发了篇 SGLang 替代品横评。 一次比了六个引擎，配了张总表。 GPU 服务看 vLLM 和 TRT-LLM。 单机看 llama.cpp 和 Ollama。 重度量化看 LMDeploy。 TGI 明确写进维护模式。 结论不新鲜，但表做得全。 提醒一句：Nodus 是卖 GPU 云的。 文章没自己跑分，只抄各家自报数。 来源：<a href="https://dev.to/viswaretas_kotra/what-are-the-best-sglang-alternatives-for-serving-llms-3fk3">https://dev.to/viswaretas_kotra/what-are-the-best-sglang-alternatives-for-serving-llms-3fk3</a></p></body></html>
