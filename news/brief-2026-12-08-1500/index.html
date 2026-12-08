@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-08T23:11:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（15点版）</h1>
+<p>这轮合入 45 条 PR。 主角是 vLLM、Dynamo 和 FlashInfer。 正式版全没动。 llama.cpp 快照补到 b13085。 论文零新增。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 正式版还是 v0.35.0。 SGLang 正式版还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 正式版还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.7rc2。 llama.cpp 正式版还是 v1.1.1。 快照补到 b13085。 这个 tag 的日期是 12 月 7 日。 算是补对水位，不是今天新出的。</p>
+<p><strong>vLLM：MI355X 上 DeepSeek-V4.1 解码快了一截</strong></p>
+<p>解码就是一个词一个词往外吐。 这次改的是单卡解码那条路。 KV 缓存就是历史注意力草稿纸。 缓存改走 FP8，精度压一半省带宽。 两次核启动合并成一次。 推测解码的草稿融合也做了。 最后的 LM head 也融进去了。 词间延迟降了约 14% 到 16%。 AgentX 回放里交互性升了约 17%。 以上都是 PR 里自报的数。 你手里的 MI350X 是同系架构。 这套打法大概率能平移过去。 来源：<a href="https://github.com/vllm-project/vllm/pull/72023">https://github.com/vllm-project/vllm/pull/72023</a></p>
+<p><strong>vLLM：小批量 MoE 的同步 bug 修了</strong></p>
+<p>MoE 是专家混合模型。 小批量跑的时候，核里有个对齐函数。 有的线程走不到同步点。 结果就是未定义行为，偶发报错。 现在改成所有线程都走到三个同步点。 结果和以前完全一样。 来源：<a href="https://github.com/vllm-project/vllm/pull/72887">https://github.com/vllm-project/vllm/pull/72887</a></p>
+<p><strong>vLLM：端口被占不再干等半小时</strong></p>
+<p>无状态数据并行模式下，端口冲突会卡住。 以前要等 1800 秒才超时。 现在一撞上就直接快速失败。 等于门锁了立刻说，不用在门口等半小时。 来源：<a href="https://github.com/vllm-project/vllm/pull/61102">https://github.com/vllm-project/vllm/pull/61102</a></p>
+<p><strong>vLLM：故障恢复不用等流量来触发</strong></p>
+<p>控制器现在能主动暂停健康引擎。 先关掉新请求入口。 等手头活干完，再恢复剩下的。 4 张 H100 上验证过。 Qwen3-30B-A3B，精度还是 91.4%。 来源：<a href="https://github.com/vllm-project/vllm/pull/65200">https://github.com/vllm-project/vllm/pull/65200</a></p>
+<p><strong>vLLM：其余一条</strong></p>
+<p>FP8 和 int8 的线性核拆了目录。 行为和选核逻辑都没变。 下游用了旧名字的代码要改名。 来源：<a href="https://github.com/vllm-project/vllm/pull/68505">https://github.com/vllm-project/vllm/pull/68505</a></p>
+<p><strong>SGLang：工具调用没配解析器不再直接报错</strong></p>
+<p>强制工具调用以前必须配解析器。 没配就直接失败。 现在降级成 JSON 结构约束。 请求能继续走下去。 影响的是 loopback 网关模式。 来源：<a href="https://github.com/sgl-project/sglang/pull/55386">https://github.com/sgl-project/sglang/pull/55386</a></p>
+<p><strong>SGLang：省掉一次拷贝，实测基本没快</strong></p>
+<p>解码图那层少了一次别名拷贝。 GB300 上对照实测。 中位解码步只快了 0.09%。 吞吐和单词耗时都在噪声里。 等于白忙一场，但至少没变慢。 来源：<a href="https://github.com/sgl-project/sglang/pull/55260">https://github.com/sgl-project/sglang/pull/55260</a></p>
+<p><strong>SGLang：Kimi 流式用量统计补上了</strong></p>
+<p>Kimi 流一停就丢用量数据。 现在首帧带上提示用量。 结尾再补一份汇总用量。 8 张 GB300 上测过。 并发 128 时，每秒词数从 140 涨到 152.6。 来源：<a href="https://github.com/sgl-project/sglang/pull/48765">https://github.com/sgl-project/sglang/pull/48765</a></p>
+<p><strong>TRT-LLM：DeepSeek-R1 能边跑边调专家分布了</strong></p>
+<p>EPLB 是专家并行负载均衡。 说白了，哪个专家忙就挪一挪。 以前要停机才能调。 现在按路由统计在线搬专家。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22285">https://github.com/NVIDIA/TensorRT-LLM/pull/22285</a></p>
+<p><strong>TRT-LLM：死了的 worker 不再谎报就绪</strong></p>
+<p>PD 解耦是 prefill 和 decode 分开跑。 以前健康检查启动后永远返回 true。 worker 死了也照样说就绪。 客户端连上去只能干等超时。 现在按路由器的 live 列表判断。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/17206">https://github.com/NVIDIA/TensorRT-LLM/pull/17206</a></p>
+<p><strong>TRT-LLM：推测解码的块复用加了保护</strong></p>
+<p>DSpark 是 TRT-LLM 的推测解码。 草稿读不到复用的前缀就报错。 挂起的请求只在能释放显存时才拆。 还给 DSpark 加了自动 host 层。 GSM8K 分数基本没掉。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23165">https://github.com/NVIDIA/TensorRT-LLM/pull/23165</a></p>
+<p><strong>Dynamo：v1.8.0 正在准备，路由把 CPU 缓存算进去了</strong></p>
+<p>本轮合入 14 条。 多条是往 1.8.0 分支回捡的旧提交。 路由策略现在算上 CPU 缓存块。 亲和度按设备块加 0.75 倍 host 块算。 权重能用环境变量调。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20257">https://github.com/ai-dynamo/dynamo/pull/20257</a></p>
+<p><strong>FlashInfer：MLA 解码在 B200 上快了 1.7 倍</strong></p>
+<p>MLA 是 DeepSeek 系的注意力结构。 这次改了 Blackwell 的分片行带。 短 KV 不再走低占用率的老路。 B200 上几何均值 1.714 倍。 GB300 上 1.572 倍。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10526">https://github.com/flashinfer-ai/flashinfer/pull/10526</a></p>
+<p><strong>FlashInfer：批量 prefill 少等一次屏障</strong></p>
+<p>prefill 是读题阶段。 批量 prefill 以前要等整组屏障。 现在一个线程发信号就行。 省掉 0.4 到 0.8 微秒。 小因果 prefill 快 2.0% 到 3.8%。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10575">https://github.com/flashinfer-ai/flashinfer/pull/10575</a></p>
+<p>LMDeploy、TGI、Mooncake 这轮挂零。 llama.cpp 合入 2 条。 剩下 30 条本轮只核了总数，没逐条展开。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。 arXiv 下一批约 00:00 UTC 12 月 9 日才到。 12 月 7 日那批 01点版已报过。</p>
+<h2>业内新闻</h2>
+<p>本轮没覆盖 X、Reddit 和中文媒体。 搜索服务返回 502，本轮没重试。 GitHub 这条线是浏览器直连查的。</p>
+<h2>访谈与深度</h2>
+<p>本轮没有。</p></body></html>
