@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-08T21:00:00"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（13点版）</h1>
+<p>这轮合入 35 条 PR。 主角是 FlashInfer 和 vLLM。 llama.cpp 快照升到 b13082。 版本水位其余全没动。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：只有快照动了</strong></p>
+<p>vLLM 正式版还是 v0.35.0。 SGLang 正式版还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 正式版还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.7rc2。 llama.cpp 正式版还是 v1.1.1。 快照升到 b13082，20:47 UTC 发布。 窗口内还发了 b13079 和 b13081。 都是日常快照，内容很小。</p>
+<p><strong>vLLM：同一请求单跑和批量跑，算出的概率不一样</strong></p>
+<p>采样器是挑下一个词的部件。 logprobs 是每个词的概率分数。 单跑一个请求时，分数是一套。 放进批量里一起跑，分数变了。 词表不是 16 的倍数时就会中招。 根因是填充步长被内核特化了。 说白了，同一道题换张桌子答案变了。 现在采样前先把分数拷贝排整齐。 跟你关心的精度可复现直接相关。 来源：<a href="https://github.com/vllm-project/vllm/pull/72565">https://github.com/vllm-project/vllm/pull/72565</a></p>
+<p><strong>vLLM：MI355X 上偶发的内核崩溃，根因修了</strong></p>
+<p>AITER 内核读页表时越界了。 越界读到已释放的块就崩。 之前靠每次清整张表来兜底。 等于每次都把桌子擦一遍。 现在内核源头按序列长度取数。 兜底逻辑也拆了。 你手里的 MI350X 同系，也受益。 来源：<a href="https://github.com/vllm-project/vllm/pull/72867">https://github.com/vllm-project/vllm/pull/72867</a></p>
+<p><strong>vLLM：Kimi-K3.1-Pro 在 MI355X 上走专用核</strong></p>
+<p>Kimi-K3.1-Pro 是月之暗面的新模型。 8 张 MI355X 上跑 TP8 加 DCP8。 解码和预填充改走 FlyDSL 内核。 要装 amd_kernels 这个包才生效。 没装就自动回原内核，模型照常加载。 注意：这条进了跟踪分支，还没进主线。 来源：<a href="https://github.com/vllm-project/vllm/pull/69172">https://github.com/vllm-project/vllm/pull/69172</a></p>
+<p><strong>vLLM：其余小修</strong></p>
+<p>带种子的采样预热不再卡死流水线。 编译峰值不再算进显存 profiling。 来源：<a href="https://github.com/vllm-project/vllm/pull/54630（#54209">https://github.com/vllm-project/vllm/pull/54630（#54209</a> 同批）</p>
+<p><strong>SGLang：Kimi K3 的共享专家通信，挪到旁路流上</strong></p>
+<p>共享专家是 MoE 里人人共用的那部分。 以前通信和计算串在主路径上。 每层都要等两轮通信。 现在通信挪到旁路流上跑。 主路径只等结果，不用等全程。 等于边干活边等快递，不用干等。 来源：<a href="https://github.com/sgl-project/sglang/pull/55249">https://github.com/sgl-project/sglang/pull/55249</a></p>
+<p><strong>SGLang：DSpark 在 AMD 卡上跑 MLA 模型会崩</strong></p>
+<p>DSpark 是 SGLang 的推测解码。 MLA 是 DeepSeek 系的注意力结构。 TP 大于 1 时，第一次上图就崩。 原因是掩码没建出来，程序读了个空。 现在加了保护，空掩码不再往里传。 来源：<a href="https://github.com/sgl-project/sglang/pull/53054">https://github.com/sgl-project/sglang/pull/53054</a></p>
+<p><strong>SGLang：视频生成中途能先看预览了</strong></p>
+<p>视频还没生成完，就能先看中间样子。 每隔几步解码一张预览图。 代价很小，去噪只慢 0.2% 到 0.5%。 来源：<a href="https://github.com/sgl-project/sglang/pull/55159">https://github.com/sgl-project/sglang/pull/55159</a></p>
+<p><strong>TRT-LLM：外部引擎不用等合进主仓就能上服务</strong></p>
+<p>trtllm-serve 现在能直接挂外部引擎。 比如 GLM-5.3-Flash 的 C++ 版。 还有 Qwen3.6 的 Rust 版。 以前要等引擎合进主仓才能用。 现在合规的引擎插上就能对外服务。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23555">https://github.com/NVIDIA/TensorRT-LLM/pull/23555</a></p>
+<p><strong>TRT-LLM：消费级 Blackwell 卡也能用 FP8 注意力了</strong></p>
+<p>SM120 是消费级 Blackwell 卡的代号。 以前 FP8 注意力只在数据中心卡上开。 现在 SM120 也能用了。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22879">https://github.com/NVIDIA/TensorRT-LLM/pull/22879</a></p>
+<p><strong>Dynamo：引擎挂了，在途请求不再直接报 500</strong></p>
+<p>PD 解耦是 prefill 和 decode 分开跑。 prefill 引擎遇到 CUDA 故障会关机。 以前在途请求直接报 500 给用户。 现在前端会把请求迁到别的 worker。 等于厨师倒下了，单子转给隔壁灶。 注意：这条没跑真机复现，靠代码推理。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20289">https://github.com/ai-dynamo/dynamo/pull/20289</a></p>
+<p><strong>Dynamo：一个池子挂了，自动换池子重试</strong></p>
+<p>全局前端以前只认一个池子。 连不上就直接把 503 甩给用户。 现在连不上或过载就换个池子再试。 默认最多重试 1 次。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/18371">https://github.com/ai-dynamo/dynamo/pull/18371</a></p>
+<p><strong>Dynamo：其余小修</strong></p>
+<p>Autoscaling Gym 上线了。 60 条真实流量轨迹，评自动扩缩容。 还有个新功能：worker 运行时能改 GPU 功耗上限。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19951（#17955">https://github.com/ai-dynamo/dynamo/pull/19951（#17955</a> 同批）</p>
+<p><strong>FlashInfer：GB200 的 MoE 按芯片分片跑</strong></p>
+<p>Firefly 是 NVFP4 的 MoE 后端。 GB200 一张卡里其实是两块芯片。 以前专家权重不分家，跨芯片取数慢。 现在大专家按芯片分片，长批量按片跑。 短批量不走这条路，反而慢 1% 到 5%。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10460">https://github.com/flashinfer-ai/flashinfer/pull/10460</a></p>
+<p><strong>FlashInfer：Cake 的 KDA 预填充又调快了</strong></p>
+<p>KDA 是线性注意力的一个变体。 这次把预填充的启动配置扩展重调了。 B200 上更多组合能走快速通道。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10496">https://github.com/flashinfer-ai/flashinfer/pull/10496</a></p>
+<p><strong>FlashInfer：其余小修</strong></p>
+<p>SM120 的 Sage 注意力补上 LSE 和 GQA。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10377">https://github.com/flashinfer-ai/flashinfer/pull/10377</a></p>
+<p>LMDeploy、TGI、Mooncake 这轮挂零。 llama.cpp 合并 PR 挂零，只有快照。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。 arXiv 最新还是 12 月 7 日那批。 下一批约 00:00 UTC 12 月 9 日才到。 12 月 7 日那批的 SALT 等 5 篇。 01点版已经报过了，不再重复。</p></body></html>
