@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-08T00:58:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（17点版）</h1>
+<p>这轮合入 32 条。</p>
+<p>头条是 PD 交接不用等了。</p>
+<p>正式版全没动。</p>
+<p>快照没新货。</p>
+<p>arXiv 新一批还没到。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13056。</p>
+<p>它是 21:54 UTC 发的。</p>
+<p>落在上一轮窗口里。</p>
+<p><strong>SGLang：PD 交接不用等流水线转圈了</strong></p>
+<p>PD 解耦就是 prefill 和 decode 分开跑。</p>
+<p>Prefill 是先算一遍提示词。</p>
+<p>Decode 是一词一词往外吐。</p>
+<p>Prefill 这边用了流水线并行。</p>
+<p>流水线并行就是多卡接力算。</p>
+<p>以前每层算完要等结果转一圈。</p>
+<p>结果要晚 pp_size 减 1 个 micro-batch 才到。</p>
+<p>这段时间 KV 一直被锁着。</p>
+<p>Decode 交接也得跟着等。</p>
+<p>现在每层算完就发最后一块 KV。</p>
+<p>不用等结果转圈回来。</p>
+<p>目标是 decode 不用流水线的布局。</p>
+<p>跟你正在评估的 PD 解耦直接相关。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/50958">https://github.com/sgl-project/sglang/pull/50958</a></p>
+<p><strong>SGLang：Qwen4 解码的搬运活省了</strong></p>
+<p>GDN 是一种线性注意力。</p>
+<p>Qwen4-35B-A3B 就用它。</p>
+<p>以前解码时状态要搬出搬进。</p>
+<p>搬运花的时间是算核的 4 到 8 倍。</p>
+<p>H200 上一步解码里胶水占 44%。</p>
+<p>现在直接在状态池里原地算。</p>
+<p>不搬了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55288">https://github.com/sgl-project/sglang/pull/55288</a></p>
+<p><strong>SGLang：MXFP8 路径结果不再随 batch 变</strong></p>
+<p>MXFP8 是一种 8 位浮点格式。</p>
+<p>以前同样请求换个 batch 大小。</p>
+<p>结果可能有细微差别。</p>
+<p>现在用 batch 不变量化器和 GEMM。</p>
+<p>不管 batch 多大结果都一样。</p>
+<p>确定性对复现有用。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/52696">https://github.com/sgl-project/sglang/pull/52696</a></p>
+<p><strong>SGLang：FP8 前缀提交核只在新卡上开</strong></p>
+<p>这个核是给 DFlash 推测解码用的。</p>
+<p>推测解码是先让小模型打草稿。</p>
+<p>它在旧卡 Ampere 上会直接报错。</p>
+<p>因为 Triton 不认 fp8e4nv 格式。</p>
+<p>现在按架构开闸。</p>
+<p>只有 SM89 及更新的卡才走这条路。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/45488">https://github.com/sgl-project/sglang/pull/45488</a></p>
+<p><strong>SGLang：其余 6 条是测试和文档</strong></p>
+<p>Qwen4-Exp 测试配置补了专家数。</p>
+<p>AMD cookbook 文档更新到 1205 镜像。</p>
+<p>MiniMax-M3 进了 MI35x 定长基准。</p>
+<p>另外是清理、测试和 CI 跳过。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56112（#56104、#55633、#56102、#56095、#55843">https://github.com/sgl-project/sglang/pull/56112（#56104、#55633、#56102、#56095、#55843</a> 同批）</p>
+<p><strong>vLLM：Qwen4 的 GDN prefill 也能走融合核了</strong></p>
+<p>这是 AMD day-0 优化的第 4 步。</p>
+<p>GDN 层 prefill 用 AITER 的融合核。</p>
+<p>一层只要启动一次。</p>
+<p>以前开着前缀缓存就用不上它。</p>
+<p>现在前缀缓存开着也能用。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72099">https://github.com/vllm-project/vllm/pull/72099</a></p>
+<p><strong>vLLM：Ergo 食谱上了 AMD 卡</strong></p>
+<p>Ergo 是亚马逊的开源模型。</p>
+<p>食谱就是官方推荐的部署做法。</p>
+<p>这次加了 MI350X 和 MI355X 单节点。</p>
+<p>用 MXFP4 量化，8 张卡。</p>
+<p>上下文 65K。</p>
+<p>你手里有 MI350X，可以留意。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71232">https://github.com/vllm-project/vllm/pull/71232</a></p>
+<p><strong>vLLM：MI350 支持 nvfp4 量化了</strong></p>
+<p>nvfp4 是 4 位浮点量化。</p>
+<p>MiniMax M3.1 Flash 默认就用它。</p>
+<p>现在 ROCm 上也能跑了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70882">https://github.com/vllm-project/vllm/pull/70882</a></p>
+<p><strong>vLLM：DiffusionGemma 换了融合核</strong></p>
+<p>DiffusionGemma 是扩散式文本模型。</p>
+<p>自条件那块以前是 eager 算子。</p>
+<p>现在换成 Triton 融合核。</p>
+<p>CPU 那边的串行等待也去掉了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/60663">https://github.com/vllm-project/vllm/pull/60663</a></p>
+<p><strong>vLLM：其余 5 条是小修</strong></p>
+<p>Nemotron VL 修了视觉最后一层 LayerNorm。</p>
+<p>截断时特殊 token 现在会保留。</p>
+<p>XPU 上 FA2 支持逐序列因果掩码。</p>
+<p>另外是 bench 和 CI 修。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72008（#61363、#57747、#72570、#72494">https://github.com/vllm-project/vllm/pull/72008（#61363、#57747、#72570、#72494</a> 同批）</p>
+<p><strong>Dynamo：6 条里 4 条是 1.8.0 回合</strong></p>
+<p>cherry-pick 就是把改动合到发布分支。</p>
+<p>文档、依赖和算子镜像都对齐了。</p>
+<p>另外两条是修复。</p>
+<p>没 worker 时前端返回 503。</p>
+<p>调度 token 上限现在会如实发布。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20246（#20221、#20215、#20197、#20037、#17512">https://github.com/ai-dynamo/dynamo/pull/20246（#20221、#20215、#20197、#20037、#17512</a> 同批）</p>
+<p><strong>FlashInfer：小批量大专家的路由核来了</strong></p>
+<p>MoE 就是多个专家分工算。</p>
+<p>小批量、大专家数时路由是瓶颈。</p>
+<p>这次从 TRT-LLM 移植了协作块核。</p>
+<p>B200 上校准过零回归。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10414">https://github.com/flashinfer-ai/flashinfer/pull/10414</a></p>
+<p><strong>FlashInfer：一个开关管所有核的 PDL</strong></p>
+<p>PDL 是 GPU 的程序依赖启动。</p>
+<p>以前每个核跟着启动细节走。</p>
+<p>现在一个 enable_pdl 开关统一管。</p>
+<p>注意力、稠密 GEMM 和 MoE GEMM 都算在内。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/6605">https://github.com/flashinfer-ai/flashinfer/pull/6605</a></p>
+<p><strong>FlashInfer：其余 5 条是测试、修复和文档</strong></p>
+<p>MoE 的 ceil 函数修了一处。</p>
+<p>跳过已知会挂的 trtllm-gen 配置。</p>
+<p>向量化前先查指针是否对齐。</p>
+<p>另外是测试隔离和文档。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10490（#10485、#10479、#10369、#10368">https://github.com/flashinfer-ai/flashinfer/pull/10490（#10485、#10479、#10369、#10368</a> 同批）</p>
+<p>LMDeploy、TRT-LLM、TGI 和 Mooncake 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>arXiv 新一批还没到。</p>
+<p>API 里最新还是 12 月 4 日那批。</p>
+<p>预计 19 点版能带上。</p>
+<h2>业内新闻</h2>
+<p>这轮没新的。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p>这轮没有。</p>
+<p>最接近的是 PD 交接那条。</p>
+<p>但它只是解耦里的一个实现步骤。</p>
+<p>没有方法论可挖。</p>
+<p>就不单独出笔记了。</p></body></html>
