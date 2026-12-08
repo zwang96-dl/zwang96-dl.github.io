@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-08T09:00:50"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（01点版）</h1>
+<p>这轮合入 47 条 PR，加 10 篇论文。</p>
+<p>头条是 SALT。</p>
+<p>它治好了 vLLM 过载后躺平的毛病。</p>
+<p>正式版全没动。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>v0.35.0 的 tag 还在。</p>
+<p>正式发布页还是没出。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照走到 b13070。</p>
+<p>上一期还是 b13067。</p>
+<p><strong>vLLM：多模态编码器也能拆开了</strong></p>
+<p>EPD 就是编码、读题、生成三拨人分工。</p>
+<p>编码器单独跑在一组卡上。</p>
+<p>以前只有聊天接口能走这条路。</p>
+<p>每回都要重新算一遍版式。</p>
+<p>元数据还要来回转格式。</p>
+<p>现在 gRPC 的生成接口也通了。</p>
+<p>编码器算完直接把版式交过去。</p>
+<p>读题和生成不用再算第二遍。</p>
+<p>跟你的多模态分工评估直接相关。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/68713">https://github.com/vllm-project/vllm/pull/68713</a></p>
+<p><strong>vLLM：GLM 5.3 Flash 在 Hopper 卡上快了三成</strong></p>
+<p>新加了 FP8 的延迟专用核。</p>
+<p>FP8 是一种 8 位低精度算数。</p>
+<p>8 张卡并行，单并发测。</p>
+<p>输出速度从每秒 462 词涨到 601 词。</p>
+<p>整机快了 30%。</p>
+<p>每词间隔从 2.13 毫秒降到 1.63 毫秒。</p>
+<p>草稿接受率从 59% 涨到 66%。</p>
+<p>AIME25 从 0.8333 到 0.8。</p>
+<p>这个变化在误差范围内。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72496">https://github.com/vllm-project/vllm/pull/72496</a></p>
+<p><strong>vLLM：DeepSeek-V4.1 在 AMD 卡上又快了</strong></p>
+<p>调好的解码核以前只覆盖一种压缩比。</p>
+<p>现在三种压缩比全覆盖。</p>
+<p>每层快 7.6% 到 11.8%。</p>
+<p>整机吞吐在低并发下涨 4% 到 6%。</p>
+<p>测的是 8 张 MI355X。</p>
+<p>跟你的 MI350X 同代。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/68124">https://github.com/vllm-project/vllm/pull/68124</a></p>
+<p><strong>vLLM：英特尔卡有了自己的注意力后端</strong></p>
+<p>新加了 XPU_ATTN 后端。</p>
+<p>走英特尔卡专用的闪存注意力核。</p>
+<p>支持滑动窗口和 FP8 缓存。</p>
+<p>默认后端没变，要手动开。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69588">https://github.com/vllm-project/vllm/pull/69588</a></p>
+<p><strong>vLLM：其余 15 条</strong></p>
+<p>Rust 前端一次合了 8 条。</p>
+<p>大多是修小 bug 和补功能。</p>
+<p>比如支持束搜索和干跑检查。</p>
+<p>CPU 上多了 FP8 和 MXFP4 量化。</p>
+<p>KV 卸载的事件记录修了三处。</p>
+<p>Qwen 的配方加了 KVShrink 支持。</p>
+<p>KVShrink 是英特尔的 KV 压缩。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72400（#72399、#72379、#71828、#71713、#72564、#64862、#72418、#70150、#72419、#65687、#72228、#72654、#72706、#72684">https://github.com/vllm-project/vllm/pull/72400（#72399、#72379、#71828、#71713、#72564、#64862、#72418、#70150、#72419、#65687、#72228、#72654、#72706、#72684</a> 同批）</p>
+<p><strong>SGLang：B200 的 FP8 专家核配齐了</strong></p>
+<p>DeepSeek-V3 和 Qwen3-MoE 以前没专属配置。</p>
+<p>跑起来只能 fallback 到旧版。</p>
+<p>新版补了 125 档调好的参数。</p>
+<p>打开了 TMA 加速。</p>
+<p>TMA 是显卡搬数据的快路。</p>
+<p>中间批量不再出现延迟跳变。</p>
+<p>单点最多快 1.33 倍。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/54069">https://github.com/sgl-project/sglang/pull/54069</a></p>
+<p><strong>SGLang：DeepSeek-V4.1 在 AMD 卡上首字快了一倍多</strong></p>
+<p>读题加解码尾巴的图以前抓不上。</p>
+<p>128k 上下文里首字要 104 毫秒。</p>
+<p>现在尾巴图和可断读题图都能抓。</p>
+<p>首字降到 48 毫秒。</p>
+<p>512k 上下文从 163 毫秒降到 111 毫秒。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/49563">https://github.com/sgl-project/sglang/pull/49563</a></p>
+<p><strong>SGLang：Claude Code 的缓存命中率从 32% 涨到 96%</strong></p>
+<p>Claude Code 每轮都在系统消息里塞计数。</p>
+<p>旧法每次都把系统消息拼进最前面。</p>
+<p>前缀一变，整段缓存全作废。</p>
+<p>新法把行内系统消息钉在原地。</p>
+<p>缓存命中率从 32% 涨到 96%。</p>
+<p>首字平均从 8.3 秒降到 0.5 秒。</p>
+<p>测的是 Qwen3.8-27B。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/47138">https://github.com/sgl-project/sglang/pull/47138</a></p>
+<p><strong>SGLang：A100 上的 V4.1 也沾了光</strong></p>
+<p>两处融合核下放到 SM80。</p>
+<p>SM80 就是 A100 那代。</p>
+<p>一处把索引打分合成一个核。</p>
+<p>一处把解码的三个启动合成一个。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/54322（#54279">https://github.com/sgl-project/sglang/pull/54322（#54279</a> 同批）</p>
+<p><strong>SGLang：其余 6 条</strong></p>
+<p>MiniMax-M3 的解码核加了提前释放。</p>
+<p>AMD 的稀疏注意力修了流水线。</p>
+<p>剩下是文档和 NPU 的缓存文档。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/54733（#55520、#55195、#56236、#55243、#56171">https://github.com/sgl-project/sglang/pull/54733（#55520、#55195、#56236、#55243、#56171</a> 同批）</p>
+<p><strong>TRT-LLM：分工服务的高并发热路径瘦身了</strong></p>
+<p>读题和生成分开跑时。</p>
+<p>协调器每请求都要走一遍 Python。</p>
+<p>7.5 万词的长题会把合并请求拖慢 4.5 倍。</p>
+<p>新版砍掉没用的 token 追踪。</p>
+<p>还把收尾请求打包着发。</p>
+<p>测的是 GB300 的大节点。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23148">https://github.com/NVIDIA/TensorRT-LLM/pull/23148</a></p>
+<p><strong>TRT-LLM：其余 5 条</strong></p>
+<p>Kimi K3.1 加了静态专家排布。</p>
+<p>剩下是测试和基建。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23405（#23557、#23373、#23358、#22770">https://github.com/NVIDIA/TensorRT-LLM/pull/23405（#23557、#23373、#23358、#22770</a> 同批）</p>
+<p><strong>Dynamo：混合模型的断点续跑有谱了</strong></p>
+<p>混合模型每组循环状态都要留档。</p>
+<p>路由器以前只知道 attention 的块在哪。</p>
+<p>现在每个完整断点都会发一个事件。</p>
+<p>路由器知道哪台机器能接上续跑。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/16876">https://github.com/ai-dynamo/dynamo/pull/16876</a></p>
+<p><strong>FlashInfer：MoE 的临时显存共用了</strong></p>
+<p>MegaMoE 的多份工作区以前各占各的。</p>
+<p>现在可以共用同一份启动暂存。</p>
+<p>每份句柄自己的通信缓冲还留着。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10262">https://github.com/flashinfer-ai/flashinfer/pull/10262</a></p>
+<p><strong>llama.cpp：6 条都是小修</strong></p>
+<p>服务器加载时也能响应停止请求。</p>
+<p>CUDA 上两处循环核融合。</p>
+<p>剩下的修文档和 WebGPU。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33901（#33541、#33925、#33868、#33944、#34005">https://github.com/ggml-org/llama.cpp/pull/33901（#33541、#33925、#33868、#33944、#34005</a> 同批）</p>
+<p><strong>Mooncake：3 条修 bug</strong></p>
+<p>一组数据没读完就别放行。</p>
+<p>批量删除进了主节点接口。</p>
+<p>NVLink 的元数据编码修了。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6089（#6113、#5886">https://github.com/kvcache-ai/Mooncake/pull/6089（#6113、#5886</a> 同批）</p>
+<p>LMDeploy、TGI 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p><strong>头条：vLLM 一过载就躺平，SALT 让它站起来（值得深读）</strong></p>
+<p>多轮 agent 对话全靠前缀缓存省算力。</p>
+<p>前缀缓存就是把算过的题面留着复用。</p>
+<p>但它和跑着的请求抢同一块显存。</p>
+<p>一过载，跑着的请求就把缓存全挤掉。</p>
+<p>下轮回来全得重算，越跑越慢。</p>
+<p>vLLM 在 23 次过载实验里塌了 22 次。</p>
+<p>塌了之后负载回落也起不来。</p>
+<p>SALT 在网关前头加了一道门。</p>
+<p>新会话太多就直接拒掉，立刻回 429。</p>
+<p>已经接进来的会话一律保住。</p>
+<p>放多少会话不用调参。</p>
+<p>门按会话一辈子的平均显存占用来算。</p>
+<p>在线学一张寿命表，越跑越准。</p>
+<p>23 次实验一次没塌。</p>
+<p>过载后的有效产出是默认调度的 6.7 倍。</p>
+<p>比按请求拒的 Mooncake 式做法高 33%。</p>
+<p>82% 的会话 3 秒内拿到首字。</p>
+<p>排队那套做法只有 24% 到 33%。</p>
+<p>深读笔记已生成，见「值得深读」。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11196">https://arxiv.org/abs/2612.11196</a></p>
+<p><strong>SamePath：跨卡跨厂也能逐位复现</strong></p>
+<p>同一份提示词和种子。</p>
+<p>换批大小、换卡、换厂商，答案就可能变。</p>
+<p>做强化学习和评测复现时这很要命。</p>
+<p>SamePath 从调度到核全都锁死同一套算术。</p>
+<p>BF16 检查点在英伟达和 AMD 卡上逐位相同。</p>
+<p>同厂内保住 60% 到 81% 的速度。</p>
+<p>跨厂商保住 55%。</p>
+<p>比 SGLang 自带的确定模式最快快 2.6 倍。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11575">https://arxiv.org/abs/2612.11575</a></p>
+<p><strong>Residency Is Not Enough：agent 的缓存丢在哪</strong></p>
+<p>Agent 每轮都把历史原样发回去。</p>
+<p>按说前缀缓存该全命中。</p>
+<p>实测里改写和淘汰两处都在漏。</p>
+<p>改写就是 agent 改了之前发过的字。</p>
+<p>哪怕缓存无限大也救不回来。</p>
+<p>研究组给 llm-d 路由器加了两个插件。</p>
+<p>一个把改写攒起来批量发。</p>
+<p>一个让会话的缓存跨工具调用留着。</p>
+<p>SWE-bench 上每轮读题少了 40%。</p>
+<p>任务成功率没测出变化。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11419">https://arxiv.org/abs/2612.11419</a></p>
+<p><strong>Sieve：FP8 缓存只转读到的那部分</strong></p>
+<p>Agent 读题大多是往长上下文里追加。</p>
+<p>稀疏注意力每回只读 5% 到 31%。</p>
+<p>FP8 缓存比 BF16 多装近一倍。</p>
+<p>但算的时候还得先转回 BF16。</p>
+<p>以前要么全转，要么一词一词转。</p>
+<p>Sieve 只转索引挑中的那些。</p>
+<p>转的活藏在注意力核的另一组线程里。</p>
+<p>结果和全转逐位相同。</p>
+<p>追加式读题快 1.43 倍，平均快 1.32 倍。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11674">https://arxiv.org/abs/2612.11674</a></p>
+<p><strong>LoopMax：循环模型的推测解码提速 9.9 倍</strong></p>
+<p>循环模型拿同一组层反复算。</p>
+<p>参数少，但解码比普通模型慢。</p>
+<p>LoopMax 用浅层循环打草稿。</p>
+<p>深层只验一遍，草稿一次提好几块。</p>
+<p>平均接受长度超过 16 个词。</p>
+<p>比之前的办法快 1.9 倍到 2.8 倍。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11533">https://arxiv.org/abs/2612.11533</a></p>
+<p><strong>CalKV：KV 压缩丢掉的那部分，补的是系统偏差</strong></p>
+<p>KV 压缩会扔掉一部分词。</p>
+<p>再补个均值回去，效果一直平平。</p>
+<p>这篇发现学出来的补偿修的主要是系统偏差。</p>
+<p>跟扔掉的具体内容关系不大。</p>
+<p>换一篇文档的统计量，还能保住八九成收益。</p>
+<p>Qwen3-8B 上长上下文的损失降 0.26。</p>
+<p>RULER 涨 1.2 到 1.8 分。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11620">https://arxiv.org/abs/2612.11620</a></p>
+<p><strong>MiniMax-M4：2.74T 的多模态大模型来了</strong></p>
+<p>原生多模态的 MoE 模型。</p>
+<p>MoE 就是专家混合模型。</p>
+<p>总参数 2.74T，每词只激活 66B。</p>
+<p>上下文 100 万词。</p>
+<p>KV 缓存能直接落到 SSD 上。</p>
+<p>华为 Ascend 950DT 上跑得比 GB300 上的小模型还快。</p>
+<p>权重还没放出，先上 API。</p>
+<p>每百万输入 0.8 美元，输出 3.1 美元。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11484">https://arxiv.org/abs/2612.11484</a></p>
+<p><strong>WattGPU+：没测过的卡也能估能耗</strong></p>
+<p>自托管服务的能耗看卡和负载。</p>
+<p>请求稀疏时，待机功耗才是大头。</p>
+<p>以前每块候选卡都要实测。</p>
+<p>WattGPU+ 只看公开规格就能估。</p>
+<p>平均功耗的中位误差 15.4%。</p>
+<p>按它挑卡，78% 挑到最省电的那块。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11374">https://arxiv.org/abs/2612.11374</a></p>
+<p><strong>CMoE：把权重列切开，省算力也省搬运（补报）</strong></p>
+<p>这篇是 12 月 6 日提交的。</p>
+<p>上几期 API 慢了一拍，漏报了。</p>
+<p>办法是把权重矩阵按列切成专家。</p>
+<p>每词只激活其中几个。</p>
+<p>算力和搬运都按比例降。</p>
+<p>注意力头也能当专家切。</p>
+<p>1B 模型上 50% 和 75% 稀疏都跑得通。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.09817">https://arxiv.org/abs/2612.09817</a></p>
+<p><strong>MIRAGE：视频助手该开口时才开口</strong></p>
+<p>流式视频助手要自己决定什么时候说话。</p>
+<p>还要记住看过的内容，但显存不能爆。</p>
+<p>新法用交叉注意力一帧一帧看。</p>
+<p>图像词不进 KV 缓存。</p>
+<p>时间戳这类文字词帮它记住过去。</p>
+<p>0.8B 到 9B 的模型都刷了新纪录。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11602">https://arxiv.org/abs/2612.11602</a></p>
+<h2>业内新闻</h2>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>MiniMax-M4 的发布消息见论文那节。</p>
+<p>权重还没放出，只有 API 能用。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p><strong>SALT：过载时先拒新客，保住老客</strong></p>
+<p>前缀缓存一挤就塌，是 vLLM 的老毛病。</p>
+<p>这篇把门开在会话边界。</p>
+<p>新会话直接拒，老会话一个不丢。</p>
+<p>窗口不用调参，在线学寿命表自己算。</p>
+<p>跟你的 PD 分工评估直接对口。</p>
+<p>分工之后读题和生成各有各的池子。</p>
+<p>过载时哪边先满、满了怎么拒，账要分开算。</p>
+<p>笔记已生成，3 张图都已裁剪内嵌。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.11196">https://arxiv.org/abs/2612.11196</a></p></body></html>
