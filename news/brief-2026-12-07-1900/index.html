@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-08T03:03:59"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（19点版）</h1>
+<p>这轮合入 38 条。</p>
+<p>头条是批量推测解码。</p>
+<p>arXiv 新一批到了。</p>
+<p>vLLM 的 v0.35.0 tag 能查到了。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>v0.35.0 的 tag 已经能查到。</p>
+<p>正式发布页还没出。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13056。</p>
+<p>这轮它一条合入都没有。</p>
+<p><strong>vLLM：流水线并行也能当读题生产者了</strong></p>
+<p>UMBP 是 vLLM 的 KV 传输连接器之一。</p>
+<p>以前流水线并行超过 1 就直接报错。</p>
+<p>读题机用流水线并行就接不进来。</p>
+<p>这次把命名空间、握手、层规格三处都修了。</p>
+<p>跟 PD 解耦直接相关。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/68559">https://github.com/vllm-project/vllm/pull/68559</a></p>
+<p><strong>vLLM：MoRIIO 换个 KV 排布，MiniMax 长请求不再卡住</strong></p>
+<p>MoRIIO 是 AMD 的 KV 传输连接器。</p>
+<p>非 MLA 模型改用 LBHNC 排布。</p>
+<p>LBHNC 就是按头分块的 KV 排布。</p>
+<p>以前异构并行写 RDMA 队列会被塞满。</p>
+<p>MiniMax-M3.1 一读一生成、长 prompt 直接卡住。</p>
+<p>现在能跑通了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/67863">https://github.com/vllm-project/vllm/pull/67863</a></p>
+<p><strong>vLLM：Qwen4 食谱上了 DGX Spark</strong></p>
+<p>食谱就是官方推荐的部署做法。</p>
+<p>DGX Spark 改用 NVFP4 存 KV。</p>
+<p>NVFP4 是 4 位浮点格式。</p>
+<p>之前还强制用 FP8。</p>
+<p>Qwen4 支持要走 nightly 轮子。</p>
+<p>因为 v0.35.0 里还没有它。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72610">https://github.com/vllm-project/vllm/pull/72610</a></p>
+<p><strong>vLLM：Ergo 的三步合成一步</strong></p>
+<p>Ergo 是亚马逊的开源模型。</p>
+<p>以前每层要分三步走。</p>
+<p>归一化、位置编码、KV 写入各启动一次。</p>
+<p>请求少时启动开销最显眼。</p>
+<p>现在合成一个核。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72370">https://github.com/vllm-project/vllm/pull/72370</a></p>
+<p><strong>vLLM：流水线各段之间直接传分片</strong></p>
+<p>DeepSeek 新模型和 MiniMax-M3 都用序列并行。</p>
+<p>序列并行就是把一句话切几段分给各卡。</p>
+<p>以前过流水线段边界要先凑齐再拆开。</p>
+<p>现在各卡直接传自己的分片。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72131">https://github.com/vllm-project/vllm/pull/72131</a></p>
+<p><strong>vLLM：FlashInfer MLA 跳过自动选型</strong></p>
+<p>MLA 是 DeepSeek 用的注意力。</p>
+<p>混合读题加生成步里每层都要走一次自动选型。</p>
+<p>选型本身比核启动还贵。</p>
+<p>现在 eager 解码直接跳过。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72126">https://github.com/vllm-project/vllm/pull/72126</a></p>
+<p><strong>vLLM：Mamba 分配预测补一块，引擎不再崩</strong></p>
+<p>混合 Mamba 模型开前缀缓存时。</p>
+<p>外部命中的最后一块没算进预测。</p>
+<p>池子快满时检查通过了。</p>
+<p>实际分配却拿不到块。</p>
+<p>引擎直接崩掉。</p>
+<p>现在把这块算上。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70743">https://github.com/vllm-project/vllm/pull/70743</a></p>
+<p><strong>vLLM：其余 10 条是小修和文档</strong></p>
+<p>MORI 的 EPv2 跑上 Quark MXFP4 的 MoE 模型。</p>
+<p>TritonMLA 解码输出改用 torch.empty 分配。</p>
+<p>GDN 核读写顺序修了。</p>
+<p>ROCm 上 Octave KV 修了。</p>
+<p>MRV2 的 DP 图协议修了。</p>
+<p>Transformers 最低版抬到 5.18.0。</p>
+<p>剩下是文档和 CI。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/66733（#72020、#71717、#72337、#72294、#72230、#71880、#72543、#72562、#71846">https://github.com/vllm-project/vllm/pull/66733（#72020、#71717、#72337、#72294、#72230、#71880、#72543、#72562、#71846</a> 同批）</p>
+<p><strong>SGLang：MTP 草稿池接进混合缓存</strong></p>
+<p>这是 Supernode 一级 KV 共享的打底活。</p>
+<p>MTP 是多词预测，草稿一次猜多个词。</p>
+<p>以前打包的草稿 KV 进不了混合缓存池。</p>
+<p>现在能组装进去了。</p>
+<p>还管着状态槽的准入预算。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/54621">https://github.com/sgl-project/sglang/pull/54621</a></p>
+<p><strong>SGLang：调度器里最慢的那道门提速了</strong></p>
+<p>bounded-LPM 门是前缀缓存调度的关口。</p>
+<p>以前拿 Python 循环一个词一个词比前缀。</p>
+<p>长共享前缀时门本身成了最慢环节。</p>
+<p>L4 上一次调用要 166 到 210 毫秒。</p>
+<p>现在改向量化比对。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51644">https://github.com/sgl-project/sglang/pull/51644</a></p>
+<p><strong>SGLang：Nemotron-H 的路由分数不再先压成 BF16</strong></p>
+<p>路由分数是选哪个专家算的打分。</p>
+<p>以前在 FP8 路上先压成 BF16 再选。</p>
+<p>两个专家分数接近时可能选错。</p>
+<p>现在 DeepSeekV3 路由保持 FP32。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56022">https://github.com/sgl-project/sglang/pull/56022</a></p>
+<p><strong>SGLang：其余 3 条是修复和整理</strong></p>
+<p>PD 解耦模拟器的 CPU 测试修好了。</p>
+<p>Kimi K3.1 的 DFlash 运行接口整理了。</p>
+<p>GDN 状态池的开关改成按需判断。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56036（#56126、#56117">https://github.com/sgl-project/sglang/pull/56036（#56126、#56117</a> 同批）</p>
+<p><strong>TRT-LLM：4 条里 1 条是新功能</strong></p>
+<p>逐层 benchmark 多了个后端。</p>
+<p>新的 modeling_v2 目标没有逐层入口。</p>
+<p>现在能只跑前 N 层来测。</p>
+<p>另外是位置编码、随机种子和 infra 小修。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23152（#23361、#23191、#23526">https://github.com/NVIDIA/TensorRT-LLM/pull/23152（#23361、#23191、#23526</a> 同批）</p>
+<p><strong>Dynamo：路由也看 CPU 里的缓存</strong></p>
+<p>两层路由以前只看 GPU 里的前缀。</p>
+<p>CPU 里有的算没有，白白错过。</p>
+<p>现在 CPU 命中也算分。</p>
+<p>权重默认 0.75。</p>
+<p>前端还把聊天处理搬进 Rust。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/15689（#19427、#18777、#20253、#20219、#20229">https://github.com/ai-dynamo/dynamo/pull/15689（#19427、#18777、#20253、#20219、#20229</a> 同批）</p>
+<p><strong>FlashInfer：DeCo 注意力来了</strong></p>
+<p>DeCo 是 TRT-LLM 移植过来的核。</p>
+<p>QK 用 NVFP4 量化。</p>
+<p>误差拿低秩通道补回来。</p>
+<p>PV 用 FP8，SM120 上也可用 NVFP4。</p>
+<p>面向非因果的稠密注意力。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10437">https://github.com/flashinfer-ai/flashinfer/pull/10437</a></p>
+<p><strong>FlashInfer：KDA 多了个 UMMA 后端</strong></p>
+<p>KDA 是 Kimi K3 的线性注意力。</p>
+<p>ReplaySSM 验证加刷盘核多了新后端。</p>
+<p>用上新卡的 TMEM。</p>
+<p>还带持续启动和 FP16 状态。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9762">https://github.com/flashinfer-ai/flashinfer/pull/9762</a></p>
+<p><strong>FlashInfer：其余 2 条</strong></p>
+<p>VC 注意力在长序列上的结果修准了。</p>
+<p>CUTLASS 升到 4.9.0。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10327（#10311">https://github.com/flashinfer-ai/flashinfer/pull/10327（#10311</a> 同批）</p>
+<p><strong>Mooncake：1 条小修</strong></p>
+<p>MemFabric 主机 RDMA 网卡地址可配了。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6072">https://github.com/kvcache-ai/Mooncake/pull/6072</a></p>
+<p>LMDeploy、TGI 和 llama.cpp 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>arXiv 新一批到了。</p>
+<p>挑了 4 篇跟推理服务沾边的。</p>
+<p><strong>头条：批量大了，草稿长度不能一刀切（值得深读）</strong></p>
+<p>CORE-DRAFT，香港科技大学。</p>
+<p>推测解码就是小模型打草稿、大模型验。</p>
+<p>批量 32 时请求间并行已经够多。</p>
+<p>草稿越长，验证的活越重。</p>
+<p>固定 16 词在有的模型上反而拖后腿。</p>
+<p>新法每轮给每个请求单独定长度。</p>
+<p>好猜的多给，难猜的少给甚至不给。</p>
+<p>批量 32 时比固定 16 词快 12.2% 到 44.6%。</p>
+<p>Qwen3-8B 涨最多，44.6%。</p>
+<p>Qwen3-Coder-30B 只涨 12.2%。</p>
+<p>只有 MATH500 一项跌 0.9%。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.06332">https://arxiv.org/abs/2612.06332</a></p>
+<p><strong>ExpertScaler：热专家复制一份，跨节点搬运少一半</strong></p>
+<p>MoE 模型里热门专家总被挤爆。</p>
+<p>专家并行下热门专家所在的卡成瓶颈。</p>
+<p>跨节点调词还要走互联。</p>
+<p>新法按滑动平均盯着每层专家负载。</p>
+<p>一直热的专家就地复制一份。</p>
+<p>DeepSeek-V3 跨节点传输少 48% 到 72%。</p>
+<p>10 层路由专家栈最多快 1.16 倍。</p>
+<p>走 TCP 时最多快 1.89 倍。</p>
+<p>复制一份每卡多占 10 到 11 GB。</p>
+<p>85 到 187 批就把复制成本赚回来。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.06435">https://arxiv.org/abs/2612.06435</a></p>
+<p><strong>KANRoute：简单词少请几个专家，省电三成</strong></p>
+<p>MoE 每个词固定请同样多个专家。</p>
+<p>简单词其实用不着那么多。</p>
+<p>新法在冻结的路由器上加一层修正网。</p>
+<p>简单词提前停，多难的词才多请。</p>
+<p>Qwen3-30B-A3B 上每词请 6.15 个专家。</p>
+<p>最好的免训练基线要请 7.24 个。</p>
+<p>A100 上每词解码能耗最多省 32%。</p>
+<p>代价是困惑度放宽 5%。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.06719">https://arxiv.org/abs/2612.06719</a></p>
+<p><strong>扩散语言模型并行解码丢了什么</strong></p>
+<p>扩散模型一次能填好几个位置。</p>
+<p>所以解码快，但质量会掉。</p>
+<p>这篇把掉的部分拆成两半。</p>
+<p>一半是位置之间没协调好。</p>
+<p>一半是每个位置用的都是旧预测。</p>
+<p>搞清哪半占大头，才能对症下药。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.06600">https://arxiv.org/abs/2612.06600</a></p>
+<h2>业内新闻</h2>
+<p>vLLM 的 v0.35.0 tag 已经能查到。</p>
+<p>正式发布页还没出。</p>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p>CORE-DRAFT 那篇。</p>
+<p>批量推测解码，草稿长度按请求分。</p>
+<p>高并发下草稿长度怎么定才划算。</p>
+<p>跟你的推测解码评估直接相关。</p>
+<p>深读笔记已生成。</p></body></html>
