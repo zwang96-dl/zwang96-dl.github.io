@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-08T17:02:39"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（09点版）</h1>
+<p>这轮合入 26 条 PR。 llama.cpp 出了新快照 b13077。 Spheron 拿真 Agent 流量做实测。 主角是 vLLM 和 SGLang。 版本水位除快照外全没动。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：除 llama.cpp 快照外全没动</strong></p>
+<p>vLLM 正式版还是 v0.35.0。 SGLang 正式版还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 正式版还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.7rc2。 llama.cpp 正式版还是 v1.1.1。 快照升到 b13077，15:26 UTC 发布。</p>
+<p><strong>vLLM：推测解码的整图回放，元数据终于对上了</strong></p>
+<p>推测解码是先让小模型打草稿，大模型再改。 整图回放是把计算事先录好，到时直接重放。 录图按模型最大长度录。 草稿的元数据却按自己的短长度建。 两边形状一错位，核读缓冲就读歪了。 之前那次崩溃就是这么来的。 当时只绕过去，没修根。 现在按录图的长度建元数据。 临时绕法也拆了。 来源：<a href="https://github.com/vllm-project/vllm/pull/71416">https://github.com/vllm-project/vllm/pull/71416</a></p>
+<p><strong>vLLM：CPU 那层 KV 缓存，现在能主动清了</strong></p>
+<p>KV 缓存就是历史注意力草稿纸。 客户端现在能说某份 KV 不要了。 比如会话结束，直接清掉。 以前只能等它慢慢被挤出去。 最近的 KV 还会把还在用的老块挤走。 磁盘那层也有坑。 加载失败的块一直报命中。 之后每次带这个前缀的请求都报错。 文件还永远不重写。 现在失败的加载会被遗忘。 各张卡的文件都要齐才算命中。 来源：<a href="https://github.com/vllm-project/vllm/pull/71189（#72259">https://github.com/vllm-project/vllm/pull/71189（#72259</a> 同批）</p>
+<p><strong>vLLM：其余 8 条</strong></p>
+<p>Kimi K3 的工具参数会重复，流式和非流式都去重了。 LoRA 只动注意力时，别选要 MoE 上下文的后端。 LoRA 的启动检查收拢到一处。 Rust 前端补上了结构化输出和流间隔转发。 ROCm 镜像不再强制老版 HSA IPC。 ROCm 的 KV 缓存边际下限调回 2 GiB。 DeepEP 的 JIT 核在 CUDA 13.5 上能加载了。 外部负载均衡子服务的 NUMA 绑定修了。 来源：<a href="https://github.com/vllm-project/vllm/pull/71657（#72762、#72405、#71624、#72701、#69471、#70393、#71886">https://github.com/vllm-project/vllm/pull/71657（#72762、#72405、#71624、#72701、#69471、#70393、#71886</a> 同批）</p>
+<p><strong>SGLang：大词表草稿只猜高频词，PLE 大表换大页</strong></p>
+<p>DFlash2 打草稿要过整个 24.8 万行词表。 现在只在高频词里挑候选。 验证还是全词表，不影响对错。 PLE 的 n-gram 表放在锁页内存里。 Qwen3.8-Flash-Next 那张表有 47.7 GiB。 随机取行时地址翻译拖后腿。 现在改用透明大页，翻译开销小了。 来源：<a href="https://github.com/sgl-project/sglang/pull/55374（#51065">https://github.com/sgl-project/sglang/pull/55374（#51065</a> 同批）</p>
+<p><strong>TRT-LLM：4 条都是核与显存小修</strong></p>
+<p>Blackwell 持久 GEMM 加了精确的 argmax 收尾。 MoE 的共享加法和合并面融进后处理核。 解码边界上少两次核启动。 另外两条清理了 CUDA 图注意力的 workspace 引用。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23189（#23187、#23474、#23487">https://github.com/NVIDIA/TensorRT-LLM/pull/23189（#23187、#23474、#23487</a> 同批）</p>
+<p><strong>llama.cpp：新快照 b13077，工具理顺了</strong></p>
+<p>--agent 现在只管自己的工具。 自己的工具能读写文件、跑命令。 MCP 不用 --agent 也能用。 浏览器里的小工具默认全开。 包括查时间、JS 沙箱、搜聊天记录。 --ui-agent 这个开关废弃了。 Qwen4Exp 融合 QKV 权重会崩，修了。 b13077 的大头是稀疏注意力解码。 q8_0 的 KV 缓存也走稀疏路径了。 解码不再随上下文变长而变慢。 iOS 上 MoE 缓存能用 direct io。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34107（#34112、#33853、#34038、#34095、#33704">https://github.com/ggml-org/llama.cpp/pull/34107（#34112、#33853、#34038、#34095、#33704</a> 同批）</p>
+<p>Dynamo 只有 1 条文档。 FlashInfer 只有 1 条 CI。 LMDeploy、TGI、Mooncake 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。 arXiv 最新还是 12 月 7 日 18:59 的那批。 下一批约 00:00 UTC 12 月 9 日才到。</p>
+<h2>业内新闻</h2>
+<p><strong>Spheron 实测：真流量下两家各赢一半</strong> ⭐值得深读</p>
+<p>用真实 Claude Code 轨迹测，不是随机提示词。 硬件是 1 张 H200。 模型是 Qwen3-Coder-30B-A3B-FP8。 C 是并发用户数。 随机提示词下两人只差 1%。 真流量下分出胜负：SGLang 首 token 快 1.78 倍。 C=16 时 241 毫秒对 428 毫秒。 C=48 时 SGLang 输出多 46.5%。 vLLM 在 C=16 到 32 的峰值吞吐更高。 96 GiB 闲置主机内存当 KV 层。 显存受限时两家都快 2.4 倍。 最狠的一条：前缀复用一断，输出直接掉 71% 到 77%。 Agent 里塞时间戳、UUID 就会中招。 推测解码在真 Agent 上到 C=48 都没翻车。 单人场景能快 3 倍。 提醒一句：Spheron 是卖 GPU 云的，自测数据仅供参考。 来源：<a href="https://www.spheron.network/research/vllm-vs-sglang-coding-agents/">https://www.spheron.network/research/vllm-vs-sglang-coding-agents/</a></p>
+<p><strong>蚂蚁 Ling 3.2 Flash 权重开源了</strong></p>
+<p>这是 12 月 7 日的新闻，之前几期漏了，补上。 vLLM 和 SGLang 首日就接上了。 560B 总参数，每 token 只激活 25B。 原生多模态，文字图像视频都能直接吃。 MIT 授权，FP8 权重 574.66 GB。 72 层里 63 层是线性注意力。 官方成绩：写代码 DeepSWE 72.1%。 文档理解 OmniDocBench 1.5 达 92.1。 成绩是官方自报，没独立复现。 来源：<a href="https://huggingface.co/inclusionAI/Ling-3.2-Flash">https://huggingface.co/inclusionAI/Ling-3.2-Flash</a></p>
+<h2>访谈与深度</h2>
+<p><strong>Rust 在接管 GPU 周围那一圈</strong></p>
+<p>Medium 文章，12 月 8 日刚发。 核心观点：引擎核心还是 Python。 动的是外围：HTTP 服务、路由、tokenizer、解析器。 数字：8B 模型、B200、批量 256 时。 每 token 的 CPU 预算约 28 微秒。 vLLM 的 Python 前端要 75 微秒。 Rust 前端只要 24 微秒。 跟你直接相关：vLLM 的 Rust 前端正在补齐。 SGLang 也有实验性 Rust 服务端。 来源：<a href="https://medium.com/@rothyyorn9/rust-isnt-replacing-python-in-llm-inference-it-s-taking-over-everything-around-the-gpu-d1ca808f6b19">https://medium.com/@rothyyorn9/rust-isnt-replacing-python-in-llm-inference-it-s-taking-over-everything-around-the-gpu-d1ca808f6b19</a></p>
+<h2>值得深读</h2>
+<p><strong>Spheron：vLLM 对 SGLang 编码 Agent 实测</strong> 直接对上你正在做的选型。 真 Agent 流量，不是合成压测。 四个结论都能直接指导你怎么配。 首 token、显存受限、缓存杀手、推测解码。 精读笔记在深度阅读目录里。</p></body></html>
