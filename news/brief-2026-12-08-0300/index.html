@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-08T11:05:22"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（03点版）</h1>
+<p>这轮合入 28 条 PR。</p>
+<p>论文零新增。</p>
+<p>头条是 MFlashKV 开源了。</p>
+<p>它把 KV 缓存搬上 SSD，速度还不掉。</p>
+<p>正式版全没动。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>v0.35.0 的 tag 还在。</p>
+<p>正式发布页还是没出。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照走到 b13071。</p>
+<p>上一期还是 b13070。</p>
+<p><strong>vLLM：多模态图片不用每次都重下重解</strong></p>
+<p>多模态请求的图片、音频、视频。</p>
+<p>以前每回都要重新下载再解码。</p>
+<p>哪怕缓存里已经有了也一样。</p>
+<p>现在缓存命中就直接跳过这两步。</p>
+<p>图片、音频、视频三路都覆盖。</p>
+<p>这是四连发里的第三条。</p>
+<p>跟你的多模态分工评估直接相关。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/70942">https://github.com/vllm-project/vllm/pull/70942</a></p>
+<p><strong>vLLM：异步拉图再也不会无限拖</strong></p>
+<p>同步拉图有总时限。</p>
+<p>2 秒拿不到就报错。</p>
+<p>异步拉图以前没这个总时限。</p>
+<p>只靠单次超时慢慢退避。</p>
+<p>最长能拖到 26 倍超时。</p>
+<p>现在异步也按同一个总时限算。</p>
+<p>超时就报 MediaFetchDeadlineExceededError。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72732">https://github.com/vllm-project/vllm/pull/72732</a></p>
+<p><strong>vLLM：KV 卸载能落到 Azure 的盘上了</strong></p>
+<p>KV 卸载就是把缓存挪到便宜存储上。</p>
+<p>对象存储那层以前只支持 S3。</p>
+<p>现在多了 Azure Blob 后端。</p>
+<p>走 NIXL 的 AZURE_BLOB。</p>
+<p>配置里 type 写 obj。</p>
+<p>backend 写 AZURE_BLOB 就行。</p>
+<p>旧的 S3 配置不用改。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71646">https://github.com/vllm-project/vllm/pull/71646</a></p>
+<p><strong>vLLM：Qwen3-VL 的视频块数改跟官方走</strong></p>
+<p>Qwen3-VL 以前自己抄了一份算式。</p>
+<p>算视频要切多少块。</p>
+<p>官方一改，vLLM 就得跟着改。</p>
+<p>现在直接调官方视频处理器的计数。</p>
+<p>以后官方修了，vLLM 自动跟上。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71853">https://github.com/vllm-project/vllm/pull/71853</a></p>
+<p><strong>vLLM：Rust 前端补上了渲染接口</strong></p>
+<p>渲染接口就是只算词不生成。</p>
+<p>路由器先拿它算好词再分流。</p>
+<p>Rust 前端以前不提供这条路。</p>
+<p>llm-d 的前缀缓存打分器就用不了。</p>
+<p>只好自己转格式，词可能对不上。</p>
+<p>现在补上了，词和生成接口完全一致。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72236">https://github.com/vllm-project/vllm/pull/72236</a></p>
+<p><strong>vLLM：其余 2 条</strong></p>
+<p>英特尔卡的构建配置清理。</p>
+<p>重复检测的默认值补齐。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71720（#71714">https://github.com/vllm-project/vllm/pull/71720（#71714</a> 同批）</p>
+<p><strong>SGLang：黑井卡的小批量投影不再等</strong></p>
+<p>单请求推测解码时。</p>
+<p>每层只算 4 到 8 行。</p>
+<p>权重还没读完，下一核就得等着。</p>
+<p>旧核只能跑到 70% 到 80% 的显存带宽。</p>
+<p>新核用 PDL 提前读权重。</p>
+<p>读进寄存器再等上一核。</p>
+<p>测的是 RTX PRO 6000。</p>
+<p>Qwen4-35B-A3B 的推测解码。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55372">https://github.com/sgl-project/sglang/pull/55372</a></p>
+<p><strong>SGLang：英特尔卡也能用分层缓存了</strong></p>
+<p>HiCache 是分层缓存。</p>
+<p>热数据放显存，冷数据放内存。</p>
+<p>统一内存那条路以前只认英伟达。</p>
+<p>英特尔卡上直接报错。</p>
+<p>现在 XPU 也能走了。</p>
+<p>显存页按包对齐的传输也接上了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/48600">https://github.com/sgl-project/sglang/pull/48600</a></p>
+<p><strong>SGLang：流式会话续聊不再跑偏</strong></p>
+<p>流式会话的下一轮接着上一轮的状态。</p>
+<p>推测解码下这个状态可能不在轮末。</p>
+<p>验证写到的位置和轮末对不上。</p>
+<p>下一轮就和从头读题的上下文分叉了。</p>
+<p>现在轮末落在最近的检查点上。</p>
+<p>下一轮从检查点接着算。</p>
+<p>最多重算一个检查点间隔。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56245">https://github.com/sgl-project/sglang/pull/56245</a></p>
+<p><strong>SGLang：检查点有了准备和恢复接口</strong></p>
+<p>外部工具要给服务拍快照。</p>
+<p>得先知道什么时候能安全拍。</p>
+<p>拍完还得一键恢复。</p>
+<p>新接口把准备、查询、恢复串起来了。</p>
+<p>对接 CRIU 这类工具用。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/45769">https://github.com/sgl-project/sglang/pull/45769</a></p>
+<p><strong>SGLang：其余 3 条</strong></p>
+<p>GDN 的回放状态修了一处。</p>
+<p>CPU 教程加了英特尔至强那章。</p>
+<p>剩下是 NPU 的夜间测试修。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/42688（#55956、#56151">https://github.com/sgl-project/sglang/pull/42688（#55956、#56151</a> 同批）</p>
+<p><strong>TRT-LLM：跨节点搬 KV 先挑近的路</strong></p>
+<p>分工服务里跨节点搬 KV。</p>
+<p>以前不挑网卡和内存节点。</p>
+<p>现在自动绑到显卡本地的 NUMA 节点。</p>
+<p>还留了同胞网卡的占位。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23143">https://github.com/NVIDIA/TensorRT-LLM/pull/23143</a></p>
+<p><strong>TRT-LLM：MLA 合并里有个竞态修了</strong></p>
+<p>合并核原地改注意力统计量。</p>
+<p>写的那条线可能比读的线先跑。</p>
+<p>读到的就是已经合并过的数。</p>
+<p>整词的注意力就错了。</p>
+<p>验证工具抓出来的。</p>
+<p>现在先同步再写。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23021">https://github.com/NVIDIA/TensorRT-LLM/pull/23021</a></p>
+<p><strong>TRT-LLM：其余 5 条</strong></p>
+<p>建模接口的步骤目标收紧了。</p>
+<p>剩下是测试、文档和基建。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22291（#23551、#23554、#23183、#23549">https://github.com/NVIDIA/TensorRT-LLM/pull/22291（#23551、#23554、#23183、#23549</a> 同批）</p>
+<p><strong>LMDeploy：内置代理下线了，改走 Router</strong></p>
+<p>内置代理以后不再推荐。</p>
+<p>直接删掉，改走 LMDeploy Router。</p>
+<p>部署文档和测试都跟着换了。</p>
+<p>读题生成分开部署的例子也更新了。</p>
+<p>来源：<a href="https://github.com/InternLM/lmdeploy/pull/5264">https://github.com/InternLM/lmdeploy/pull/5264</a></p>
+<p><strong>Dynamo：分工耗时能在追踪里对上了</strong></p>
+<p>Dynamo 给 SGLang 的读题和生成加上了请求级标记。</p>
+<p>抓性能时能看到解码相对读题何时启动。</p>
+<p>分工模式下这点很关键。</p>
+<p>因为解码一拿到启动信息就开跑。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19834">https://github.com/ai-dynamo/dynamo/pull/19834</a></p>
+<p><strong>FlashInfer：多头潜变量 MoE 有了融合核</strong></p>
+<p>新加了 MAGI-2 那种 MoE 层的融合核。</p>
+<p>覆盖 H100、H200、B200、RTX PRO 6000。</p>
+<p>逐位确定，批量大小不影响结果。</p>
+<p>CUDA 图也能用。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10199">https://github.com/flashinfer-ai/flashinfer/pull/10199</a></p>
+<p><strong>llama.cpp：2 条都是小修</strong></p>
+<p>SYCL 的 XMX 支持继续推进。</p>
+<p>剩下是贡献者名单加人。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/32730（#34021">https://github.com/ggml-org/llama.cpp/pull/32730（#34021</a> 同批）</p>
+<p><strong>Mooncake：带盐的缓存终于能命中了</strong></p>
+<p>vLLM 0.31 改了缓存盐的编码方式。</p>
+<p>Mooncake 还按老办法算。</p>
+<p>带盐的请求永远匹配不到缓存。</p>
+<p>查出来最长匹配一直是 0。</p>
+<p>现在按新编码算，对上了。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5928">https://github.com/kvcache-ai/Mooncake/pull/5928</a></p>
+<p><strong>Mooncake：其余 1 条</strong></p>
+<p>硬件测试支持任意两块 XPU。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6162">https://github.com/kvcache-ai/Mooncake/pull/6162</a></p>
+<p>TGI 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>arXiv 最新还是 12 月 7 日 18:49 的那批。</p>
+<p>下一批约 00:00 UTC 12 月 9 日才到。</p>
+<p>MFlashKV 的论文是 12 月 6 日提交的。</p>
+<p>见下面业内新闻的补报。</p>
+<h2>业内新闻</h2>
+<p><strong>头条：MFlashKV 开源了，KV 缓存搬上 SSD（值得深读，补报）</strong></p>
+<p>MiniMax 把 M4 背后的 KV 引擎开源了。</p>
+<p>代码在 GitHub 上，MIT 协议。</p>
+<p>博客 12 月 7 日发出。</p>
+<p>这篇之前简报里只在 M4 那条提过一句。</p>
+<p>现在代码和论文都齐了，值得单独报。</p>
+<p>办法是模型和存储一起改。</p>
+<p>索引器提前两层算好要读哪些块。</p>
+<p>不用猜，不用返工补读。</p>
+<p>每缺一块只读一次 4 KiB。</p>
+<p>读的活由显卡直接发，不经过 CPU。</p>
+<p>768 个会话一起跑。</p>
+<p>SSD 版每秒 3.85 万词。</p>
+<p>全 HBM 版每秒 3.88 万词。</p>
+<p>每词中位 14.2 毫秒，两边一样。</p>
+<p>对 Janus 那套做法。</p>
+<p>吞吐是它的 1.5 到 1.8 倍。</p>
+<p>每词延迟降 48% 到 52%。</p>
+<p>成本账更狠。</p>
+<p>HBM 每 GB 220 美元。</p>
+<p>SSD 每 GB 1.25 美元。</p>
+<p>每 GB 省约 99.4%。</p>
+<p>深读笔记已生成，见「值得深读」。</p>
+<p>来源：<a href="https://www.minimax.io/blog/mflashkv-open">https://www.minimax.io/blog/mflashkv-open</a></p>
+<p>代码：<a href="https://github.com/MiniMax-AI/MFlashKV">https://github.com/MiniMax-AI/MFlashKV</a></p>
+<p>论文：<a href="https://arxiv.org/abs/2612.09588">https://arxiv.org/abs/2612.09588</a></p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p><strong>MFlashKV：KV 缓存搬上 SSD，速度还不掉</strong></p>
+<p>长上下文 agent 的 KV 越攒越多。</p>
+<p>HBM 装不下，DRAM 又贵。</p>
+<p>这篇把冷 KV 落到 SSD 池里。</p>
+<p>还保住了 HBM 级的速度。</p>
+<p>关键是提前两层算好读集。</p>
+<p>再加全局 LRU 池和显卡直驱读。</p>
+<p>跟你的 KV 缓存评估直接对口。</p>
+<p>生成端历史放哪、读延迟藏不藏得住。</p>
+<p>这篇给了能直接借鉴的记账维度。</p>
+<p>笔记已生成，3 张图都已裁剪内嵌。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.09588">https://arxiv.org/abs/2612.09588</a></p></body></html>
