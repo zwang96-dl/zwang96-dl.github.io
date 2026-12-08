@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-08T15:02:28"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（07点版）</h1>
+<p>这轮合入 35 条 PR。</p>
+<p>SGLang 连修两处上轮留下的坑。</p>
+<p>论文零新增。</p>
+<p>版本水位全没动。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：全没动</strong></p>
+<p>vLLM 正式版还是 v0.35.0。</p>
+<p>上轮刚报过，发布页 11:07 UTC 上线。</p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照还是 b13075，窗口内没出新快照。</p>
+<p><strong>SGLang：KDA 验证的坑又挖出一层</strong></p>
+<p>上轮刚修的验证核，这轮又发现两个坑。</p>
+<p>KDA 是线性注意力的验证核。</p>
+<p>CUDA 图一跑，验证索引被冻在旧批次上。</p>
+<p>所有请求共用同一行草稿纸，互相串数。</p>
+<p>gsm8k 直接掉到 0.0145 分。</p>
+<p>平均接受长度 11.69，明显离谱。</p>
+<p>另一处是越界：草稿槽位按请求行数开。</p>
+<p>槽位号一超，写操作就写出界了。</p>
+<p>现在全改成按请求行取数。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56157">https://github.com/sgl-project/sglang/pull/56157</a></p>
+<p><strong>SGLang：分工部署的接头暗号修好了</strong></p>
+<p>读题和解码分开跑，靠一个暗号接头。</p>
+<p>以前暗号里拿错了编号。</p>
+<p>请求会被拒收，解码端也查错位置。</p>
+<p>现在按分发端的编号走。</p>
+<p>两机分工的实测还没跑。</p>
+<p>跟你的 P/D 解耦评估直接相关。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55237">https://github.com/sgl-project/sglang/pull/55237</a></p>
+<p><strong>SGLang：窗口账又补了一笔</strong></p>
+<p>上轮修过窗口行数少算。</p>
+<p>这轮发现预订时还在少算。</p>
+<p>短尾巴凑整成一页，凭空多出一页锁定行。</p>
+<p>接纳时放得进两单，落单时第二单被拒。</p>
+<p>现在预订按真实长度算。</p>
+<p>只影响批量大小，不影响答案。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56368">https://github.com/sgl-project/sglang/pull/56368</a></p>
+<p><strong>SGLang：视频解码换了个轻量解码器</strong></p>
+<p>画视频最后一步最烧钱。</p>
+<p>轻量解码器接上来了，按请求选。</p>
+<p>Wan2.1 的 81 帧小片，5090 上跑。</p>
+<p>解码从 1.85 秒掉到 0.14 秒。</p>
+<p>MiniMax-H3 的 124 帧大片。</p>
+<p>解码从 2 秒多掉到 0.11 秒。</p>
+<p>Wan2.1 那路画质还在 38 分贝以上。</p>
+<p>全量解码的请求不受影响。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/44018">https://github.com/sgl-project/sglang/pull/44018</a></p>
+<p><strong>SGLang：其余 2 条</strong></p>
+<p>多模态图片先转成模型要的精度再传输。</p>
+<p>MiniMax-H3 的出图尺寸改用统一接口。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55538（#56064">https://github.com/sgl-project/sglang/pull/55538（#56064</a> 同批）</p>
+<p><strong>vLLM：视频剪枝来了，看长视频能省一半</strong></p>
+<p>Nemotron Shortcut 现在会剪视频内容了。</p>
+<p>128 帧视频，提示词能缩到三分之一。</p>
+<p>16 路并发下，吞吐涨 39% 到 62%。</p>
+<p>代价是视频理解分掉 1 到 2 分。</p>
+<p>剪多少自己调，开关以前是摆设。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69772">https://github.com/vllm-project/vllm/pull/69772</a></p>
+<p><strong>vLLM：被抢占的请求，KV 别再存错地方</strong></p>
+<p>这个连接器把 KV 缓存存到远端文件系统。</p>
+<p>请求被抢占后，旧的保存还在跑。</p>
+<p>保存用的块又分给了别人。</p>
+<p>结果别人的 KV 存进了你的名下。</p>
+<p>现在抢占前先等保存收尾。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/69271">https://github.com/vllm-project/vllm/pull/69271</a></p>
+<p><strong>vLLM：H20 和 RTX PRO 5000 的 MoE 调参表补上了</strong></p>
+<p>Qwen3.8-Flash-Next 在这两张卡上跑 FP8 MoE。</p>
+<p>以前没有现成调参表，只能用默认配置。</p>
+<p>默认配置关了关键优化，还反复重读数据。</p>
+<p>现在按批量大小给了 17 档配置。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72775">https://github.com/vllm-project/vllm/pull/72775</a></p>
+<p><strong>vLLM：DGX Spark 上推测解码又通了一关</strong></p>
+<p>推测解码是先让小模型打草稿，大模型再改。</p>
+<p>自适应验证以前在这张卡上开不了。</p>
+<p>启动时直接被拒。</p>
+<p>现在补上了对应的支持。</p>
+<p>还差另一处开关才能全通。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72500">https://github.com/vllm-project/vllm/pull/72500</a></p>
+<p><strong>vLLM：其余 5 条</strong></p>
+<p>ROCm 的读题索引核换了原生实现。</p>
+<p>SDSA 的多词预测头掩码修了。</p>
+<p>Mamba 模型的同步加载关掉了。</p>
+<p>KV 卸载的组件文档补上了。</p>
+<p>Qwen3-VL 的视频帧数现在按填充后算。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/65410（#72514、#72696、#72395、#71561">https://github.com/vllm-project/vllm/pull/65410（#72514、#72696、#72395、#71561</a> 同批）</p>
+<p><strong>TRT-LLM：视觉生成的量化注意力能调参了</strong></p>
+<p>DeCo-Attention 是视觉生成的量化注意力。</p>
+<p>Q 和 K 先转一圈再压成 NVFP4。</p>
+<p>残差用几个补偿通道补回来。</p>
+<p>这轮把补偿通道数和采样量开放成配置。</p>
+<p>视觉生成跑 NVFP4 时能自己调精度。</p>
+<p>配置项有破坏性改动，升级前看一眼。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22970">https://github.com/NVIDIA/TensorRT-LLM/pull/22970</a></p>
+<p><strong>TRT-LLM：其余 3 条</strong></p>
+<p>都是测试和基建小修。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23566（#23382、#23194">https://github.com/NVIDIA/TensorRT-LLM/pull/23566（#23382、#23194</a> 同批）</p>
+<p><strong>Dynamo：Inkling 2 的多模态 KV 路由接上了</strong></p>
+<p>Inkling 2 是新出的多模态模型。</p>
+<p>它的检查点格式跟别人不一样。</p>
+<p>Dynamo 的多模态 KV 路由以前认不出它。</p>
+<p>现在按它的配置算图块数。</p>
+<p>路由能精确落到对的缓存上。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19631">https://github.com/ai-dynamo/dynamo/pull/19631</a></p>
+<p><strong>FlashInfer：预量化专家权重能直接装了</strong></p>
+<p>以前只收 bf16 的专家权重。</p>
+<p>检查点里现成的 FP8 和 FP4 权重装不进去。</p>
+<p>得先反量化再重新量化。</p>
+<p>现在按原样直接装，字节都不动。</p>
+<p>SGLang 跑 NVFP4 检查点就靠它。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10266">https://github.com/flashinfer-ai/flashinfer/pull/10266</a></p>
+<p><strong>FlashInfer：其余 2 条</strong></p>
+<p>MoE 的冷缓存自调优改走 CUDA 图回放。</p>
+<p>还有一处编译器报错的绕法。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10304（#10096">https://github.com/flashinfer-ai/flashinfer/pull/10304（#10096</a> 同批）</p>
+<p><strong>llama.cpp：9 条都是小修</strong></p>
+<p>MCP 是让模型调工具的协议。</p>
+<p>现在 MCP 是内置扩展了，不用外挂。</p>
+<p>PowerVR 的显卡也能跑 Vulkan 了。</p>
+<p>服务器的旧上下文检查点会按步数瘦身。</p>
+<p>剩下是苹果平台和 CUDA 内核的小修。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34091（#32400、#34101、#34106、#33234、#34108、#32921、#33974、#34089">https://github.com/ggml-org/llama.cpp/pull/34091（#32400、#34101、#34106、#33234、#34108、#32921、#33974、#34089</a> 同批）</p>
+<p>LMDeploy、TGI、Mooncake 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>arXiv 最新还是 12 月 7 日 18:49 的那批。</p>
+<p>下一批约 00:00 UTC 12 月 9 日才到。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新的业内新闻。</p>
+<p>窗口内的新料都在框架更新里了。</p>
+<h2>访谈与深度</h2>
+<p>这轮没有新的访谈或深度长文。</p>
+<h2>值得深读</h2>
+<p>这轮没有值得深读的长文。</p>
+<p>PR 里的干货都已在上面讲完。</p></body></html>
