@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月7日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-07"/>
+<meta name="doc-ts" content="2026-12-08T07:06:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-07（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-07（23点版）</h1>
+<p>这轮合入 26 条。</p>
+<p>头条是 Kimi 多模态也能用 PCP。</p>
+<p>正式版全没动。</p>
+<p>论文补了 4 篇周末的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>vLLM 正式版还是 v0.34.0。</p>
+<p>v0.35.0 的 tag 还在。</p>
+<p>正式发布页还是 404。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>最新 release 还是预发布版。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照走到 b13067。</p>
+<p>上一期还是 b13056。</p>
+<p><strong>vLLM：Kimi 多模态也能用 PCP 了</strong></p>
+<p>PCP 就是读题分片。</p>
+<p>长题拆给多卡一起读。</p>
+<p>首字来得更快。</p>
+<p>以前只支持 DeepSeek-V4.1。</p>
+<p>现在 Kimi-VL 能用了。</p>
+<p>Kimi-K2.5 和 K2.6 也能用。</p>
+<p>它们都走同一套看图加读题的路。</p>
+<p>双向的 PrefixLM 还是不行。</p>
+<p>PrefixLM 是一种双向读题的模型。</p>
+<p>验证在 H20 上跑过。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71552">https://github.com/vllm-project/vllm/pull/71552</a></p>
+<p><strong>vLLM：稀疏 MLA 的白名单不用写死模型名了</strong></p>
+<p>以前靠写死模型名放行。</p>
+<p>新模型来了就得改共享文件。</p>
+<p>现在改成按层的能力判断。</p>
+<p>层自己说支不支持。</p>
+<p>DeepSeek-V4.1 这类稀疏模型走 PCP 更顺。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72486">https://github.com/vllm-project/vllm/pull/72486</a></p>
+<p><strong>vLLM：Inkling2 的归一化核快了</strong></p>
+<p>Inkling2 是个小模型系列。</p>
+<p>它的归一化核每步要跑 48 次。</p>
+<p>以前占了 5.9% 的整机时间。</p>
+<p>新版把浪费的算力位砍掉。</p>
+<p>还换了更快的近似算法。</p>
+<p>B200 上整机快 2% 到 3%。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71920">https://github.com/vllm-project/vllm/pull/71920</a></p>
+<p><strong>vLLM：其余 2 条是小修</strong></p>
+<p>LoRA 切换时少清一次槽位。</p>
+<p>LoRA 就是给模型外挂小适配器。</p>
+<p>切换中位延迟降 2.9%。</p>
+<p>Kimi 在 XPU 上不再依赖 ROCm 代码。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72360（#71469">https://github.com/vllm-project/vllm/pull/72360（#71469</a> 同批）</p>
+<p><strong>SGLang：AMD 卡上 V4.1 又快了三步</strong></p>
+<p>三条都是给 gfx950 准备的。</p>
+<p>gfx950 就是 MI355X 那代架构。</p>
+<p>跟你的 MI350X 同代。</p>
+<p>第一条换了稀疏注意力核。</p>
+<p>走 aiter 的 opus 核。</p>
+<p>代替原来的 Triton 核。</p>
+<p>第二条把子层接缝合成一次启动。</p>
+<p>以前每层接缝要起好几个核。</p>
+<p>现在一次搞定。</p>
+<p>解码每步从 2.49 毫秒降到 1.29 毫秒。</p>
+<p>16k 读题一步从 406 毫秒降到 375 毫秒。</p>
+<p>测的是 2 张 MI355X。</p>
+<p>第三条把一行预取挪到调度器做。</p>
+<p>原来前向里随机读主机内存。</p>
+<p>每层要卡约 3 毫秒。</p>
+<p>新版默认关着，大批量读题再开。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51268（#51267、#52770">https://github.com/sgl-project/sglang/pull/51268（#51267、#52770</a> 同批）</p>
+<p><strong>SGLang：释放缓存不再等 GPU 回话了</strong></p>
+<p>KV 分片下释放页面要读回主机。</p>
+<p>这个读要等 GPU 那头的活干完。</p>
+<p>调度线程每回都被卡住。</p>
+<p>新版改成释放时直接带上轮转信息。</p>
+<p>不用再等那一口回读。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55384">https://github.com/sgl-project/sglang/pull/55384</a></p>
+<p><strong>SGLang：Vidu S3 视频生成首日就支持了</strong></p>
+<p>Vidu S3 是个视频生成模型。</p>
+<p>能做说话头像和视频改图。</p>
+<p>分 Mini 和 Pro 两个档。</p>
+<p>Mini 是 8 位，Pro 是 4 位 MoE。</p>
+<p>MoE 就是专家混合模型。</p>
+<p>支持 1 到 4 张卡。</p>
+<p>H200、B200 和 SM120 都有优化核。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55987">https://github.com/sgl-project/sglang/pull/55987</a></p>
+<p><strong>SGLang：H200 的卡间通信表重调了</strong></p>
+<p>自定义 all-reduce 是卡间传数据的快路。</p>
+<p>H200 的表一直没跟上新算法。</p>
+<p>新版打开了 2shot_push。</p>
+<p>2shot_push 是一种两步推送算法。</p>
+<p>中档消息量比以前都快。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55669">https://github.com/sgl-project/sglang/pull/55669</a></p>
+<p><strong>SGLang：SM120 也有了稀疏读题核</strong></p>
+<p>Qwen4-35B-A3B 在 RTX PRO 6000 上。</p>
+<p>以前读题走通用核。</p>
+<p>新版加了 SM120 专用核。</p>
+<p>只对没前缀、超过 512 词的读题生效。</p>
+<p>结果逐位不变。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55377">https://github.com/sgl-project/sglang/pull/55377</a></p>
+<p><strong>SGLang：其余 5 条</strong></p>
+<p>LLaDA-Image 在 NPU 上的支持修了。</p>
+<p>确定性相关的修了三处。</p>
+<p>都跟 AMD 卡上的固定模式有关。</p>
+<p>路由器升了 serde_json。</p>
+<p>补两个安全漏洞。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/51069（#46786、#48426、#50099、#56221">https://github.com/sgl-project/sglang/pull/51069（#46786、#48426、#50099、#56221</a> 同批）</p>
+<p><strong>TRT-LLM：5 条全是基建</strong></p>
+<p>加了 Python 3.14 的轮子构建。</p>
+<p>两处测试失败先放行。</p>
+<p>剩下两处是杂项。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23334（#23488、#23548、#23541、#23547">https://github.com/NVIDIA/TensorRT-LLM/pull/23334（#23488、#23548、#23541、#23547</a> 同批）</p>
+<p><strong>Dynamo：2 条小修</strong></p>
+<p>Anthropic 那头断连的请求不再算成功。</p>
+<p>改成按取消算。</p>
+<p>SGLang 的推理 token 数不再丢。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20241（#20186">https://github.com/ai-dynamo/dynamo/pull/20241（#20186</a> 同批）</p>
+<p><strong>Mooncake：2 条硬件修</strong></p>
+<p>MUSA 分发在 top-17 时会卡住。</p>
+<p>现在多分一组。</p>
+<p>XPU 的图捕获不再拿错事件。</p>
+<p>来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6128（#6129">https://github.com/kvcache-ai/Mooncake/pull/6128（#6129</a> 同批）</p>
+<p>LMDeploy、TGI、FlashInfer 这轮挂零。</p>
+<h2>新技术与论文</h2>
+<p>这 4 篇是周末那批。</p>
+<p>12 月 6 日到 7 日提交。</p>
+<p>API 索引慢了一拍。</p>
+<p>之前几版没看到。</p>
+<p>这轮刚追上，补上。</p>
+<p><strong>头条：只留 12% 缓存，成绩几乎不掉（值得深读）</strong></p>
+<p>MEMENTO，多轮推理的 KV 淘汰法。</p>
+<p>KV 缓存就是模型的工作记忆。</p>
+<p>多轮 agent 对话里它只涨不跌。</p>
+<p>这篇说存着不等于想得起来。</p>
+<p>以后的问题注意不到的词，留着也没用。</p>
+<p>办法是让模型重读自己刚写的东西。</p>
+<p>每 128 个词重读一遍。</p>
+<p>重读的注意力就是打分。</p>
+<p>被反复注意到的留下。</p>
+<p>打分拼进解码步里。</p>
+<p>只多花 1 个多一点的前向。</p>
+<p>BrowseComp-Plus 上 51.0%。</p>
+<p>完整缓存是 55.0%。</p>
+<p>只用了 12% 的缓存。</p>
+<p>SWE-bench 上 71.5% 对 73.5%。</p>
+<p>只用了 23% 的缓存。</p>
+<p>vLLM 在 1 张 H200 上。</p>
+<p>24 GiB 里塞下 6 个请求。</p>
+<p>吞吐是完整缓存的 4.2 倍。</p>
+<p>深读笔记已生成，见「值得深读」。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.10360">https://arxiv.org/abs/2612.10360</a></p>
+<p><strong>GALA：循环模型的 KV 一把压掉 8 倍</strong></p>
+<p>循环模型每轮都要单独存状态。</p>
+<p>KV 开销比普通模型更大。</p>
+<p>GALA 只存一份全局底子。</p>
+<p>每轮再补一点 FP8 的小残差。</p>
+<p>FP8 是一种 8 位低精度算数。</p>
+<p>26.4B 的循环 MoE 上。</p>
+<p>KV 从每词 18 KiB 压到 2.25 KiB。</p>
+<p>六项准确率留了 99.1%。</p>
+<p>工具调用恢复到 84.38%。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.10105">https://arxiv.org/abs/2612.10105</a></p>
+<p><strong>FACT：函数调用的格式检查搬上 GPU</strong></p>
+<p>Agent 调工具要保证格式合法。</p>
+<p>以前靠 CPU 一条条算规则。</p>
+<p>每步解码后 GPU 都要等它。</p>
+<p>大批量多格式时更严重。</p>
+<p>FACT 把格式预编译成表。</p>
+<p>放 GPU 上并行查。</p>
+<p>每秒词数平均涨 2.02 倍。</p>
+<p>格式全对，一个没错。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.09790">https://arxiv.org/abs/2612.09790</a></p>
+<p><strong>PLD-Prune：看图的词免训练剪掉</strong></p>
+<p>看图模型一张图要几百上千个词。</p>
+<p>里面很多是重复信息。</p>
+<p>旧法靠显著性或注意力挑。</p>
+<p>挑出来的未必是答案要的证据。</p>
+<p>新法直接看每个看图词对答案的支持度。</p>
+<p>不用多跑一次前向。</p>
+<p>三个模型上平均成绩都是最好。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.10826">https://arxiv.org/abs/2612.10826</a></p>
+<h2>业内新闻</h2>
+<p>X、Reddit、HN、中文媒体窗口内都没新东西。</p>
+<p>WeaveLayer 那篇 12 月 3 日已报过。</p>
+<p>12 月 7 日那篇只是复述。</p>
+<h2>访谈与深度</h2>
+<p>这轮没新的。</p>
+<h2>值得深读</h2>
+<p><strong>MEMENTO：让模型重读自己的记忆</strong></p>
+<p>多轮 agent 推理的 KV 淘汰，就缺一个好打分。</p>
+<p>这篇的打分不用训练。</p>
+<p>直接拿重读的注意力当标准。</p>
+<p>跟你的 KV 缓存评估直接对口。</p>
+<p>多轮会话里淘汰策略决定生成端能扛多少并发。</p>
+<p>笔记已生成，3 张图都已裁剪内嵌。</p>
+<p>来源：<a href="https://arxiv.org/abs/2612.10360">https://arxiv.org/abs/2612.10360</a></p></body></html>
