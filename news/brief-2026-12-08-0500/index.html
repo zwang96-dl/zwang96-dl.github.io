@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-08T13:04:13"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（05点版）</h1>
+<p>这轮合入 28 条 PR。</p>
+<p>头条是 vLLM v0.35.0 正式发布。</p>
+<p>论文零新增。</p>
+<p>SGLang 有一条静默算错的修复。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：vLLM 升到 v0.35.0</strong></p>
+<p>vLLM 正式版升到 v0.35.0。</p>
+<p>发布页 11:07 UTC 上线。</p>
+<p>SGLang 正式版还是 v1.0.0。</p>
+<p>TRT-LLM 正式版还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 正式版还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.7rc2。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照走到 b13075。</p>
+<p>上一期还是 b13071。</p>
+<p><strong>头条：vLLM v0.35.0 正式发布</strong></p>
+<p>1709 次提交，571 位贡献者。</p>
+<p>新模型一口气接了好几个。</p>
+<p>Kimi K3.1 Pro 能完整跑起来了。</p>
+<p>黑井卡和 MI355X 都能跑。</p>
+<p>还带分工和推测解码。</p>
+<p>腾讯 HY4 和 HY4 Flash 也接了。</p>
+<p>Inkling 2 Small 是 594B 的大模型。</p>
+<p>上下文能到 100 万词。</p>
+<p>Nemotron Shortcut 也来了。</p>
+<p>镜像默认换成 Python 3.14。</p>
+<p>CUDA 默认升到 13.2.1。</p>
+<p>ROCm 升到 10.1。</p>
+<p>解码和读题都提速了。</p>
+<p>GLM-5.3-Flash 在 GB300 上快 27%。</p>
+<p>MiniMax-M3.1-Flash 解码快三成多。</p>
+<p>Qwen4Exp 解码验证快 2.63 倍。</p>
+<p>推测解码多了 DSpine。</p>
+<p>读题端多了只传 KV 的模式。</p>
+<p>KV 卸载多了 GDS 磁盘层。</p>
+<p>安全加固做了 24 处。</p>
+<p>Mamba1 模型和核被删了。</p>
+<p>lm-format-enforcer 后端也被删了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/releases/tag/v0.35.0">https://github.com/vllm-project/vllm/releases/tag/v0.35.0</a></p>
+<p><strong>vLLM：Ergo 在 B300 上有了专用解码</strong></p>
+<p>Ergo 单请求解码以前被启动开销卡住。</p>
+<p>不是被矩阵乘法卡住。</p>
+<p>新加了一条专用解码路径。</p>
+<p>TP8 加 EP8，在 B300 上跑。</p>
+<p>默认还是自动，不用会变。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72238">https://github.com/vllm-project/vllm/pull/72238</a></p>
+<p><strong>vLLM：Mooncake 拉 KV 再也不会被文件数卡住</strong></p>
+<p>解码端每次拉 KV 要开 3 个套接字。</p>
+<p>默认上限是 1023 个。</p>
+<p>341 个并发拉取就满了。</p>
+<p>再多就报文件数太多。</p>
+<p>请求直接失败，读题端还不知道。</p>
+<p>旧块一直被钉住等超时。</p>
+<p>实测里 30 秒内失败 1359 次拉取。</p>
+<p>并发 2048 下的 DeepSeek-V4.1-Flash 分工部署。</p>
+<p>现在把上限抬高了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72215">https://github.com/vllm-project/vllm/pull/72215</a></p>
+<p><strong>vLLM：多流水线握手不再互相顶掉</strong></p>
+<p>读题端流水线并行大于 1 时。</p>
+<p>各 rank 的握手信息会撞同一个键。</p>
+<p>引擎只留最后一份，NIXL 的就丢了。</p>
+<p>解码端握手失败，每个请求都 500。</p>
+<p>现在只有 0 号 rank 上报。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/67329">https://github.com/vllm-project/vllm/pull/67329</a></p>
+<p><strong>vLLM：英特尔卡也能跑 Qwen4 的 NVFP4 缓存</strong></p>
+<p>Qwen4 在 XPU 上缺 NVFP4 KV 缓存。</p>
+<p>还缺 Arc Pro 的启动配置。</p>
+<p>bf16 缓存一写就报错。</p>
+<p>现在三处都补上了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/71939">https://github.com/vllm-project/vllm/pull/71939</a></p>
+<p><strong>vLLM：ROCm 上 DeepSeek-V4.1 长文不再悄悄变差</strong></p>
+<p>单核解码有个标志位没复位。</p>
+<p>索引层的解码 top-k 被跳过了。</p>
+<p>不出错也不报 NaN，只掉质量。</p>
+<p>长上下文才看得出来。</p>
+<p>现在标志位只留在自己的调用里。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72621">https://github.com/vllm-project/vllm/pull/72621</a></p>
+<p><strong>vLLM：Rust 前端补上媒体白名单</strong></p>
+<p>媒体域名和本地路径白名单。</p>
+<p>Rust 前端以前不支持。</p>
+<p>配了就没法切到 Rust 前端。</p>
+<p>现在两个开关都接通了。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72506">https://github.com/vllm-project/vllm/pull/72506</a></p>
+<p><strong>vLLM：其余 1 条</strong></p>
+<p>Kimi Linear 生成测试挂起修。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72794">https://github.com/vllm-project/vllm/pull/72794</a></p>
+<p><strong>SGLang：KDA 验证曾悄悄算错，分数从 0.005 修回 0.915</strong></p>
+<p>FlashInfer 的 KDA 验证核有个坑。</p>
+<p>它把 qkv 当成连续内存来读。</p>
+<p>实际传进去的是带步长的切片。</p>
+<p>Kimi-Linear 模型加 DFlash 草稿。</p>
+<p>gsm8k 只剩 0.005 分。</p>
+<p>Triton 后端同样配置是 0.915 分。</p>
+<p>现在先转成连续再传进去。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56160">https://github.com/sgl-project/sglang/pull/56160</a></p>
+<p><strong>SGLang：路由器接上了全局 KV 索引</strong></p>
+<p>这是超节点一级 KV 共享的第 4 块。</p>
+<p>路由器现在能收到各 worker 的落点更新。</p>
+<p>还能接全局 KVCM 元数据后端。</p>
+<p>多机共享前缀时，路由先看缓存落在哪。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56248">https://github.com/sgl-project/sglang/pull/56248</a></p>
+<p><strong>SGLang：权重快照有了统一协议</strong></p>
+<p>快照读写双方要先对上身份。</p>
+<p>模型、并行配置、执行环境都得一致。</p>
+<p>新协议把这些写进统一规矩里。</p>
+<p>给后面的权重热加载打底。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53081">https://github.com/sgl-project/sglang/pull/53081</a></p>
+<p><strong>SGLang：黑井卡小批量验证少跑几趟核</strong></p>
+<p>单请求推测解码，验证只有 2 到 8 个词。</p>
+<p>MoE 核以前要分好几次启动。</p>
+<p>现在融成一个核，权重直接读。</p>
+<p>Qwen4-35B-A3B 在 RTX PRO 6000 上。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55373">https://github.com/sgl-project/sglang/pull/55373</a></p>
+<p><strong>SGLang：解码占的窗口行数不再少算</strong></p>
+<p>统一内存下，请求可能多占 59 行窗口。</p>
+<p>接纳时算少了，跑起来就超了。</p>
+<p>现在解码那段也按退休规则算。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56009">https://github.com/sgl-project/sglang/pull/56009</a></p>
+<p><strong>SGLang：MiniMax-M3.1 启动时不再要 64 GiB</strong></p>
+<p>建页表时先把整行上下文复制一遍。</p>
+<p>100 万词上下文直接要 64 GiB。</p>
+<p>服务器启动就爆显存。</p>
+<p>现在一次索引只取要用的列。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53219">https://github.com/sgl-project/sglang/pull/53219</a></p>
+<p><strong>SGLang：调度器不再让解码一次只跑一个</strong></p>
+<p>推测解码下有个最小空闲槽位门槛。</p>
+<p>门槛按总并发算，流水线每步上限却很小。</p>
+<p>门槛永远够不着，解码只能等排空。</p>
+<p>现在门槛按每步接纳上限算。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53218">https://github.com/sgl-project/sglang/pull/53218</a></p>
+<p><strong>SGLang：MiniMax-M3-VL 可以只跑文字了</strong></p>
+<p>新开关 language-model-only。</p>
+<p>纯文字部署不用加载视觉塔。</p>
+<p>省显存，也省权重加载。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53336">https://github.com/sgl-project/sglang/pull/53336</a></p>
+<p><strong>SGLang：其余 5 条</strong></p>
+<p>GLM-5.3-Flash 媒体处理器加载修了两处。</p>
+<p>没占位符的图片请求现在直接报 400。</p>
+<p>GPT-OSS 流水线加载专家权重修了。</p>
+<p>剩下是 NPU 预填充图和提示编码回退。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/53523（#54076、#55649、#53732、#50661">https://github.com/sgl-project/sglang/pull/53523（#54076、#55649、#53732、#50661</a> 同批）</p>
+<p><strong>TRT-LLM：KV 缓存管理重设计的技术博客来了（值得深读）</strong></p>
+<p>英伟达发了 KVCacheManagerV2 的长文。</p>
+<p>老管理器 V1 按窗口拆，越补越乱。</p>
+<p>新管理器按缓存寿命分组。</p>
+<p>全注意力、滑窗、Mamba 状态各归各。</p>
+<p>一棵前缀树管词，各寿命自己管命。</p>
+<p>显存、主机、磁盘三级都能当缓存层。</p>
+<p>Kimi K3 接入只改了 51 行核心代码。</p>
+<p>深读笔记已生成，见「值得深读」。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22964">https://github.com/NVIDIA/TensorRT-LLM/pull/22964</a></p>
+<p>博客：<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/blogs/tech_blog/blog35_KVCacheManagerV2_Redesigning_KV_Cache_Management_in_TensorRT-LLM.md">https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/blogs/tech_blog/blog35_KVCacheManagerV2_Redesigning_KV_Cache_Management_in_TensorRT-LLM.md</a></p>
+<p><strong>TRT-LLM：其余 3 条</strong></p>
+<p>测试清理和准确率测试恢复。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23560（#23577、#23568">https://github.com/NVIDIA/TensorRT-LLM/pull/23560（#23577、#23568</a> 同批）</p>
+<p><strong>llama.cpp：3 条都是小修</strong></p>
+<p>Mage-VL 基础模型转换支持补上了。</p>
+<p>RPC 客户端释放缓存图编号修了。</p>
+<p>工具调用结果序列化不再丢。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34077（#34054、#33750">https://github.com/ggml-org/llama.cpp/pull/34077（#34054、#33750</a> 同批）</p>
+<p>LMDeploy、Dynamo、FlashInfer 这轮挂零。</p>
+<p>Mooncake、TGI 这轮也挂零。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>arXiv 最新还是 12 月 7 日 18:49 的那批。</p>
+<p>下一批约 00:00 UTC 12 月 9 日才到。</p>
+<h2>业内新闻</h2>
+<p>这轮没有新的业内新闻。</p>
+<p>窗口内的新料都在框架更新里了。</p>
+<h2>访谈与深度</h2>
+<p>这轮只有 KVCacheManagerV2 那篇博客。</p>
+<p>见框架更新里的 TRT-LLM 那条。</p>
+<h2>值得深读</h2>
+<p><strong>KVCacheManagerV2：KV 缓存管理推倒重做</strong></p>
+<p>KV 缓存是推理服务最抢手的资源。</p>
+<p>老管理器按窗口拆，混合模型直接关复用。</p>
+<p>这篇按缓存寿命重新分组，一棵树管所有寿命。</p>
+<p>三级存储、弹性池子、暂存槽位全讲透了。</p>
+<p>跟你的 KV 缓存评估直接对口。</p>
+<p>笔记已生成，5 张图都已内嵌。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/blogs/tech_blog/blog35_KVCacheManagerV2_Redesigning_KV_Cache_Management_in_TensorRT-LLM.md">https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/blogs/tech_blog/blog35_KVCacheManagerV2_Redesigning_KV_Cache_Management_in_TensorRT-LLM.md</a></p></body></html>
