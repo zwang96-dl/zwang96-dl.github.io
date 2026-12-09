@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-09T17:03:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（09点版）</h1>
+<p>这轮主角是 TRT-LLM 的新测试版。 图像编码器也能拆出去单独跑了。 论文那边一次来了六篇新东西。 正式版还是一个没动。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：测试版动了两个</strong></p>
+<p>TRT-LLM 测试版升到 v1.4.0rc6。 上一个 rc5 是 12 月 2 日出的。 llama.cpp 出了新快照 b13101。 上一个 b13099 已在 07点版报过。 正式版全没动。 vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。</p>
+<p><strong>TRT-LLM rc6：看图那步也能拆出去</strong></p>
+<p>多模态服务里，看图和读题常抢同一张卡。 rc6 把图像编码器拆成独立服务。 编码结果走 NIXL 传给主服务。 NIXL 是英伟达的高速传输库。 这跟 PD 解耦一个思路：各干各的活。 Qwen 的视频 embedding 也能预先算好再送。 不用每次现场编码，视频问答少走一步。 冷页 KV 压缩也有了原型，叫 TurboQuant。 冷页就是不常用、沉到主机或磁盘的那部分缓存。 还有个动态专家排布，叫 HALO-R。 它能在线调专家放哪张卡，不用提前标定。 DeepSeek-V4.1-Flash 的 NVFP4 也进了这一版。 但有个已知问题要当心。 KV 缓存管理器 V2 加分块读题时。 请求一旦超了缓存容量，可能崩掉整个服务。 生产上 rc6 先别急着上。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc6">https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc6</a></p>
+<p><strong>vLLM：DeepSeek-V4.1-Flash 的专家排布上了 AMD 卡</strong></p>
+<p>EPLB 是专家并行里的负载均衡排布。 以前只在英伟达卡上有完整支持。 现在 ROCm 的静态模式也有了初始排布。 还给 DeepSeek-V4.1-Flash 配了专家放置方案。 你的 MI350X 评估可以对着这条看。 来源：<a href="https://github.com/vllm-project/vllm/pull/72383">https://github.com/vllm-project/vllm/pull/72383</a></p>
+<p><strong>vLLM：KV 卸载多了个对象存储层</strong></p>
+<p>KV 卸载就是把缓存沉到显存外面。 新加了 Infinia 对象存储做第二层。 显存、主机内存之外又多了一个去处。 来源：<a href="https://github.com/vllm-project/vllm/pull/71244">https://github.com/vllm-project/vllm/pull/71244</a></p>
+<p><strong>vLLM：三条小修一句话带过</strong></p>
+<p>KV 卸载租约跳过失效块，不再占着位置。 关机时飞行中的请求会立刻失败，不再悬着。 LoRA 适配器加载失败会向上传播，不再静默。 来源：<a href="https://github.com/vllm-project/vllm/pull/73105">https://github.com/vllm-project/vllm/pull/73105</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/73092">https://github.com/vllm-project/vllm/pull/73092</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/73095">https://github.com/vllm-project/vllm/pull/73095</a></p>
+<p><strong>SGLang：Qwen4 在 Blackwell 上又抠了一点性能</strong></p>
+<p>SM120 就是 Blackwell 架构的编号。 超连接层的边界融合了，小批量更快。 影响面不大，一句话带过。 来源：<a href="https://github.com/sgl-project/sglang/pull/55378">https://github.com/sgl-project/sglang/pull/55378</a></p>
+<p><strong>FlashInfer：KDA 内核修了个地址 bug</strong></p>
+<p>KDA 是 Kimi 的 Delta 注意力机制。 输出核的 64 位地址算错了，现已修好。 另外 prims-ts 统一了共享工作区。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/9812">https://github.com/flashinfer-ai/flashinfer/pull/9812</a> 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10597">https://github.com/flashinfer-ai/flashinfer/pull/10597</a></p>
+<p><strong>llama.cpp：新快照 b13101，提示词缓存更省了</strong></p>
+<p>长 Agent 对话会在服务器上攒很多检查点。 检查点就是能接着聊的存档位。 以前每条用户消息都留一个，存档越攒越多。 现在只留当前任务、最近一段和最老的一个。 混合模型上，一次对话能省不少位置。 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13101">https://github.com/ggml-org/llama.cpp/releases/tag/b13101</a></p>
+<p><strong>其余：本轮没大事</strong></p>
+<p>TRT-LLM 另外两条是小修和测试。 Mooncake、Dynamo、LMDeploy 也没动静。 Dynamo 两条都是容器镜像的小修。</p>
+<h2>新技术与论文</h2>
+<p>12 月 9 日这批 arXiv 出来了。 一共六篇跟推理 serving 相关。</p>
+<p><strong>量化科学家：让 Agent 自己找量化配方</strong></p>
+<p>量化就是把模型权重和缓存压成更小的数字。 压得好省显存省带宽，压不好掉精度。 以前是人一个一个配方试。 这篇让 Agent 自己去找配方。 连 GPU 内核一起协同设计。 4 小时探索就超过了现有最好方法的前沿。 不同卡和模型上都找到了新配方。 跟你想做的自动调参一个路子。 区别是它调的是量化，不是 serving 参数。 来源：<a href="https://arxiv.org/abs/2612.12957">https://arxiv.org/abs/2612.12957</a></p>
+<p><strong>LAMP：视频边播边答，不用等播完</strong></p>
+<p>在线视频理解要随时回答问题。 画面还在进，问题已经来了。 老办法要么重算历史，要么等新画面攒够。 这篇让 KV 缓存边写边读。 KV 缓存就是模型记的草稿纸。 新画面一到就能答，不用等下一批。 历史画面按重要性和多样性合并，省空间。 合并会让后面的缓存失效，这篇绕过去了。 多模态视频问答可以直接参考。 来源：<a href="https://arxiv.org/abs/2612.12010">https://arxiv.org/abs/2612.12010</a></p>
+<p><strong>dLLMSlice：扩散大模型 serving 也要分工</strong></p>
+<p>扩散大模型是一点点把文字磨出来的。 推理在重算全上下文和轻量复用之间来回切。 重算那步很贵，会堵住轻量那步。 这篇把 GPU 的计算单元弹性分给两边。 重算按层切开，能随时打断、让出单元。 哪边急就先给哪边，不用等整层算完。 来源：<a href="https://arxiv.org/abs/2612.13541">https://arxiv.org/abs/2612.13541</a></p>
+<p><strong>Spartan：稀疏 MLP 核，解码快两到四成</strong></p>
+<p>MLP 占了模型大部分权重。 权重变稀疏后，旧核还是把零也算一遍。 这篇把留下的块拼紧，只算有用的部分。 门、升维、激活三步并进一次启动。 Qwen3-8B 单请求解码快 21% 到 40%。 A100 上快 33% 到 57%。 显存最多省一半。 来源：<a href="https://arxiv.org/abs/2612.12081">https://arxiv.org/abs/2612.12081</a></p>
+<p><strong>CPU 上跑 KDA 和 KV 缓存，两篇一句话</strong></p>
+<p>Kimi 的 Delta 注意力上了 AMX CPU。 AMX 是英特尔 CPU 里的矩阵加速单元。 GPU 的核直接搬过来很慢，这篇按 CPU 重新设计了。 来源：<a href="https://arxiv.org/abs/2612.12960">https://arxiv.org/abs/2612.12960</a> TileKV 是给 CPU 做的 KV 缓存。 它让前缀命中时少读几遍缓存，还存成 INT8。 INT8 是 8 位整数，CPU 矩阵单元能直接乘。 来源：<a href="https://arxiv.org/abs/2612.12029">https://arxiv.org/abs/2612.12029</a></p>
+<h2>业内新闻</h2>
+<p>本轮没扫到新消息。</p>
+<h2>访谈与深度</h2>
+<p><strong>值得深读：PD 解耦到底贵在哪，19 个模型实测告诉你</strong></p>
+<p>Vadim 写了篇 PD 解耦的长文。 PD 解耦就是读题和生成分开跑。 他亲手数了 19 个开源模型。 32K 提示词要传多少缓存，一笔一笔算清了。 结论很直接：新模型上传输只占读题时间的 6%。 老模型要占 24%。 小模型和稀疏模型反而最亏。 Qwen3-4B 传缓存比重新算还慢。 这篇跟你的 SGLang PD 评估直接对口。 数字全是按模型配置文件算出来的，不是跑分。 深读笔记已生成，见深度阅读目录。 来源：<a href="https://www.vadim.blog/understanding-prefill-decode-disaggregation/">https://www.vadim.blog/understanding-prefill-decode-disaggregation/</a></p>
+<p>X、Reddit、Hacker News 本轮没扫到新鲜事。 中文媒体也没新东西。 Latent Space 最新一期还是 12 月 8 日的代理电商。 Spotify 上 12 月 9 日没有新单集。</p>
+<hr/>
+<p>去重说明：07点版已报的不重复：vLLM #71402、#72726、#72944，TRT-LLM #22790，SGLang #55376，Mooncake #6194，llama.cpp b13099；03点版已报 zaychikliu 的生产静默退化审计；12月8日01点版已报 arXiv:2612.11419、2612.11620、2612.11575、2612.11533；05点版已报 TraCT arXiv:2612.13607。</p></body></html>
