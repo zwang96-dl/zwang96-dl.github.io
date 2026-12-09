@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-09T04:59:10"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（21点版）</h1>
+<p>这轮主角是 SGLang。</p>
+<p>PD 解耦那边修了个真坑。</p>
+<p>还有一篇生成式检索的博客值得细看。</p>
+<p>正式版一个没动。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。</p>
+<p>SGLang 还是 v1.0.0。</p>
+<p>TRT-LLM 还是 v1.3.0。</p>
+<p>测试版还是 v1.4.0rc5。</p>
+<p>LMDeploy 还是 v0.18.0。</p>
+<p>TGI 还是 v3.3.7。</p>
+<p>Mooncake 还是 v0.3.14。</p>
+<p>Dynamo 还是 v1.7.1。</p>
+<p>FlashInfer 正式版还是 v0.7.6.post1。</p>
+<p>测试版还是 v0.7.8rc1。</p>
+<p>llama.cpp 正式版还是 v1.1.1。</p>
+<p>快照新发三个 b13090、b13091、b13093。</p>
+<p>都是例行每日快照。</p>
+<p><strong>SGLang：路由器在 PD 模式下会重复发请求</strong></p>
+<p>PD 解耦就是读题和生成分开跑。</p>
+<p>路由器在连接断了时会重发请求。</p>
+<p>它以为引擎没收到，其实引擎已经收了。</p>
+<p>同一个请求就进了两次。</p>
+<p>解码调度器直接崩掉。</p>
+<p>正在跑的请求全都超时。</p>
+<p>修法是不再盲目重发断开连接上的请求。</p>
+<p>跟你的 PD 评估直接相关。</p>
+<p>压测里可以故意断连接，看会不会重发。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56434">https://github.com/sgl-project/sglang/pull/56434</a></p>
+<p><strong>SGLang：稀疏注意力缓存前缀那条路省显存了</strong></p>
+<p>QSA 是稀疏注意力，只看关键 token 的注意力。</p>
+<p>以前有缓存前缀时，每层都要把整段 KV 拷出来。</p>
+<p>KV 就是模型记的草稿纸。</p>
+<p>长上下文时这份拷贝又大又慢。</p>
+<p>新法直接在分页的 KV 池里原地算。</p>
+<p>32G 的卡上能省 1.5 到 1.8 GiB 显存。</p>
+<p>长上下文分块读题时收益最大。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56491">https://github.com/sgl-project/sglang/pull/56491</a></p>
+<p><strong>SGLang：DSA 读题打分只算本卡那份</strong></p>
+<p>DSA 是另一种稀疏注意力。</p>
+<p>读题时打分只看本卡分到的行。</p>
+<p>少了跨卡同步的活。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56450">https://github.com/sgl-project/sglang/pull/56450</a></p>
+<p><strong>TRT-LLM：Kimi K3.1 解码 Top-K 分片</strong></p>
+<p>另外两条是修测试和预热内核。</p>
+<p>影响面不大。</p>
+<p>来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23611">https://github.com/NVIDIA/TensorRT-LLM/pull/23611</a></p>
+<p><strong>FlashInfer：MLA 解码更快了</strong></p>
+<p>MLA 是 DeepSeek 用的那种注意力。</p>
+<p>新加了一个直接输出的 BF16 解码核。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10581">https://github.com/flashinfer-ai/flashinfer/pull/10581</a></p>
+<p><strong>LMDeploy：Mooncake 读题检查点按前缀覆盖挑</strong></p>
+<p>另一条加了有界的读题诊断。</p>
+<p>来源：<a href="https://github.com/InternLM/lmdeploy/pull/5211">https://github.com/InternLM/lmdeploy/pull/5211</a></p>
+<p><strong>vLLM：本轮只有一条 CI</strong></p>
+<p>锁了 CUDA 13 镜像里的版本。</p>
+<p>没功能变化。</p>
+<p>来源：<a href="https://github.com/vllm-project/vllm/pull/72956">https://github.com/vllm-project/vllm/pull/72956</a></p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。</p>
+<p>12 月 9 日那批 arXiv 还没出。</p>
+<p>要到 12 月 9 日下午 4 点左右才发布。</p>
+<p>下期再查。</p>
+<h2>业内新闻</h2>
+<p><strong>LiteLLM 拿了 2470 万美元融资</strong></p>
+<p>LiteLLM 是个模型网关，帮你统一调各家模型。</p>
+<p>这轮是种子加 A 轮，一共 2470 万美元。</p>
+<p>领投的是 Kleiner Perkins。</p>
+<p>年收入已经过了 2500 万美元。</p>
+<p>它最近刚把核心换成 Rust。</p>
+<p>路由层越做越重，值得留意。</p>
+<p>来源：<a href="https://betabriefing.ai/channels/the-gateway-signal/briefings/2026-12-09/">https://betabriefing.ai/channels/the-gateway-signal/briefings/2026-12-09/</a></p>
+<p><strong>OpenRouter 年报：token 便宜了 84%</strong></p>
+<p>OpenRouter 是个模型聚合平台。</p>
+<p>一年 token 量涨了 25 倍。</p>
+<p>总量到了 3.13 千万亿个 token。</p>
+<p>单位 token 成本跌了 84%。</p>
+<p>报告说主因是缓存命中越来越多。</p>
+<p>跟前缀复用的账直接对得上。</p>
+<p>来源：<a href="https://betabriefing.ai/channels/the-gateway-signal/briefings/2026-12-09/">https://betabriefing.ai/channels/the-gateway-signal/briefings/2026-12-09/</a></p>
+<h2>访谈与深度</h2>
+<p><strong>值得深读：LMSYS 讲 SGLang 怎么做生成式检索</strong></p>
+<p>生成式检索就是让模型直接生成商品编号。</p>
+<p>不用先搜再排，模型一步到位给候选。</p>
+<p>难点是编号必须真实存在，不能瞎编。</p>
+<p>SGLang 用 Trie-Head 把编号表塞进模型输出头。</p>
+<p>再加共享上下文注意力，2000 条束只读 16 次提示词。</p>
+<p>LinkedIn 实测：单卡 H200，容量从 3 涨到 28 QPS。</p>
+<p>另一档从 6 涨到 24 QPS。</p>
+<p>同样负载只要原来 11% 到 25% 的卡。</p>
+<p>有个提醒：束搜索现在还不能跟 PD 解耦合用。</p>
+<p>这篇能帮你理解前缀复用在束搜索里怎么省。</p>
+<p>来源：<a href="https://staging.lmsys.org/blog/2026-12-08-sglang-generative-retrieval">https://staging.lmsys.org/blog/2026-12-08-sglang-generative-retrieval</a></p>
+<p>X、Reddit、Hacker News 本轮没扫到新鲜事。</p>
+<p>中文媒体也没新东西。</p>
+<p>Spotify 上 Latent Space 最新一期还是讲代理电商。</p>
+<p>跟推理服务不沾边。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复：FlashInfer v0.7.8rc1、llama.cpp 快照 b13086、Ergo 在 Rubin 上的优化数、SGLang #56471。</p></body></html>
