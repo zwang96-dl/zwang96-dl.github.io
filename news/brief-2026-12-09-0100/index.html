@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-09T08:59:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（01点版）</h1>
+<p>这轮主角是 Qwen4。 三家引擎都在给它铺路。 SGLang 那边直接冲着你的 MI350X 来的。 正式版一个没动。 论文那批还没出。 本轮没有值得深读的内容。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。 llama.cpp 正式版还是 v1.1.1。 快照新发一个 b13098。 是例行每日快照。</p>
+<p><strong>SGLang：Qwen4 在 MI350X 上提速了</strong></p>
+<p>Qwen4 是阿里的新一代开源模型。 35B 总参数，每次只激活 3B。 这轮连发四条，全是 AMD 那边的优化。 稀疏注意力解码改成拆分并行算。 小批量时显卡不再空等。 GDN 输入投影打包成一次矩阵乘法。 GDN 是种线性注意力，算得快。 超连接合并和归一化融成一个核。 超连接就是层与层之间多几条捷径。 旋转编码也走了融合核。 MTP 草稿那边每次能省十来个小核。 MTP 就是多 token 预测，一次多猜几个词。 四条都落在 gfx950 上。 gfx950 就是 MI350X 和 MI355X 的代号。 跟你手里的卡直接相关。 另外还有一条 FP8 的 MLA 读题核。 上了 gfx1250 那边。 来源：<a href="https://github.com/sgl-project/sglang/pull/55190">https://github.com/sgl-project/sglang/pull/55190</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/55191">https://github.com/sgl-project/sglang/pull/55191</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/55192">https://github.com/sgl-project/sglang/pull/55192</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/55193">https://github.com/sgl-project/sglang/pull/55193</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/48893">https://github.com/sgl-project/sglang/pull/48893</a></p>
+<p><strong>TRT-LLM：Qwen4-35B 也能跑了</strong></p>
+<p>TRT-LLM 是英伟达的推理框架。 这轮正式接了 Qwen4-35B-A3B。 BF16 和 FP8 两种精度都能跑。 还支持多模态输入。 覆盖 Hopper、Blackwell、Rubin 和 RTX PRO 6000。 另外 Kimi K3.1 也上了 Rubin 的 NVFP4。 NVFP4 是 4 位量化，很省显存。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23476">https://github.com/NVIDIA/TensorRT-LLM/pull/23476</a> 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22512">https://github.com/NVIDIA/TensorRT-LLM/pull/22512</a></p>
+<p><strong>vLLM：Ergo 的滑动窗口解码更快了</strong></p>
+<p>Ergo 是亚马逊的 1.1T 开源 MoE 模型。 MoE 就是专家混合模型。 这回给它 48 层滑动窗口层写了专用解码核。 滑动窗口就是只看最近一段上下文。 核用 PDL 让注意力提前启动。 PDL 是种流水线重叠，边算边传。 其余 16 层全局注意力还是老核。 来源：<a href="https://github.com/vllm-project/vllm/pull/72751">https://github.com/vllm-project/vllm/pull/72751</a></p>
+<p><strong>vLLM：ROCm 上 FP8 权重可以直接用了</strong></p>
+<p>FP8 是 8 位量化，很省显存。 新核把 FP8 权重加载时一次性反量化。 之后就是普通矩阵乘法。 AMD 卡和 CPU 都能走这条路。 来源：<a href="https://github.com/vllm-project/vllm/pull/72164">https://github.com/vllm-project/vllm/pull/72164</a></p>
+<p><strong>vLLM：Rust 前端也能管 KV 连接器了</strong></p>
+<p>vLLM 正在把前端换成 Rust。 这回 KV 连接器能在启动时建好。 前缀缓存重置也能走控制接口了。 这是给后续功能铺路的基础改动。 来源：<a href="https://github.com/vllm-project/vllm/pull/71793">https://github.com/vllm-project/vllm/pull/71793</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/71259">https://github.com/vllm-project/vllm/pull/71259</a></p>
+<p><strong>LMDeploy：DP 和 EP 下的注意力副本支持 DCP</strong></p>
+<p>DCP 是种分布式上下文并行。 细节不多，就不展开了。 来源：<a href="https://github.com/InternLM/lmdeploy/pull/5230">https://github.com/InternLM/lmdeploy/pull/5230</a></p>
+<p><strong>FlashInfer：QSA 在新卡上能用了</strong></p>
+<p>QSA 是稀疏注意力，只看关键 token。 这回在 SM12x 上跑通了功能。 SM12x 就是 Blackwell 这一代显卡。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10402">https://github.com/flashinfer-ai/flashinfer/pull/10402</a></p>
+<p><strong>llama.cpp：本轮只有小修</strong></p>
+<p>两条是聊天界面小修。 两条是 CUDA 融合小修。 影响面不大。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34163">https://github.com/ggml-org/llama.cpp/pull/34163</a></p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。 12 月 9 日那批 arXiv 还没出。 要到下午 4 点左右才发布。 下期再查。</p>
+<h2>业内新闻</h2>
+<p><strong>Qwen4 在国产 PPU 上跑起来了</strong></p>
+<p>ZW810E 是国产的推理芯片。 一篇文章测了 Qwen4-35B 在上面的表现。 单卡 vLLM 在 34 并发时跑到 1031 token 每秒。 双卡 SGLang 在 50 并发时跑到 985 token 每秒。 都满足首字 500 毫秒内的目标。 提醒一句：这只是单次跑分。 还是在共享节点上测的。 数字看看就好。 来源：<a href="https://medium.com/@gpustack_8092/day-0-benchmarks-qwen4-35b-a3b-on-1-and-2-zw810e-ppus-with-vllm-sglang-and-gpustack-386b90cd7633">https://medium.com/@gpustack_8092/day-0-benchmarks-qwen4-35b-a3b-on-1-and-2-zw810e-ppus-with-vllm-sglang-and-gpustack-386b90cd7633</a></p>
+<h2>访谈与深度</h2>
+<p>X、Reddit、Hacker News 本轮没扫到新鲜事。 中文媒体也没新东西。 Spotify 上 Latent Space 最新一期还是讲代理电商。 跟推理服务不沾边。</p>
+<hr/>
+<p>去重说明：23点版已报的不重复：vLLM #73003，SGLang #56497，llama.cpp 快照 b13095、b13097，LiteLLM 融资，OpenRouter 年报，LMSYS 生成式检索博客。</p></body></html>
