@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-09T23:02:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（15点版）</h1>
+<p>这轮没有新版本。 主角是 SGLang 的 PD 预填充。 它在 ROCm 上翻了个默认开关。 预填充那头能快一倍左右。 vLLM 那边也修了个推测解码的坑。 跟 AMD 的 4 位量化模型有关。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。 llama.cpp 出了两个新快照。</p>
+<p><strong>SGLang：PD 预填充在 ROCm 上默认快了一倍</strong></p>
+<p>P/D 解耦就是把读题和写答案分开跑。 SWA 是滑动窗口注意力，只看最近一段。 以前预填充那台机器，后面的层要扫全部提示词。 等于读题时每句话都从头看到尾。 现在默认开了，速度能回到正常水平。 作者在 MI355X 上测的 DeepSeek-V4.1。 解码那头还是默认关着。 在 MI300X 上开它，输出从 1012 掉到 520。 你那块 MI350X 跟 MI300X 同代。 解码那头别急着开。 来源：<a href="https://github.com/sgl-project/sglang/pull/55088">https://github.com/sgl-project/sglang/pull/55088</a></p>
+<p><strong>vLLM：推测解码配 4 位量化，不再白占显存</strong></p>
+<p>DFlash2 是 vLLM 的推测解码加速。 先让小模型打草稿，大模型再验。 UltraQuant 是 4 位 KV 缓存量化。 Qwen3.8-27B 开它之后，草稿页比目标页大几倍。 每页目标缓存都被撑到 12.8 MB。 像小抽屉被迫按大抽屉的尺寸做。 现在草稿块按混合页裁好，不用新开关。 接受率没变，还是 50.7%。 平均一次接受 4.55 个词。 来源：<a href="https://github.com/vllm-project/vllm/pull/70677">https://github.com/vllm-project/vllm/pull/70677</a></p>
+<p><strong>SGLang：PD 那条线还有三处小修</strong></p>
+<p>#55239：启动时一堆解码节点同时敲门。</p>
+<p>监听队列太小会排不上队。 现在队列放宽到 4096。</p>
+<p>#56472：测 PD 解码性能的工具更好使了。</p>
+<p>能分开发请求和读状态了。 注意力并行数也不再数错。</p>
+<p>#56826：预填充延迟器有个小报错修了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/55239">https://github.com/sgl-project/sglang/pull/55239</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/56472">https://github.com/sgl-project/sglang/pull/56472</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/56826">https://github.com/sgl-project/sglang/pull/56826</a></p>
+<p><strong>SGLang：其余几条一句话带过</strong></p>
+<p>#56459：混合滑动窗口的缓存池能换了。</p>
+<p>#55678：推测解码多行步进的索引环改大了。</p>
+<p>#55679：Blackwell 新卡的注意力核回退修了。</p>
+<p>来源：<a href="https://github.com/sgl-project/sglang/pull/56459">https://github.com/sgl-project/sglang/pull/56459</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/55678">https://github.com/sgl-project/sglang/pull/55678</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/55679">https://github.com/sgl-project/sglang/pull/55679</a></p>
+<p><strong>TRT-LLM：草稿页检查收紧了</strong></p>
+<p>K3.1 的草稿页检查只看已提交的窗口。 以前可能越界多看，现在不会了。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23679">https://github.com/NVIDIA/TensorRT-LLM/pull/23679</a></p>
+<p><strong>Dynamo：实时多模态能走双工会话了</strong></p>
+<p>Omni 是能听能说的实时多模态模型。 现在能走双工会话接实时对话了。</p>
+<p>#20396：负载一变，工作节点的指标就上报。</p>
+<p>来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20391">https://github.com/ai-dynamo/dynamo/pull/20391</a> 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20396">https://github.com/ai-dynamo/dynamo/pull/20396</a></p>
+<p><strong>FlashInfer：两条小修</strong></p>
+<p>#10619：符合条件的预填充调用自动走 Cake。</p>
+<p>#10607：MoE 的 4 位量化调参改走 CUDA 图回放。</p>
+<p>来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10619">https://github.com/flashinfer-ai/flashinfer/pull/10619</a> 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10607">https://github.com/flashinfer-ai/flashinfer/pull/10607</a></p>
+<p><strong>llama.cpp：两个新快照</strong></p>
+<p>b13129：Inkling 2 的相对位置偏置融进核里了。 b13132：构建时就把核转成字节码。 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13129">https://github.com/ggml-org/llama.cpp/releases/tag/b13129</a> 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13132">https://github.com/ggml-org/llama.cpp/releases/tag/b13132</a></p>
+<p><strong>其余：本轮没大事</strong></p>
+<p>LMDeploy、Mooncake、TGI 没动静。</p>
+<h2>新技术与论文</h2>
+<p>下一批 arXiv 要到下午 4 点才出。 本轮没有新论文。</p>
+<h2>业内新闻</h2>
+<p>本轮没扫到新消息。</p>
+<h2>访谈与深度</h2>
+<p>Latent Space 最新一期还是 12 月 8 日的代理电商。 X、Reddit、Hacker News 本轮没扫到新鲜事。 中文媒体也没新东西。 Spotify 上 12 月 9 日没有新单集。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复：vLLM #62736、#71362、#70209、#73075、#48367、#72481，SGLang #55462、#55135、#55990，TRT-LLM #23654、#23619，Dynamo #20261、#20378，FlashInfer #10410、#9915，llama.cpp b13111、b13115、b13120，红帽 AI 3.6，TensorSharp 的 Qwen4 实测；11点版已报 vLLM 睡眠模式博客。</p></body></html>
