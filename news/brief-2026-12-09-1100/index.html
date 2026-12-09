@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-09T19:01:54"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（11点版）</h1>
+<p>这轮没有新版本。 主角是 vLLM 睡眠模式的一篇博客。 12 月 7 日发的，今天上了 HN 讨论。 之前几期漏了，这轮补上。 另外 vLLM 和 Dynamo 各有几条小合入。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。 TRT-LLM 测试版还是 v1.4.0rc6，09点版已报过。 llama.cpp 出了新快照 b13104。</p>
+<p><strong>llama.cpp：新快照 b13104，小修</strong></p>
+<p>Vulkan 的 RoPE（旋转位置编码）融合修了个错位问题。 Qwen3.5 和 Qwen3.6 在 RTX 5090 上快了半个百分点。 影响很小，一句话带过。 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13104">https://github.com/ggml-org/llama.cpp/releases/tag/b13104</a></p>
+<p><strong>vLLM：Qwen3.6 的 KV 卸载验证通过了</strong></p>
+<p>Qwen3.6-35B-A3B 的 KV 卸载验证通过了。 KV 卸载就是把缓存沉到显存外面。 CPU 和文件系统两层都验了。 在 1 张 H100 上跑的 FP8 版本。 来源：<a href="https://github.com/vllm-project/vllm/pull/72834">https://github.com/vllm-project/vllm/pull/72834</a></p>
+<p><strong>vLLM：Kimi-K3.1 的 FP8 缓存上了 MI300 卡</strong></p>
+<p>Kimi-K3.1 的 FP8 缓存上了 MI300 卡。 gfx942 就是 MI300X 和 MI325X 的代号。 之前只在更新的 MI355X 上有。 来源：<a href="https://github.com/vllm-project/vllm/pull/66769">https://github.com/vllm-project/vllm/pull/66769</a></p>
+<p><strong>vLLM：MXFP4 的 MoE 量化收尾</strong></p>
+<p>MXFP4 是 4 位浮点量化格式。 MoE（混合专家模型）的打包量化方法全切到新实现。 来源：<a href="https://github.com/vllm-project/vllm/pull/56523">https://github.com/vllm-project/vllm/pull/56523</a></p>
+<p><strong>vLLM：新加了 Cohere Transcribe 2.0</strong></p>
+<p>新加了 Cohere Transcribe 2.0。 这是个语音转文字模型。 音频那条线又多了一个选择。 来源：<a href="https://github.com/vllm-project/vllm/pull/73094">https://github.com/vllm-project/vllm/pull/73094</a></p>
+<p><strong>vLLM：几条小修一句话带过</strong></p>
+<p>KV 卸载跨卡取数失败，不再拖垮整批请求。 Grace CPU 上那层主机内存钉住了。 分层卸载的基准测试补上了。 Blackwell 消费卡上两个 FP8 线性层崩溃修了。 同一批里换了邻居，词概率不再跟着变。 来源：<a href="https://github.com/vllm-project/vllm/pull/72638">https://github.com/vllm-project/vllm/pull/72638</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/73113">https://github.com/vllm-project/vllm/pull/73113</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/67504">https://github.com/vllm-project/vllm/pull/67504</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/65058">https://github.com/vllm-project/vllm/pull/65058</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/68569">https://github.com/vllm-project/vllm/pull/68569</a></p>
+<p><strong>SGLang：本轮只有一篇文档 PR</strong></p>
+<p>本轮只有一篇文档 PR。 没实质内容。 来源：<a href="https://github.com/sgl-project/sglang/pull/56770">https://github.com/sgl-project/sglang/pull/56770</a></p>
+<p><strong>TRT-LLM：MiniMax-H3 能直接读预量化的检查点</strong></p>
+<p>MiniMax-H3 建模 V2 能直接读预量化的检查点。 NVFP4 和 FP8 两种格式都支持。 不用现场再量化一次。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/commit/ec10c01">https://github.com/NVIDIA/TensorRT-LLM/commit/ec10c01</a></p>
+<p><strong>FlashInfer：Blackwell 上 FP8 的 MLA 又快了一点</strong></p>
+<p>Blackwell 上 FP8 的 MLA（多头隐注意力）又快了一点。 新加了页 64 的持久生产者。 还有个批量解码的修补，防读错张量。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/commit/0382db5">https://github.com/flashinfer-ai/flashinfer/commit/0382db5</a> 来源：<a href="https://github.com/flashinfer-ai/flashinfer/commit/ccaeab2">https://github.com/flashinfer-ai/flashinfer/commit/ccaeab2</a></p>
+<p><strong>Dynamo：新加了个容错控制器</strong></p>
+<p>新加了个容错控制器。 vLLM 掉一个并行进程后能恢复。 实时文本回复不再被挂起的读题卡住。 跟 PD 解耦那条线有关。 SGLang 的视频采样参数透传修了。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19593">https://github.com/ai-dynamo/dynamo/pull/19593</a> 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20290">https://github.com/ai-dynamo/dynamo/pull/20290</a> 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20059">https://github.com/ai-dynamo/dynamo/pull/20059</a></p>
+<p><strong>其余：本轮没大事</strong></p>
+<p>Mooncake、LMDeploy、TGI 没动静。</p>
+<h2>新技术与论文</h2>
+<p>下一批 arXiv 要到下午 4 点才出。 本轮没有新论文。</p>
+<h2>业内新闻</h2>
+<p>本轮没扫到新消息。</p>
+<h2>访谈与深度</h2>
+<p><strong>值得深读：vLLM 睡眠模式，睡过去只剩 3 MiB</strong></p>
+<p>强化学习训练和推理同卡跑，轮流用卡。 推理那轮睡过去，训练那轮接管显存。 vLLM 和英伟达、阿里云一起测了三步瘦身。 最忙那张卡从 16,730 MiB 压到 3 MiB。 睡 3 到 6 秒，醒 4 到 7 秒，精度没变。 训练收益主要在小批量从 1 变 2 那步。 多赚 6% 到 7%。 再往下压，不到 1%。 注意：全套只在单节点 TP 上合入了主线。 DP 加 EP 和跨节点还要打补丁。 深读笔记已生成，见深度阅读目录。 来源：<a href="https://vllm-project.github.io/2026/12/07/sleep-whole-gpu.html">https://vllm-project.github.io/2026/12/07/sleep-whole-gpu.html</a></p>
+<p>X、Reddit、Hacker News 本轮没扫到新鲜事。 中文媒体也没新东西。 Latent Space 最新一期还是 12 月 8 日的代理电商。 Spotify 上 12 月 9 日没有新单集。</p>
+<hr/>
+<p>去重说明：09点版已报的不重复：TRT-LLM v1.4.0rc6、llama.cpp b13101，vLLM #72383、#71244、#73105、#73092、#73095，SGLang #55378，FlashInfer #9812、#10597，arXiv 六篇 2612.12957、2612.12010、2612.13541、2612.12081、2612.12960、2612.12029，Vadim 的 PD 解耦深读；12月8日13点版提过 Qwen3.6 这个名字。</p></body></html>
