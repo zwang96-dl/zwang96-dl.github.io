@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月8日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-08"/>
+<meta name="doc-ts" content="2026-12-09T01:00:32"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-08（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-08（17点版）</h1>
+<p>这轮合入 26 条 PR。 主角是 SGLang，11 条。 正式版全没动。 论文零新增。 本轮没有值得深读的内容。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 正式版还是 v0.35.0。 SGLang 正式版还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 正式版还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.7rc2。 llama.cpp 正式版还是 v1.1.1。 快照新发一个 b13084。 发布时间是 12 月 9 日 00:56 UTC。 编号最高的仍是 b13085。 那个是 12 月 7 日发的。 b13084 编号更低，内容不比它新。</p>
+<p><strong>SGLang：Muse Spark 的 MoE 校验格子调大了</strong></p>
+<p>Muse Spark 就是 Meta 的开源大模型。 这次调的是它在 MI355X 上的校验格子。 校验格子是 MoE 验证草稿用的小算盘。 之前 129 行以上就换大格子。 实测路由很分散，129 到 320 行占四分之一。 小格子反而更快，就把上限抬到 320 行。 数据来自真 Agent 流量，不是瞎猜。 你手里的 MI350X 是同系架构。 这套调法大概率能平移过去。 来源：<a href="https://github.com/sgl-project/sglang/pull/55133">https://github.com/sgl-project/sglang/pull/55133</a></p>
+<p><strong>SGLang：稀疏解码不走复制那条路了</strong></p>
+<p>QSA 是 Qwen4 的稀疏注意力。 稀疏注意力就是只看挑中的关键位置。 解码时先把选中的 K/V 行拷到临时区。 128 个请求时，拷数据的开销是算的三倍。 现在直接读 KV 池里的原行。 省掉复制，验证层不再被拷贝拖住。 来源：<a href="https://github.com/sgl-project/sglang/pull/55443">https://github.com/sgl-project/sglang/pull/55443</a></p>
+<p><strong>SGLang：草稿解码丢位置的 bug 修了</strong></p>
+<p>MTP 是多 token 并行预测。 草稿解码复用之前选好的稀疏位置。 草稿位置排在填充后面，不在前头。 打包读取只认前面的有效项。 结果草稿位置全被漏掉。 现在改成有效项排前面。 来源：<a href="https://github.com/sgl-project/sglang/pull/56455">https://github.com/sgl-project/sglang/pull/56455</a></p>
+<p><strong>SGLang：Qwen4 推理内容不再跑空</strong></p>
+<p>推理解析器是拆思考过程和答案的工具。 Qwen4 的 &lt;/think&gt; 是特殊 token。 解码默认会跳过特殊 token。 解析器等不到 &lt;/think&gt;，就一直卡在思考里。 结果正文是空的，全挤进推理栏。 现在对 Qwen4 保留特殊 token。 来源：<a href="https://github.com/sgl-project/sglang/pull/56457">https://github.com/sgl-project/sglang/pull/56457</a></p>
+<p><strong>SGLang：Nemotron-H 验证省了 7.66 GB</strong></p>
+<p>Mamba2 是状态空间模型，不用注意力。 推测解码要给每个草稿 token 写一份状态。 120B 模型上，每卡缓冲占 7.66 GB。 现在改走 FlashInfer 的重放机制。 用多少算多少，不用整份先占着。 来源：<a href="https://github.com/sgl-project/sglang/pull/53205">https://github.com/sgl-project/sglang/pull/53205</a></p>
+<p><strong>SGLang：束搜索挑候选更快了</strong></p>
+<p>束搜索就是一次留好几个候选答案。 没用 trie 的模型，以前每步扫整个词表。 现在用行归一化核加 BF16 logits。 先算好每行的总分，再挑候选。 来源：<a href="https://github.com/sgl-project/sglang/pull/54346">https://github.com/sgl-project/sglang/pull/54346</a></p>
+<p><strong>vLLM：Kimi K3 的专家均衡终于生效了</strong></p>
+<p>EPLB 是专家并行负载均衡。 说白了，哪个专家忙就挪一挪。 Kimi K3 一直没把 MoE 层注册进去。 开了 --enable-eplb 也等于没开。 还不报错，静默失效最坑。 现在全部 MegaMoE 层都注册上了。 来源：<a href="https://github.com/vllm-project/vllm/pull/70723">https://github.com/vllm-project/vllm/pull/70723</a></p>
+<p><strong>vLLM：加载完多占的 400MB 显存还回来了</strong></p>
+<p>fastsafetensors 是快速加载权重的格式。 多卡加载时，每张卡少了约 400MB 空闲显存。 罪魁是 NCCL 的传输缓冲。 加载完没人释放，一直占到服务结束。 2 张 B300 上少了 32 个 KV 块。 现在加载完就释放。 来源：<a href="https://github.com/vllm-project/vllm/pull/72573">https://github.com/vllm-project/vllm/pull/72573</a></p>
+<p><strong>vLLM：推测解码的草稿缓冲挪到加载后建</strong></p>
+<p>LiLiCorr 是 vLLM 的一种草稿模型。 以前在加载权重时就建推理缓冲。 权重分批更新时，缓冲建得不对。 现在挪到加载后的钩子里建。 DeepSeek-V4 的 XPU 草稿也一起修了。 来源：<a href="https://github.com/vllm-project/vllm/pull/71425">https://github.com/vllm-project/vllm/pull/71425</a></p>
+<p><strong>TRT-LLM：视觉编码结果能直接递进来了</strong></p>
+<p>prompt_embeds 就是预先算好的输入向量。 多模态模型里，图先过视觉编码器。 以前还得把编码结果再走一遍词表。 现在调用方可以直接传算好的向量。 分块 prefill 和 KV 复用都不用特殊处理。 等于外卖做好了直接上桌，不用回锅重炒。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22635">https://github.com/NVIDIA/TensorRT-LLM/pull/22635</a></p>
+<p><strong>FlashInfer：FP8 缓存也能走稀疏解码核了</strong></p>
+<p>QToken 稀疏解码以前只认同精度。 KV 缓存是 FP8 的话，要么改查询精度，要么不用这个核。 现在加了 BF16 查询配 FP8 K/V 的路线。 输出还是 BF16，数值对得上。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10181">https://github.com/flashinfer-ai/flashinfer/pull/10181</a></p>
+<p><strong>其余几条一句话</strong></p>
+<p>Dynamo：回放压测逐出改成整段清。 每请求成本降 7% 到 10%。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20351">https://github.com/ai-dynamo/dynamo/pull/20351</a></p>
+<p>llama.cpp：GDN 融合不再只认 32 线程束。 AMD 的卡也能用。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34076">https://github.com/ggml-org/llama.cpp/pull/34076</a></p>
+<p>TRT-LLM：NCCL 窗口层作用域修了，第一个窗口请求前不再乱建。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/21973">https://github.com/NVIDIA/TensorRT-LLM/pull/21973</a></p>
+<p>剩下 12 条是测试、文档和小修，没逐条展开。</p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。 arXiv 查到的最新还是 12 月 7 日那批。 01点版已经报过。 12 月 8 日的新批次还没出来。</p>
+<h2>业内新闻</h2>
+<p><strong>Ling 3.2 Flash 权重落地，补两个注意事项</strong></p>
+<p>这条 09点版报过权重开源。 刚看到一篇核查文章，补两个坑。 第一，1M 上下文是 YaRN 外推值。 权重原生只设了 262144 token。 超过部分的品质官方没另行公布。 第二，仓库写着 MIT 授权。 但仓库里实际没有 LICENSE 文件。 企业取用前，先存档当时的模型卡。 来源：<a href="https://deep-learning-101.github.io/News/2026-12-08-ling-3-2-flash">https://deep-learning-101.github.io/News/2026-12-08-ling-3-2-flash</a></p>
+<h2>访谈与深度</h2>
+<p><strong>4090 上实测：SGLang 1.0 对 vLLM 0.34</strong></p>
+<p>同一台 4090，同个模型，同两套负载。 吞吐基本打平，差距在 2% 以内。 饱和时 vLLM 首字更快。 解码阶段 SGLang 更快。 SGLang 1.0 有个默认内存坑。 不改一个 flag，吞吐直接腰斩。 来源：<a href="https://computingforgeeks.com/sglang-vs-vllm/">https://computingforgeeks.com/sglang-vs-vllm/</a></p>
+<hr/>
+<p>X、Reddit、Hacker News 本轮没扫到新鲜事。 Spotify 最新一期讲代理电商。 跟推理服务不沾边。</p></body></html>
