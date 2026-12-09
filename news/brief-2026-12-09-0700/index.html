@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-09T15:02:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（07点版）</h1>
+<p>这轮主角是 vLLM 的 AMD 优化。 PCIe 直连的卡组，大批量通信能少传点数据。 多模态那边也有两件小事。 正式版一个没动。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。 llama.cpp 出了新快照 b13099。 上一个 b13098 已在 01点版报过。</p>
+<p><strong>vLLM：给 PCIe 的 MI350P 瘦身通信</strong></p>
+<p>只走 PCIe 的卡组没有全互联通道。 大批量通信只能走 RCCL，快到链路极限了。 新办法是把通信数据先量化再传。 INT6 或 INT4 量化，线上传的数据就少了。 像寄快递先抽真空，包小了运得快。 只影响 4 卡或 8 卡的大批量通信。 需要手动开环境变量开关，默认不开。 PR 里没给实测数字，别先当提速结论。 来源：<a href="https://github.com/vllm-project/vllm/pull/71402">https://github.com/vllm-project/vllm/pull/71402</a></p>
+<p><strong>vLLM：Mistral3 的视觉部分也能微调了</strong></p>
+<p>Mistral3 是个多模态模型，能看图说话。 以前它的视觉塔和连接器挂不上 LoRA。 LoRA 就是只训一小部分参数的微调办法。 现在视觉塔、合并层、投影层都能各挂各的适配器。 测下来 24 个预测词和合并后的模型完全一致。 多模态微调又多了一个能用的模型。 来源：<a href="https://github.com/vllm-project/vllm/pull/72726">https://github.com/vllm-project/vllm/pull/72726</a></p>
+<p><strong>TRT-LLM：视频 embedding 可以提前算好再送</strong></p>
+<p>Qwen-VL 是通义的多模态模型，能看视频和图片。 以前每次请求都要现场算一遍图像和视频特征。 现在支持直接送预先算好的 embedding。 embedding 就是图片视频转成的数字向量。 省掉了重复编码，视频问答能少走一步。 不过这条合入时 CI 还有失败记录。 用之前最好先确认一下状态。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22790">https://github.com/NVIDIA/TensorRT-LLM/pull/22790</a></p>
+<p><strong>vLLM：分层 KV 卸载修了个 pin 泄漏</strong></p>
+<p>分层卸载就是把 KV 缓存分层放。 热的放显存，冷的放别处。 以前没提交的搬运也会被 pin 住。 腾不出空间，新的搬运就卡住了。 修完后，未提交的搬运不再占着位置。 来源：<a href="https://github.com/vllm-project/vllm/pull/72944">https://github.com/vllm-project/vllm/pull/72944</a></p>
+<p><strong>SGLang：给 Blackwell 的 MoE 加了小批量优化</strong></p>
+<p>SM120 就是 Blackwell 架构的编号。 1 到 16 个 token 的小批量 MoE 路由更快了。 影响面不大，一句话带过。 来源：<a href="https://github.com/sgl-project/sglang/pull/55376">https://github.com/sgl-project/sglang/pull/55376</a></p>
+<p><strong>Mooncake：修了个缓存热度统计的 bug</strong></p>
+<p>TinyLFU 是判断哪些缓存块热门的计数器。 默认配置下 16 个格子有 15 个永远用不上。 计数器到不了重置线，热度统计会慢慢失真。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6194">https://github.com/kvcache-ai/Mooncake/pull/6194</a></p>
+<p><strong>llama.cpp：新快照 b13099，修了个小边界问题</strong></p>
+<p>全是负无穷的行以前 argmax 会返回 -1。 现在能返回正确位置了。 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13099">https://github.com/ggml-org/llama.cpp/releases/tag/b13099</a></p>
+<p><strong>其余：本轮没大事</strong></p>
+<p>SGLang 只有 CI 和文档。 TRT-LLM 另外两条是小修。 Dynamo、LMDeploy、TGI、FlashInfer 也没动静。</p>
+<h2>新技术与论文</h2>
+<p>12 月 9 日那批 arXiv 还没发布。 要到下午 4 点左右才出，下期再查。</p>
+<h2>业内新闻</h2>
+<p>本轮没扫到新消息。</p>
+<h2>访谈与深度</h2>
+<p>X、Reddit、Hacker News 本轮没扫到新鲜事。 中文媒体也没新东西。 Latent Space 最新一期还是 12 月 8 日的代理电商。 Spotify 上 12 月 9 日没有新单集。</p>
+<hr/>
+<p>去重说明：05点版已报的不重复：vLLM #71062、#71295，llama.cpp #33256、#34098，TraCT 论文 arXiv:2612.13607。</p></body></html>
