@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · TRT-LLM：DeepSeek-V4 两个静默缺陷，请求成功了答案却少一截"/>
+<meta name="doc-description" content="- 原文：NVIDIA TensorRT-LLM 团队，GitHub PR #18345《two silent DeepSeek-V4 defects: prompt handof"/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-09T11:05:27"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TRT-LLM：DeepSeek-V4 两个静默缺陷，请求成功了答案却少一截</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>TRT-LLM：DeepSeek-V4 两个静默缺陷，请求成功了答案却少一截</h1>
+<ul><li>原文：NVIDIA TensorRT-LLM 团队，GitHub PR #18345《two silent DeepSeek-V4 defects: prompt handoff and withheld stream text》</li><li>作者：wanqian-nv 等，TensorRT-LLM 团队</li><li>发布：2026-12-09 合入</li><li>原文链接：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/18345">https://github.com/NVIDIA/TensorRT-LLM/pull/18345</a></li><li>深读：2026-12-09 03点版</li></ul>
+<h2>人话解读</h2>
+<p>请求成功了，答案却少了一截。 这就是静默缺陷最坑的地方。 不报错，不超时，只是内容悄悄没了。 这回一次修了两个，都在 DeepSeek-V4 的路上。 第一个是提示词交接错了位。 模型没听见问题，只剩一堆思考过程。 第二个是流式输出的尾巴被扣住了。 生成一停，尾巴直接丢了。 两个都是看真实智能体流量查出来的。 测试一个都没抓到。 如果你用智能体流量做压测，这篇必看。</p>
+<h2>核心方法</h2>
+<h3>缺陷一：提示词在提醒中间断了</h3>
+<p>DeepSeek-V4 靠位置认系统消息。 系统消息是写给模型的后台指令。 只有最前面那段纯文本才算系统指令。 模板给它不发任何角色标记。 放在最前面是对的。 放在别处就全乱了。</p>
+<p>智能体经常在对话后头再补系统消息。 比如任务提醒、后台任务通知。 Claude Code 这类工具就是这么干的。 这些后补的消息没人认领。 它们变成没标记的纯文本，飘在两轮对话中间。</p>
+<p>提醒本身带一个 token。 但它从来不发轮次边界。 交接点就落在了提醒前面。 提示词在提醒中间断掉。 这时 <code>&lt;think&gt;</code> 已经打开了。 模型以为还在续写文档。 它继续写下去，而不是回答问题。 回来的全是思考过程，正文是空的。</p>
+<p>修法分两步。 第一步：把不在最前面的系统消息归位。 归到专门放提醒的槽位里。 这个槽位模板里一直有。 只是以前没人往里送东西。 第二步：交接点往后挪。 挪过整段结尾的提醒。 提醒后面没有真轮次时才挪。 提醒后面还有真轮次的不动。 那里的交接点属于后面的助手消息。</p>
+<h3>缺陷二：流式输出的尾巴被扣住丢了</h3>
+<p>流式输出就是边生成边往外吐。 解析器一次只看一小块。 它会先扣住可能变成分隔符的尾巴。 比如一个单独的“&lt;”。 “&lt;”是所有分隔符的开头。 等下一块来了再决定放不放。 下一块能消除歧义，尾巴就放出来。</p>
+<p>可生成结束时没有下一块了。 到最大 token 数、碰到停止词、被中断，都是这样。 这时没人消除歧义。 收尾函数还是个空操作。 扣住的那截就直接丢了。 实测一次能丢 18 到 20 个字符。</p>
+<p>之前有人修过隔壁的情况。 流中间被扣住的文本改成晚点放，不丢了。 但那个修法的测试全是中途消除歧义的。 没有一个测到流结束还没消除的情况。 结尾这个漏网就留下来了。</p>
+<p>修法是收尾时把扣住的纯文本放出来。 只放不含工具调用段的缓冲。 工具调用段前面的正文早放出来了。 剩下的只是没写完的标记语言。 放出来会把标记漏进答案里。 所以这部分宁可继续扣着。</p>
+<h2>关键数据</h2>
+<h3>缺陷一：真机验证，提醒 case 和对照组一样了</h3>
+<p>下表是修好后的验证结果。 在 4 张 GB200 的真机上跑的。 16 卡张量并行，走 <code>/v1/messages</code> 接口。</p>
+<table><thead><tr><th>情况</th><th>思考字数</th><th>可见文字</th></tr></thead><tbody><tr><td>无提醒（对照组）</td><td>171 字</td><td>35 字</td></tr><tr><td>结尾补系统提醒</td><td>143 字</td><td>35 字</td></tr></tbody></table>
+<p>修好前，提醒 case 的可见文字是 0。 只有思考过程，没有正文。 修好后和对照组一样，都是 35 字。</p>
+<p>另外还回放了一段录好的智能体流量。 261 个请求，全部成功。 抽查 148 次对话。 再没出现空正文的回答。</p>
+<h3>缺陷二：尾巴丢了多少</h3>
+<table><thead><tr><th>流式增量</th><th>已送达</th><th>丢了</th></tr></thead><tbody><tr><td><code>[&quot;The condition is a &lt;&quot;]</code></td><td>空</td><td>20 个字符</td></tr><tr><td><code>[&quot;Here is the analysis. &quot;, &quot;The threshold is &lt;&quot;]</code></td><td><code>&quot;Here is the analysis. &quot;</code></td><td>18 个字符</td></tr></tbody></table>
+<p>测试一共 414 个，全过了。 覆盖分词器测试和工具解析器测试。</p>
+<h2>跟研究方向的关联</h2>
+<p>两个缺陷都不报错。 只看状态码和延迟，根本发现不了。 这跟你跟踪的静默算错是同一个主题。 SGLang 那边有缓存命中清零状态。 FlashInfer 那边有分发错后端硬算。 这里是提示词交接和流式收尾。 评估只看吞吐和首字，等于闭眼验收。</p>
+<p>缺陷一跟智能体流量直接相关。 PD 压测用的就是多轮智能体流量。 提醒消息在智能体循环里很常见。 压测里要专门造一种情况。 在最后一轮用户消息后补一条系统提醒。 再看可见正文是不是空的。 空了就是 serving 的毛病，不是模型的毛病。</p>
+<p>缺陷二跟流式评分直接相关。 短答案最容易中招。 尾巴几个字符一丢，精确匹配就挂了。 评分时要拿流式输出跟非流式输出对一遍。 两者不一样，先查收尾逻辑。</p>
+<p>方法论上也有一课。 两个缺陷都是审计真实流量发现的。 不是测试抓到的。 合成提示词测不出这种毛病。 评估里要回放录好的真实流量。 还要全文审计，不只看分数。</p>
+<h2>保留与注意</h2>
+<p>这只是 TRT-LLM 里 DeepSeek-V4 这一条路。 修的是分词渲染和工具解析器。 没动引擎核心。 验证是作者自己的部署。 4 张 GB200，16 卡并行。 还有一段录好的工作流回放。 没有跨引擎对比。 数字都是 PR 里自报的。</p>
+<p>缺陷二的修法留了个口子。 含工具调用段的缓冲还是不放。 那是故意留的。 放出来会把没写完的标记漏进答案。 两害相权，宁可丢几个字符。</p>
+<h2>术语表</h2>
+<p>系统消息：写给模型的后台指令，用户看不见。</p>
+<p>提醒：对话后头补的临时系统消息。</p>
+<p>交接点：提示词结束、轮到模型开口的那个点。</p>
+<p><code>&lt;think&gt;</code>：模型开始思考的标记。</p>
+<p>流式输出：边生成边往外吐。</p>
+<p>DSML：DeepSeek 的工具调用标记语言。</p>
+<p>增量解析：流式输出一块一块解析。</p>
+<p>收尾函数：流结束时做收尾的函数。</p>
+<p>GB200：英伟达的数据中心显卡。</p>
+<p>TP16：16 卡张量并行。</p>
+<p>2xx：HTTP 成功状态码。</p>
+<h2>关于图</h2>
+<p>原文是代码 PR，没有配图。 本笔记用表格代替。 上面两张表就是关键数据。</p>
+<h2>原文链接</h2>
+<p>PR：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/18345">https://github.com/NVIDIA/TensorRT-LLM/pull/18345</a></p>
+<p>改动：两个 commit，各修一个缺陷</p></body></html>

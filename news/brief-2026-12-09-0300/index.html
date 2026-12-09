@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-09T11:03:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（03点版）</h1>
+<p>这轮主角是 TRT-LLM。 它修了两个悄悄丢答案的毛病。 SGLang 那边继续给 Qwen4 提速。 正式版一个没动。 论文那批还没出。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。 llama.cpp 正式版还是 v1.1.1。 这轮没发新快照。 上一个 b13098 已在 01点版报过。</p>
+<p><strong>TRT-LLM：DeepSeek-V4 有两个静默丢答案的毛病</strong></p>
+<p>DeepSeek-V4 是深度求索的新一代模型。 TRT-LLM 是英伟达的推理框架。 这回修了两个毛病，都是悄悄丢答案。 请求看着成功了，其实少了一截内容。 第一个毛病出在提示词交接上。 系统消息是写在对话最前面的指令。 DeepSeek-V4 靠位置认它。 只有最前面那段才算系统指令。 智能体常在对话后头再补系统消息。 比如任务提醒、后台通知。 这些后补的消息没被认出来。 提示词在提醒中间就断了。 模型以为还在续写文档。 结果只剩思考过程，正文是空的。 修法是把后补的系统消息单独归位。 交接点也往后挪，挪过整段提醒。 第二个毛病出在流式输出的尾巴上。 流式输出就是边生成边往外吐。 解析器会先扣住可能变成分隔符的尾巴。 比如一个单独的“&lt;”。 等下一块来了再决定放不放。 可生成结束时没有下一块了。 扣住的那截就直接丢了。 实测能丢 18 到 20 个字符。 修法是结束时把扣住的纯文本放出来。 两个毛病都是看真实智能体流量查出来的。 不是靠测试抓到的。 在 4 张 GB200 的真机上验证过。 261 个请求全是成功的。 148 次对话里再没出现空正文。 测试 414 个全过了。 这篇值得深读，单独写了精读笔记。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/18345">https://github.com/NVIDIA/TensorRT-LLM/pull/18345</a></p>
+<p><strong>SGLang：Qwen4 在 Blackwell 上又快了一点</strong></p>
+<p>Qwen4 是阿里的新一代开源模型。 这轮三条都跟它有关。 第一条给小批量加了门控混合核。 SM120 就是 Blackwell 这一代显卡。 只针对 1 到 16 行的小批量。 第二条动的是验证那一步。 远处的 key 不再加掩码。 偏置提前取到，省一次等待。 KV 缓存走 MXFP8。 MXFP8 是 8 位浮点量化。 落在 Hopper 那边。 第三条把 DSpark 每一轮绑到插件运行时。 DSpark 是种推测解码方法。 以后换策略不用改核心代码。 来源：<a href="https://github.com/sgl-project/sglang/pull/55375">https://github.com/sgl-project/sglang/pull/55375</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/54660">https://github.com/sgl-project/sglang/pull/54660</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/54361">https://github.com/sgl-project/sglang/pull/54361</a></p>
+<p><strong>SGLang：推测解码的草稿改按采样结果取</strong></p>
+<p>EAGLE 是种推测解码方法。 小模型先猜，大模型再验。 这回草稿的首选词改成采样器的最大值。 以前不是这么取的。 改动很小，但验的起点更准了。 来源：<a href="https://github.com/sgl-project/sglang/pull/51052">https://github.com/sgl-project/sglang/pull/51052</a></p>
+<p><strong>SGLang：AMD 那边修了个模型适配</strong></p>
+<p>MiniMax-M3 是个 MoE 模型。 MoE 就是专家混合模型。 以前给它配的填充被错报给了 CK-Tile。 CK-Tile 是 AMD 的算子库。 这回不报了。 来源：<a href="https://github.com/sgl-project/sglang/pull/49286">https://github.com/sgl-project/sglang/pull/49286</a></p>
+<p><strong>vLLM：4090 上能跑腾讯的多模态小模型了</strong></p>
+<p>WeVisOne-VL-4B 是腾讯的多模态模型。 4B 参数，能看图说话。 这回 vLLM 给它加了 4090 的跑法。 就是一份现成的部署配方。 来源：<a href="https://github.com/vllm-project/vllm/pull/73012">https://github.com/vllm-project/vllm/pull/73012</a></p>
+<p><strong>vLLM：MLA 稀疏解码修了个小毛病</strong></p>
+<p>MLA 是 DeepSeek 用的那种注意力。 FlashMLA 是它的稀疏解码实现。 这回扔掉了只含填充的行。 填充就是凑数的空白位置。 不影响结果，只是更干净。 来源：<a href="https://github.com/vllm-project/vllm/pull/68585">https://github.com/vllm-project/vllm/pull/68585</a></p>
+<p><strong>vLLM：其余都是 Rust 前端小修</strong></p>
+<p>十来条都是前端的小修小补。 比如 Kimi K3 的思考内容回显。 还有几条测试和关机信号处理。 没功能变化，就不展开了。</p>
+<p><strong>LMDeploy：读题忙的时候，短请求也能插队</strong></p>
+<p>LMDeploy 是书生团队的推理框架。 这回改的是调度。 读题忙的时候，短请求也能插队。 读题就是 prefill，先看一遍提示词。 同时把 DP 准入对齐。 DP 是数据并行，多卡分请求。 两个开关都是可选的。 在 8 张 H200 上测过。 929 个 CPU 测试全过了。 来源：<a href="https://github.com/InternLM/lmdeploy/pull/5283">https://github.com/InternLM/lmdeploy/pull/5283</a></p>
+<p><strong>llama.cpp、Mooncake、FlashInfer、Dynamo：本轮没大事</strong></p>
+<p>llama.cpp 只有界面和 CI 小修。 比如默认关掉 MCP。 MCP 是让模型调外部工具的协议。 Mooncake 全是 CI 和构建。 FlashInfer 这轮没新合并。 Dynamo 也是。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34188">https://github.com/ggml-org/llama.cpp/pull/34188</a></p>
+<h2>新技术与论文</h2>
+<p>这轮没有新论文。 12 月 9 日那批 arXiv 还没出。 要到下午 4 点左右才发布。 下期再查。</p>
+<h2>业内新闻</h2>
+<p><strong>Magnitude 新版：Qwen4 在游戏卡上快了近两倍</strong></p>
+<p>Magnitude 是个开源本地推理引擎。 新版 0.3.20 重新排了计算流程。 少让 GPU 干等 CPU 和内存。 Qwen4-35B-A3B 在 5090 上从 241 涨到 710。 单位是每秒 token 数。 涨了约 195%。 3090 从 88 涨到 276。 3060 从 46 涨到 77。 测的是 4bit 量化版。 提醒一句：数字是开发者自报的。 不是第三方独立测试。 来源：<a href="https://news.mydrivers.com/1/1171/1171895.htm">https://news.mydrivers.com/1/1171/1171895.htm</a></p>
+<h2>访谈与深度</h2>
+<p><strong>一篇讲静默劣化的好文章，值得细看</strong></p>
+<p>有篇博客专门讲 serving 的静默劣化。 静默劣化就是悄悄变差，不报错。 它点了四个真实案例。 SGLang 有个漏了钳制的毛病。 少了钳制，模型在对话边界吐垃圾词。 还有个缓存命中把状态清零的毛病。 长上下文任务直接掉了 20 个点。 FP8 缓存在温度 1 时格式分掉了 15 个点。 还有一次跨请求的 KV 泄露。 原因是 RDMA 没等写完就释放了槽位。 文章最后给了四条上线前的检查。 比如上下文长度别超过物理池子。 等 RDMA 排空再复用槽位。 跟你跟踪的静默算错主题直接对得上。 来源：<a href="https://zaychikliu.github.io/blog/2026/production-serving-engines-vllm-sglang-fp8-kv/">https://zaychikliu.github.io/blog/2026/production-serving-engines-vllm-sglang-fp8-kv/</a></p>
+<p>X、Reddit、Hacker News 本轮没扫到新鲜事。 Reddit 上那几条都是 3 天前的旧帖。 中文媒体也没新东西。 Spotify 上 Latent Space 最新一期还是讲代理电商。 跟推理服务不沾边。</p>
+<hr/>
+<p>去重说明：01点版已报的不重复：SGLang #55190、#55191、#55192、#55193、#48893，TRT-LLM #23476、#22512，vLLM #72751、#72164、#71793、#71259，LMDeploy #5230，FlashInfer #10402，llama.cpp 快照 b13098，ZW810E 跑分文章，WeaveLayer（12 月 3 日已报，12 月 7 日复述过）。</p></body></html>
