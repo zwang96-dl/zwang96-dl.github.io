@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-09T13:08:00"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（05点版）</h1>
+<p>这轮主角是 vLLM 和一篇新论文。 vLLM 给 Nemotron 的稀疏注意力换了 KV 排法。 同样显存多装 28% 的请求。 论文那头更有意思：CXL 共享内存能替 PD 解耦搬 KV。 正式版一个没动。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。 llama.cpp 正式版还是 v1.1.1。 这轮没发新快照。 上一个 b13098 已在 01点版报过。</p>
+<p><strong>vLLM：Nemotron 的 KV 换个排法，多装 28% 请求</strong></p>
+<p>Nemotron Shortcut 是英伟达的混合模型。 它把稀疏注意力层和循环层混在一起。 稀疏注意力就是只看关键 token 的注意力。 循环层不用 KV 缓存，靠内部状态记东西。 以前 KV 池的排法很浪费。 循环层的状态要占一整页，剩下的位置全空着。 约 40% 的块被白白占掉。 新排法叫 block-outer。 每行只放一个块的各份缓存。 状态按自己的大小放，不用再凑整页。 块长从 2240 个 token 缩到 1344 个。 在 GB200 上，长上下文 64K、一次猜 7 个词时。 同样 69.47 GiB 的池子能装 92.1 个请求。 以前只能装 71.9 个，多了 28%。 NVFP4 是 4 位量化，很省显存。 NVFP4 的 KV 下能多算 1.55 倍 token。 排队的时候吞吐涨 14% 到 15%。 不排队的时候速度没变。 改动只在 Nemotron 自己的文件里。 vLLM 核心一行没动。 来源：<a href="https://github.com/vllm-project/vllm/pull/71062">https://github.com/vllm-project/vllm/pull/71062</a></p>
+<p><strong>vLLM：流水线并行里，采样结果晚点再接</strong></p>
+<p>流水线并行就是多卡排队接力算。 这回改的是中间卡接采样结果的时机。 以前算完立刻接，接来的结果占着算力等。 现在等到真正要用时再接。 不占算力了，细节就不展开了。 来源：<a href="https://github.com/vllm-project/vllm/pull/71295">https://github.com/vllm-project/vllm/pull/71295</a></p>
+<p><strong>llama.cpp：本轮只有小修</strong></p>
+<p>几条是聊天界面小修。 一条是权重拷贝的内部调整。 一条是 CUDA 融合小修。 影响面不大。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33256">https://github.com/ggml-org/llama.cpp/pull/33256</a> 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34098">https://github.com/ggml-org/llama.cpp/pull/34098</a></p>
+<p><strong>SGLang、TRT-LLM、其余：本轮没大事</strong></p>
+<p>SGLang 这轮没有新合并。 TRT-LLM 只有测试、CI 和文件重构。 Dynamo 只有一条前端文案小修。 LMDeploy、Mooncake 也没动静。 FlashInfer、TGI 也一样。</p>
+<h2>新技术与论文</h2>
+<p><strong>值得深读：CXL 共享内存替 PD 解耦搬 KV</strong></p>
+<p>TraCT 是 SK 海力士美国和弗吉尼亚理工的新论文。 PD 解耦就是读题和生成分开跑。 分开后 KV 缓存要在两边搬家，现在靠网卡传。 这篇把 KV 直接放进机架共享的 CXL 内存。 CXL 是一种高速互联，能让多台机器共享内存。 读题卡写完，生成卡直接读，不用任何人转发。 同一块内存还能当机架级前缀缓存。 100 并发下平均首字 422 毫秒。 LMCache 要 1086 毫秒，快了 2.6 倍。 P99 首字 1.61 秒对 4.86 秒，快了 3 倍。 同时达标的请求是 LMCache 的 1.9 倍。 KV 写耗时 0.015 秒，对手要 0.47 秒。 智能体负载下吞吐是每家对照组的 1.4 倍。 提醒两句：NIXL 那组走主机内存中转。 不是 GPU 直传，差距会被高估一点。 实验只用了 8B 小模型和一块 CXL 设备。 精读笔记已单独写好，图都裁好了。 来源：<a href="https://arxiv.org/abs/2612.13607">https://arxiv.org/abs/2612.13607</a></p>
+<p>12 月 9 日提交的那批 arXiv 还没出。 要到下午 4 点左右才发布。 下期再查。</p>
+<h2>业内新闻</h2>
+<p>本轮没扫到新消息。</p>
+<h2>访谈与深度</h2>
+<p>X、Reddit、Hacker News 本轮没扫到新鲜事。 中文媒体也没新东西。 Spotify 上 Latent Space 最新一期还是讲代理电商。 跟推理服务不沾边。</p>
+<hr/>
+<p>去重说明：03点版已报的不重复：SGLang #55375、#54660、#54361、#51052、#49286，TRT-LLM #18345，vLLM #73012、#68585，LMDeploy #5283，llama.cpp #34188，Magnitude 0.3.20，静默劣化博客。</p></body></html>
