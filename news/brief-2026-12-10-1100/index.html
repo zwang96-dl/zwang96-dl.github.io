@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-10T19:02:46"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（11点版）</h1>
+<p>这轮主角是 Zyphra 的新模型。 它把扩散解码揉进了推测解码。 vLLM 发布当天就接上了。 你的 MI350X 也在首发名单里。 Kimi K3.1 Pro 那边也在推 DSpark。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13146。</p>
+<p><strong>vLLM：ZAYA1.5 发布当天就接上了</strong></p>
+<p>#73429：Zyphra 新模型 ZAYA1.5 的配方合入了。</p>
+<p>ZAYA1.5 是自推测扩散语言模型。 8.8B 总量，每词只激活 1.3B。 同一套权重既起草又验证。 不用另找小模型当草稿手。 单次前向每步平均交出 3.2 个词。 GB300 上单请求快 2.2 倍。 MI355X 上 8 路并发快 1.8 倍。 SWE-bench Verified 拿 61.1%。 支持要走专用镜像。 vllm/vllm-openai:zaya，ROCm 版同理。 主线合入还在走 #73426。 来源：<a href="https://github.com/vllm-project/vllm/pull/73429">https://github.com/vllm-project/vllm/pull/73429</a></p>
+<p><strong>值得深读：ZAYA1.5，单次前向自推测扩散解码</strong></p>
+<p>这篇能帮你看清一种新猜词法。 不用外援草稿模型，自己起草自己验。 一次前向干两件事，低并发最赚。 你的 MI350X 发布当天就能跑。 提示词包公开，478 条智能体流量能直接拿来压测。</p>
+<p><strong>vLLM：Kimi K3.1 Pro 的 GB300 预设对齐了</strong></p>
+<p>#73428：Kimi K3.1 Pro 的 GB300 预设更新了。</p>
+<p>对齐 SemiAnalysis 的 InferenceX 提交。 PD 分工跑到 1024 路并发。 读题和生成分开，KV 走 Mooncake 传。 NIXL 推，120 秒租约。 新增 NVFP4 变体，跑英伟达压过的权重。 草稿是 Inferact 的 Kimi-K3.1-Pro-DSpark。 来源：<a href="https://github.com/vllm-project/vllm/pull/73428">https://github.com/vllm-project/vllm/pull/73428</a></p>
+<p><strong>TRT-LLM：Kimi K3.1 Pro 的草稿保住滑窗</strong></p>
+<p>#23709：DSpark 草稿的因果滑窗保住了。</p>
+<p>Kimi K3.1 Pro 的草稿模型用滑窗注意力。 窗口 2048，每层都是滑窗层。 旧分支会丢掉这个设置。 现在按训练时的注意力原样跑。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23709">https://github.com/NVIDIA/TensorRT-LLM/pull/23709</a></p>
+<p><strong>FlashInfer：Mamba 也能验算草稿树了</strong></p>
+<p>#10611：给 Mamba 的检查点加了树掩码。</p>
+<p>推测解码验算草稿树，不再只验一条链。 ReplaySSM 一步能验整棵草稿树。 每步最多 16 行，行与行是父子关系。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10611">https://github.com/flashinfer-ai/flashinfer/pull/10611</a></p>
+<p><strong>llama.cpp：讯飞 Spark2.5 进来了</strong></p>
+<p>#34316：Spark2.5 架构支持合入了。</p>
+<p>讯飞的小模型，4B，上下文 100 万词。 之前只能用社区分支跑。</p>
+<p>#34280：六角芯片加了 IQ4_XS 量化。</p>
+<p>来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34316">https://github.com/ggml-org/llama.cpp/pull/34316</a></p>
+<p>其余：SGLang 只有一条测试修补。 Dynamo 只有文档和杂务。 LMDeploy、TGI、Mooncake 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>Zyphra 发布 ZAYA1.5-8B-Diffusion</strong></p>
+<p>今天发布的新模型，扩散语言模型。 同一套权重起草加验证，一次前向完成。 8.8B 总量，1.3B 激活，MoE 结构。 SWE-bench Verified 61.1%。 16 项平均 49.5%，追平三倍大的模型。 B200 单请求约 1,200 词每秒。 128 路总计超 25,000 词每秒。 Apache 2.0 开源，上下文 131K 词。 GGUF 也上了 HF，llama.cpp 只能自回归跑。 NVFP4 和 FP8 量化版是第三方出的。 来源：<a href="https://www.zyphra.com/our-work/zaya1.5-8b-diffusion">https://www.zyphra.com/our-work/zaya1.5-8b-diffusion</a> vLLM 博客：<a href="https://vllm.ai/blog/2026-12-10-zaya1.5-8b-diffusion">https://vllm.ai/blog/2026-12-10-zaya1.5-8b-diffusion</a></p>
+<p>本轮 arXiv 没有新批次。 下一批要等到 00:00 UTC。</p>
+<h2>业内新闻</h2>
+<p>本轮没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 10 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。 来源：<a href="https://www.podcastrepublic.net/podcast/1674008350">https://www.podcastrepublic.net/podcast/1674008350</a></p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：09点版已报的不重复：SGLang #55550、#52593、#41573、#57038，vLLM #73274、#71107、#52979，TRT-LLM #23303，Dynamo #16977，llama.cpp b13146，三引擎横评。</p></body></html>
