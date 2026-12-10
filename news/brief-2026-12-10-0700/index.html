@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-10T15:00:01"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（07点版）</h1>
+<p>凌晨这轮是小修补。 vLLM 一口气合了 12 个。 TRT-LLM 给 Blackwell 的 MoE 加了新核。 SGLang 本轮零合并。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 没出新快照。 最新还是 b13145。</p>
+<p><strong>vLLM：Qwen 家提速是主线</strong></p>
+<p>#72853：Qwen 的注意力门控。</p>
+<p>和 block FP8 量化融成了一个核。 block FP8 就是把权重按小块压成 8 位。 少跑几趟，速度就上来了。 来源：<a href="https://github.com/vllm-project/vllm/pull/72853">https://github.com/vllm-project/vllm/pull/72853</a></p>
+<p>#73348：Qwen4Exp 在 SM120 上换了核。</p>
+<p>SM120 是新一代 Blackwell 消费卡。 Triton HC 的 up 加 gate 混合核。 token 超过 32 个才走这条路。 来源：<a href="https://github.com/vllm-project/vllm/pull/73348">https://github.com/vllm-project/vllm/pull/73348</a></p>
+<p>#72990：Qwen3.5 也融了一个核。</p>
+<p>动态 per-token INT8 量化。 直接塞进 Gemma 的 add-RMSNorm 里。 RMSNorm 就是归一化那一步。 量化省下的开销别再花在来回跑上。 来源：<a href="https://github.com/vllm-project/vllm/pull/72990">https://github.com/vllm-project/vllm/pull/72990</a></p>
+<p>#71619：MoE oracle 的权重转换。</p>
+<p>MXFP4 就是 4 位的微缩放浮点。 转换逻辑挪到了专家类上。 以后新模型接进来更顺。 来源：<a href="https://github.com/vllm-project/vllm/pull/71619">https://github.com/vllm-project/vllm/pull/71619</a></p>
+<p><strong>vLLM：KV 卸载和多模态也在修</strong></p>
+<p>#70048：KV Offload 的请求上下文改成不可变。</p>
+<p>KV Offload 就是把草稿纸先存到别处。 上下文冻住，调用期就不会被乱改。 来源：<a href="https://github.com/vllm-project/vllm/pull/70048">https://github.com/vllm-project/vllm/pull/70048</a></p>
+<p>#72703：InternVL 家族支持多模态归一化。</p>
+<p>InternVL 就是开源视觉语言模型。 mm_device_do_normalize 是设备端归一化开关。 来源：<a href="https://github.com/vllm-project/vllm/pull/72703">https://github.com/vllm-project/vllm/pull/72703</a></p>
+<p>#72799：ROCm 换回 file:// 会合方式。</p>
+<p>AITER 现在认 FileStore 了。 多卡集合不用再绕路。 来源：<a href="https://github.com/vllm-project/vllm/pull/72799">https://github.com/vllm-project/vllm/pull/72799</a></p>
+<p>其余：#73244 修了 MoE 加 LoRA 的 bug。</p>
+<p>#72077 给多模态的 Azure Blob 加了并发上限。</p>
+<p>#73325 和 #73311 是 Rust 前端的修补。</p>
+<p>#73364 是 CI 测试调整。</p>
+<p><strong>TRT-LLM：Blackwell 的 MoE 有了新核</strong></p>
+<p>#23299：SM103 就是 GB300 这一代。</p>
+<p>Low-M 的 tcgen05 FC1 和 FC2 核上线。 NVFP4 的 MoE 前馈层走这条路。 还加了 Split-K 的路由加量化。 DeepSeek-V4.1 已经默认接上了。 划重点：GB300 上跑 V4.1 的解码会更快。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23299">https://github.com/NVIDIA/TensorRT-LLM/pull/23299</a></p>
+<p>#23628：执行器之间多了个 gRPC 对等端。</p>
+<p>GenerationExecutorGrpcProxy 接进来。 以前只有 ZMQ 那条通道。 多一种通道，部署就多一种拼法。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23628">https://github.com/NVIDIA/TensorRT-LLM/pull/23628</a></p>
+<p><strong>SGLang：本轮零合并</strong></p>
+<p>凌晨这轮没动静。 上次合入还是 05 点版那批。</p>
+<p><strong>llama.cpp：三处小改</strong></p>
+<p>#34118：zDNN 的 flash attention 按块切 KV。</p>
+<p>zDNN 是 IBM 主机上的加速库。</p>
+<p>#34301：Kolibri 模型改名 Bienenelfe。</p>
+<p>只是改名，功能没变。</p>
+<p>#33937：Vulkan 支持 LIGHTNING_INDEXER。</p>
+<p>没 FP16 的设备也能用。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34118">https://github.com/ggml-org/llama.cpp/pull/34118</a></p>
+<p><strong>Mooncake、Dynamo、FlashInfer：都是修补</strong></p>
+<p>Mooncake #6216：修了 Barex 端口校验。 Barex 是传输引擎的一种后端。 端口范围不对现在会先拦住。 Mooncake #6225：升级了 yalantinglibs 依赖。 Dynamo #20541：operator 的依赖启动测试更稳了。 FlashInfer #10671：量化算子加了设备 guard。 多卡环境下别用错设备信息。 LMDeploy 和 TGI：本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p>本轮没有。 arXiv 下一批要等到 00:00 UTC。 UnifiedKV 那些是昨天报过的。</p>
+<h2>业内新闻</h2>
+<p>本轮没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 10 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。 来源：<a href="https://www.podcastrepublic.net/podcast/1674008350">https://www.podcastrepublic.net/podcast/1674008350</a></p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：05点版已报的不重复：llama.cpp b13145，TRT-LLM #23311、#22844，SGLang #56698、#56376、#56852、#56332、#56861，FlashInfer #10275，Mooncake #6034，Dynamo #20436、#19792，NVIDIA 视频、中文博客 vLLM 和 SGLang 对比、Inkling 2 Mini 实战。</p></body></html>
