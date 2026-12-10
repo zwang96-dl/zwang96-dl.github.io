@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-10T16:59:51"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（09点版）</h1>
+<p>这轮主角是 SGLang。 多模态图片预处理提速了。 Qwen3.6 跑图快了三成多。 Ling-3.2 的视觉模型也接进来了。 vLLM 这轮偏修补。 TRT-LLM 给 Blackwell 的投影加了自动调优。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 出了新快照。 最新是 b13146。</p>
+<p><strong>SGLang：看图这一步快了三成</strong></p>
+<p>#55550：图片特征搬运走了新通道。</p>
+<p>大特征先过一块 32MB 的固定内存。 再传给主机，像快递先装进周转箱。 Qwen3.6-35B 跑 1080p 单图。 并发 16 时从 18.2 涨到 25 请求每秒。 四张 4K 图同发，并发 4 时更快。 从 1.28 涨到 2.30 请求每秒。 划重点：多模态服务里，看图常是瓶颈。 这刀砍在正地方。 来源：<a href="https://github.com/sgl-project/sglang/pull/55550">https://github.com/sgl-project/sglang/pull/55550</a></p>
+<p>#52593：Ling-3.2 的视觉模型接进来了。</p>
+<p>支持图片、多图和视频输入。 自带 MTP 层，能跑推测解码。 MTP 就是多猜几个 token 的小帮手。 上下文能拉到 100 万 token。 来源：<a href="https://github.com/sgl-project/sglang/pull/52593">https://github.com/sgl-project/sglang/pull/52593</a></p>
+<p>#41573：MXFP4 在 ROCm 上修好了。</p>
+<p>MXFP4 是 4 位的微缩放浮点。 之前在 MI355X 上跑 MiMo-V2.6 会出乱码。 现在 gate 和 up 权重不再串位。 你的 MI350X 是同代卡，这条跟你有关。 来源：<a href="https://github.com/sgl-project/sglang/pull/41573">https://github.com/sgl-project/sglang/pull/41573</a></p>
+<p>#57038：文档说清了图片预处理走哪条路。</p>
+<p>默认 auto 就行，不用手动调。 来源：<a href="https://github.com/sgl-project/sglang/pull/57038">https://github.com/sgl-project/sglang/pull/57038</a></p>
+<p><strong>vLLM：Kimi 家是主线</strong></p>
+<p>#73274：Kimi K2.5 和 K2.6 能用 LoRA 了。</p>
+<p>LoRA 就是轻量微调的小插件。 只动语言主干，视觉塔不参与。 来源：<a href="https://github.com/vllm-project/vllm/pull/73274">https://github.com/vllm-project/vllm/pull/73274</a></p>
+<p>#71107：修了 Kimi K3 的工具图错位。</p>
+<p>两个工具结果先后脚回来时。 文字会贴错图片，返回码却是 200。 现在按顺序排好再交出去。 来源：<a href="https://github.com/vllm-project/vllm/pull/71107">https://github.com/vllm-project/vllm/pull/71107</a></p>
+<p>#52979：ROCm 的 MoE 量化少跑几趟。</p>
+<p>UE8M0 的指数直接从核里取。 不用先转 FP32 再打包。 来源：<a href="https://github.com/vllm-project/vllm/pull/52979">https://github.com/vllm-project/vllm/pull/52979</a></p>
+<p>其余：#73402 跟进 MXFP4 的新转换接口。</p>
+<p>#73157 修了关机时请求的处理。</p>
+<p>#72479 给运行时配置加了默认值。</p>
+<p>#73270、#73255、#69708、#69499 是小修补。</p>
+<p><strong>TRT-LLM：Blackwell 的投影自动调优</strong></p>
+<p>#23303：MXFP8 稠密投影走了自动调优。</p>
+<p>AutoTuner 就是自动挑最快核的工具。 默认结果跟原来逐比特一样。 想更快可以手动开 Split-K。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23303">https://github.com/NVIDIA/TensorRT-LLM/pull/23303</a></p>
+<p>其余：#23710 清理 MiniMax-H3 的融合边界。</p>
+<p>#23589 修了 NVSHMEM 的设备枚举溢出。</p>
+<p>#22208 给 NCCL 的专家并行加了门禁。</p>
+<p>#22529、#23543 是测试整理。</p>
+<p><strong>Dynamo：SGLang 请求能换工人了</strong></p>
+<p>#16977：SGLang 的生成请求支持迁移。</p>
+<p>一次尝试失败，就换个 worker 继续。 vLLM 那边还不支持。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/16977">https://github.com/ai-dynamo/dynamo/pull/16977</a></p>
+<p><strong>llama.cpp：新快照 b13146</strong></p>
+<p>MoE 缓存的查找和填充进了计算图。 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13146">https://github.com/ggml-org/llama.cpp/releases/tag/b13146</a></p>
+<p>其余：#33779 修 Vulkan 的窄 KV 块注意力。</p>
+<p>#32939 给 zendnn 加了 Q4_0 量化。</p>
+<p>其余四家本轮零合并。 FlashInfer、Mooncake、LMDeploy、TGI 都没动。</p>
+<h2>新技术与论文</h2>
+<p>本轮没有。 arXiv 下一批要等到 00:00 UTC。 昨天那批 UnifiedKV 那些已报过。</p>
+<h2>业内新闻</h2>
+<p>本轮没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>三引擎横评：vLLM、TRT-LLM、SGLang</strong></p>
+<p>一篇新出的横评，把三家放在 H100 上比。 吞吐、首字延迟、缓存命中都列了表。 结论很直白：vLLM 胜在通用。 TRT-LLM 胜在定点压榨。 SGLang 胜在 Agent 流量和前缀复用。 数字是作者自测，仅供参考。 来源：<a href="https://feedsmonitor.com/article/vllm-vs-tensorrt-llm-vs-sglang-serving-throughput-kv-cache-paging-051c241449">https://feedsmonitor.com/article/vllm-vs-tensorrt-llm-vs-sglang-serving-throughput-kv-cache-paging-051c241449</a></p>
+<p><strong>Latent Space：12 月 10 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。 来源：<a href="https://www.podcastrepublic.net/podcast/1674008350">https://www.podcastrepublic.net/podcast/1674008350</a></p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：07点版已报的不重复：llama.cpp b13145，TRT-LLM #23299、#23628，vLLM #72853、#73348、#72990、#71619、#70048、#72703、#72799、#73244、#72077、#73325、#73311、#73364，FlashInfer v0.7.7，UnifiedKV 等 12 月 9 日 arXiv 论文。</p></body></html>
