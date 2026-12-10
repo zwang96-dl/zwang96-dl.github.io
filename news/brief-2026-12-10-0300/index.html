@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-10T11:00:13"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（03点版）</h1>
+<p>深夜这轮很安静。 框架那边全是小修补。 唯一的新东西是 AWS 的一份实测指南。 1.1T 的大模型，单机 8 张 B200 怎么跑。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：只有 llama.cpp 动了</strong></p>
+<p>llama.cpp 快照从 b13132 升到 b13141。 这是每日快照，不算正式发版。 其余正式版一个没动。 vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。</p>
+<p><strong>其余：本轮都是小修补</strong></p>
+<p>vLLM #73067：Rust 前端开始统计决策请求。 决策请求就是带工具调用的请求。 以前负载统计漏了这一类。 vLLM #73336：Flint 和 ERNIE 配方里删了个标记。 vLLM #72608：KV 卸载的租约 ID 默认用请求 ID。 KV 卸载就是把草稿纸挪到 CPU 内存里。 SGLang #53042、#53047、#53044：AMD 卡上跑 Wan 视频扩散模型的三处提速。 SGLang #56964：MLX 测试夹具修了个小问题。 SGLang #47973：注意力核的 token 偏移改成 64 位。 TRT-LLM #23562、#23201、#23725：三项测试和基建调整。 Dynamo #20429：路由器加了批量状态同步的通道。 会话状态能成批同步到副本上。</p>
+<h2>新技术与论文</h2>
+<p>本轮没有。</p>
+<h2>业内新闻</h2>
+<p>本轮没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>补报：AWS 出了 Ergo 单机实测指南</strong></p>
+<p>Ergo 是亚马逊 1.1T 的开源模型。 这份指南讲单台 8 张 B200 怎么跑起来。 vLLM 和 SGLang 两边都给了启动命令。 vLLM 这边 MXFP4 加 FP8 的 KV 缓存。 整机能装 1504 万个 token。 1M 上下文的请求能同时跑 14 个。 SGLang 同样配置只有 721 万个 token。 同时跑 7 个 1M 请求。 MXFP4 精度跟 MXFP8 打平。 FP8 的 KV 缓存精度没掉，容量翻了一倍。 SGLang 默认的 MoE 通信要网卡。 单机没网卡就起不来，得换个备用路径。 划重点：两个引擎跑同一个巨模型。 vLLM 这边 KV 装得更多。 注意数字只测了一两遍，用的是 nightly 镜像。 不是正式的生产 benchmark。 来源：<a href="https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/model-recipes/ergo/p6-b200/">https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/model-recipes/ergo/p6-b200/</a></p>
+<p><strong>Latent Space：12 月 10 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。</p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：01点版已报的不重复：vLLM #69266，SGLang #56835，TRT-LLM #22566，Dynamo #20365，JevPTS（arXiv 2612.15110）；23点版及更早的已报内容见 01 点版去重脚注，不重复。</p></body></html>
