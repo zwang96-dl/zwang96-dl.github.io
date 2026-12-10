@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-10T13:01:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（05点版）</h1>
+<p>凌晨这轮还是小修补为主。 但 P/D 那条线有动静。 TRT-LLM 给搬 KV 的通道提了速。 SGLang 又堵了一处 KDA 的坑。 访谈这边有三篇新东西。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：只有 llama.cpp 动了</strong></p>
+<p>llama.cpp 快照从 b13141 升到 b13145。 这是每日快照，不算正式发版。 其余正式版一个没动。 vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。</p>
+<p><strong>TRT-LLM：P/D 之间搬 KV 的通道提速了</strong></p>
+<p>#23311：NIXL 是英伟达的跨机传数据工具。</p>
+<p>P/D 解耦里，读题那台算完要把草稿纸传给生成那台。 走的就是这条通道。 这次改了四处。 进度线程加了延迟，省 CPU 空转。 UCX 工作线程多了，并行更好。 NUMA 亲和绑对了，内存不用来回跑。 内存描述符合并了，碎片少了。 传输本身零精度损失。 划重点：这跟你的 P/D 评估直接相关。 搬草稿纸越快，解耦那头的首字就越稳。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23311">https://github.com/NVIDIA/TensorRT-LLM/pull/23311</a></p>
+<p><strong>TRT-LLM：多模态的图能直通服务接口了</strong></p>
+<p>#22844：trtllm-serve 开始接受 prompt_embeds。</p>
+<p>prompt_embeds 就是直接传向量，不传文字。 视觉模型先把图编码成向量。 再喂给语言模型，就走这条路。 以前只能传文字，现在向量也能进门。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22844">https://github.com/NVIDIA/TensorRT-LLM/pull/22844</a></p>
+<p><strong>SGLang：KDA 又堵了一处坑</strong></p>
+<p>#56698：KDA 是管循环状态的注意力核。</p>
+<p>混合模型里，循环层的状态靠它算。 开了统一内存后，状态带一大就会越界。 超过 2 的 31 次方个元素就非法访问显存。 以前是直接崩，现在超了就明确拒绝。 不再硬算，不再静默出错。 接的是 12 月 8 日那两处静默算错修补。 同一条线上的第三处。 来源：<a href="https://github.com/sgl-project/sglang/pull/56698">https://github.com/sgl-project/sglang/pull/56698</a></p>
+<p><strong>SGLang：自动调优结果跨节点也不散了</strong></p>
+<p>#56376：FlashInfer 自动调优有了托管存储。</p>
+<p>以前多节点服务器还用 JSON 文件存结果。 现在每个 rank 各自管一份。 按全局 rank 命名，互不干扰。 跨节点的大模型部署，调优结果不再散落。 来源：<a href="https://github.com/sgl-project/sglang/pull/56376">https://github.com/sgl-project/sglang/pull/56376</a></p>
+<p><strong>FlashInfer：Hopper 卡上的大 MoE 又快了</strong></p>
+<p>#10275：SM90 就是 Hopper 这一代。</p>
+<p>PDL 推送分发新加了单节点核。 六种精度全覆盖，从 FP8 到 INT4。 输出跟原来逐比特一致。 跨节点的 EP16 也有优化。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10275">https://github.com/flashinfer-ai/flashinfer/pull/10275</a></p>
+<p><strong>Mooncake：权重可以直接进冷存储了</strong></p>
+<p>#6034：COLD 就是直接落 SSD。</p>
+<p>不占热内存，省显存外的空间。 MIXED 按比例拆，一部分放内存一部分放 SSD。 权重上盘不用先过热区。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6034">https://github.com/kvcache-ai/Mooncake/pull/6034</a></p>
+<p><strong>其余：本轮都是小修补</strong></p>
+<p>SGLang #56852：融合草稿模型的共享改按目标寿命走。 这是重构，把两处重复知识并成一处。 SGLang #56332：释放 KV 缓存时调度器先留住请求。 SGLang #56861：线性注意力校验写行改按提交来源选。 TRT-LLM #23384：编译头文件改从已加载库里找。 TRT-LLM #22407：接口补报 prompt 的 logprobs。 Dynamo #20436：媒体转 raw 后再发不再报 500。 Dynamo #19792：operator 迈向 1.8。 llama.cpp #34302：RPC 不在服务端跑自定义算子。 vLLM、LMDeploy、TGI：本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p>本轮没有。 arXiv 今天没出这方向的新东西。 Sieve、TraCT 都是前几天报过的。</p>
+<h2>业内新闻</h2>
+<p>本轮没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>NVIDIA 新视频：权重压小了，省下的显存全给缓存</strong></p>
+<p>13 分钟，12 月 10 日上线。 嘉宾是 SGLang 团队的 Yichi。 核心就一句：权重压到 NVFP4 后省下的显存。 全给 KV 缓存，别闲着。 Nemotron 的例子：权重从 60GB 压到 20GB。 KV 能装的 token 从 170 万涨到 1700 万。 单卡 DGX Spark 跑 Gemma 4。 第一个问题等 16 秒。 第三个追问只要三分之一秒。 缓存一满就打回 16 秒。 划重点：量化省下的地方别只看权重。 缓存变大才是 agent 多轮对话的真收益。 来源（视频简介页）：<a href="https://postsingularityinstitute.com/en/syntheses/UCBHcMCGaiJhv-ESTcWGJPcw_iFnWNQbQLCQ/">https://postsingularityinstitute.com/en/syntheses/UCBHcMCGaiJhv-ESTcWGJPcw_iFnWNQbQLCQ/</a></p>
+<p><strong>中文博客：vLLM 和 SGLang，差的不是速度</strong></p>
+<p>12 月 10 日的新文章。 作者用亲身经历开场。 同一张 A100、同一个 8B 模型、同样 200 并发。 同事那条链路每天吐的 token 只有他的一半。 结论：两家不是性能高低。 是对流量形状的假设不同。 SGLang 默认前缀复用更激进。 流量共享前缀多就选 SGLang。 流量各问各的就选 vLLM。 压测时把共享前缀比例做成可调参数。 0% 和 80% 能让两家排名颠倒。 来源：<a href="https://benedicttom.github.io/2026/12/10/vLLM%E5%92%8CSGLang%E5%B7%AE%E7%9A%84%E4%B8%8D%E6%98%AF%E9%80%9F%E5%BA%A6/">https://benedicttom.github.io/2026/12/10/vLLM%E5%92%8CSGLang%E5%B7%AE%E7%9A%84%E4%B8%8D%E6%98%AF%E9%80%9F%E5%BA%A6/</a></p>
+<p><strong>实战：单张 RTX 5090 跑多模态小模型</strong></p>
+<p>12 月 10 日发在 dev.to。 Inkling 2 Mini，26B，原生多模态。 扫供应商发票，五次全读对。 单次 10 到 17 秒。 工具调用六次成五次。 SGLang 支持 11 月 26 日才合入主线。 得自己编译，没进正式版。 来源：<a href="https://dev.to/inferencekey/serving-inkling-2-mini-with-sglang-on-one-rtx-5090-the-build-the-memory-flag-and-the-tool-guard-lka">https://dev.to/inferencekey/serving-inkling-2-mini-with-sglang-on-one-rtx-5090-the-build-the-memory-flag-and-the-tool-guard-lka</a></p>
+<p><strong>Latent Space：12 月 10 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。</p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：03点版已报的不重复：llama.cpp b13141，vLLM #73067、#73336、#72608，SGLang #53042、#53047、#53044、#56964、#47973，TRT-LLM #23562、#23201、#23725，Dynamo #20429，AWS Ergo 实测指南；01点版已报的内容见 03 点版去重脚注，不重复。</p></body></html>
