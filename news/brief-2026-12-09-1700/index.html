@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-10T01:11:30"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（17点版）</h1>
+<p>这轮没有新版本。 主角是 AWS 的前缀缓存实测。 7B 模型首字延迟直接砍掉八成多。 还有两篇新论文值得看。 一篇讲车载视觉模型怎么跑得又快又新鲜。 另一篇讲量化模型想太久怎么办。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。 llama.cpp 最新快照还是 b13132。</p>
+<p><strong>vLLM：Inkling 2 换权重不用重启了</strong></p>
+<p>Inkling 2 是 Thinking Machines 的模型。 训练循环里换权重，叫权重热更新。 以前在 Hopper 卡上直接重载会报错。 原因是专家权重转完就把原地清空了。 重载时找不到原来的权重布局。 现在修好了，默认模式就能直接换。 跑 RL 训练循环的人会松一口气。 来源：<a href="https://github.com/vllm-project/vllm/pull/73186">https://github.com/vllm-project/vllm/pull/73186</a></p>
+<p><strong>llama.cpp：AMD 消费卡的小调优</strong></p>
+<p>#34209：RDNA2 上两个量化核的切换点调过。</p>
+<p>Q4_K 和 Q5_K 在哪换核，之前不够准。 已经合入主线，等下一个快照带上。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34209">https://github.com/ggml-org/llama.cpp/pull/34209</a></p>
+<p><strong>其余：本轮没大事</strong></p>
+<p>SGLang #56828 只是 CI 镜像。 Dynamo、FlashInfer 都是琐碎修补。 TRT-LLM、LMDeploy 也一样。</p>
+<h2>新技术与论文</h2>
+<p><strong>值得深读：OverDrive，车载视觉模型跑得又快又新鲜</strong></p>
+<p>视觉语言模型正在变成自动驾驶的大脑。 但车上的摄像头一刻不停地传画面。 每帧都可能影响下一步怎么开。 批量攒着算、丢帧省时间都不行。 OverDrive 把驾驶程序翻译成统一描述。 离线先搜一遍更快的等价写法。 在线再排一张保新鲜的执行表。 四个驾驶程序单帧快了 1.5 到 1.9 倍。 比专家手工优化还快 1.2 倍。 轨迹够新鲜的时间从最多 3% 提到 49% 到 63%。 来源：<a href="https://arxiv.org/abs/2612.13518">https://arxiv.org/abs/2612.13518</a></p>
+<p>深读理由：这是多模态 serving 的现场版。 跟你研究的推理优化直接对口。 离线搜、在线排的思路能借到 PD 调度上。</p>
+<p><strong>Think-Budget：量化模型想太久，治得住</strong></p>
+<p>量化就是把模型压小，算得更快。 但推理模型一量化，反而想得更久。 省下的算力被多出来的思考吃掉了。 病根是停不下来：该收尾时模型不收尾。 新配方 Think-Budget 加 No-Rep 不用重训。 也不用改权重，部署时就能用。 W4A4 的 Qwen3.6-27B 上思考短了 24% 到 43%。 DeepSeek-V4-Flash 上也一样有效。 解码估计快 1.31 到 1.77 倍，精度没掉。 来源：<a href="https://arxiv.org/abs/2612.12635">https://arxiv.org/abs/2612.12635</a></p>
+<h2>业内新闻</h2>
+<p><strong>AWS：前缀缓存实测，首字延迟砍掉八成多</strong></p>
+<p>前缀缓存就是把重复的提示词算一次留着。 下次直接复用，不用重新读题。 AWS 在 SageMaker 上拿 SGLang 做了实测。 模型是 DeepSeek-R1 蒸馏版 7B。 共享 2048 个词时，首字延迟从 530 毫秒降到 73 毫秒。 降了 86.3%，8192 个词时降 96.4%。 端到端延迟降 29.8%，因为解码省不了。 并发一上来，吞吐直接翻 4 倍。 每百万请求成本从 251 美元降到 62 美元。 SGLang 按词找最长公共前缀，vLLM 按 16 词一块认。 注意：数字是 AWS 自家实测，不是独立复测。 来源：<a href="https://aws.amazon.com/blogs/machine-learning/how-to-use-prompt-caching-for-llms-on-amazon-sagemaker-ai">https://aws.amazon.com/blogs/machine-learning/how-to-use-prompt-caching-for-llms-on-amazon-sagemaker-ai</a></p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 9 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。</p>
+<p><strong>一篇周报能补课</strong></p>
+<p>dev.to 有篇周报，盘了这周的推理进展。 里面讲的 SALT、HeadStart 之前都报过。 想一次看全的可以点进去。 来源：<a href="https://dev.to/felipe0liveira/inference-at-the-breaking-point-admission-control-faster-drafting-and-cheaper-kv-caches-take-1db8">https://dev.to/felipe0liveira/inference-at-the-breaking-point-admission-control-faster-drafting-and-cheaper-kv-caches-take-1db8</a></p>
+<p><strong>X、Reddit、HN、中文媒体：本轮没新鲜事</strong></p>
+<p>新一批 arXiv 还没放出来，下一轮再看。</p>
+<hr/>
+<p>去重说明：15点版已报的不重复：vLLM #70677，SGLang #55088、#55239、#56472、#56826、#56459、#55678、#55679，TRT-LLM #23679，Dynamo #20391、#20396，FlashInfer #10619、#10607，llama.cpp b13129、b13132；13点版已报 vLLM #62736、#71362、#70209、#73075、#48367、#72481，SGLang #55462、#55135、#55990，TRT-LLM #23654、#23619，Dynamo #20261、#20378，FlashInfer #10410、#9915，llama.cpp b13111、b13115、b13120；11点版已报 vLLM #73094、#73113；09点版已报 TraCT、dLLMSlice、Spartan、Sieve、LAMP；05点版已报 TraCT 精读。</p></body></html>
