@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-10T09:00:48"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（01点版）</h1>
+<p>深夜这轮主角还是 AMD 卡。 vLLM 把 FP8 的稀疏注意力算得更快了。 SGLang 让混合模型跨机器复用前缀更顺了。 论文这边补报一篇：读题时多花点算力，答案能更好。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：全平</strong></p>
+<p>正式版一个没动。 vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 最新快照还是 b13132。</p>
+<p><strong>vLLM：FP8 的稀疏注意力，AMD 卡上算得更快了</strong></p>
+<p>#69266：QSA 是稀疏注意力核。</p>
+<p>以前它算 FP8 的 K/V 要先扩成 BF16。 现在 QK 点积直接走 FP8 矩阵乘法。 只动 gfx942 和 gfx950 这两代 AMD 卡。 核级速度最高 6.36 倍。 MI325X 上是 0.91 到 6.36 倍。 MI355X 上是 0.94 到 4.69 倍。 整机测 Qwen3.8-Flash-Next。 输出吞吐涨 2.6% 和 1.6%。 精度基本没动。 GSM8K 分数不变。 RULER 长文找针 64K 和 128K 都是满分。 划重点：你的 MI350X 是 gfx950。 这波优化就是冲着你这代卡来的。 注意整机数是在 MI325X 和 MI355X 上测的。 来源：<a href="https://github.com/vllm-project/vllm/pull/69266">https://github.com/vllm-project/vllm/pull/69266</a></p>
+<p><strong>SGLang：混合模型跨机器复用前缀，堵上了</strong></p>
+<p>#56835：HiCache 是 SGLang 的跨机缓存。</p>
+<p>它能让一台机器复用另一台写好的前缀。 以前混合模型基本复用不上。 Muse-Spark 62 层里 46 层是滑动窗口注意力。 这种尾部状态以前只认本机。 现在对端也能一起发过来。 首访轮次的复用率从 1% 到 8%。 直接涨到 76% 到 86%。 测试里首字从 352 毫秒掉到 140 毫秒。 输出和原来一模一样。 划重点：这跟你的 P/D 评估直接相关。 跨机复用前缀少重算，读题那半就更快。 注意数字是官方自报，在 B200 上测的。 来源：<a href="https://github.com/sgl-project/sglang/pull/56835">https://github.com/sgl-project/sglang/pull/56835</a></p>
+<p><strong>TRT-LLM：Mooncake 存的冷页，也能压缩了</strong></p>
+<p>#22566：冷页就是不常碰的 KV 页。</p>
+<p>以前 Mooncake 池里的页不走压缩。 现在冷页编解码接进来了。 压缩过的冷页也能跨引擎复用前缀。 测试里加了 NVFP4 和 TurboQuant 两档。 划重点：跨机传 KV 更省带宽了。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22566">https://github.com/NVIDIA/TensorRT-LLM/pull/22566</a></p>
+<p><strong>其余：本轮都是小修补</strong></p>
+<p>Dynamo #20365：路由器会话亲和同步迁到新核心库。 接的是 23 点版报过的 #20364。 SGLang #48173、#47477：AMD 扩散模型优化。 vLLM #69899、#69037、#71249：三个 bugfix。 TRT-LLM #23290、#21831、#22978：三项小功能。</p>
+<h2>新技术与论文</h2>
+<p><strong>补报：JevPTS，读题时多读两遍，答案更好</strong></p>
+<p>这篇是 12 月 9 日的，之前漏报了。 System-1 决策模型一次前向就给答案。 它不生成推理词，只输出选项概率。 JevPTS 让它重读关键输入字段。 再一次性读出答案，全程免训练。 32 项评测里 29 项变好了。 再训一个适配版，JevBench 拿到 90.48%。 说白了：读题那半多花算力，不用多生成词。 跟 prefill 扩算力那条线对得上。 不过决策模型这个场景偏窄。 本轮不做深读。 来源：<a href="https://arxiv.org/abs/2612.15110">https://arxiv.org/abs/2612.15110</a></p>
+<h2>业内新闻</h2>
+<p>本轮没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 10 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。</p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：23点版已报的不重复：vLLM #73273、#73195、#73057、#72401、#72039，SGLang #53424、#54622，TRT-LLM #23556，Dynamo #20364，AtFree（arXiv 2612.14279），拼批线性规划（arXiv 2612.08824），阿里跨机房 P/D（机器之心）；21点版及更早的已报内容见 23 点版去重脚注，不重复。</p></body></html>
