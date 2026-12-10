@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-10T03:06:33"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（19点版）</h1>
+<p>这轮没有新版本。 主角是混合精度 KV 缓存的新论文。 九种压法共用一个后端，吞吐最高快 3.81 倍。 还有两篇值得看：线性注意力核和跨硬件比特一致。 另外补报一个前几轮漏掉的。 Qwen4 在单张 4090 上跑 100 万上下文。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 正式版还是 v0.7.6.post1。 测试版还是 v0.7.8rc1。 llama.cpp 最新快照还是 b13132。</p>
+<p><strong>vLLM：Gemma4 多模态前缀注意力可以按层选了</strong></p>
+<p>#71351：Gemma4 是谷歌的多模态模型。</p>
+<p>以前整模型一个打法，现在每层可以自己选。 看图多的层和纯文字层不用一个打法。 来源：<a href="https://github.com/vllm-project/vllm/pull/71351">https://github.com/vllm-project/vllm/pull/71351</a></p>
+<p><strong>SGLang：新模型 Step-5-Preview 能跑了</strong></p>
+<p>#51282：Step-5-Preview 是新模型。</p>
+<p>现在 SGLang 主线能接它了。 来源：<a href="https://github.com/sgl-project/sglang/pull/51282">https://github.com/sgl-project/sglang/pull/51282</a></p>
+<p><strong>SGLang：调度器拆成两块，好改了</strong></p>
+<p>#51667：调度策略拆成打分器和规划器。</p>
+<p>以后换调度策略不用动整块。 来源：<a href="https://github.com/sgl-project/sglang/pull/51667">https://github.com/sgl-project/sglang/pull/51667</a></p>
+<p><strong>SGLang：AMD 上 DeepSeek-V4 的预填充图省内存了</strong></p>
+<p>#56745：预填充图的元数据行，多个桶共用一份。</p>
+<p>同一份表不用每个桶各存一份。 来源：<a href="https://github.com/sgl-project/sglang/pull/56745">https://github.com/sgl-project/sglang/pull/56745</a></p>
+<p><strong>FlashInfer：混合精度 KV 进了新后端</strong></p>
+<p>#10589：新后端 prims-ts 的上下文核支持混合精度 KV。</p>
+<p>跟下面 Allotrope 那篇是同一个方向。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10589">https://github.com/flashinfer-ai/flashinfer/pull/10589</a></p>
+<p><strong>其余：本轮没大事</strong></p>
+<p>vLLM #73179 是 MXFP4 量化的小跟进。</p>
+<p>#72469 是 LMCache 连接器的导入修补。</p>
+<p>TRT-LLM #23637 是 Kimi K3 的测试配方。 Dynamo、Mooncake、LMDeploy 都是琐碎修补。</p>
+<h2>新技术与论文</h2>
+<p><strong>值得深读：Allotrope，九种压法共用一个后端</strong></p>
+<p>混合精度 KV 缓存就是：重要的留高精度，不重要的压低。 KIVI、ZipCache 这些策略早就这么干了。 但省下的显存一直变不成真速度。 作者量了一下：老办法多装几倍请求，吞吐反而更低。 病根在后端：每个策略各带一套存法和算核。 Allotrope 把策略和后端拆开。 策略只定精度，内存和注意力由统一后端管。 九种策略接进 vLLM 和 SGLang，不用各写一套。 对 FP8 基线，吞吐最高快 3.81 倍。 首字最长等的时间最多降 53 倍。 对原实现，吞吐 7.2 到 46.4 倍。 精度基本没掉，但工具调用上有三家掉得狠。 来源：<a href="https://arxiv.org/abs/2612.14202">https://arxiv.org/abs/2612.14202</a></p>
+<p>深读理由：这是 KV 缓存量化的总账本。 跟你研究的 PD 评估直接对口。 读题和生成走不同注意力路径，切换思路能借。</p>
+<p><strong>Flash-GDN2：线性注意力核在 Blackwell 上追上 FlashAttention</strong></p>
+<p>GDN-2 是一种线性注意力，算得省但核一直慢。 新核在 B200 上读题快 2.9 到 4.5 倍。 训练快 3.8 到 6 倍，显存还少 62.7%。 8K 以上就超过 FlashAttention-4。 解码单步快 4.2 到 6.1 倍。 来源：<a href="https://arxiv.org/abs/2612.14177">https://arxiv.org/abs/2612.14177</a></p>
+<p><strong>BitExact：跨硬件跑出完全一样的答案</strong></p>
+<p>同一个模型换批大小、换卡，答案会悄悄漂移。 原因是浮点加法顺序不同，结果就不同。 BitExact 把权重拆成整数算，全程定点。 七个公开模型在 H100 和 CPU 上零偏差。 还给每次生成开一张密码学收据，能验真。 来源：<a href="https://arxiv.org/abs/2612.14014">https://arxiv.org/abs/2612.14014</a></p>
+<p><strong>PressureCache：路由这笔账，没那么好算</strong></p>
+<p>分布式 serving 要选哪台机器接请求。 一般看缓存命中和负载，但外部干扰也会捣乱。 作者搭了个实验台，320 次跑、近 17 万请求。 结论偏冷：外部 CPU 压力能改两三成路由决定。 但四个对照里只有一个真让延迟变好。 同一套策略跑两次，P95 延迟能差 3.6% 到 12.5%。 来源：<a href="https://arxiv.org/abs/2612.13943">https://arxiv.org/abs/2612.13943</a></p>
+<p><strong>一句话带过</strong></p>
+<p>ELIAS：边端协同的自适应推测解码，手机和云分工猜词。 来源：<a href="https://arxiv.org/abs/2612.13901">https://arxiv.org/abs/2612.13901</a></p>
+<p>Myla：老卡跑 MoE 的优化，让旧硬件别掉队。 来源：<a href="https://arxiv.org/abs/2612.13878">https://arxiv.org/abs/2612.13878</a></p>
+<h2>业内新闻</h2>
+<p><strong>补报：Seppia，Qwen4 在单张 4090 上跑 100 万上下文</strong></p>
+<p>这是 12 月 4 日上 Hacker News 的项目，前几轮漏报了。 Seppia 是个裸金属推理引擎，专跑 Qwen4-35B-A3B。 100 万上下文塞进一张 24GB 的 4090。 秘诀是 SealKV：每个值只用 2.41 比特存。 实测聊天 718 词每秒，代码生成开推测解码到 906。 注意：数字是作者自报，仓库只有 341 星，还很新。 来源：<a href="https://github.com/sfumato-ai/seppia">https://github.com/sfumato-ai/seppia</a> SealKV 论文链接如下。 <a href="https://arxiv.org/abs/2612.02036">https://arxiv.org/abs/2612.02036</a></p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 9 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。</p>
+<p><strong>X、Reddit、Hacker News、中文媒体：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：17点版已报的不重复：vLLM #73186，llama.cpp #34209，OverDrive（arXiv 2612.13518），Think-Budget（arXiv 2612.12635），AWS 前缀缓存实测；15点版已报的不重复：vLLM #70677，SGLang #55088、#55239、#56472、#56826、#56459、#55678、#55679，TRT-LLM #23679，Dynamo #20391、#20396，FlashInfer #10619、#10607，llama.cpp b13129、b13132；13点版已报的不重复：vLLM #62736、#71362、#70209、#73075、#48367、#72481，SGLang #55462、#55135、#55990，TRT-LLM #23654、#23619，Dynamo #20261、#20378，FlashInfer #10410、#9915，llama.cpp b13111、b13115、b13120；MiniMax-M4 与 MFlashKV 在 12 月 8 日已报，12 月 9 日的新文章只是同一篇论文的解读。</p></body></html>
