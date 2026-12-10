@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-10T20:58:59"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（13点版）</h1>
+<p>这轮没有大新闻。 全是各家打磨性能的小步快跑。 GDN 的验算核快了四成。 Kimi 的草稿模型也提了速。 PD 分工的重试 bug 修了一个。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13146。</p>
+<p><strong>SGLang：GDN 验算核快了四成</strong></p>
+<p>#55046：给 GDN 加了 SM100 验算核。</p>
+<p>GDN 是一种线性注意力结构。 Qwen3.8-Flash-Next 在用它。 推测解码验算时，每层每步都要重建草稿窗口。 旧的 Triton 核每层调用要 43.9 微秒。 新的 tcgen05 核只要 26.3 微秒。 批量 64 时，单层快了约四成。 来源：<a href="https://github.com/sgl-project/sglang/pull/55046">https://github.com/sgl-project/sglang/pull/55046</a></p>
+<p><strong>vLLM：Ergo 的专家换上 Humming</strong></p>
+<p>#72928：Ergo 的 MXFP4 专家改走 Humming。</p>
+<p>Humming 是 vLLM 的新量化后端。 它在 Hopper 卡上已经全面赢过 Marlin。 Ergo 是唯一的例外。 它的专家输出归一化走特殊钩子。 Humming 之前不支持这个钩子。 现在补上了。 H200 的配方也不用再钉死 Marlin。 来源：<a href="https://github.com/vllm-project/vllm/pull/72928">https://github.com/vllm-project/vllm/pull/72928</a></p>
+<p><strong>TRT-LLM：Kimi 的草稿模型提速</strong></p>
+<p>#23745：DSpark 草稿加了 TP 融合。</p>
+<p>DSpark 是 Kimi K3.1 Pro 的草稿模型。 草稿模型是推测解码里的实习生。 它先打草稿，主模型再改。 这个草稿用 GQA 结构。 K 和 V 各走各的页。 以前跑的是通用解码路径。 现在有了专用融合路径。 K/V 一次启动就能走完。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23745">https://github.com/NVIDIA/TensorRT-LLM/pull/23745</a></p>
+<p><strong>Dynamo：PD 重试不再报 503</strong></p>
+<p>#19657：修了迁移重试的一个 bug。</p>
+<p>PD 分工里，解码可能比读题先启动。 读题中途要是挂了，重试会重新订解码。 旧的解码流还占着同一个请求号。 重试订不上，客户端直接拿到 503。 现在读题先等旧解码流结束再报错。 重试就能正常订上解码了。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19657">https://github.com/ai-dynamo/dynamo/pull/19657</a></p>
+<p><strong>FlashInfer：MLA 核的流水线加深了</strong></p>
+<p>#10632：BF16 MLA 分块核加深到 17 级。</p>
+<p>MLA 是 DeepSeek 系的注意力结构。 流水线越深，显存搬运藏得越好。 这次改动不改精度，只改排布。</p>
+<p>#10573：KDA 预填充也做了 split-K 优化。</p>
+<p>KDA 是另一条注意力核的路线。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10632">https://github.com/flashinfer-ai/flashinfer/pull/10632</a></p>
+<p>其余：vLLM #73410 把 orjson 换成 meteorjson。 这是安全向的依赖替换。 SGLang #52590 给 Ernie 5.5 加了 FlashIndexer。 llama.cpp #34257 给六角芯片的反量化提了速。 LMDeploy、TGI、Mooncake 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p>本轮 arXiv 没有新批次。 下一批要等到 00:00 UTC。</p>
+<h2>业内新闻</h2>
+<p>本轮没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 10 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。 来源：<a href="https://www.podcastrepublic.net/podcast/1674008350">https://www.podcastrepublic.net/podcast/1674008350</a></p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：11点版已报的不重复：vLLM #73429、#73428，TRT-LLM #23709，FlashInfer #10611，llama.cpp #34316，ZAYA1.5 发布，llama.cpp b13146。</p></body></html>
