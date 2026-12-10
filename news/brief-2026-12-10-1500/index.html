@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-10T22:59:40"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（15点版）</h1>
+<p>这轮主角是 SGLang 的调度器。 它把放行规则收成了一条。 定长请求终于能按实际用量排队了。 AMD 那边也修了一个闪存索引的 bug。 Dynamo 在准备 1.8.0。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13146。</p>
+<p><strong>SGLang：调度器只剩一条放行路</strong></p>
+<p>#56979：定长请求改走统一放行路。</p>
+<p>定长请求就是 ignore_eos 请求。 它提前说好自己要吐多少词。 以前它走一条单独的老路。 老路是几年前的复制品。 后来加的规则都没同步过去。 漏一条就可能把调度器撞崩。 这次直接把老路删了。 所有请求都走同一套放行规则。 定长请求还多了一个新本事。 它按解码峰值来算内存。 说白了，以前按最坏情况全额扣押金。 现在按实际要花的钱来算账。 共享前缀只算一次。 用完一个就释放一个。 这套算法以前只在关缓存时能用。 现在开着前缀缓存也能用。 还顺手修了 #56937 的崩溃。 想多留点余量，有个新环境变量可调。 来源：<a href="https://github.com/sgl-project/sglang/pull/56979">https://github.com/sgl-project/sglang/pull/56979</a></p>
+<p><strong>SGLang：AMD 预填充修了一个空指针</strong></p>
+<p>#57101：ROCm 的 DSA 预填充补传隐藏状态。</p>
+<p>DSA 是 DeepSeek 的稀疏注意力。 开 FlashIndexer 时，捕获的预填充会直接报错。 因为分支里忘了传隐藏状态。 现在三个分支都传了。 只影响 AMD 卡上的这条路。 你的 MI350X 要是用 FlashIndexer，这修补跟你有关。 来源：<a href="https://github.com/sgl-project/sglang/pull/57101">https://github.com/sgl-project/sglang/pull/57101</a></p>
+<p><strong>Dynamo：1.8.0 正在准备，离线部署先修了一个坑</strong></p>
+<p>#20593：vLLM 和 Omni 入口默认关掉 Hub 内核。</p>
+<p>transformers 5.25.1 改了默认行为。 它现在默认启用 Hub 内核。 离线环境下会直接报错。 因为缓存里没有那个内核包。 Dynamo 先把默认值改回关。 显式打开仍然可以。</p>
+<p>#20563：算子版本升到 1.8.0。</p>
+<p>1.8.0 发布还在等审批和质检。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20593">https://github.com/ai-dynamo/dynamo/pull/20593</a></p>
+<p><strong>llama.cpp：服务模式认两个上限参数了</strong></p>
+<p>#34328：server 的服务模式开始认两个上限参数。</p>
+<p>以前这两个参数在服务模式下不生效。 现在会按上限管模型数量和内存余量。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34328">https://github.com/ggml-org/llama.cpp/pull/34328</a></p>
+<p>其余：vLLM 本轮零合并。 TRT-LLM 只有一个测试修补。 FlashInfer 只有一个测试改动。 LMDeploy、TGI、Mooncake 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p>本轮 arXiv 没有新批次。 下一批要等到 00:00 UTC。</p>
+<h2>业内新闻</h2>
+<p><strong>量子位 MEET2027：Agent 时代的基础设施</strong></p>
+<p>12 月 9 日的大会，21 位嘉宾聊 Agent。 基础设施那几场跟你有点关系。 无问芯穹讲了自进化的 AI 基础设施。 中科类脑提了 P/D 负载预测和 KV 缓存共享。 他们说服务容量提了 2.6 倍。 这是厂商在会上的说法。 没有公开的复测数据。 来源：<a href="https://chinaainews.org/zh/news/news-s23-mxhlbzmc-verr">https://chinaainews.org/zh/news/news-s23-mxhlbzmc-verr</a></p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 10 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。 来源：<a href="https://www.podcastrepublic.net/podcast/1674008350">https://www.podcastrepublic.net/podcast/1674008350</a></p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：13点版已报的不重复：SGLang #55046，vLLM #72928、#73410，TRT-LLM #23745，Dynamo #19657，FlashInfer #10632、#10573，SGLang #52590，llama.cpp #34257，llama.cpp b13146。</p></body></html>
