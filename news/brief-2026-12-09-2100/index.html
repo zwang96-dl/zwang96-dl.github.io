@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-10T05:08:08"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（21点版）</h1>
+<p>这轮主角是 PD 解耦。 两篇新论文都冲着它来。 一篇把读题卡的显存借给生成卡。 另一篇把两头的路由合成一个。 另外 FlashInfer 正式版升到了 v0.7.7。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：FlashInfer 正式版升了</strong></p>
+<p>FlashInfer 正式版升到 v0.7.7。 发布时间是今天 19 点刚过。 正好卡在 19 点版之后。 其余正式版全没动。 vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 FlashInfer 测试版还是 v0.7.8rc1。 llama.cpp 最新快照还是 b13132。</p>
+<p><strong>FlashInfer v0.7.7：批量不变模式扩到低精度 KV</strong></p>
+<p>批量不变模式就是：批大小变了，算出的比特不变。 以前只保 BF16，现在 FP8 和 NVFP4 的 KV 也保。 CUDA 图 serving、稀疏 MLA、块缩放 MoE 都接进来了。 MiniMax-M3 的 NVFP4 MoE 上 Rubin 跑了。 DeepSeek 的 MLA 解码默认挑更快的核。 只在 B200 和 GB300 上。 H100 也拿到 DeepSeek 风格 FP8 块缩放的解码核。 SM120 加了 NVFP4 MegaMoE 和多机专家并行。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.7">https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.7</a></p>
+<p><strong>vLLM：MoNE 检查点能跑了</strong></p>
+<p>#68147：llm-compressor 的 MoNE 检查点能跑了。</p>
+<p>专家执行改成紧凑模式，省显存。 来源：<a href="https://github.com/vllm-project/vllm/pull/68147">https://github.com/vllm-project/vllm/pull/68147</a></p>
+<p><strong>vLLM：启动预热 CUDA 图</strong></p>
+<p>#71152：启动时把每种 CUDA 图模式预热一遍。</p>
+<p>第一批请求不用等现编译。 来源：<a href="https://github.com/vllm-project/vllm/pull/71152">https://github.com/vllm-project/vllm/pull/71152</a></p>
+<p><strong>SGLang：草稿 KV 环上 PD prefill，默认开</strong></p>
+<p>#56848：推测解码里草稿模型也要存 KV。</p>
+<p>现在这份草稿 KV 能放在 PD prefill 的共享组上。 还默认开启，不用手动配。 来源：<a href="https://github.com/sgl-project/sglang/pull/56848">https://github.com/sgl-project/sglang/pull/56848</a></p>
+<p><strong>SGLang：多样本不再串图</strong></p>
+<p>#55252：一次采样多个结果时，别家请求的图会串进来。</p>
+<p>这是个多模态正确性 bug，现在修了。 来源：<a href="https://github.com/sgl-project/sglang/pull/55252">https://github.com/sgl-project/sglang/pull/55252</a></p>
+<p><strong>其余：本轮都是小修补</strong></p>
+<p>vLLM #72965 是回显请求的采样上报修补。</p>
+<p>#72683 是引擎关闭后停 P2P 保活。</p>
+<p>SGLang #56915 是调度器的内部测试。</p>
+<h2>新技术与论文</h2>
+<p><strong>值得深读：UnifiedKV，借读题卡的显存给生成卡</strong></p>
+<p>PD 解耦就是读题和生成分开跑。 算分开了，草稿纸却还得挤在生成卡上。 稀疏注意力更糟：每步只读一小撮，但整份都得留着。 生成卡的显存先满，算力还闲着。 UnifiedKV 发现读题卡的显存大半空着。 办法是：热页留生成卡，冷页放读题卡。 两边在同一台机器内用 NVLink 取，快得很。 三个前沿稀疏模型上，好产出比 vLLM 高 1.49 到 1.77 倍。 比走主机内存的 HiSparse 高 1.51 到 1.70 倍。 要求再严一点，对 HiSparse 最高到 5.30 倍。 来源：<a href="https://arxiv.org/abs/2612.15197">https://arxiv.org/abs/2612.15197</a></p>
+<p>深读理由：这篇直接对着你的 PD 评估。 借显存这招能不能进你的评估矩阵，读完就有数。</p>
+<p><strong>Prism：一套路由同时管读题和生成</strong></p>
+<p>Two Birds, One Pass 是论文原标题。 PD 解耦后路由分两头，顾这头就漏那头。 读题路由要兼顾缓存复用和负载均衡。 生成路由要扛住说不准的生成量。 Prism 把两头合成一个框架统一管。 来源：<a href="https://arxiv.org/abs/2612.14893">https://arxiv.org/abs/2612.14893</a></p>
+<p><strong>VistaSpec：多模态推测解码越跑越慢，病根找到了</strong></p>
+<p>多轮多模态智能体里，推测解码会越跑越慢。 推测解码就是先让小模型打草稿，大模型再改。 作者查出三个病根：草稿缓存没剪、位置编码错位、旧图特征漂移。 新法不用重训，两个维度上把历史管起来。 来源：<a href="https://arxiv.org/abs/2612.14598">https://arxiv.org/abs/2612.14598</a></p>
+<p><strong>REFILL：多轮看图问答，剪掉的像素能补回来</strong></p>
+<p>多轮问同一张图，第一问剪掉的像素后面可能还要。 旧法要么留着缺信息，要么整图重算。 REFILL 答完一问就把缓存补全，训练都不用。 来源：<a href="https://arxiv.org/abs/2612.14464">https://arxiv.org/abs/2612.14464</a></p>
+<p><strong>Jumpin&#x27; Jack Flash：长上下文解码放 SSD 上</strong></p>
+<p>长上下文的草稿纸太大，显存装不下。 SSD 便宜量大，但每秒读写次数不够。 稀疏注意力每步只读一小撮，SSD 才跟得上。 这篇把这条路做到数据中心规模。 来源：<a href="https://arxiv.org/abs/2612.14543">https://arxiv.org/abs/2612.14543</a></p>
+<p><strong>Rhapsody：让存 KV 的盘自己算一部分</strong></p>
+<p>GPU 算力够但装不下 KV，计算型存储盘反过来。 这篇把注意力拆开：吃算力的放 GPU，吃容量的放盘上。 目标是百万 token 级别的解码。 来源：<a href="https://arxiv.org/abs/2612.14422">https://arxiv.org/abs/2612.14422</a></p>
+<p><strong>一句话带过</strong></p>
+<p>KFC 是 HBM 加闪存混合 GPU 的编译器语言。 权重扫描和 KV 落盘别抢同一组闪存。 来源：<a href="https://arxiv.org/abs/2612.15049">https://arxiv.org/abs/2612.15049</a></p>
+<h2>业内新闻</h2>
+<p><strong>本轮没大事</strong></p>
+<p>没有新模型发布，也没有云厂商推理服务更新。 框架和论文的动静都在上面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>长文：集群级 PD、AFD、EPD 解耦怎么分才赚</strong></p>
+<p>Feiyang Liu 的新长文，算了一遍三种拆法的账。 静态切 SM 分给读题和生成，常不如 chunked prefill。 多模态生产里，只有视觉预处理单独拆出来稳赢。 多轮智能体里，KV 跨网卡搬运能到 1.75TB。 来源：<a href="https://zaychikliu.github.io/blog/2026/cluster-pd-afd-epd-disaggregation-rooflines/">https://zaychikliu.github.io/blog/2026/cluster-pd-afd-epd-disaggregation-rooflines/</a></p>
+<p><strong>Latent Space：12 月 9 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。</p>
+<p><strong>X、Reddit、中文媒体：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：19点版已报的不重复：Allotrope（arXiv 2612.14202），Flash-GDN2（arXiv 2612.14177），BitExact（arXiv 2612.14014），PressureCache（arXiv 2612.13943），ELIAS（arXiv 2612.13901），Myla（arXiv 2612.13878），Seppia，vLLM #71351、#73179、#72469，SGLang #51282、#51667、#56745，FlashInfer #10589，TRT-LLM #23637；17点版已报的不重复：vLLM #73186，llama.cpp #34209，OverDrive（arXiv 2612.13518），Think-Budget（arXiv 2612.12635），AWS 前缀缓存实测；15点版已报的不重复：vLLM #70677，SGLang #55088、#55239、#56472、#56826、#56459、#55678、#55679，TRT-LLM #23679，Dynamo #20391、#20396，FlashInfer #10619、#10607，llama.cpp b13129、b13132；13点版已报的不重复：vLLM #62736、#71362、#70209、#73075、#48367、#72481，SGLang #55462、#55135、#55990，TRT-LLM #23654、#23619，Dynamo #20261、#20378，FlashInfer #10410、#9915，llama.cpp b13111、b13115、b13120；XPool 在 12 月 3 日已报。</p></body></html>
