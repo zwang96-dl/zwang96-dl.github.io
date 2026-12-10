@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月9日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-09"/>
+<meta name="doc-ts" content="2026-12-10T07:05:15"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-09（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-09（23点版）</h1>
+<p>今晚这轮主角是 AMD 卡。 vLLM 改了一个配方。 MI350 上多轮对话的首字从 5 秒掉到 0.4 秒。 SGLang 也给 gfx950 开了新东西。 论文这边，一篇教你读题前先剪，一篇教你拼批怎么分最赚。 阿里还交了一份跨机房异构推理的实测答卷。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：全平</strong></p>
+<p>正式版一个没动。 vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 最新快照还是 b13132。</p>
+<p><strong>vLLM：AMD 卡上前缀缓存别关了</strong></p>
+<p>#73273：Muse Spark Open 配方的 AMD 覆盖改了个默认。</p>
+<p>以前 AMD 命令默认关前缀缓存。 前缀缓存就是复用算过的提示词。 其实模型代码和 ROCm 配置都不要求关。 英伟达那边的命令一直开着。 打开之后，8 张 MI350P 上回放多轮编程智能体轨迹。 90.8% 的提示词命中了缓存。 首字中位数从 5.1 到 5.3 秒掉到 0.44 秒。 每秒输出词数涨 38%。 精度基本没动。 划重点：你的 MI350X 跑多轮对话，这开关就是白捡的加速。 注意测的是 MI350P，跟你的 MI350X 是同代卡。 来源：<a href="https://github.com/vllm-project/vllm/pull/73273">https://github.com/vllm-project/vllm/pull/73273</a></p>
+<p><strong>SGLang：gfx950 上开 DSA 的 FP4 索引器</strong></p>
+<p>#53424：推测解码的草稿模型也要建索引。</p>
+<p>DSA 就是 DeepSeek 风格的稀疏注意力。 它的 FP4 索引器现在能在 DCP1 上开。 针对 gfx950，也就是 MI350X 这代卡。 草稿扩展走 v2 路径。 来源：<a href="https://github.com/sgl-project/sglang/pull/53424">https://github.com/sgl-project/sglang/pull/53424</a></p>
+<p><strong>SGLang：超节点 KV 共享的管子先铺好</strong></p>
+<p>#54622：这是超节点一级 KV 共享拆出来的第二块。</p>
+<p>给统一缓存链接器加了对端共享的钩子。 还修了个预取去重问题。 取回来的前缀别重复再传一遍。 现在还是空实现，不影响现有链接器。 来源：<a href="https://github.com/sgl-project/sglang/pull/54622">https://github.com/sgl-project/sglang/pull/54622</a></p>
+<p><strong>vLLM：多模态编码器也吃上 CUDA 图了</strong></p>
+<p>#72039：Llama-3.1-Nemotron-Nano-VL 的视觉编码器。</p>
+<p>CUDA 图就是把固定流程预编译好反复用。 它的视觉塔按固定图块切，每块 256 个词。 图块数直接对应词数预算。 重放不用补空位，正好对得上。 来源：<a href="https://github.com/vllm-project/vllm/pull/72039">https://github.com/vllm-project/vllm/pull/72039</a></p>
+<p><strong>其余：本轮都是小修补</strong></p>
+<p>vLLM #73195：MiniMax M3.1 MI355X 配方。 配了 SSD 预设，给推理压测用的。 vLLM #73057 是 Qwen4 的瘦矩阵乘法开到 SM80。 vLLM #72401 是 Rust 前端可以按配置自动选了。 TRT-LLM #23556：Qwen3.8 的解析器更好用了。 Dynamo #20364 是路由器的状态同步加了个核心库。</p>
+<h2>新技术与论文</h2>
+<p><strong>值得深读：AtFree，读题前先剪掉没用的上下文</strong></p>
+<p>长上下文里真证据只占 14.6%，还碎成几段。 旧法要么留干扰项，要么等读题算完再剪。 AtFree 在读题之前动手，两步剪。 先用轻量打分器筛出高召回候选池。 再按预算拼互补证据段，全跑 CPU。 17 组测试全过 95% 质量线。 15 组首字加速第一，最高 5.95 倍。 输入平均压到 29.1%。 来源：<a href="https://arxiv.org/abs/2612.14279">https://arxiv.org/abs/2612.14279</a></p>
+<p>深读理由：这篇管的是 prefill 那一半的账。 提示词短了，交接的 KV 也跟着变小。 预处理三成开销要单独进 SLA。 深读笔记已存深度阅读目录。</p>
+<p><strong>补报：拼批怎么分，线性规划说了算</strong></p>
+<p>这篇是 12 月 5 日的，之前漏报了。 读题吃算力，生成吃显存带宽。 一批里两边怎么配，过去全凭经验。 这篇先实测再建模，用线性规划算最优配比。 调度器按这个配比拼批。 吞吐比基线最高涨 50%。 来源：<a href="https://arxiv.org/abs/2612.08824">https://arxiv.org/abs/2612.08824</a></p>
+<h2>业内新闻</h2>
+<p><strong>阿里：跨机房拆 P/D，单位卡成本吞吐最高 1.82 倍</strong></p>
+<p>机器之心 12 月 9 日的报道，阿里 RTP 团队的实测。 算力卡专攻读题，平头哥 PPU 专攻生成。 两边不在一个机房，中间走阿里云 eRDMA。 eRDMA 就是阿里云的高速网。 KV 缓存直接写进对端显存，不经过 CPU。 测试是 32K 输入、1024 输出、每词不超 15 毫秒。 典型场景下单位卡成本吞吐是同构方案的 1.4 倍。 缓存命中率 96.875% 时，对纯算力卡冲到 1.82 倍。 KV 体积先去重再逐层发。 从 548.5 MB 砍到 137.9 MB，少了 75%。 传输线程 CPU 占用从 36.1 核掉到 3.1 核。 第二个词的时延缩短 34.8%。 注意跨机房指同一地域内的跨可用区。 来源：<a href="https://news.pedaily.cn/202612/573007.shtml">https://news.pedaily.cn/202612/573007.shtml</a></p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 9 日没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。</p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<hr/>
+<p>去重说明：21点版已报的不重复：FlashInfer v0.7.7，UnifiedKV（arXiv 2612.15197），Prism（arXiv 2612.14893），VistaSpec（arXiv 2612.14598），REFILL（arXiv 2612.14464），Jumpin&#x27; Jack Flash（arXiv 2612.14543），Rhapsody（arXiv 2612.14422），KFC（arXiv 2612.15049），vLLM #68147、#71152，SGLang #56848、#55252、#56915，Feiyang Liu 的 PD 长文；19点版及更早的已报内容见 21 点版去重脚注，不重复。</p></body></html>
