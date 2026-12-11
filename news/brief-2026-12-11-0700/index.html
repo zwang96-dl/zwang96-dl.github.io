@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月11日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T14:58:15"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-11（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-11（07点版）</h1>
+<p>这轮看图请求有个隐形税。 税不在显卡上，在处理器上。 SGLang 把这笔税砍掉了。 首字快了约 24 毫秒。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc2。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：看图先被处理器拖慢了</strong></p>
+<p>#56847：图片位置编号的改法。</p>
+<p>位置编号就是给图排座位。 以前用显卡库在处理器上算。 算式一长就唤醒一堆线程。 机器忙时，唤醒比计算还贵。 这一步中位数要 19.6 毫秒。 关掉多线程只要 1.2 毫秒。 现在改用普通数组算。 算完一次性交过去。 首字从 0.285 秒降到 0.261 秒。 测的是单张 H200。 每请求带一张截图。 提示约两万词。 Qwen 全家看图模型都受益。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56847">https://github.com/sgl-project/sglang/pull/56847</a></p>
+<p><strong>vLLM：长上下文挑词快了七成</strong></p>
+<p>#70394：挑词核的调参。</p>
+<p>挑词就是选最相关的旧词。 以前 9 个请求起就减人手。 人手减半，活却没变少。 现在机器装得下就不减。 9 到 15 个请求时最明显。 长上下文快 1.27 到 1.71 倍。 16 个以上维持原样。 短上下文基本没变化。 测的是英伟达新卡。 你的 AMD 卡用不上。 这是单个核的速度。 不是整机速度。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/70394">https://github.com/vllm-project/vllm/pull/70394</a></p>
+<p><strong>TRT-LLM：没配搬运工就别接分工活</strong></p>
+<p>#23784：PD 分工的入口校验。</p>
+<p>PD 分工就是读题生成分开跑。 分工要靠搬运工传草稿纸。 草稿纸就是 KV 缓存。 以前没配搬运工也能接单。 接了才在里面报错。 现在入口直接拒绝。 返回 400，说明原因。 普通请求不受影响。 只跑了处理器上的测试。 真卡分工没测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23784">https://github.com/NVIDIA/TensorRT-LLM/pull/23784</a></p>
+<p><strong>TRT-LLM：带图消息别在路上丢零件</strong></p>
+<p>#23620：Qwen4 的多模态修复。</p>
+<p>带图消息有结构化零件。 以前过模板时会丢零件。 图片占位也对不齐。 现在零件原样保留。 占位在原地展开。 还支持直接传词编号。 只对明确支持的模型开启。 别的模型走老路。 没在真卡上测速度。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23620">https://github.com/NVIDIA/TensorRT-LLM/pull/23620</a></p>
+<p><strong>Mooncake：清会话能一锅端了</strong></p>
+<p>#6103：按前缀批量删。</p>
+<p>会话的草稿纸按前缀存放。 以前清几个会话要删几次。 现在一次请求全删完。 重复前缀自动合并。 空前缀直接整单拒绝。 升级顺序有讲究。 先升服务端，再升客户端。 老服务端不认新请求。 没测吞吐。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6103">https://github.com/kvcache-ai/Mooncake/pull/6103</a></p>
+<p><strong>SGLang：部署菜谱跟上实测榜了</strong></p>
+<p>#57304：只是文档刷新。</p>
+<p>菜谱抄的是公开实测配置。 几条长上下文配置转正了。 从进行中变成已验证。 含分工和不分工两种跑法。 想抄作业可以看这里。 别把菜谱当承诺。 你的卡和模型都不同。 来源：<a href="https://github.com/sgl-project/sglang/pull/57304">https://github.com/sgl-project/sglang/pull/57304</a></p>
+<p>其余：LMDeploy 本轮零合并。 Dynamo 本轮零合并。 FlashInfer 本轮零合并。 llama.cpp 修了个音频小 bug。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了四组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：这轮没新鲜事</strong></p>
+<p>量子位和机器之心扫了。 推理相关的新报道没有。 小米循环模型前几版报过了。 曙光超节点也报过了。</p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 看图位置编号改法</strong></p>
+<p>你研究多模态推理优化。 这篇讲处理器上的隐形税。 显卡没开工，首字先慢了。 压测时很容易漏掉这段。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：05点版已报的不重复：vLLM #73147、#71870、#73069，TRT-LLM #23028。</p></body></html>

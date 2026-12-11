@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 看图位置编号：显卡没开工，处理器先收了税"/>
+<meta name="doc-description" content="原文：SGLang 团队，GitHub PR #56847，2026-12-11 合入"/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T14:58:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 看图位置编号：显卡没开工，处理器先收了税</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 看图位置编号：显卡没开工，处理器先收了税</h1>
+<p>原文：SGLang 团队，GitHub PR #56847，2026-12-11 合入 链接：<a href="https://github.com/sgl-project/sglang/pull/56847">https://github.com/sgl-project/sglang/pull/56847</a></p>
+<h2>人话解读</h2>
+<ul><li>看图请求要先排座位。</li><li>座位就是位置编号。</li><li>图和文字各占哪些位置。</li><li>模型靠它分清先后。</li><li>这一步在处理器上算。</li><li>还跑在接请求的进程里。</li><li>以前用显卡库的数组算。</li><li>算式一长就唤醒一堆线程。</li><li>就像搬一箱水叫来全组人。</li><li>人到齐比搬水还慢。</li><li>机器越忙，等待越久。</li><li>这一步要 19.6 毫秒。</li><li>关掉多线程只要 1.2 毫秒。</li><li>差的全是唤醒成本。</li><li>现在改用普通数组算。</li><li>算完一次性交过去。</li><li>结果和以前一模一样。</li><li>首字快了约 24 毫秒。</li></ul>
+<h2>核心方法</h2>
+<ul><li>位置编号要算三份。</li><li>所以长度是提示的三倍。</li><li>两万词的提示就是六万长。</li><li>这个长度过了并行门槛。</li><li>库会自动开多线程。</li><li>每个算式都要唤醒线程池。</li><li>唤醒在忙机器上很贵。</li><li>改法是换计算工具。</li><li>用 numpy（普通数组库）算。</li><li>分段拼好，求最大值。</li><li>最后只转一次格式。</li><li>返回的两个数组不变。</li><li>值、类型、形状都不变。</li><li>顺手还省了一步。</li><li>以前为数长度先建数组。</li><li>两万词要多花约 2 毫秒。</li><li>现在直接传长度。</li><li>覆盖面比标题大。</li><li>Qwen 看图全家都走这条路。</li><li>还包括几个国产看图模型。</li><li>但速度只测了两个模型。</li><li>另一条服务路径没改。</li><li>那里还留着旧写法。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是单张 H200。</li><li>模型是 Qwen3-VL-8B。</li><li>服务绑了 24 个逻辑核。</li><li>每请求带一张 1080p 截图。</li><li>还带完整的对话历史。</li><li>提示中位数约 1.95 万词。</li><li>共 20 个会话、398 个请求。</li><li>同时跑 4 个请求。</li><li>位置编号要 19.6 毫秒。</li><li>关多线程只要 1.2 毫秒。</li><li>首字中位数有改善。</li><li>从 0.285 秒降到 0.261 秒。</li><li>快了约 24 毫秒。</li><li>另一个模型也测了。</li><li>Qwen3.5-35B-A3B 快约 20 毫秒。</li><li>只跑了一对对比。</li><li>分词本身要 27.2 毫秒。</li><li>图片解码要 22.1 毫秒。</li><li>这两项没被改动。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<table><thead><tr><th>阶段（中位数）</th><th>默认</th><th>关多线程</th></tr></thead><tbody><tr><td>位置编号</td><td>19.6 ms</td><td>1.2 ms</td></tr><tr><td>分词</td><td>27.2 ms</td><td>26.1 ms</td></tr><tr><td>图片解码</td><td>22.1 ms</td><td>21.8 ms</td></tr><tr><td>显卡预处理和哈希</td><td>6.2 ms</td><td>6.0 ms</td></tr><tr><td>首字时间</td><td>0.285 s</td><td>改后 0.261 s</td></tr></tbody></table>
+<h2>跟你的研究方向怎么关联</h2>
+<ul><li>你研究多模态推理优化。</li><li>这篇的税在显卡之外。</li><li>只盯显卡会漏掉它。</li><li>首字慢不一定是读题慢。</li><li>可能是排座位慢。</li><li>也可能是分词和解码慢。</li><li>三项加起来约 69 毫秒。</li><li>压测要把这段单独计时。</li><li>提示越长，税越重。</li><li>带图加长对话最容易中招。</li><li>机器忙时税还会涨。</li><li>空载测出来会偏乐观。</li><li>压测要在忙机器上测。</li><li>还要故意把核占满。</li><li>线程池设置也要记录。</li><li>它会悄悄改首字时间。</li><li>换框架对比时更要对齐。</li><li>不然比的是线程设置。</li><li>不是引擎本身。</li><li>这几条都进评估表。</li></ul>
+<h2>术语表</h2>
+<ul><li>位置编号：给图和文字排座位。</li><li>M-RoPE：多模态的位置编码法。</li><li>线程池：一组待命的干活线程。</li><li>首字时间：等第一个词的时间。</li><li>分词：把文字切成词编号。</li><li>图片解码：把图片文件展开。</li><li>numpy：处理器上的数组库。</li></ul>
+<p>（原文是合并说明，无配图，关键数据已抄录成表）</p></body></html>
