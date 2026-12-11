@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-11T02:58:54"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（19点版）</h1>
+<p>这轮主角还是 PD 分工。 SGLang 让混合模型提前交接了。 但默认打开，有个精度提醒。 还修了一个静默写错层的 bug。 vLLM 在 AMD 卡上快了一点点。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13146。</p>
+<p><strong>SGLang：混合模型也能提前交接了</strong></p>
+<p>#56651：Mamba 状态进了提前发送。</p>
+<p>提前发送就是不等整轮跑完。 读题卡算完自己那段就先交。 以前只有普通模型能这么干。 带 Mamba 状态的混合模型不行。 Mamba 是一种线性注意力结构。 它每请求要带一份状态。 现在这类模型也默认提前交。 划重点：这是默认行为变化。 有个精度上的小提醒。 同一份缓存有两份拷贝时。 交哪一份，会影响输出。 68 个请求里有 7 到 9 个变了。 用确定性核就没这个差异。 不想冒这个险，有开关可关。 关掉就回到等结果的老路。 你的 PD 压测要记这笔账。 交接时机和答案对不对。 这两件事得分开验。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56651">https://github.com/sgl-project/sglang/pull/56651</a></p>
+<p><strong>SGLang：修了一个静默写错层的 bug</strong></p>
+<p>#56706：滑窗混合模型的层配对修好了。</p>
+<p>滑窗就是只看最近一段词。 这类模型有两种注意力层。 一种看全文，一种只看窗口。 PD 分工时两边要对齐层号。 以前读题卡按全局层号切。 切错了也不报错。 KV 直接写进别的层里。 更靠后的段还会直接崩。 典型受害者是 gpt-oss。 现在每段只配自己的层。 这种错最坑。 请求看着成功，答案悄悄变。 来源：<a href="https://github.com/sgl-project/sglang/pull/56706">https://github.com/sgl-project/sglang/pull/56706</a></p>
+<p><strong>SGLang：推测解码的账本修准了</strong></p>
+<p>#55482：新增实时验算计数器。</p>
+<p>以前验算次数等请求结束才记。 长请求会把账全堆到一刻。 算出来的接受率能超过 100%。 平均批量还能算出小于 1。 现在每一步都实时记账。 接受长度能直接算准了。 你评估推测解码时用得上。 账本不准，结论就歪。 来源：<a href="https://github.com/sgl-project/sglang/pull/55482">https://github.com/sgl-project/sglang/pull/55482</a></p>
+<p><strong>vLLM：AMD 卡上 Gemma 快了约 2%</strong></p>
+<p>#70311：两个步骤融合成一个核。</p>
+<p>以前激活算完写回显存。 量化时再读出来。 现在一趟干完，不落地。 测的是 MI325X，不是你的卡。 同配置对照快了约 2.2%。 但有个前提要注意。 要手动打开两个自定义算子。 默认启动不会走这条路。 你的 MI350X 架构更新。 能不能吃到，要自己测。 数字是 PR 自报，单次测量。 来源：<a href="https://github.com/vllm-project/vllm/pull/70311">https://github.com/vllm-project/vllm/pull/70311</a></p>
+<p><strong>vLLM：老卡也能用 4 位 KV 缓存了</strong></p>
+<p>#73459：Qwen4 的 NVFP4 缓存放宽了。</p>
+<p>NVFP4 是英伟达的 4 位格式。 以前要 SM89 以上的卡。 现在 A100 那代也能用。 4 位缓存能装约两倍的词。 跟你的卡关系不大。 但说明一件事。 KV 压到 4 位已是常态打法。 来源：<a href="https://github.com/vllm-project/vllm/pull/73459">https://github.com/vllm-project/vllm/pull/73459</a></p>
+<p><strong>Dynamo：1.8.0 在往 vLLM 新版靠</strong></p>
+<p>#20612：把 vLLM 0.35.0 搬进 1.8 分支。</p>
+<p>还带上了离线环境的修复。 但这事还没拍板。 PR 明确说在等放行决定。</p>
+<p>#20609 修了个多模态的坑。</p>
+<p>图片先单独发，再混着发。 服务端会直接报 500。 现在混发前会清掉旧缓存。 看图听音混发的场景要注意。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20612">https://github.com/ai-dynamo/dynamo/pull/20612</a></p>
+<p>其余：TRT-LLM 修了个垃圾回收的坑。 它会在录图时把图弄坏。 Mooncake 修了三个小 bug。 llama.cpp、LMDeploy 本轮零合并。 TGI、FlashInfer 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>QuettaSim：同一种卡包打天下会撞墙</strong></p>
+<p>这是 12 月 9 日的论文，前面漏报了。 读题吃算力，便宜卡就行。 生成吃带宽，得用贵卡。 一种卡包打天下，必然浪费。 作者把这上限叫同构墙。 读题生成分给不同的卡。 日常档位平均多赚 28.1%。 极端高速档差了 9.2 倍。 但模拟器误差平均有 17%。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.15798">https://arxiv.org/abs/2612.15798</a></p>
+<p><strong>Healing：KV 缓存压到 47 倍</strong></p>
+<p>16 层共用一个压缩表示。 靠离线蒸馏把精度补回来。 47 倍压缩还留 96.9% 分数。 代价是生成慢 1.6 到 2.3 倍。 多文档检索还掉 3 到 14 分。 省显存和掉速度，要一起算。 来源：<a href="https://arxiv.org/abs/2612.15818">https://arxiv.org/abs/2612.15818</a></p>
+<p>本轮 arXiv 没有新批次。 下一批要等到 00:00 UTC。</p>
+<h2>业内新闻</h2>
+<p>本轮没有新的。 中文媒体在报小米循环层。 那是 17点版报过的。</p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：12 月 10 日有新单集</strong></p>
+<p>讲的是 Lovable 这家公司。 跟推理服务关系不大。 来源：<a href="https://audiobrevity.com/podcast/336650d7-b56e-481a-a890-4f3009f5cbca/latent-space-the-ai-engineer-podcast">https://audiobrevity.com/podcast/336650d7-b56e-481a-a890-4f3009f5cbca/latent-space-the-ai-engineer-podcast</a></p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<h2>值得深读</h2>
+<p><strong>QuettaSim 论文</strong></p>
+<p>你手里就有三种不同的卡。 这篇正好帮你算一笔账。 哪种卡读题，哪种卡生成。 只测同构 PD 会低估上限。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复：SGLang #31604、#54222、#56518，vLLM #71875、#72980，Dynamo #20533，MiMiMo（arXiv 2612.13385）。</p></body></html>
