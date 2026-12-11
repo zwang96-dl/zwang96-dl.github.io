@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · Dynamo：内嵌图别堵主线程，解码卡住整条服务"/>
+<meta name="doc-description" content="原文：Dynamo 团队，GitHub PR #20123（2026-12-11 合入）"/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T22:58:13"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dynamo：内嵌图别堵主线程，解码卡住整条服务</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>Dynamo：内嵌图别堵主线程，解码卡住整条服务</h1>
+<p>原文：Dynamo 团队，GitHub PR #20123（2026-12-11 合入） 链接：<a href="https://github.com/ai-dynamo/dynamo/pull/20123">https://github.com/ai-dynamo/dynamo/pull/20123</a></p>
+<h2>人话解读</h2>
+<p>多模态请求带图片。 图片有两种送法。 一种是给个网址。 服务自己去下载。 另一种是直接塞进请求。 塞进去的叫内嵌图。</p>
+<p>内嵌图要先解码。 解码就是把编码还原。 还原成原始图片字节。 还要算一个指纹。 指纹用来查缓存。 同一张图不用重复处理。</p>
+<p>问题出在在哪算。 以前在主线程上算。 主线程还要管所有请求。 像前台一个人办所有事。 一张大图解码一百多毫秒。 这段时间前台全停摆。 别的请求只能干等。</p>
+<p>图片一扎堆更惨。 64 张一起来的话。 最长卡约半秒。 128 张一起来的话。 最长卡约一秒。 显卡还没开工。 服务先卡在门口了。</p>
+<p>修法是把活挪走。 大图交给两个专用线程。 小图还留在主线程。 小图挪走反而更慢。 分界线是 64KB。 解码也不再反复拷贝。 以前每张图拷五六遍。 现在一遍都不拷。</p>
+<h2>核心方法</h2>
+<ul><li>大图才挪走处理。</li><li>门槛是 64KB。</li><li>用两个专用线程。</li><li>算指纹也一起挪。</li><li>解码时不拷贝数据。</li><li>直接在原字符串上算。</li><li>算的时候放开全局锁。</li><li>全局锁就是 Python 的总闸。</li><li>放开后别的线程能干活。</li><li>缓存指纹格式不变。</li><li>老缓存照样能命中。</li></ul>
+<h2>关键数据</h2>
+<p>只测了图片加载器。 没测整机端到端。 机器是 32 核虚拟机。 图片是约 2MB 的照片。 每组取五轮中位数。</p>
+<table><thead><tr><th>场景</th><th>最长卡顿以前</th><th>最长卡顿现在</th><th>处理速度变化</th></tr></thead><tbody><tr><td>64 张内嵌图，无缓存</td><td>118.1 毫秒</td><td>1.3 毫秒</td><td>129 涨到 334 张每秒</td></tr><tr><td>64 张内嵌图，有缓存</td><td>128.7 毫秒</td><td>1.6 毫秒</td><td>121 涨到 329 张每秒</td></tr><tr><td>128 张全命中缓存</td><td>236.3 毫秒</td><td>0.8 毫秒</td><td>539 涨到 1172 张每秒</td></tr><tr><td>96 张，一半是网址图</td><td>56.5 毫秒</td><td>5.5 毫秒</td><td>169 涨到 320 张每秒</td></tr><tr><td>96 张全是网址图</td><td>7.9 毫秒</td><td>5.7 毫秒</td><td>基本没变</td></tr></tbody></table>
+<p>网址图那条路没改。 它本来就不堵主线程。 所以速度基本没变。 这说明账算对了。 堵的确实是内嵌图。</p>
+<p>有个保留要说清。 数字是 PR 自报。 没有独立复测。 没测整机端到端。 首字能快多少没数。 提速要靠空闲处理器核心。 核心忙时收益会打折。 图片解码本身也吃核心。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你做多模态推理优化。 这篇讲图片进门那一步。 很多评估只盯显卡。 门口这一步常被漏掉。</p>
+<p>压测时注意三件事。 一是图片要扎堆打。 均匀打测不出停摆。 二是内嵌图和网址图分开测。 两条路的开销差很多。 三是看最长卡顿。 别只看平均首字。 平均数会把停摆抹平。</p>
+<p>还有一笔账要记。 处理器核心不是免费的。 解码线程占的核心。 和分词、调度抢资源。 核心数要写进压测条件。</p>
+<h2>术语表</h2>
+<ul><li>内嵌图：直接塞进请求的图片。</li><li>解码：把编码还原成原始字节。</li><li>指纹：图片内容的唯一编号。</li><li>主线程：管所有请求的那条线。</li><li>全局锁：Python 只许一线跑的闸。</li><li>卡顿：主线程被占住的时长。</li></ul></body></html>
