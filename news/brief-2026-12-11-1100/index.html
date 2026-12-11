@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月11日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T18:58:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-11（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-11（11点版）</h1>
+<p>这轮多模态是主角。 SGLang 连修三处看图开销。 Cloudflare 把自研引擎开源了。 它比 SGLang 还快。 但他们决定不用了。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc2。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：图一多，首字不再翻倍</strong></p>
+<p>#56128：看图结果的存放改法。</p>
+<p>看图结果就是图片的特征。 以前图多要分批算。 分批后结果全搬回处理器。 搬运比计算还贵。 现在池子装得下就留显卡。 装不下才整批搬走。 7 张截图时首字大降。 从 0.219 秒降到 0.105 秒。 16 张时从 0.354 降到 0.161 秒。 16 路并发中位数降 8.3%。 测的是单张 H200。 提示词全是缓存命中。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56128">https://github.com/sgl-project/sglang/pull/56128</a></p>
+<p><strong>SGLang：多图别一张一张叫醒</strong></p>
+<p>#55646：分词器的唤醒改法。</p>
+<p>分词器就是切词的进程。 以前每张图叫醒它两次。 图越多，排队轮次越多。 忙时每轮都要等别人。 现在全部图好了再叫一次。 首字中位数降 5% 到 16%。 吞吐最高涨 6.4%。 测的是英伟达新卡。 单图请求基本没变化。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55646">https://github.com/sgl-project/sglang/pull/55646</a></p>
+<p><strong>SGLang：草稿纸别重复扣账</strong></p>
+<p>#56079：显存预留的修复。</p>
+<p>草稿纸就是 KV 缓存。 看图特征池占一小块显存。 以前这块被扣了两次。 草稿纸凭空少了一截。 现在池子改成用到再建。 草稿纸多了 6069 个词位。 约等于 0.83 吉字节。 测的是单张 H200。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56079">https://github.com/sgl-project/sglang/pull/56079</a></p>
+<p><strong>TRT-LLM：带图请求不再被打回</strong></p>
+<p>#23544：多模态推测解码修复。</p>
+<p>推测解码就是先猜再验。 猜词的小模型叫草稿手。 以前带图请求全报 400。 图片视频音频全中招。 草稿手还自备大缓冲。 最夸张要 485 吉字节。 根本启动不了。 现在改用共享的草稿纸池。 带图请求能正常跑了。 读题的预录图也能用了。 预录图就是提前录好的路。 测的是英伟达新机器。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23544">https://github.com/NVIDIA/TensorRT-LLM/pull/23544</a></p>
+<p><strong>Dynamo：路由的指纹对不上了</strong></p>
+<p>#18245：缓存指纹的跟进。</p>
+<p>指纹就是草稿纸的编号。 新版 vLLM 改了指纹算法。 编号会多看后面几个词。 路由还按旧法算指纹。 两边对不上，复用全失效。 推测解码的工作机更惨。 直接启动失败。 现在路由跟上新算法。 旧的开关还留着兼容。 没给速度数字。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/18245">https://github.com/ai-dynamo/dynamo/pull/18245</a></p>
+<p><strong>Dynamo：分工首单命中就崩</strong></p>
+<p>#20297：PD 分工的记账修复。</p>
+<p>PD 分工就是读题生成分开跑。 读题机命中外存缓存时。 以前没记这笔账。 下一步查账直接崩溃。 第一单命中就死。 现在命中就记账。 只跑了处理器上的测试。 真卡分工没测。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20297">https://github.com/ai-dynamo/dynamo/pull/20297</a></p>
+<p>其余：vLLM 只有小修小补。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 FlashInfer 只有测试修复。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了四组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>Cloudflare：自研引擎开源了</strong></p>
+<p>他们用 Rust 写了个引擎。 Rust 就是一门编程语言。 名字叫 Infire。 自家测试比 SGLang 快。 读题最高快约 44%。 生成最高快约 14%。 测的是 8 张 H200。 比的是旧版 SGLang。 但他们决定不用了。 新模型支持落后一代。 以后改投 SGLang 和 vLLM。 代码已按宽松协议开源。 数字是厂商自报，未独立复测。 来源：<a href="https://blog.cloudflare.com/open-sourcing-infire/">https://blog.cloudflare.com/open-sourcing-infire/</a></p>
+<p><strong>中文媒体：这轮没新鲜事</strong></p>
+<p>量子位和机器之心扫了。 推理服务的新报道没有。 只有厂商中标的软文。</p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 播客没有新单集。 最新一期还是 12 月 6 日的。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>Cloudflare 开源 Infire 全文</strong></p>
+<p>你正在评估 PD 分工。 这篇是真生产环境的账。 分工后每词时间降到三分之一。 快了却放弃，原因更值得看。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：09点版已报的不重复：vLLM #55098、#73407、#72602，TRT-LLM #22395，FlashInfer #10722、#10691。</p></body></html>
