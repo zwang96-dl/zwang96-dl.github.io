@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月11日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T08:58:16"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-11（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-11（01点版）</h1>
+<p>这轮夜里有真东西。 看图编码器分工修了个大坑。 缓存一紧，请求互相踢皮球。 修完读取次数从四万降到七百多。 你的卡也有好消息。 gfx950 上专家排序快了一半。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：看图结果别互相踢出缓存</strong></p>
+<p>#71936：编码器分工的大修。</p>
+<p>编码器就是先看图的那部分。 看图结果先放处理器缓存里。 缓存一紧，麻烦就来了。 这批还没用上就被踢出去。 下次还得重新去读。 几个请求轮流踢对方。 读一次变读几十次。 现在先按请求整批订位。 订好位置再开始读。 读完的也不许别人踢。 缓存只剩 2GB 时最夸张。 以前 24 个只成 6 个。 现在 24 个全成。 读取次数从 26783 降到 768。 768 就是一张图只读一次。 测的是两张 H100。 你的卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/71936">https://github.com/vllm-project/vllm/pull/71936</a></p>
+<p><strong>SGLang：你的卡上专家排序快一半</strong></p>
+<p>#56551：gfx950 的新排序法。</p>
+<p>gfx950 就是你那代 AMD 卡。 专家层要先给请求排队。 排好才知道谁去哪个专家。 以前借外部库来排。 现在自己写了个计数排序。 排队耗时直接少一半。 输出逐位一模一样。 测的是 MI355X。 跟你的 MI350X 同架构。 但数字不能直接搬。 只走读题的大批量路。 批量要 2048 词以上。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56551">https://github.com/sgl-project/sglang/pull/56551</a></p>
+<p><strong>SGLang：模拟器会算推测解码了</strong></p>
+<p>#56953：模拟器补了两块。</p>
+<p>一块是输出长度分布。 一块是推测解码。 推测解码就是先猜再验。 猜对几个，步数就少几步。 以前模拟器算不了这个。 现在能按猜对率来算。 对真机数据验了一遍。 8 组对比里 6 组误差在 5% 内。 平均误差 3.49%。 但有一组差了 11%。 高并发时模拟偏保守。 你先模拟再上真卡时。 记得留这个误差余量。 来源：<a href="https://github.com/sgl-project/sglang/pull/56953">https://github.com/sgl-project/sglang/pull/56953</a></p>
+<p><strong>SGLang：专家池能边跑边扩了</strong></p>
+<p>#47859：接上了 Mooncake 弹性扩容。</p>
+<p>专家池就是放专家的卡组。 以前扩容要停下来重组。 现在能从 2 张扩到 4 张。 中间不停服。 扩完答案跟扩前一致。 测的是英伟达 H20。 你的卡没测。 故障恢复还没做完。 这次只做扩容这一半。 来源：<a href="https://github.com/sgl-project/sglang/pull/47859">https://github.com/sgl-project/sglang/pull/47859</a></p>
+<p><strong>Mooncake：大批读盘别一口吞</strong></p>
+<p>#5825：本地盘批量读改分块。</p>
+<p>以前一整批塞进一个请求。 超过暂存区就全批失败。 暂存区默认只有 1.25GB。 现在能切成小块分批读。 要手动打开这个开关。 不开还是老样子。 草稿纸落盘后批量捞回时。 这个坑最容易踩。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/5825">https://github.com/kvcache-ai/Mooncake/pull/5825</a></p>
+<p>其余：TRT-LLM 只有测试改动。 LMDeploy 本轮零合并。 FlashInfer 在调状态空间核。 Dynamo 加了个视频接口别名。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了四组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 23点版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>曙光：超节点专管长输入</strong></p>
+<p>中科曙光和清程极智发了实测。 一台超节点专管读长输入。 生成交给别的节点。 这就是 PD 分工的国产版。 测的是 Kimi K3.1 Pro。 输入约 8.5 万词。 每分钟读 2026 万词。 宣称比参测系统高约 19%。 参测系统是谁没点名。 数字是厂商自报。 听听就好。 来源：<a href="https://pad.zol.com.cn/1282/12823851.html">https://pad.zol.com.cn/1282/12823851.html</a></p>
+<h2>访谈与深度</h2>
+<p><strong>PyTorch 日本日：冷启动能快十几倍</strong></p>
+<p>12 月 10 日东京办了场大会。 有人写了现场笔记。 最实用的一条是加载权重。 换个加载格式就行。 一个开关的事。 加载从几分钟降到几十秒。 作者估算快 7 到 25 倍。 数字是看幻灯片估的。 不是严谨实测。 但冷启动这笔账值得查。 扩容和重启时最疼。 来源：<a href="https://vllmbangkok.com/en/blog/pytorch-day-japan-2026/">https://vllmbangkok.com/en/blog/pytorch-day-japan-2026/</a></p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 社交平台也扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 编码器分工大修</strong></p>
+<p>你研究多模态推理优化。 编码器分工迟早要测。 这篇把最坑的场景测透了。 缓存够时一切正常。 缓存一紧就雪崩。 而且不报错，就是慢。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：23点版已报的不重复：vLLM #73434、#73333，Dynamo #20137，Mooncake #6211，SGLang #55564，LoopExit 和 SGF 两篇论文。</p></body></html>

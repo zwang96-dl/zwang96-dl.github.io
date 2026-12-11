@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 编码器分工大修：缓存先订位，请求不再互相踢皮球"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #71936，2026-12-11 合入"/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T08:58:38"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 编码器分工大修：缓存先订位，请求不再互相踢皮球</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 编码器分工大修：缓存先订位，请求不再互相踢皮球</h1>
+<p>原文：vLLM 团队，GitHub PR #71936，2026-12-11 合入 链接：<a href="https://github.com/vllm-project/vllm/pull/71936">https://github.com/vllm-project/vllm/pull/71936</a></p>
+<h2>人话解读</h2>
+<ul><li>看图模型可以拆开跑。</li><li>一台机器专门看图。</li><li>另一台负责读题和生成。</li><li>这叫编码器分工。</li><li>看图结果要传给读题那台。</li><li>先落在处理器内存的缓存里。</li><li>缓存就是临时存放区。</li><li>以前按单张图管缓存。</li><li>谁先读完谁先占地方。</li><li>缓存一紧就出事了。</li><li>这批图还没用上。</li><li>就被别人的图踢出去了。</li><li>轮到它时只能重新读。</li><li>几个请求轮流踢对方。</li><li>读一次变成读几十次。</li><li>严重时请求直接失败。</li><li>还不报错，就是一直慢。</li><li>新法按请求整批订位。</li><li>先把位置全订好。</li><li>再开始读图。</li><li>读完的图不许别人踢。</li><li>位置不够就排队等。</li><li>先来先得，不许插队。</li></ul>
+<h2>核心方法</h2>
+<ul><li>订位要一次订齐。</li><li>请求要的图全算进去。</li><li>订不齐就不开始读。</li><li>同一张图只订一份。</li><li>靠图片指纹认重复。</li><li>指纹就是内容的哈希值。</li><li>读失败重试不重复订位。</li><li>等待时间按传输算。</li><li>不因为被抢位就清零。</li><li>排队按先来后到。</li><li>大请求不会被小请求饿死。</li><li>请求大到装不下怎么办。</li><li>能本地算的图就本地算。</li><li>只能远程读的继续订位。</li><li>有一种情况允许插队。</li><li>排头被别的限制卡住时。</li><li>后面能跑的先跑。</li><li>排头的位置还保留。</li><li>已经在跑的请求优先。</li><li>它要重新订位时。</li><li>可以抢等待者的位置。</li><li>抢的是逻辑订位。</li><li>正在传的图不抢。</li><li>传完的图可能被踢。</li><li>被踢了就得重读。</li><li>作者说实测没发生过。</li></ul>
+<h2>关键数据</h2>
+<p>测的是 Qwen3-VL-8B。 两张 H100 分工跑。 一张专看图。 一张读题加生成。 24 个请求，并发 8。 每个请求约 1GB 看图结果。 缓存大小从 16GB 扫到 2GB。</p>
+<table><thead><tr><th>缓存大小</th><th>以前成功</th><th>现在成功</th><th>以前读次数</th><th>现在读次数</th></tr></thead><tbody><tr><td>16GB</td><td>24/24</td><td>24/24</td><td>768</td><td>768</td></tr><tr><td>8GB</td><td>24/24</td><td>24/24</td><td>768</td><td>768</td></tr><tr><td>6GB</td><td>24/24</td><td>24/24</td><td>768</td><td>768</td></tr><tr><td>4GB</td><td>16/24、12/24</td><td>24/24</td><td>44929、29239</td><td>768</td></tr><tr><td>2GB</td><td>6/24</td><td>24/24</td><td>26783</td><td>768</td></tr></tbody></table>
+<ul><li>768 是理想值。</li><li>一张图只读一次。</li><li>新法每个档位都是 768。</li><li>被踢出去的次数是零。</li><li>生成速度基本不变。</li><li>每词 161 到 168 毫秒。</li><li>4GB 时差距最明显。</li><li>以前首字等 205 到 236 秒。</li><li>现在只要约 12 秒。</li><li>2GB 时以前更惨。</li><li>18 个请求直接报 500。</li><li>雪崩出现在哪个点。</li><li>需求是缓存 1.33 倍时没事。</li><li>到 2 倍就崩了。</li><li>作者明说这不是通用阈值。</li><li>只是这次实验的观察。</li></ul>
+<h2>代价也要说清</h2>
+<ul><li>先来后到有代价。</li><li>小请求可能等大请求。</li><li>哪怕自己明明装得下。</li><li>作者故意造了最坏场景。</li><li>一次通知延迟 1.25 秒。</li><li>小请求首字涨到 5.61 秒。</li><li>不排队时只要 0.314 秒。</li><li>但不排队有别的代价。</li><li>大请求会被小请求饿死。</li><li>32 个小请求轮流进来。</li><li>大请求的读一直不开始。</li><li>排队后第四次释放就开始。</li><li>这是公平和速度的交换。</li></ul>
+<h2>有个保留</h2>
+<ul><li>只测了两张 H100。</li><li>你的 AMD 卡没测。</li><li>只测了一个看图模型。</li><li>每个请求 32 张图。</li><li>图都是冷的，没缓存命中。</li><li>前缀缓存是关着的。</li><li>最终版没在真机重跑。</li><li>数字测的是稍早版本。</li><li>作者自己明说了这点。</li><li>数字全是 PR 自报。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究方向怎么关联</h2>
+<ul><li>你研究多模态推理优化。</li><li>编码器分工是必测项。</li><li>这篇给了现成的压测法。</li><li>缓存大小要故意调小。</li><li>调到需求的二分之一。</li><li>看读取次数涨不涨。</li><li>涨了就是在互相踢。</li><li>成功率要和延迟一起看。</li><li>只看延迟会被骗。</li><li>失败的请求不进延迟统计。</li><li>读次数是最便宜的探针。</li><li>理想值就是图片总数。</li><li>超了就说明有重复读。</li><li>评估 PD 分工时同理。</li><li>交接缓存也要防互相踢。</li><li>订位粒度决定雪崩点。</li><li>按块订位还是按请求订位。</li><li>这笔账要单独进评估表。</li></ul>
+<h2>术语表</h2>
+<ul><li>编码器：先看图的那部分模型。</li><li>编码器分工：看图和生成分机器跑。</li><li>订位：先把缓存位置占好。</li><li>首字时间：等第一个词的时间。</li><li>每词时间：生成每个词的耗时。</li><li>前缀缓存：复用读过的开头。</li><li>雪崩：越挤越慢的连锁反应。</li></ul>
+<p>（原文是合并说明，无配图，关键数据已抄录成表）</p></body></html>
