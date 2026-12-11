@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 在 AMD 上修 AWQ 选路：慢的不是卡，是路"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #55098，2026-12-11 合入"/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T16:57:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 在 AMD 上修 AWQ 选路：慢的不是卡，是路</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 在 AMD 上修 AWQ 选路：慢的不是卡，是路</h1>
+<p>原文：vLLM 团队，GitHub PR #55098，2026-12-11 合入 链接：<a href="https://github.com/vllm-project/vllm/pull/55098">https://github.com/vllm-project/vllm/pull/55098</a></p>
+<h2>人话解读</h2>
+<ul><li>AWQ 是量化的一种。</li><li>量化就是把权重压小存。</li><li>压到四位，显存省很多。</li><li>生成时要边解压边算。</li><li>解压的算子有快慢之分。</li><li>选哪个算子，框架说了算。</li><li>以前 AMD 上选错了。</li><li>GPTQ 早就走快路了。</li><li>GPTQ 是另一种四位量化。</li><li>AWQ 一直没跟上。</li><li>就像两条队，一条通畅。</li><li>另一条堵了好几年。</li><li>现在 AWQ 也走快路。</li><li>生成每词快五到八倍。</li><li>卡没换，模型没换。</li><li>只换了选路逻辑。</li></ul>
+<h2>核心方法</h2>
+<ul><li>改动其实很小。</li><li>就改一个入口函数。</li><li>以前它返回旧的实现。</li><li>现在返回带选路的实现。</li><li>选路器会挑合适的核。</li><li>核就是显卡上的小程序。</li><li>GPTQ 那边早就这么做了。</li><li>这次是把 AWQ 对齐过去。</li><li>没有新写任何核。</li><li>快路一直都在。</li><li>只是 AWQ 没走上去。</li><li>这类坑最难发现。</li><li>模型能跑，答案也对。</li><li>就是慢得不像话。</li><li>不对比就看不出来。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是 AMD 小机器。</li><li>型号叫 Strix Halo。</li><li>芯片代号 gfx1151。</li><li>不是 MI350X。</li><li>也不是 MI300X。</li><li>提示 128 词，生成 128 词。</li><li>六个模型都测了。</li><li>生成每词快 5.3 到 8.1 倍。</li><li>首字快 26% 到 45%。</li><li>长提示换了个样子。</li><li>提示拉到 1920 词。</li><li>生成还是快六七倍。</li><li>首字却慢了 3% 到 9.5%。</li><li>读题和生成走了不同账。</li><li>精度测了两个模型。</li><li>一项掉了一个百分点。</li><li>另一项基本没变。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<table><thead><tr><th>模型（128 词进出）</th><th>首字前 → 后</th><th>每词快了</th></tr></thead><tbody><tr><td>Llama-2-7B-AWQ</td><td>198 → 147 ms</td><td>8.14 倍</td></tr><tr><td>Qwen2.5-7B-AWQ</td><td>171 → 97 ms</td><td>7.16 倍</td></tr><tr><td>Qwen3-8B-AWQ</td><td>224 → 123 ms</td><td>6.96 倍</td></tr><tr><td>Qwen3-4B-AWQ</td><td>109 → 64 ms</td><td>5.92 倍</td></tr><tr><td>Qwen2.5-3B-AWQ</td><td>87 → 53 ms</td><td>5.77 倍</td></tr><tr><td>SmolLM2-1.7B-AWQ</td><td>57 → 39 ms</td><td>5.27 倍</td></tr></tbody></table>
+<h2>跟你的研究方向怎么关联</h2>
+<ul><li>你手里有 MI350X。</li><li>还有 MI300X 和 H100。</li><li>量化模型迟早要测。</li><li>这篇先提个醒。</li><li>AMD 上测出慢结果。</li><li>先别急着怪卡。</li><li>先查走的是哪条路。</li><li>选路日志要打开看。</li><li>实际跑的核要记录。</li><li>不然对比全是假的。</li><li>比的是选路，不是硬件。</li><li>还有个保留要注意。</li><li>数字在小机器上测的。</li><li>MI350X 上未必一样。</li><li>快路在那边通不通。</li><li>要在你的卡上实测。</li><li>长提示首字变慢。</li><li>这笔账也要单独算。</li><li>读题快慢和生成快慢。</li><li>两件事分开记。</li><li>精度掉了一个百分点。</li><li>是不是噪声还说不清。</li><li>压测时精度要一起测。</li><li>不能只看速度。</li></ul>
+<h2>术语表</h2>
+<ul><li>AWQ：一种四位量化法。</li><li>GPTQ：另一种四位量化法。</li><li>量化：把权重压小存。</li><li>选路：框架挑算子的逻辑。</li><li>核：显卡上的小程序。</li><li>首字时间：等第一个词的时间。</li><li>每词时间：生成一个词的耗时。</li><li>Strix Halo：AMD 的小机器芯片。</li></ul>
+<p>（原文是合并说明，无配图，关键数据已抄录成表）</p></body></html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月11日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T16:57:37"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-11（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-11（09点版）</h1>
+<p>这轮 AMD 这边有大动静。 vLLM 修了个选路问题。 量化模型生成快了五到八倍。 但测的不是你的 MI350X。 是 AMD 的小机器。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc2。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：AMD 上量化模型快了好几倍</strong></p>
+<p>#55098：AWQ 的选路修复。</p>
+<p>AWQ 就是把权重压到四位。 以前 AMD 上走了慢路。 GPTQ 早就走快路了。 AWQ 一直没跟上。 现在两边走同一条路。 生成每词快 5.3 到 8.1 倍。 首字也快了三到四成。 测的是 AMD 小机器。 型号叫 Strix Halo。 不是你的 MI350X。 长提示时首字反而慢一点。 慢了 3% 到 9.5%。 精度基本没变。 有一项掉了一个百分点。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/55098">https://github.com/vllm-project/vllm/pull/55098</a></p>
+<p><strong>vLLM：看图切块跟官方对齐了</strong></p>
+<p>#73407：图片切块的修复。</p>
+<p>切块就是把大图切成小块。 两个看图模型切法不对。 跟官方做法对不上。 一块看长宽比选切法。 官方还会看面积。 另一块少了放大两倍这步。 现在都对齐了。 60 张图测下来。 对不上的从 37 张变 0 张。 另一个从 6 张变 0 张。 困惑度跟官方差不到半个百分点。 测的是单张 H200。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73407">https://github.com/vllm-project/vllm/pull/73407</a></p>
+<p><strong>TRT-LLM：处理器上的过路费降了</strong></p>
+<p>#22395：热门算子的注册改法。</p>
+<p>每次调用算子要过一道门。 门里有检查和登记。 一次只要几微秒。 但一步要过很多次门。 加起来每步约 9 毫秒。 现在换了个轻便的门。 每步省 3 到 8 毫秒。 首字快了约 4%。 生成那段没变化。 生成走的是预录好的路。 测的是英伟达新机器。 贪心输出一模一样。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22395">https://github.com/NVIDIA/TensorRT-LLM/pull/22395</a></p>
+<p><strong>FlashInfer：两个新核都只认英伟达</strong></p>
+<p>#10722 是注意力核的优化。</p>
+<p>注意力就是回头看旧词。 内部用八位浮点算。 比上一版快最多 1.17 倍。</p>
+<p>#10691 是专家模型的核。</p>
+<p>专家模型就是分工答题。 小批量时快约一成。 批量大了反而变慢。 最差慢到只有七成。 两个都只测英伟达新卡。 你的 AMD 卡用不上。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10722">https://github.com/flashinfer-ai/flashinfer/pull/10722</a> 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10691">https://github.com/flashinfer-ai/flashinfer/pull/10691</a></p>
+<p><strong>vLLM：推测解码少算几遍账</strong></p>
+<p>#72602：自适应验算的省工。</p>
+<p>推测解码就是先猜再验。 验多少个词要算预算。 以前每步重建三份名单。 名单其实手边就有。 现在直接复用现成的。 少了五次重建。 没给速度数字。 只给了正确性测试。 来源：<a href="https://github.com/vllm-project/vllm/pull/72602">https://github.com/vllm-project/vllm/pull/72602</a></p>
+<p>其余：SGLang 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 Dynamo 只有代码归属的杂活。 llama.cpp 都是小修小补。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了四组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：这轮没新鲜事</strong></p>
+<p>量子位和机器之心扫了。 推理相关的新报道没有。 小米循环模型前几版报过了。</p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 播客没有新单集。 最新一期还是 12 月 6 日的。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 在 AMD 上的 AWQ 选路修复</strong></p>
+<p>你手里有 MI350X。 量化模型迟早要测。 这篇讲选错路的代价。 慢的不是卡，是路。 压测前值得先看一眼。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：07点版已报的不重复：SGLang #56847、#57304，vLLM #70394，TRT-LLM #23784、#23620，Mooncake #6103。</p></body></html>
