@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月11日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T12:59:09"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-11（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-11（05点版）</h1>
+<p>这轮 vLLM 连修三处。 一处是多模态缓存对不上账。 复用同一张图会直接报 500。 一处是看图塔能量化加载了。 还有一处是生成加速扩到多人。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc2。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：两本账对不上，复用图片就报 500</strong></p>
+<p>#73147：多模态缓存的对账修复。</p>
+<p>多模态缓存就是图片的暂存柜。 前端和引擎各记一本账。 两本账靠同步增删保持一致。 有类请求只读图，不该入柜。 以前这个标记没传到引擎。 引擎把读过的图全塞进柜子。 柜子满了就踢掉旧图。 前端却以为旧图还在。 下次复用旧图，只发编号。 引擎找不到图，直接报 500。 复现里 15 次全挂。 修完 15 次全过。 测的是单张 H200。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73147">https://github.com/vllm-project/vllm/pull/73147</a></p>
+<p><strong>vLLM：看图的那部分也能压缩了</strong></p>
+<p>#71870：量化版看图塔能加载了。</p>
+<p>看图塔就是先看图的那部分。 量化就是把权重压小存。 以前压过的看图塔加载就崩。 投影层也没吃到量化配置。 现在两处都接上了。 看图塔从 1.30GB 降到 0.68GB。 小了差不多一半。 贪心输出跟修前一模一样。 测的是 DGX Spark 小机器。 还没有公开的量化权重。 测试用的是合成的小权重。 多卡切分还没覆盖。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/71870">https://github.com/vllm-project/vllm/pull/71870</a></p>
+<p><strong>vLLM：专用生成路从一人扩到七人</strong></p>
+<p>#73069：Ergo 模型的生成加速。</p>
+<p>专用路就是为它手写的快路。 以前快路只服务一个请求。 单步快了三成。 第二个请求一来，优势没了。 现在扩到最多 7 个请求。 7 人时单步还快 7%。 1 人时快 30%，2 人快 20%。 8 人以上退回普通路。 测的是 8 张 B300。 你的 AMD 卡没测。 精度跟普通路在一个误差内。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73069">https://github.com/vllm-project/vllm/pull/73069</a></p>
+<p><strong>TRT-LLM：广播别认错模式</strong></p>
+<p>#23028：推测解码的模式修复。</p>
+<p>推测解码就是先猜再验。 广播就是把长度同步给各卡。 以前模式从缓存的连接里读。 连接是别人先建的。 模式可能跟当前模型对不上。 该广播时不广播。 现在改读模型自己要的模式。 只跑了处理器上的单元测试。 真卡多卡没测全。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23028">https://github.com/NVIDIA/TensorRT-LLM/pull/23028</a></p>
+<p>其余：SGLang 只有测试和重构。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 Dynamo 本轮零合并。 FlashInfer 只动了持续集成。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了四组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：这轮没新鲜事</strong></p>
+<p>量子位和机器之心扫了。 推理相关的新报道没有。 03点版报过的就不重复了。</p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 多模态缓存对账修复</strong></p>
+<p>你研究多模态推理优化。 图片缓存迟早要测。 这篇的坑很典型。 两本账悄悄对不上。 平时一切正常。 复用旧图才爆 500。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：03点版已报的不重复：SGLang #56839、#56462、#57247、#55224，Mooncake #6180，TRT-LLM #23372，vLLM #73589，llama.cpp #34034，无问芯穹那条。</p></body></html>

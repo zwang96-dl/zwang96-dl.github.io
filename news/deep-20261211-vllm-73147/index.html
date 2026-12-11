@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 多模态缓存对账修复：两本账对不上，复用图片就报 500"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #73147，2026-12-11 合入"/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T12:59:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 多模态缓存对账修复：两本账对不上，复用图片就报 500</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 多模态缓存对账修复：两本账对不上，复用图片就报 500</h1>
+<p>原文：vLLM 团队，GitHub PR #73147，2026-12-11 合入 链接：<a href="https://github.com/vllm-project/vllm/pull/73147">https://github.com/vllm-project/vllm/pull/73147</a></p>
+<h2>人话解读</h2>
+<ul><li>多模态缓存就是图片暂存柜。</li><li>看过的图先放柜子里。</li><li>下次用同一张图不用重读。</li><li>柜子有两份。</li><li>一份在前端进程。</li><li>一份在引擎进程。</li><li>两份靠同步增删保持一致。</li><li>就像两本账要对齐。</li><li>有类请求只读图做判断。</li><li>它明确说了不入柜。</li><li>前端照做了。</li><li>引擎却没收到这句话。</li><li>引擎把读过的图全入了柜。</li><li>柜子小，满了就踢旧图。</li><li>前端账上旧图还在。</li><li>下次复用旧图。</li><li>前端只发编号，不发图。</li><li>引擎按编号找不到图。</li><li>直接报 500 错误。</li><li>故障跟触发它的请求无关。</li><li>排查时很容易抓瞎。</li></ul>
+<h2>核心方法</h2>
+<ul><li>问题出在标记没传过去。</li><li>标记叫 skip_mm_cache。</li><li>意思就是这张图别入柜。</li><li>前端渲染时带了标记。</li><li>但标记只用来选本地柜子。</li><li>没写进交给引擎的输入里。</li><li>引擎读不到标记。</li><li>默认当成要入柜。</li><li>修法只有一处。</li><li>渲染时把标记写进输入。</li><li>引擎那边本来就有检查。</li><li>之前有人加过检查。</li><li>但没人给它传标记。</li><li>检查一直是摆设。</li><li>修完标记真的传过去了。</li><li>只读图的请求不入引擎柜。</li><li>两本账重新对齐。</li><li>本地柜子的复用保留。</li><li>不写假标记污染每个输入。</li><li>几个只算词数的接口不受影响。</li><li>它们不把结果交给引擎。</li><li>编码解码类模型也不受影响。</li><li>它们本来就没有这个柜子。</li></ul>
+<h2>关键数据</h2>
+<ul><li>复现条件很具体。</li><li>先发一张图的对话。</li><li>再读 4 次别的图。</li><li>每次带 8 张新图。</li><li>最后重发第一张图的对话。</li><li>修前 15 次全报 500。</li><li>流式也是 3 次全挂。</li><li>修后 15 次全过。</li><li>流式 3 次全过。</li><li>换一种柜子实现也全过。</li><li>对照组也做了。</li><li>把读图换成普通对话。</li><li>修前就一切正常。</li><li>说明坑只在只读图这条路。</li><li>测的是单张 H200。</li><li>模型是 Qwen3.5-0.8B 小模型。</li><li>柜子故意调得很小。</li><li>只有 0.05GB。</li><li>默认设置下行为不变。</li><li>新测试修前挂、修后过。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<table><thead><tr><th>场景</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>重发旧图对话</td><td>15 次全报 500</td><td>15 次全过</td></tr><tr><td>流式重发</td><td>3 次全挂</td><td>3 次全过</td></tr><tr><td>缓存未命中警告</td><td>18 次</td><td>0 次</td></tr></tbody></table>
+<h2>跟你的研究方向怎么关联</h2>
+<ul><li>你研究多模态推理优化。</li><li>图片缓存是必测项。</li><li>这篇的教训很通用。</li><li>两份镜像缓存要对账。</li><li>任何一边多记一笔。</li><li>另一边就会踢错东西。</li><li>故障不在触发点爆发。</li><li>在下一次复用时才爆。</li><li>压测要故意造这个场景。</li><li>先塞满柜子。</li><li>再复用最旧的那张图。</li><li>看是重读还是报错。</li><li>柜子要调到比需求小。</li><li>大柜子测不出这个坑。</li><li>只读图和正常对话要混着打。</li><li>单一流量也测不出来。</li><li>标记类开关要验全链路。</li><li>前端设了不算数。</li><li>引擎真收到才算数。</li><li>这三条都进评估表。</li></ul>
+<h2>术语表</h2>
+<ul><li>多模态缓存：图片的暂存柜。</li><li>镜像缓存：两处各记一份的柜子。</li><li>skip_mm_cache：这张图别入柜的标记。</li><li>渲染：把请求加工成模型输入。</li><li>缓存未命中：按编号找不到图。</li><li>前端：接请求的那层进程。</li><li>引擎：真正跑模型的那层。</li></ul>
+<p>（原文是合并说明，无配图，关键数据已抄录成表）</p></body></html>
