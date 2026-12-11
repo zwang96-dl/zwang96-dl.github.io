@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-11T04:58:28"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（21点版）</h1>
+<p>这轮框架和论文都有料。 SGLang 跳过没活的专家路线。 吞吐直接涨了约 8%。 模拟器能模拟流水线分工了。 论文里有一篇很对口。 KV 压法不用再改引擎了。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13146。</p>
+<p><strong>SGLang：没活的专家路线直接跳过</strong></p>
+<p>#55607：专家并行有个浪费。</p>
+<p>专家并行就是专家分卡放。 有些路线指向空专家。 以前照样走完整流程。 等于给空气排队。 现在这类路线全程跳过。 测的是 H200 大集群。 总吞吐涨了约 8.2%。 首字时间降了约 8.4%。 精度基本没变。 划重点：这是英伟达卡的数。 你的 MI350X 吃不到。 但思路值得记。 空路线别占调度位。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55607">https://github.com/sgl-project/sglang/pull/55607</a></p>
+<p><strong>SGLang：模拟器能模拟流水线了</strong></p>
+<p>#56740：模拟器支持流水线并行。</p>
+<p>流水线就是模型分段放。 每段在一张卡上接力。 大模型和 PD 分工都常用。 以前模拟器模拟不了这种。 现在不用真卡也能模拟。 跨机器的摆法也支持。 跟你评估 PD 很对口。 先模拟分段怎么切。 再决定真机怎么配。 有个保留要注意。 两台服务器的真交接还没做。 那是下一个 PR 的事。 来源：<a href="https://github.com/sgl-project/sglang/pull/56740">https://github.com/sgl-project/sglang/pull/56740</a></p>
+<p><strong>vLLM：三个看图模型能在卡上归一化</strong></p>
+<p>#71637：图片归一化搬到卡上。</p>
+<p>归一化就是把像素调到标准范围。 以前在处理器上做。 现在三个模型默认在卡上做。 包括 dots.ocr 这个文档模型。 精度跟原版基本对齐。 开关前后答案也一致。 看图预处理在哪做。 这笔账你之前就盯着。 现在默认位置变了。 压测时要记清是哪种。 来源：<a href="https://github.com/vllm-project/vllm/pull/71637">https://github.com/vllm-project/vllm/pull/71637</a></p>
+<p><strong>TRT-LLM：多模态和分工一起上了</strong></p>
+<p>#23500：新模型支持看图了。</p>
+<p>还带了分工的尾巴重放。 尾巴重放就是生成端补算一小段。 读题端不用把全部都交。 这是英伟达新卡上的事。 跟你的卡关系不大。 但方向值得看。 看图和 PD 分工在合流。 以后评估别把两件事分开。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23500">https://github.com/NVIDIA/TensorRT-LLM/pull/23500</a></p>
+<p>其余：Mooncake 合并了三条。 一条是统一内存分配路径。 LMDeploy 支持对象存储读图。 llama.cpp 本轮零合并。 FlashInfer 只修了测试路径。</p>
+<h2>新技术与论文</h2>
+<p><strong>KVCC：KV 压法不用改引擎了</strong></p>
+<p>压草稿纸的方法很多。 真进生产引擎的很少。 卡在要改引擎源码。 这篇把压法拆成基本动作。 动作做成插件，引擎实现一次。 研究者写十几行算法就行。 14 种方法全跑起来了。 代码量少 22 到 631 倍。 吞吐还不输手写版。 没接入过的方法涨 3.3 倍。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.16243">https://arxiv.org/abs/2612.16243</a></p>
+<p><strong>Unison：扩容和服务抢带宽怎么分</strong></p>
+<p>扩容要往新卡传权重。 传权重和推理抢同一条线。 以前推理永远优先。 扩容就被拖慢了。 这篇按达标情况动态分带宽。 PD 分工下达标率涨 1.59 倍。 跟你的 PD 评估对口。 扩容那段时间也要进账。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.16457">https://arxiv.org/abs/2612.16457</a></p>
+<p><strong>DualCol：专家层换个切法</strong></p>
+<p>专家层以前两种切法。 一种切专家，一种切矩阵。 各有各的毛病。 这篇两个投影都按列切。 生成时专家层快 1.4 倍。 整机生成吞吐涨 11%。 测的是自家配置。 你的卡没测。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.16928">https://arxiv.org/abs/2612.16928</a></p>
+<h2>业内新闻</h2>
+<p>本轮没有新的。 中文媒体在报小米循环层。 那是 17点版报过的。 还有物理 AI 的大会报道。 跟推理服务关系不大。</p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 没有这轮的新讨论。 播客也没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>KVCC 论文</strong></p>
+<p>你试 KV 压法时最费时间。 往往不是算法本身。 是把算法塞进引擎。 这篇正好治这个。 写十几行就能测。 两个引擎还能同份算法。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复：SGLang #56651、#56706、#55482，vLLM #70311、#73459，Dynamo #20612，QuettaSim 和 Healing 两篇论文。</p></body></html>
