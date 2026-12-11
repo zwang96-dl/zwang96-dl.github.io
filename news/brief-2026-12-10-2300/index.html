@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-11T06:58:37"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（23点版）</h1>
+<p>这轮夜里比较安静。 正式版一个没动。 但有几条账本类的合并。 都跟 PD 交接有关。 论文有两篇新的。 一篇读题算一半就交班。 一篇宣称草稿纸只要 19 兆。 后一篇听听就好。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照升到 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：交接验货不用等下一轮了</strong></p>
+<p>#73434：KV 校验和轮询能共存了。</p>
+<p>校验和就是验货的指纹。 轮询就是主动去问到没到。 以前开了验货就关轮询。 草稿到了也要等下一轮。 调度器才知道能开工。 现在到了就能验、就能报。 作者明说没测速度收益。 同机场景轮询很少抢先。 价值在跨机交接。 你的 PD 压测要注意。 开不开验货，时序不一样。 来源：<a href="https://github.com/vllm-project/vllm/pull/73434">https://github.com/vllm-project/vllm/pull/73434</a></p>
+<p><strong>vLLM：卸载失败别把账挂死</strong></p>
+<p>#73333：KV 卸载的失败处理修了。</p>
+<p>卸载就是草稿搬去便宜存储。 搬运中途要是抛异常。 以前句柄会泄漏。 句柄就是占用的凭据。 任务还永远不结案。 上层引用计数一直挂着。 引用计数就是还有几人在用。 现在失败就释放、就报失败。 这种挂死最难查。 请求不报错，就是不动。 来源：<a href="https://github.com/vllm-project/vllm/pull/73333">https://github.com/vllm-project/vllm/pull/73333</a></p>
+<p><strong>Dynamo：选池子时多看一眼读题量</strong></p>
+<p>#20137：全局路由加了个 tie-breaker。</p>
+<p>tie-breaker 就是平局裁决。 两个池子负载一样时。 以前按名单顺序随便选。 现在看谁读题排队少。 读题排队就是待读的词数。 只在完全打平时才生效。 把读题量算进负载是下一步。 跟你的 PD 路由对口。 选池子别只看生成忙不忙。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20137">https://github.com/ai-dynamo/dynamo/pull/20137</a></p>
+<p><strong>Mooncake：淘汰中途也能读</strong></p>
+<p>#6211：SSD 草稿淘汰的窗口修了。</p>
+<p>淘汰要先问管理员。 等答复期间索引先撤了。 这时有人来读就直接失败。 哪怕最后淘汰被取消。 草稿明明还在盘上。 现在等答复期间照样能读。 淘汰和读撞车是常态。 这种窗口期失败最坑。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6211">https://github.com/kvcache-ai/Mooncake/pull/6211</a></p>
+<p><strong>SGLang：看图塔两套代码合一了</strong></p>
+<p>#55564：Qwen-VL 视觉注意力统一了。</p>
+<p>以前生成图和看图各一套。 现在共用同一个模块。 输出逐位一致。 主机开销每层少 20 多微秒。 吃主机的塔快 1% 到 8%。 测的是 H200。 你的卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55564">https://github.com/sgl-project/sglang/pull/55564</a></p>
+<p>其余：TRT-LLM 合并了几条。 多是测试和文档。 LMDeploy 加了个流式字段。 FlashInfer 在调稀疏注意力核。</p>
+<h2>新技术与论文</h2>
+<p><strong>LoopExit：读题算一半就交班</strong></p>
+<p>循环层模型有个毛病。 同一组层跑好几遍。 读题贵，草稿也多。 这篇让读题只跑前一半。 后一半借前半的草稿。 再加几百词的小窗口。 生成还是全轮次跑满。 读题计算少近一半。 128K 首字快近一倍。 生成速度基本不掉。 只对循环层模型有用。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.17080">https://arxiv.org/abs/2612.17080</a></p>
+<p><strong>SGF：草稿纸宣称只要 19 兆</strong></p>
+<p>这篇的数字大得吓人。 先说清，听听就好。 它把草稿纸换成固定大小。 细节存硬盘，要用再召回。 宣称 4M 词也只要 19 兆。 长文分数还不掉。 测的是 2B 的小模型。 没有独立复测。 真假要等别人复现。 来源：<a href="https://arxiv.org/abs/2612.17084">https://arxiv.org/abs/2612.17084</a></p>
+<h2>业内新闻</h2>
+<p>本轮没有新的。 中文媒体还在报旧闻。 MFlashKV 和 UltraQuant。 这两件前面都报过了。</p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 没有这轮的新讨论。 播客也没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>LoopExit 论文</strong></p>
+<p>你评估 PD 时算读题账。 默认按全轮次算。 循环层模型不该这么算。 这篇把读题砍掉一半。 交接的草稿也少一半。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复：SGLang #55607、#56740，vLLM #71637，TRT-LLM #23500，KVCC、Unison、DualCol 三篇论文。</p></body></html>
