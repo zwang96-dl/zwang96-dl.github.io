@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月10日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-10"/>
+<meta name="doc-ts" content="2026-12-11T00:58:07"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-10（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-10（17点版）</h1>
+<p>这轮最值得看的是「循环层」。 小米刚把循环做到 700B 规模。 SGLang 刚合并了免训练循环层。 两件事撞在了一起。 AMD 那边还有个精度开关。 它直接关系你的 MI350X。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13146。</p>
+<p><strong>SGLang：AMD 上给精度留了个开关</strong></p>
+<p>#31604：新增一个环境变量开关。</p>
+<p>它让 MLA 的吸收权重保持 BF16。 MLA 是 DeepSeek 系的注意力结构。 吸收权重就是那组被折叠的投影。 以前在 AMD 卡上它被强制压到 4 位。 哪怕权重文件里存的是 BF16。 压完精度刚好卡在门槛下面。 MLPerf 的门槛是 80.5446%。 4 位版只有 80.2%。 保持 BF16 后是 80.66%。 开关默认关，行为不变。 你的 MI350X 跑 DeepSeek 时用得上。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/31604">https://github.com/sgl-project/sglang/pull/31604</a></p>
+<p><strong>SGLang：免训练循环层合并了</strong></p>
+<p>#54222：新增 --training-free-loop 开关。</p>
+<p>循环层就是把一段层跑两遍。 模型权重不用改，也不用重训。 支持 Qwen3、Llama、GPT-OSS 等。 但收益很挑模型。 GPT-OSS 上数学题涨了不少。 Qwen3 上基本没涨。 而且涨分主要来自想得更久。 输出变长了，分数才上去。 还有个缓存大坑。 前缀缓存存哪一遍的 KV，决定有没有收益。 存第一遍，后面的词看不到循环。 收益直接消失。 存最后一遍才行。 这对 PD 分工是个提醒。 交接的 KV 是哪一遍的，必须说清。 来源：<a href="https://github.com/sgl-project/sglang/pull/54222">https://github.com/sgl-project/sglang/pull/54222</a></p>
+<p><strong>SGLang：MoE 加 LoRA 省了一大块显存</strong></p>
+<p>#56518：临时工作区打包成一块。</p>
+<p>以前每种临时缓冲各占一块。 读题和生成还各存一份。 而且占了就不释放。 现在同一条流共用一块。 不用时还回去。 PR 自报省了 59% 到 83%。 测的是 Qwen3.5-122B 的形状。 省下的显存能多放 KV 缓存。 来源：<a href="https://github.com/sgl-project/sglang/pull/56518">https://github.com/sgl-project/sglang/pull/56518</a></p>
+<p><strong>vLLM：视觉塔的量化方式补齐了</strong></p>
+<p>#71875：新增 W8A16_FP8 格式。</p>
+<p>意思是权重压成 FP8。 激活值保持 16 位不压。 以前 vLLM 认的 FP8 格式都要压激活。 没做过激活校准的层就加载不了。 典型例子就是视觉塔和投影层。 这正是多模态模型容易踩的坑。 现在这类权重能直接加载了。 来源：<a href="https://github.com/vllm-project/vllm/pull/71875">https://github.com/vllm-project/vllm/pull/71875</a></p>
+<p><strong>vLLM：Ergo 的全局层换上专用核</strong></p>
+<p>#72980：全局注意力层有了专用解码核。</p>
+<p>Ergo 是 vLLM 在跟的一个模型。 长上下文时全局层最烧时间。 32K 时每层约 39.8 微秒。 219K 时约 57.5 微秒。 新核只服务单请求验算场景。 不符合条件的自动退回老路。 PR 没给端到端提速数字。 来源：<a href="https://github.com/vllm-project/vllm/pull/72980">https://github.com/vllm-project/vllm/pull/72980</a></p>
+<p><strong>Dynamo：扩缩容规划器重做了</strong></p>
+<p>#20533：MPC 规划器在模拟器里翻身了。</p>
+<p>MPC 是边预测边调容量的控制器。 它决定读题机和生成机各开几台。 60 条流量轨迹上重跑了一遍。 聚合模式平均名次从 4.07 升到 2.28。 PD 分工模式从 4.00 升到 2.55。 但这是模拟器里的成绩。 而且参数是在同一批轨迹上调的。 换真实流量还算不算数，没验证。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20533">https://github.com/ai-dynamo/dynamo/pull/20533</a></p>
+<p>其余：FlashInfer #10458 优化了 MoE 核。 只测了 B300，跟你的卡无关。 TRT-LLM 只有一个修复和一个测试。 llama.cpp 修了个 OpenCL 小 bug。 LMDeploy、TGI、Mooncake 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>小米 MiMiMo：循环层做到 700B</strong></p>
+<p>这是 12 月 8 日的论文，前面漏报了。 今天 SGLang 合并循环层，正好补上。 MiMiMo 把 22 层整体跑两遍。 两遍只共享专家参数。 注意力、路由都各用各的。 参数只多了 0.74%。 对照组把层复制一份，参数多 38%。 两边分数却打平了。 生成词数还少了 11% 到 36%。 说白了，深度涨了，体积没涨。 但每词的计算量实打实涨了。 服务时这笔账要算进延迟里。 数字全是论文自报。 来源：<a href="https://arxiv.org/abs/2612.13385">https://arxiv.org/abs/2612.13385</a></p>
+<p>本轮 arXiv 没有新批次。 最新还是 12 月 9 日那批。</p>
+<h2>业内新闻</h2>
+<p>本轮没有新的。</p>
+<h2>访谈与深度</h2>
+<p><strong>Latent Space：还是没新单集</strong></p>
+<p>最新一期还是 12 月 8 日的代理电商。 来源：<a href="https://www.podcastrepublic.net/podcast/1674008350">https://www.podcastrepublic.net/podcast/1674008350</a></p>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<h2>值得深读</h2>
+<p><strong>MiMiMo 论文，配 SGLang 的循环层 PR</strong></p>
+<p>它能帮你算清一笔账。 循环层省的是参数和生成词数。 多花的是每词的计算。 还有 KV 缓存存哪一遍的问题。 这直接影响 PD 交接的口径。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：15点版已报的不重复：SGLang #56979、#57101，Dynamo #20593、#20563，llama.cpp #34328。</p></body></html>
