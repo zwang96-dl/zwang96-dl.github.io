@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月11日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T10:59:14"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-11（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-11（03点版）</h1>
+<p>这轮夜里 PD 分工连修两处。 一处是等待超时会拖垮整机。 一处是重试次数会连坐新人。 Mooncake 小页传输快了四成。 你的 AMD 卡也有个崩溃修复。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版没动，测试版多一个</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 正式版还是 v0.7.7。 它新出了 v0.7.8rc2 测试版。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：一个请求慢，别拖垮整台机器</strong></p>
+<p>#56839：PD 分工的等待大修。</p>
+<p>PD 分工就是读题和生成分开跑。 生成机先把位置留好。 等读题机把草稿纸传过来。 草稿纸就是 KV 缓存。 以前等待有个总闹钟。 默认约 690 秒就响。 闹钟一响，整台引擎倒下。 哪怕传输本身还没超时。 现在把这个闹钟拆了。 等多久由传输协议说了算。 传输真失败，只挂那一个请求。 其他请求照常跑。 等待时每 10 秒报一次警。 还会点名卡住的是哪个请求。 你压测 PD 分工时。 这条决定故障半径有多大。 来源：<a href="https://github.com/sgl-project/sglang/pull/56839">https://github.com/sgl-project/sglang/pull/56839</a></p>
+<p><strong>SGLang：重试次数不再连坐新人</strong></p>
+<p>#56462：还是 PD 分工的修复。</p>
+<p>生成机要先问读题机在哪。 问不到就隔 1 秒重试。 最多重试 15 次。 以前次数记在读题机头上。 前面的人失败了 14 次。 新人刚来，第一次就被踢走。 现在次数记在每个人头上。 各等各的，各算各的。 读题机真死了怎么办。 每个请求等约 14 秒后放弃。 不会一窝蜂同时放弃。 健康时行为完全不变。 来源：<a href="https://github.com/sgl-project/sglang/pull/56462">https://github.com/sgl-project/sglang/pull/56462</a></p>
+<p><strong>SGLang：你的卡上一个草稿模型不崩了</strong></p>
+<p>#57247：AMD 卡的崩溃修复。</p>
+<p>草稿模型就是先猜词的小模型。 猜完再让大模型验。 Kimi 的草稿模型有个特殊结构。 它走错了一条加速路。 一启动就直接崩。 现在把这条路对它关掉。 改走原来的老路。 测的是 8 张 MI355X。 跟你的 MI350X 同架构。 用的是假权重，只验不崩。 没测速度，也没测精度。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57247">https://github.com/sgl-project/sglang/pull/57247</a></p>
+<p><strong>SGLang：看图结果要跟上流水线</strong></p>
+<p>#55224：GLM 模型的多模态修复。</p>
+<p>模型拆成几段流水线跑。 看图在第一段完成。 草稿模型在最后一段。 以前看图结果没传到最后。 草稿模型拿到的是空的。 带图请求直接失败。 现在把看图结果一路接力传过去。 纯文字请求不受影响。 只做了处理器上的回归测试。 没在真卡上跑过。 来源：<a href="https://github.com/sgl-project/sglang/pull/55224">https://github.com/sgl-project/sglang/pull/55224</a></p>
+<p><strong>Mooncake：草稿纸碎着传，快了四成</strong></p>
+<p>#6180：小页传输的性能大修。</p>
+<p>草稿纸在机器间搬运时。 经常碎成很多小页。 每页只有几 KB。 以前搬运的杂活太多。 处理器先被杂活占满。 网线还没跑满就卡住了。 现在把杂活批量处理。 碎片场景快了 1.38 到 1.42 倍。 整块连续时速度不变。 说明没把正常情况改慢。 测的是 400G 高速网络。 还跑了两张 H20 的 PD 分工。 你的卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6180">https://github.com/kvcache-ai/Mooncake/pull/6180</a></p>
+<p><strong>TRT-LLM：草稿纸池子能原地扩了</strong></p>
+<p>#23372：缓存池的扩容改法。</p>
+<p>启动时先小池子热身。 量完真实需求再扩容。 以前扩容要重建整个池子。 现在原地就能扩。 显存那层和内存那层都行。 扩失败会退回原来的大小。 但多卡同步没测全。 扩容失败的路径也没测全。 这条先看个方向就行。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23372">https://github.com/NVIDIA/TensorRT-LLM/pull/23372</a></p>
+<p><strong>vLLM：丢了的草稿纸终于有数了</strong></p>
+<p>#73589：补了一个监控指标。</p>
+<p>草稿纸往外存的时候。 有些块会被提前复用。 没存完就被丢掉了。 以前丢了多少没人知道。 现在新前端也能报这个数了。 压测时盯这个指标。 涨了说明外存跟不上。 来源：<a href="https://github.com/vllm-project/vllm/pull/73589">https://github.com/vllm-project/vllm/pull/73589</a></p>
+<p><strong>llama.cpp：能跑语音转文字模型了</strong></p>
+<p>#34034：接上了 Cohere 的转写模型。</p>
+<p>就是把语音变成文字那种。 现在服务器只能跑一个请求。 并发还得等后续重构。 本地玩玩可以。 上生产还早。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34034">https://github.com/ggml-org/llama.cpp/pull/34034</a></p>
+<p>其余：LMDeploy 本轮零合并。 Dynamo 本轮零合并。 TGI 还是老样子。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了四组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 01点版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>无问芯穹：拿下联通的 AI 电脑项目</strong></p>
+<p>量子位报了个中标消息。 金额约 1234 万元。 做的是端云协同的 AI 电脑。 重点在整机推理优化。 就是让电脑本地跑模型更顺。 这是厂商供稿。 听听就好，别当实测。 来源：<a href="https://www.qbitai.com/2026/12/516549.html">https://www.qbitai.com/2026/12/516549.html</a></p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。 中文媒体只有上面那条。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang PD 等待超时大修</strong></p>
+<p>你正在评估 PD 分工。 这篇讲的是故障半径。 一个请求卡住。 到底挂一个还是挂整机。 这决定压测时怎么造故障。 也决定线上怎么设超时。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：01点版已报的不重复：vLLM #71936，SGLang #56551、#56953、#47859，Mooncake #5825，曙光超节点那条。</p></body></html>

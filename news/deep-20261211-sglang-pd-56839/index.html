@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang PD 等待超时大修：拆掉总闹钟，一个请求慢不再拖垮整机"/>
+<meta name="doc-description" content="原文：SGLang 团队，GitHub PR #56839，2026-12-11 合入"/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-11T11:00:06"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang PD 等待超时大修：拆掉总闹钟，一个请求慢不再拖垮整机</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang PD 等待超时大修：拆掉总闹钟，一个请求慢不再拖垮整机</h1>
+<p>原文：SGLang 团队，GitHub PR #56839，2026-12-11 合入 链接：<a href="https://github.com/sgl-project/sglang/pull/56839">https://github.com/sgl-project/sglang/pull/56839</a> 配套：#56462（重试次数按请求算） 链接：<a href="https://github.com/sgl-project/sglang/pull/56462">https://github.com/sgl-project/sglang/pull/56462</a></p>
+<h2>人话解读</h2>
+<ul><li>PD 分工就是分工流水线。</li><li>一台机器专门读题。</li><li>另一台专门生成。</li><li>读完的草稿纸要传过去。</li><li>草稿纸就是 KV 缓存。</li><li>生成机先把位置留好。</li><li>位置留着，等草稿纸到。</li><li>排队时间也算在等待里。</li><li>池子满了怎么办。</li><li>新请求要挪走旧位置。</li><li>但旧位置还在等传输。</li><li>调度器只能站在那等。</li><li>以前等待有个总闹钟。</li><li>默认约 690 秒就响。</li><li>闹钟一响就抛致命错误。</li><li>整台引擎直接倒下。</li><li>哪怕传输本身还没超时。</li><li>一个请求慢，全场陪葬。</li></ul>
+<h2>核心方法</h2>
+<ul><li>把总闹钟整个拆掉。</li><li>等多久不再自己估。</li><li>交给传输协议说了算。</li><li>协议自己有超时机制。</li><li>传输真失败了怎么办。</li><li>只挂那一个请求。</li><li>等待自然结束。</li><li>分配继续往下走。</li><li>等待时不闲着。</li><li>每轮都去问传输好了没。</li><li>还要给心跳喂信号。</li><li>免得被误判成卡死。</li><li>每 10 秒报一次警。</li><li>报警会点名卡住的请求。</li><li>最多点名 8 个。</li><li>多张卡要同进同退。</li><li>每轮只对一个完成信号。</li><li>以前要对两个信号。</li><li>旧的环境变量也删了。</li><li>设了它只会打一行提示。</li><li>不再有任何作用。</li></ul>
+<h2>关键数据</h2>
+<ul><li>旧闹钟默认约 690 秒。</li><li>它是几个超时加起来的。</li><li>再额外加 60 秒余量。</li><li>说白了就是拍脑袋估的。</li><li>估短了就误杀整机。</li><li>新测试故意等了 1000 秒。</li><li>超过旧闹钟才传完。</li><li>等待全程心跳没断。</li><li>报警点名了卡住的请求。</li><li>最后正常结束，没崩。</li><li>单元测试 21 个全过。</li><li>只在处理器上跑的。</li><li>没跑真卡的服务测试。</li><li>作者自己明说了这点。</li><li>性能没有变化。</li><li>每轮还少对一个信号。</li><li>输出结果完全不受影响。</li></ul>
+<table><thead><tr><th>场景</th><th>以前</th><th>现在</th></tr></thead><tbody><tr><td>传输慢但没超时</td><td>690 秒整机倒下</td><td>继续等，传完就走</td></tr><tr><td>传输真失败</td><td>整机倒下</td><td>只挂这一个请求</td></tr><tr><td>等待中的可见性</td><td>只有总闹钟</td><td>每 10 秒报警并点名</td></tr></tbody></table>
+<h2>配套修复：重试不再连坐</h2>
+<ul><li>同轮还有 #56462。</li><li>生成机要问读题机在哪。</li><li>问不到就隔 1 秒重试。</li><li>最多重试 15 次。</li><li>以前次数记在读题机头上。</li><li>前面失败了 14 次。</li><li>新人第一次就被踢走。</li><li>现在次数记在每个人头上。</li><li>各等各的，各算各的。</li><li>读题机真死了怎么办。</li><li>每人等约 14 秒后放弃。</li><li>不会一窝蜂同时放弃。</li><li>健康时行为完全不变。</li><li>单元测试 17 个全过。</li></ul>
+<h2>跟你的研究方向怎么关联</h2>
+<ul><li>你正在评估 PD 分工。</li><li>这篇讲的是故障半径。</li><li>压测不能只测吞吐。</li><li>还要故意造慢传输。</li><li>看挂的是一个还是整机。</li><li>超时要分层想清楚。</li><li>外层闹钟不能比内层短。</li><li>短了就会误杀。</li><li>这是通用教训。</li><li>不只 SGLang 有这个问题。</li><li>你自己的系统也查一遍。</li><li>等待要有心跳和报警。</li><li>不然慢和死分不清。</li><li>报警要点名到请求。</li><li>不然排查时抓瞎。</li><li>重试预算按请求算。</li><li>别让新人替老人背锅。</li><li>这三条都进评估表。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分机器跑。</li><li>KV 缓存：读题留下的草稿纸。</li><li>统一内存池：草稿纸的共享池子。</li><li>传输协议：机器间搬草稿纸的规矩。</li><li>心跳：证明自己还活着的信号。</li><li>故障半径：出事时波及的范围。</li><li>重试预算：一个请求能重试几次。</li></ul>
+<p>（原文是合并说明，无配图，关键数据已抄录成表）</p></body></html>
