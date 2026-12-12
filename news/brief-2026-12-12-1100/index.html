@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T18:59:41"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（11点版）</h1>
+<p>这轮最坑的是看图答错。 两个视频一起进来。 一个的答案被另一个盖掉。 还不报错，悄悄答错。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：两个视频一起看，答案串了</strong></p>
+<p>#57363：静默答错的修复。</p>
+<p>看图编码器开了图模式。 图模式就是整步打包执行。 打包用的输出格子是固定的。 像共用一块白板。 两个视频大小一样时。 后一个直接盖掉前一个。 前一个请求拿错答案。 不报错，状态还是成功。 现在每次结果先抄一份。 H200 上实测复现过。 两个视频同批必中招。 修后和不用图模式一致。 速度基本没变。 显存峰值多占 0.42 GB。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57363">https://github.com/sgl-project/sglang/pull/57363</a></p>
+<p><strong>SGLang：视频像素别再用双倍精度搬</strong></p>
+<p>#57246：多模态搬运的提速。</p>
+<p>像素数据以前用 fp32 搬。 fp32 就是 32 位小数。 模型其实只用 bf16。 bf16 就是 16 位小数。 等于用大箱子装小东西。 一份视频数据 1.47 GB。 改完只要 0.74 GB。 5090 上长视频实测。 看图那步省 62 到 68 毫秒。 写共享内存也更快。 最慢一档从 1017 毫秒。 降到 836 毫秒。 结果逐位一模一样。 测的是英伟达卡。 你的 AMD 卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57246">https://github.com/sgl-project/sglang/pull/57246</a></p>
+<p><strong>SGLang：看图显存不够，改走处理器</strong></p>
+<p>#55650：Kimi 看图的兜底。</p>
+<p>Kimi 是月之暗面的模型。 看图预处理和服务共用显卡。 显存被占满就直接报错。 现在改用处理器重做一遍。 像正门堵了走侧门。 六张大图重做约 2 秒。 结果和显卡版逐位一样。 重做还挪出主循环。 不堵其他请求的流式输出。 以前有个隐藏坑。 说好走处理器，其实又走显卡。 这次一并修了。 测的是 H200。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55650">https://github.com/sgl-project/sglang/pull/55650</a></p>
+<p><strong>SGLang：画图模型的看图塔快了三成多</strong></p>
+<p>#55584：视觉注意力的换核。</p>
+<p>核就是显卡小计算程序。 整图层换成 FA3 核。 FA3 是新一代注意力核。 小窗口层还是用老核。 老核在小窗口快 1.5 倍以上。 2K 参考图实测。 看图塔从 372 毫秒。 降到 234 毫秒，快 37%。 但划重点看整单。 整单要跑 350 秒。 只省 0.15 秒。 占比只有 0.04%。 局部快不等于整机快。 测的是 H200。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55584">https://github.com/sgl-project/sglang/pull/55584</a></p>
+<p><strong>SGLang：超大缓存页会让核起不来</strong></p>
+<p>#57180：KV 缓存的边界修复。</p>
+<p>KV 缓存就是草稿纸。 一页超过约 1 GB 时。 核的启动格子超上限。 直接启动失败。 长草稿的推测解码会中招。 推测解码就是先猜再验。 现在超限就分段轮着干。 小页走法完全不变。 还有个溢出坑一并修了。 页数算出来可能变负数。 变负就什么都不拷。 B300 上 27 个测试全过。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57180">https://github.com/sgl-project/sglang/pull/57180</a></p>
+<p><strong>TRT-LLM：一个坏请求不再拖垮整机</strong></p>
+<p>#23582：故障半径的缩小。</p>
+<p>有个请求算出无穷大。 或算出不是数字的结果。 以前直接触发断言。 断言就是程序自杀式检查。 整台服务跟着倒。 所有在途请求全完。 现在只挂那一个请求。 其他请求照常跑。 坏输入就能造出这种事。 比如特制向量把激活撑爆。 贪心解码以前更糟。 直接拿坏数当答案。 这次也一起拦了。 测的是 B200。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23582">https://github.com/NVIDIA/TensorRT-LLM/pull/23582</a></p>
+<p><strong>TRT-LLM：DeepSeek 新闪版能上工作站卡</strong></p>
+<p>#23629：新硬件的支持。</p>
+<p>目标是 RTX PRO 6000。 这是英伟达工作站卡。 以前这模型在上面起不来。 现在四卡一节点能跑。 权重格式原样用，不重压。 数学题得分 93.25。 及格线是 91.29。 这是五条 PR 的第一条。 后面四条才是提速。 不支持的配置提前拒绝。 还写明拒绝理由。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23629">https://github.com/NVIDIA/TensorRT-LLM/pull/23629</a></p>
+<p><strong>llama.cpp：AMD 桌面卡关掉一个慢开关</strong></p>
+<p>#34072：Vulkan 路径的调优。</p>
+<p>Vulkan 是跨平台显卡接口。 某个寄存器开关帮倒忙。 寄存器就是核里的小抽屉。 大头维度时越开越慢。 现在大头维度关掉它。 32K 上下文快约 6%。 64K 快约 10%。 小头维度保持开着。 关了反而慢两成。 测的是 RX 7900 XT。 这是 AMD 桌面游戏卡。 不是你的 MI350X。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34072">https://github.com/ggml-org/llama.cpp/pull/34072</a></p>
+<p><strong>FlashInfer：下一代卡的专家活别多干</strong></p>
+<p>#10764：MoE 的提速。</p>
+<p>MoE 就是专家分工模型。 共享专家以前按工作区算。 工作区比实际行数大。 多算的行全是白干。 现在只算实际用到的行。 128 行实测快 7.2%。 从 81 微秒降到 76 微秒。 测的是 Rubin 架构。 这是英伟达下一代卡。 跟你的 AMD 卡无关。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10764">https://github.com/flashinfer-ai/flashinfer/pull/10764</a></p>
+<p>其余：vLLM 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 TGI 本轮零合并。 Dynamo 只修了测试等待。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有新报道</strong></p>
+<p>量子位和机器之心扫了。 只有机器人大会的演讲稿。 推理服务的新报道没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、Reddit：本轮没新鲜事</strong></p>
+<p>两个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 看图串答案：共用白板被盖掉</strong></p>
+<p>你评估多模态服务时。 并发混批是必测项。 这篇就是混批才现形。 单发永远测不出来。 还讲清哪些模型没修。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：09点版已报的不重复：SGLang #55966、#55683，llama.cpp #34229、#33585。</p></body></html>
