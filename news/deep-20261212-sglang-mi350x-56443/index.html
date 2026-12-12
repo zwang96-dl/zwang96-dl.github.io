@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：MI350X 长读题省掉打分大表"/>
+<meta name="doc-description" content="原文：SGLang 团队，GitHub PR #56443（2026-12-11 合入）"/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T02:57:30"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：MI350X 长读题省掉打分大表</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：MI350X 长读题省掉打分大表</h1>
+<p>原文：SGLang 团队，GitHub PR #56443（2026-12-11 合入） 链接：<a href="https://github.com/sgl-project/sglang/pull/56443">https://github.com/sgl-project/sglang/pull/56443</a></p>
+<h2>人话解读</h2>
+<p>稀疏注意力有个挑词步骤。 长上下文词太多。 不能每个词都仔细看。 先给每个词打个分。 只留分数最高的一批。 这批叫 top-k。 k 在这里是 2048。</p>
+<p>打分以前摊一张大表。 行是新读的词。 列是已缓存的词。 表里每个格子一个分数。 上下文越长，表越大。 大到显存装不下。 只能切成小批慢慢算。 每批都要重扫一遍缓存。 扫很多遍，纯属浪费。</p>
+<p>新法不摊大表。 先抽样打分定门槛。 再扫一遍，只留过线的。 最后从候选里选 top-k。 选出的分数和老法一致。 表没了，分批也少了。</p>
+<h2>核心方法</h2>
+<ul><li>只在 AMD gfx950 上生效。</li><li>这就是 MI350X 那一代。</li><li>英伟达的路完全没动。</li><li>第一步抽样定门槛。</li><li>每行抽一部分词打分。</li><li>用样本估出过线分数。</li><li>第二步全扫一遍。</li><li>打分用八位压缩格式。</li><li>和老法的分数逐位一致。</li><li>只留达到门槛的候选。</li><li>第三步选出 top-k。</li><li>候选太少说明门槛定坏了。</li><li>这种行当场重算一遍。</li><li>不用把数据传回处理器。</li><li>同分并列时取位置靠前的。</li><li>老法对同分没有保证。</li><li>启用门槛卡得很细。</li><li>平均每个词要看够多缓存。</li><li>下限是一万六千个词。</li><li>总打分量也要够大。</li><li>不够大就走老路。</li><li>因为短请求老法更快。</li><li>混批里短请求不拖后腿。</li><li>短行直接全保留，不打分。</li><li>编译在启动时就做好。</li><li>不等第一次长读题才编译。</li></ul>
+<h2>关键数据</h2>
+<p>先看整机读题时间。 缓存越长，省得越多。</p>
+<table><thead><tr><th>场景</th><th>老法</th><th>新法</th><th>变化</th></tr></thead><tbody><tr><td>64K 缓存加 8.7K 新词</td><td>516.2 毫秒</td><td>508.2 毫秒</td><td>快 1.5%</td></tr><tr><td>128K 缓存加 8.7K 新词</td><td>547.5 毫秒</td><td>532.6 毫秒</td><td>快 2.7%</td></tr><tr><td>128K 缓存加 32K 新词</td><td>1701.0 毫秒</td><td>1649.1 毫秒</td><td>快 3.0%</td></tr><tr><td>262K 缓存加 8.7K 新词</td><td>612.8 毫秒</td><td>582.1 毫秒</td><td>快 5.0%</td></tr><tr><td>262K 缓存加 32K 新词</td><td>1846.3 毫秒</td><td>1762.6 毫秒</td><td>快 4.5%</td></tr></tbody></table>
+<p>再看单核的盈亏点。 这是在 MI350X 上复测的。 1088 行、16K 缓存时。 老法约 228 微秒。 新法约 233 微秒。 这时新法还不划算。 涨到 64K 缓存时。 老法 742 微秒。 新法 553 微秒。 新法明显赢了。 4096 行时赢得更早。 16K 缓存就已经赢了。 老法约 836 微秒。 新法约 648 微秒。</p>
+<p>还有个混批的例子。 测的是 8 张 MI355X。 不是你的 MI350X。 长请求混着短请求时。 老法每秒读 1.08 万词。 新法每秒读 2.12 万词。 快了将近一倍。 原因是老法反复重扫缓存。</p>
+<p>有个保留要说清。 整机数字是随机词提示测的。 不是真实对话流量。 新门槛下没重跑整机。 超大缓存的兜底没实测。 数字是 PR 自报。 没有独立复测。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>这篇测的就是你的卡。 gfx950 就是 MI350X。 不用再猜能不能搬。</p>
+<p>压测时注意三件事。 一是按缓存长度分档。 短缓存新法不启用。 测了也看不出差别。 长缓存才是收益区。 二是混批要故意造。 长请求旁边塞短请求。 这是老法最亏的场景。 三是看读题时间占比。 挑词只是读题的一部分。 整机快 5% 已不算小。</p>
+<p>还有一笔账要记。 门槛是按行数和词数定的。 你的批量形状不同。 盈亏点可能挪位置。 上线前按自己的形状测。</p>
+<h2>术语表</h2>
+<ul><li>稀疏注意力：只看挑出的重点词。</li><li>top-k：分数最高的 k 个词。</li><li>打分大表：行列全是分数的表。</li><li>gfx950：MI350X 的架构代号。</li><li>混批：长短请求拼一批。</li><li>盈亏点：新法开始更快的界线。</li></ul></body></html>

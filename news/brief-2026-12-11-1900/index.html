@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月11日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-12T02:57:18"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-11（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-11（19点版）</h1>
+<p>这轮你的卡有真数据。 SGLang 在 MI350X 上实测。 长上下文读题快了。 PD 分工还修了两个坑。 一个坑会静默丢状态。 另一个坑会误杀好请求。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc2。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：MI350X 长读题不再摊大表</strong></p>
+<p>#56443：AMD 上的读题优化。</p>
+<p>稀疏注意力先挑重点词。 挑词要给每个词打分。 以前分数摊成一张大表。 表大到要分批慢慢算。 现在先抽样定个门槛。 只留过门槛的候选词。 再从候选里选出重点。 选出的分数和以前一致。 只在 gfx950 上生效。 这就是你的 MI350X。 262K 缓存加 8.7K 新词。 读题快了 5.0%。 128K 缓存加 32K 新词。 读题快了 3.0%。 短请求还是走老路。 门槛以下不启用。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56443">https://github.com/sgl-project/sglang/pull/56443</a></p>
+<p><strong>SGLang：PD 传状态别静默丢件</strong></p>
+<p>#51401：分工交接的静默 bug。</p>
+<p>读题机把状态传给生成机。 状态就是模型的记忆切片。 某种状态允许传空包。 只有稀疏索引那一种。 其他状态传空就是对不上。 以前对不上也不报错。 直接把那一片扔掉。 请求照常跑完。 答案悄悄少了一块记忆。 这次只许那一种传空。 其他的一律报错拦下。 修的是两种传输后端。 Mooncake 那条本来就对。 没给速度数字。 也没加新测试。 来源：<a href="https://github.com/sgl-project/sglang/pull/51401">https://github.com/sgl-project/sglang/pull/51401</a></p>
+<p><strong>SGLang：迟到的报错别误杀好请求</strong></p>
+<p>#51394：分工交接的竞态修复。</p>
+<p>请求被撤回后会重连。 重连失败的消息可能迟到。 迟到时缓存其实已传好。 以前迟到报错照样生效。 好请求被当场误杀。 还可能留下假失败记录。 下个复用房间的请求中招。 现在先查传输成没成功。 成功了就忽略迟到报错。 两种分配方式都修了。 锁也改成一直生效。 锁的开销测过，没变慢。 没给速度数字。 只给了两个单元测试。 来源：<a href="https://github.com/sgl-project/sglang/pull/51394">https://github.com/sgl-project/sglang/pull/51394</a></p>
+<p><strong>vLLM：推测解码不用存一排状态</strong></p>
+<p>#69180：混合模型的草稿优化。</p>
+<p>推测解码就是先猜再验。 混合模型每猜一词。 都要存一份状态快照。 验完再挑对的那份。 现在只存一份检查点。 外加一小段历史记录。 验的时候现场重放。 不用一排快照占地方。 缓存能装的词变多了。 最多涨到 2.7 倍。 吞吐涨 0.5% 到 13.6%。 涨多少看草稿方式。 测的是单张 H200。 你的 AMD 卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/69180">https://github.com/vllm-project/vllm/pull/69180</a></p>
+<p><strong>vLLM：缓存放主机时别走错核</strong></p>
+<p>#71530：稀疏缓存的组合修复。</p>
+<p>缓存可以不住显卡里。 改住主机内存省显存。 这叫 HiSparse 方案。 再叠上八位压缩缓存。 以前一启动就报错。 因为选错了计算核。 那个核只认显卡里的缓存。 现在按层分开选路。 住主机的走主机那条。 住显卡的走原来那条。 有个组合被明确拒绝。 推测解码加这套不许开。 启动时直接拦下说明。 测的是英伟达 H20。 你的 AMD 卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/71530">https://github.com/vllm-project/vllm/pull/71530</a></p>
+<p><strong>TRT-LLM：排队人多时读题限流</strong></p>
+<p>#23572：调度器的防堵探针。</p>
+<p>读题一次吃太多预算。 后面排队的人全等着。 现在排队够多就限流。 默认 24 个请求在等。 单个请求不受影响。 还有个探针查缓存复用。 没人路由的请求先探一下。 看看别处有没有缓存。 只在分工的读题机上跑。 没给整机速度数字。 只有调度器单元测试。 你的 AMD 卡用不上。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23572">https://github.com/NVIDIA/TensorRT-LLM/pull/23572</a></p>
+<p>其余：FlashInfer 修了量化小毛病。 llama.cpp 优化了手机芯片。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 Dynamo 只改了日历文档。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了两组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有新报道</strong></p>
+<p>量子位和机器之心扫了。 推理服务的新报道没有。 只有厂商自己的宣传稿。 没给可核验的性能数字。</p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 在 MI350X 上省掉打分大表</strong></p>
+<p>这篇测的就是你的卡。 长上下文读题快 5%。 门槛怎么定的也写清了。 短请求为什么不启用。 压测时照着分档就行。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复：SGLang #51906、#57265、#54252，vLLM #69538、#70848，TRT-LLM #22100，Dynamo #19055。</p></body></html>
