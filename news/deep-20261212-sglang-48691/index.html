@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 专家路由记录串卡：第二张卡起，记录九成是错的"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/48691"/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T13:00:31"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 专家路由记录串卡：第二张卡起，记录九成是错的</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 专家路由记录串卡：第二张卡起，记录九成是错的</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/48691">https://github.com/sgl-project/sglang/pull/48691</a> 来源：SGLang 团队，GitHub PR #48691（2026-12-12 合入，2026-12-12 05点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>专家模型就是分工答题。</li><li>每个词派给几个专家。</li><li>派活单就是路由记录。</li><li>多卡分工时各记各的。</li><li>以前读单时加错了偏移。</li><li>第二张卡起全读错行。</li><li>生成文字本身没受影响。</li><li>但派活单九成以上是错的。</li><li>不报错，悄悄错。</li><li>现在按本卡的行来读。</li><li>五种负载全对齐了。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说清两种记法。</li><li>一种是全员一张大表。</li><li>读的时候要加卡的偏移。</li><li>一种是每卡一张小表。</li><li>读的时候从自己行首读。</li><li>问题出在判断记法上。</li><li>以前只认三种传输后端。</li><li>后端就是卡间传话的方式。</li><li>认出的按小表读。</li><li>没认出的按大表读。</li><li>但实际布局一直是小表。</li><li>派活在传话之前就记了。</li><li>所以后端不该影响读法。</li><li>新法把所有后端都当小表。</li><li>和布局那边的判断对齐。</li><li>改动就这一处判断。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>负载</th><th>以前错的比例</th><th>现在</th></tr></thead><tbody><tr><td>两卡各 32 词</td><td>95.9%</td><td>0%</td></tr><tr><td>3 词对 29 词</td><td>96.0%</td><td>0%</td></tr><tr><td>1 词对 31 词</td><td>96.5%</td><td>0%</td></tr><tr><td>0 词对 32 词</td><td>96.3%</td><td>0%</td></tr><tr><td>两卡各 8 词</td><td>98.4%</td><td>0%</td></tr></tbody></table>
+<ul><li>测的是两张 H200。</li><li>模型是 Qwen3-30B-A3B。</li><li>用的是八位量化版。</li><li>每请求生成 48 个词。</li><li>第一张卡一直是对的。</li><li>生成文字两边完全一致。</li><li>新测试单独和并发都比。</li><li>修前并发只对上六成七。</li><li>修后全部对上。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估 PD 分工时。</li><li>常要看专家派活记录。</li><li>记录错了，分析全错。</li><li>比如算专家负载均不均。</li><li>比如算跨卡传话量。</li><li>划重点：文字对不等于记录对。</li><li>压测时记录要单独对账。</li><li>同一请求单独跑一遍。</li><li>再和并发跑的结果比。</li><li>两边对不上就是串卡。</li><li>负载越偏，错得越明显。</li><li>一边空一边满也要测。</li></ul>
+<h2>保留意见</h2>
+<ul><li>只实测了一种传输后端。</li><li>其他后端靠推理对齐。</li><li>作者请社区帮忙验证。</li><li>多卡注意力没端到端测。</li><li>测的是英伟达卡。</li><li>你的 AMD 卡没测。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>术语表</h2>
+<ul><li>路由记录：每个词派给了哪几个专家。</li><li>DP：数据并行，各卡处理不同请求。</li><li>A2A 后端：卡之间互相传话的方式。</li><li>偏移：读表时跳过多少行。</li><li>静默算错：结果错了但不报错。</li></ul></body></html>

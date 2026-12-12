@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T12:59:54"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（05点版）</h1>
+<p>这轮静默算错修了好几处。 多模态打分不再读错位。 专家路由记录不再串卡。 看图编码器快了约一成五。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：图片占位词打分修好了</strong></p>
+<p>#66083：多模态打分的修复。</p>
+<p>图片在题目里占个位置。 占位词不在输出词表里。 以前拿它直接查分数。 查到的位置根本不对。 像拿座位号去查菜单。 现在先用临时位置查。 再把原编号还回去。 占位词分数记为负无穷。 排名记在词表末尾之后。 正常词的分数不受影响。 生成结果也不受影响。 十二个回归测试全过。 测的是英伟达卡。 来源：<a href="https://github.com/vllm-project/vllm/pull/66083">https://github.com/vllm-project/vllm/pull/66083</a></p>
+<p><strong>vLLM：看图编码器少跑两趟</strong></p>
+<p>#71803：视觉塔的融合优化。</p>
+<p>视觉塔就是看图的那部分。 以前算完还要加偏置。 偏置就是固定的修正量。 加完还要转一次格式。 每趟都要读写全部结果。 像搬完货再逐箱贴签。 现在三步合成一步做。 结果逐位和以前一样。 5090 上测了四种图。 编码器快了约一成二到一成七。 测的是英伟达新卡。 你的 AMD 卡用不上。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/71803">https://github.com/vllm-project/vllm/pull/71803</a></p>
+<p><strong>vLLM：换卡算，答案别漂</strong></p>
+<p>#58979 和 #67376：确定性修复。</p>
+<p>确定性就是同题同答。 多卡各算一份再汇总。 以前每卡自己调顺序。 顺序不同，结果微漂。 稀疏挑选时就可能翻面。 稀疏就是只看重点词。 现在关键一步统一算法。 没调过的形状也有兜底。 兜底就是通用慢路也走通。 测的是英伟达卡。 你的 AMD 卡没测。 来源：<a href="https://github.com/vllm-project/vllm/pull/58979">https://github.com/vllm-project/vllm/pull/58979</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/67376">https://github.com/vllm-project/vllm/pull/67376</a></p>
+<p><strong>SGLang：专家路由记录串卡了</strong></p>
+<p>#48691：静默算错的修复。</p>
+<p>专家模型就是分工答题。 路由记录就是派活单。 多卡分工时各记各的。 以前读的时候加错偏移。 第二张卡起全读错行。 像拿别人的派活单对账。 生成文字本身不受影响。 但记录九成以上是错的。 不报错，悄悄错。 现在按本卡的行来读。 五种负载全对齐了。 测的是两张 H200。 其他后端还没人验。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/48691">https://github.com/sgl-project/sglang/pull/48691</a></p>
+<p><strong>SGLang：适配器少占一块显存</strong></p>
+<p>#54709：专家模型的提速。</p>
+<p>适配器是外挂的小补丁。 以前先攒一大块临时区。 最大能占约 1.75 GB。 攒完再逐片加回结果。 像先倒进大盆再装盘。 现在直接加进结果里。 临时区基本省掉了。 读题那步快了约一倍。 结果逐位和以前一样。 测的是英伟达小卡。 你的 AMD 卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/54709">https://github.com/sgl-project/sglang/pull/54709</a></p>
+<p><strong>SGLang：编译后读错行</strong></p>
+<p>#53637：静默算错的修复。</p>
+<p>有些核按固定步长读数。 步长就是隔几格读一格。 编译器可能悄悄换布局。 核还按老步长去读。 读到的全是错位数据。 单字预热时看不出来。 真读题时才翻车。 缓存命中时也会暴露。 现在先把数据摆整齐。 再交给核去读。 来源：<a href="https://github.com/sgl-project/sglang/pull/53637">https://github.com/sgl-project/sglang/pull/53637</a></p>
+<p>其余：LMDeploy 本轮零合并。 Mooncake 本轮零合并。 Dynamo 本轮零合并。 TGI 本轮零合并。 TRT-LLM 本轮零合并。 llama.cpp 修了位置编码配置。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了两组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有新报道</strong></p>
+<p>量子位和机器之心扫了。 推理服务的新报道没有。 只有机器人大会的演讲稿。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、Reddit：本轮没新鲜事</strong></p>
+<p>两个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 专家路由串卡：记录错了九成</strong></p>
+<p>你评估 PD 分工时。 常要看专家派活记录。 这篇讲清记录怎么串卡。 也讲清为什么不报错。 压测时记录要单独对账。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：03点版已报的不重复：SGLang #55472、#44103、#50797、#52291、#53317，vLLM #73712。</p></body></html>
