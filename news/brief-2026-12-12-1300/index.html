@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T20:58:03"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（13点版）</h1>
+<p>这轮整体很安静。 没有新版本发布。 有两处静默答错修了。 开关开了却没生效那种。 本轮没有值得深读的。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：思考开关开了等于没开</strong></p>
+<p>#56973：路由层的静默失效。</p>
+<p>路由就是分发请求的那层。 Mistral 新模型走这条路。 用户打开思考模式。 模型根本没收到。 开关和模型说的不是一门话。 路由器写的是旧字段。 分词器只认新字段。 默认还是不思考。 现在路由器自动翻译。 开思考就翻成高强度。 关思考就翻成关闭。 五种情况都对上了。 跟官方分词器逐位一致。 划重点：不报错最坑。 你以为开了，其实没开。 测思考功能先验这一层。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56973">https://github.com/sgl-project/sglang/pull/56973</a></p>
+<p><strong>llama.cpp：专家太多，编号会绕圈</strong></p>
+<p>#34505：MoE 的静默答错。</p>
+<p>MoE 就是专家分工模型。 每个词要找几个专家。 编号以前只用 16 位。 16 位最多数到 65535。 一批活超过这个数。 编号就从头绕回来。 绕回来就拿错专家的活。 答案悄悄变错，不报错。 现在编号改用 32 位。 三台设备都验过了。 以前错的那例全对了。 触发要大批量才行。 比如一次塞八千个词。 测的是手机和桌面芯片。 不是你的 MI350X。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34505">https://github.com/ggml-org/llama.cpp/pull/34505</a></p>
+<p><strong>llama.cpp：用户输入别冒充系统指令</strong></p>
+<p>#32033：特殊标记的新开关。</p>
+<p>特殊标记就是内部暗号。 比如对话轮次的分隔符。 用户在输入里塞暗号。 以前可能被当真指令。 像顾客自己写后厨单子。 新开关让暗号只当文字。 对防注入有点用。 但有几个已知毛病。 有些模型会多出一个词。 实时接口还没覆盖。 模板拼接也会漏。 用之前先测你自己的模板。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/32033">https://github.com/ggml-org/llama.cpp/pull/32033</a></p>
+<p>其余：vLLM 本轮零合并。 TRT-LLM 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 TGI 本轮零合并。 FlashInfer 本轮零合并。 Dynamo 只加了连接保活。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有新报道</strong></p>
+<p>量子位和机器之心扫了。 只有机器人大会的演讲稿。 推理服务的新报道没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客：本轮没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复：SGLang #57363、#57246、#55650、#55584、#57180，TRT-LLM #23582、#23629，llama.cpp #34072，FlashInfer #10764。</p></body></html>
