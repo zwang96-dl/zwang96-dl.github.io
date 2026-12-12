@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T23:00:37"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（15点版）</h1>
+<p>这轮没有新版本。 有四条合并值得看。 一条是看图拼批提速。 一条是自推测正式合入。 还有两处静默问题修了。 本轮没有新的值得深读。 ZAYA 前面已经深读过了。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：看图的小活拼起来干</strong></p>
+<p>#55671：视觉塔的拼批优化。</p>
+<p>视觉塔就是看图那部分。 一张大图切成很多小窗。 以前每个小窗单独算。 像一百件小活分开派单。 显卡大半时间在等派单。 现在等长小窗拼成一批。 一次算完，不再逐个喊。 条件有三个，缺一不可。 至少三个小窗一样长。 拼完调用数至少减半。 还要关掉 cuDNN 那条路。 cuDNN 是英伟达的算子库。 结果和逐个算逐位一致。 一百个小窗那次实测。 从 5.07 毫秒降到 0.27 毫秒。 整段看图从 0.608 秒。 降到 0.556 秒，省约 8%。 测的是英伟达的卡。 不是你的 MI350X。 AMD 上能不能走这条路。 这条 PR 没给答案。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55671">https://github.com/sgl-project/sglang/pull/55671</a></p>
+<p><strong>vLLM：ZAYA 自推测正式合入</strong></p>
+<p>#73426：实现代码合进主干了。</p>
+<p>前面报过的是发布配方。 这次是能跑的代码落地。 ZAYA1.5 是个 8B 小模型。 它自己给自己打草稿。 不用再养一个草稿模型。 单趟模式一次猜 7 个词。 双趟模式一次猜 15 个词。 猜完再由本体逐个验。 数学题上实测接受长度。 单趟平均收 3.63 个词。 双趟平均收 6.20 个词。 准确率从 81.7% 变成约 80.5%。 划重点：你的卡验过了。 MI350X 上跑通过测试。 但 AMD 上有两个前提。 草稿纸必须用 BF16 存。 还要打开 AITER 开关。 AITER 是 AMD 的算子库。 另外它只支持纯文字。 冷启动编译可能超 600 秒。 超时上限记得调大一点。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73426">https://github.com/vllm-project/vllm/pull/73426</a></p>
+<p><strong>vLLM：语音请求被派错了机器</strong></p>
+<p>#73394：Whisper 的路由 bug。</p>
+<p>Whisper 是语音转文字模型。 路由器会指定哪台机器接。 指定信息写在一个请求头里。 默认参数走一条兜底路。 兜底路把指定信息弄丢了。 请求就落到随便一台机器。 不报错，你也看不出来。 像外卖单丢了门牌号。 骑手只能随便找一家送。 现在兜底路也带上门牌号。 流式和翻译那几条路。 本来就是对的，不受影响。 多模态分工时要验这一条。 指定机器到底有没有生效。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73394">https://github.com/vllm-project/vllm/pull/73394</a></p>
+<p><strong>vLLM：KV 缺一层不再装没事</strong></p>
+<p>#73753：Mooncake 连接器的清理。</p>
+<p>Mooncake 是外存草稿纸的系统。 草稿纸就是 KV cache。 以前少登记一层时。 有些布局会悄悄跳过。 服务照常跑，数据却缺一块。 现在缺层直接报错停下。 宁可启动失败，也不带病跑。 正常配置登记的东西不变。 三百多个单元测试通过。 对你的 PD 评估有参考。 交接清单少一项要立刻炸。 不能等答案错了才发现。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73753">https://github.com/vllm-project/vllm/pull/73753</a></p>
+<p>其余：TRT-LLM 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 TGI 本轮零合并。 FlashInfer 本轮零合并。 Dynamo 本轮零合并。 llama.cpp 只修了模板空行。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有新报道</strong></p>
+<p>量子位和机器之心扫了。 推理服务的新报道没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复：SGLang #56973，llama.cpp #34505、#32033。ZAYA1.5 发布与深读在 12 月 10 日已报，本轮只报代码合入这一新进展。</p></body></html>
