@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月11日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-11"/>
+<meta name="doc-ts" content="2026-12-12T00:58:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-11（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-11（17点版）</h1>
+<p>这轮缓存路由是主角。 缓存明明就在那台机器上。 路由器却认不出来。 认不出就换台机器重读。 多轮对话全程白读。 SGLang 还修了多模态对账。 没事别开大会汇报。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：一个没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc2。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：路由器认错了缓存指纹</strong></p>
+<p>#51906：缓存路由的静默失效。</p>
+<p>混合模型加推测解码时中招。 推测解码就是先猜再验。 引擎存缓存用单字指纹。 路由器却按双字指纹去查。 指纹对不上，永远查不到。 查不到也不报错。 它悄悄改走最闲机器。 同一段对话被拆散。 每轮都得整段重读。 现在路由器看真实事件。 引擎发什么指纹就学什么。 第一条事件到就切换。 没给速度数字。 只给了回归测试。 来源：<a href="https://github.com/sgl-project/sglang/pull/51906">https://github.com/sgl-project/sglang/pull/51906</a></p>
+<p><strong>SGLang：多模态没事别开大会</strong></p>
+<p>#57265：调度器的省工修复。</p>
+<p>多模态图片要跨卡传特征。 每张卡都要确认没出错。 以前每个请求都开大会。 各卡轮流汇报详细情况。 没出错也要走完全程。 汇报还跑在调度线程上。 现在先举一个小旗。 小旗就是一个数字。 没人出错就直接散会。 有人出错才开详细会。 报错内容和以前一样。 单机时走共享内存。 连集体通信都省了。 没给速度数字。 只给了单元测试。 来源：<a href="https://github.com/sgl-project/sglang/pull/57265">https://github.com/sgl-project/sglang/pull/57265</a></p>
+<p><strong>SGLang：草稿的杂活挪到旁边干</strong></p>
+<p>#54252：推测解码的并行优化。</p>
+<p>草稿模型先猜几个词。 纠错器再把猜测修一修。 以前纠错的准备工作排队干。 主计算干完它才开工。 现在准备工作并排干。 在旁边的通道里跑。 采样参数没变就不重摆。 每轮草稿省约 55 微秒。 这是和配套改动一起测的。 单这一条的功劳没拆开。 测的是 16 张英伟达新卡。 并发只有 1 个用户。 你的 AMD 卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/54252">https://github.com/sgl-project/sglang/pull/54252</a></p>
+<p><strong>vLLM：滑窗外的旧词别搬进来</strong></p>
+<p>#69538：注意力核的省工优化。</p>
+<p>滑窗就是只看最近一段。 以前窗外的旧词也搬进来。 搬进来再逐个清零。 白占一块高速缓存。 现在搬的时候就跳过。 窗外的根本不进门。 生成核快 1.01 到 1.35 倍。 平均约快 11%。 整步生成最多快 6%。 答案和以前逐位一致。 测的是英伟达三代卡。 你的 AMD 卡没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/69538">https://github.com/vllm-project/vllm/pull/69538</a></p>
+<p><strong>vLLM：AMD 消费卡跑通新模型</strong></p>
+<p>#70848：AMD 上的模型支持。</p>
+<p>新模型叫 Inkling 2 mini。 这次在消费级 AMD 卡跑通。 两张卡并行跑一个模型。 数学题得分约 92.3%。 测了 300 道题。 作者说优化后面再来。 这不是你的 MI350X。 是桌面级的 AMD 卡。 只能说明 AMD 路在通。 不能搬到你的卡上。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/70848">https://github.com/vllm-project/vllm/pull/70848</a></p>
+<p><strong>TRT-LLM：热门专家边跑边复制</strong></p>
+<p>#22100：专家负载的自适应均衡。</p>
+<p>专家模型就是分工答题。 热门专家会被挤爆。 以前专家位置定死不动。 现在生成途中能复制热门专家。 词也能改道去新副本。 功能默认是关着的。 要手动打开才生效。 没给速度数字。 评审还留了几个待办。 测的是英伟达新卡。 你的 AMD 卡用不上。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22100">https://github.com/NVIDIA/TensorRT-LLM/pull/22100</a></p>
+<p><strong>Dynamo：多认一种会话标记</strong></p>
+<p>#19055：会话亲和的小补丁。</p>
+<p>会话亲和就是认老客人。 同一会话尽量去同一台机器。 去了能复用之前的缓存。 有些客户端用另一种标记。 以前 Dynamo 不认识它。 这些客户端享受不到亲和。 现在这种标记也认了。 优先级排在最后。 老标记的行为完全不变。 没给速度数字。 只给了单元测试。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19055">https://github.com/ai-dynamo/dynamo/pull/19055</a></p>
+<p>其余：FlashInfer 给下一代卡加核。 你的 AMD 卡用不上。 llama.cpp 换了图片解码库。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了三组关键词。 最新还是 12 月 10 日那批。 没有新的推理论文。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：只有厂商中标稿</strong></p>
+<p>量子位和机器之心扫了。 推理服务的新报道没有。 只有端侧项目的厂商稿。 没给可核验的性能数字。</p>
+<h2>访谈与深度</h2>
+<p><strong>X、Reddit、HN：本轮没新鲜事</strong></p>
+<p>三个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 路由器认错缓存指纹</strong></p>
+<p>你评估前缀缓存复用。 这篇讲复用为何静默归零。 缓存没坏，路由没坏。 坏在两边指纹口径不一致。 而且全程不报错。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：15点版已报的不重复：Dynamo #20123，SGLang #55381、#57105、#56169，vLLM #72933，FlashInfer #10323。</p></body></html>

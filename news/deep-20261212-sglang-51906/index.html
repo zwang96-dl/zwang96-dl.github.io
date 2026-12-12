@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：路由器认错缓存指纹，缓存复用静默归零"/>
+<meta name="doc-description" content="原文：SGLang 团队，GitHub PR #51906（2026-12-11 合入）"/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T00:59:12"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：路由器认错缓存指纹，缓存复用静默归零</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：路由器认错缓存指纹，缓存复用静默归零</h1>
+<p>原文：SGLang 团队，GitHub PR #51906（2026-12-11 合入） 链接：<a href="https://github.com/sgl-project/sglang/pull/51906">https://github.com/sgl-project/sglang/pull/51906</a></p>
+<h2>人话解读</h2>
+<p>多轮对话有个省钱招。 上一轮读过的内容别重读。 存成缓存，下轮直接用。 这叫前缀缓存复用。</p>
+<p>但缓存存在某台机器上。 下一轮请求得去那台。 负责分活的叫路由器。 它先查哪台有缓存。 查到了才把请求送过去。</p>
+<p>查缓存靠指纹对账。 缓存按块存，每块一个指纹。 指纹由词编号算出来。 路由器拿请求的词算指纹。 两边指纹对上，就算命中。</p>
+<p>这次坏在算法不一致。 引擎用单字算法算指纹。 单字就是一块只看一个词。 路由器却用双字算法。 双字就是一块看相邻两词。 两边永远对不上。</p>
+<p>对不上也不报错。 路由器悄悄换个策略。 改送去最闲的机器。 同一段对话被拆散。 每轮都整段重新读题。 缓存明明在，就是用不上。</p>
+<h2>核心方法</h2>
+<ul><li>中招条件有三个。</li><li>一是混合结构模型。</li><li>混合就是注意力加状态层。</li><li>状态层如 Mamba 那类。</li><li>二是开了推测解码。</li><li>推测解码就是先猜再验。</li><li>三是用了缓存感知路由。</li><li>路由器以前靠猜算法。</li><li>它看推测解码开没开。</li><li>开了就猜双字算法。</li><li>但混合模型是例外。</li><li>它的引擎坚持用单字。</li><li>猜测和实际对不上。</li><li>修法是别猜，看事件。</li><li>引擎存缓存会发事件。</li><li>事件里带着真实指纹。</li><li>路由器从事件学算法。</li><li>第一条事件到就切换。</li><li>学到的覆盖之前的猜测。</li><li>多台机器说法不一致时。</li><li>以第一台为准，只警告一次。</li><li>引擎那边一行没改。</li><li>只改了路由器。</li></ul>
+<h2>关键数据</h2>
+<p>没给速度数字。 只给了测试覆盖。</p>
+<table><thead><tr><th>项目</th><th>结果</th></tr></thead><tbody><tr><td>回归测试</td><td>修复前查不到，修复后全命中</td></tr><tr><td>路由器全部测试</td><td>1717 个通过，0 个失败</td></tr><tr><td>引擎改动</td><td>无，只改路由器</td></tr></tbody></table>
+<p>有个保留要说清。 没测真实负载的收益。 重读省下多少没数。 数字是 PR 自报。 没有独立复测。</p>
+<p>为什么不让引擎直接公布？ 作者考虑过这个方案。 公布信息由启动参数生成。 但算法取决于缓存组件。 两处各算一遍容易漂移。 这次的 bug 正是漂移来的。 所以让事件当唯一真相。</p>
+<p>还有个细节值得学。 第一条事件到之前怎么办？ 那时还没有缓存可查。 猜错也不会误判。 所以切换时机是安全的。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你评估前缀缓存和 PD 分工。 这篇讲复用静默归零。 最坑的是不报错。 服务看着一切正常。 只是每轮都在重读。 首字延迟悄悄变差。</p>
+<p>压测时注意三件事。 一是多轮对话要连着打。 单轮请求测不出这个问题。 二是看缓存命中率。 别只看首字延迟。 命中率归零就是警报。 三是组合开关要一起测。 混合模型、推测解码、路由。 单独测每个都正常。 三个一起开才中招。</p>
+<p>还有一笔账要记。 路由器和引擎是两套代码。 两边各维护一份规则。 规则漂移是迟早的事。 能让一方报真相就别猜。</p>
+<h2>术语表</h2>
+<ul><li>前缀缓存：存好的已读内容。</li><li>路由器：决定请求去哪台。</li><li>指纹：由词编号算的编号。</li><li>单字算法：一块看一个词。</li><li>双字算法：一块看相邻两词。</li><li>混合模型：注意力加状态层。</li><li>推测解码：先猜再验的加速。</li><li>静默失效：坏了但不报错。</li></ul></body></html>
