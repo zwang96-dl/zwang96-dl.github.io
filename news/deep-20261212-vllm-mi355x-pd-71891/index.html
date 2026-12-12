@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：MI355X 的 PD 分工配方全公开"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #71891（2026-12-11 合入）"/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T04:57:03"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：MI355X 的 PD 分工配方全公开</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：MI355X 的 PD 分工配方全公开</h1>
+<p>原文：vLLM 团队，GitHub PR #71891（2026-12-11 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/71891">https://github.com/vllm-project/vllm/pull/71891</a></p>
+<h2>人话解读</h2>
+<p>这不是新功能。 这是一份部署配方。 配方就是照着能复现的配置。 模型是 DeepSeek 新闪版。 硬件是 AMD MI355X。 注意，不是你的 MI350X。 同代卡，配置能参考。</p>
+<p>玩法是 PD 分工。 读题机专门读题。 生成机专门出字。 中间缓存靠 Mooncake 搬。 Mooncake 是缓存搬运通道。</p>
+<p>为什么这份配方值钱？ 平时各家只报总吞吐。 配置细节藏着不说。 这份把每个角色写全了。 读题配几张卡。 生成配几张卡。 缓存放哪一层。 专家怎么排位置。 全都摊开写了。</p>
+<h2>核心方法</h2>
+<p>先看读题机怎么配。</p>
+<ul><li>两张卡一组读题。</li><li>可以多组并行读。</li><li>专家并行也打开了。</li><li>专家就是分工答题的小组。</li><li>一次最多读 128 个请求。</li><li>每步最多处理三万多词。</li><li>长题有单独的门槛。</li><li>八千词以上算长题。</li><li>读题机还配主机缓存层。</li><li>每份 150 GB 主机内存。</li><li>冷缓存先停在主机里。</li><li>满了按最久没用淘汰。</li></ul>
+<p>再看生成机怎么配。</p>
+<ul><li>八张卡一组生成。</li><li>专家之间走专用通道。</li><li>热门专家位置提前排好。</li><li>排好就不中途搬家。</li><li>一次最多 72 个请求。</li><li>并发最高档放宽到 128。</li><li>每个请求数都有预编译图。</li><li>预编译图就是提前录好的流程。</li><li>出字时不用现场编排。</li></ul>
+<p>两边共同的设置。</p>
+<ul><li>缓存用八位压缩格式。</li><li>稀疏注意力也开着。</li><li>只看挑出的重点词。</li><li>交接格式统一成标准形。</li><li>两边对暗号才不会错位。</li><li>草稿一次猜五个词。</li><li>猜完由大模型验。</li></ul>
+<p>路由器也有讲究。</p>
+<ul><li>同一会话尽量去同一台。</li><li>去了能复用之前的缓存。</li><li>读题和生成都粘住会话。</li></ul>
+<h2>关键数据</h2>
+<p>每个点测了整整一小时。 负载是智能体真实任务。 不是合成的短问答。</p>
+<table><thead><tr><th>并发</th><th>卡数</th><th>单用户速度</th><th>每卡吞吐</th><th>数学得分</th></tr></thead><tbody><tr><td>512</td><td>12</td><td>234 词每秒</td><td>27.4 万词每秒</td><td>97.7%</td></tr><tr><td>768</td><td>12</td><td>201 词每秒</td><td>37.2 万词每秒</td><td>97.4%</td></tr><tr><td>1024</td><td>14</td><td>173 词每秒</td><td>43.0 万词每秒</td><td>97.6%</td></tr><tr><td>1280</td><td>14</td><td>150 词每秒</td><td>48.1 万词每秒</td><td>97.5%</td></tr><tr><td>2048</td><td>16</td><td>95 词每秒</td><td>48.3 万词每秒</td><td>97.4%</td></tr></tbody></table>
+<p>几个读数值得注意。 并发翻四倍。 卡只多了四张。 每卡吞吐涨了七成多。 代价是单用户变慢。 从 234 降到 95 词每秒。 这就是吞吐和延迟的交换。 数学得分全程没掉。 说明分工没伤答案质量。</p>
+<p>有个保留要说清。 测的是 MI355X。 不是你的 MI350X。 数字不能直接搬。 镜像用的是每夜构建版。 不是正式发布版。 数字是 PR 自报。 没有独立复测。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估 PD 分工。 这份配方是现成清单。</p>
+<p>压测时照着问五件事。 一是读题生成卡数比。 并发低时读题四张。 并发高时读题八张。 生成一直是八张。 配比随并发变。 二是主机缓存层值不值。 150 GB 换多少命中。 要单独开关对比。 三是专家静态排位。 排位表是提前算好的。 你的负载形状不同。 排位可能要重算。 四是单用户速度底线。 吞吐涨了，延迟也涨。 SLA 先定哪条线。 五是交接格式对齐。 标准形交接防错位。 这点以前几版反复出现。</p>
+<p>还有一笔账要记。 配方依赖一串已合入改动。 搬运通道、专家排位都在内。 你复现时先对版本。 少一个改动就跑不通。</p>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分机器。</li><li>Mooncake：缓存搬运通道。</li><li>专家并行：专家小组分卡跑。</li><li>主机缓存层：冷缓存停主机内存。</li><li>预编译图：提前录好的计算流程。</li><li>会话粘性：同会话去同一台机器。</li><li>每夜构建：主线每天打的测试镜像。</li></ul></body></html>
