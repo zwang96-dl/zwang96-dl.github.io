@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 看图特征落主机：先存后读"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/57245"/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T06:57:51"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 看图特征落主机：先存后读</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 看图特征落主机：先存后读</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/57245">https://github.com/sgl-project/sglang/pull/57245</a> 作者：SGLang 团队，GitHub PR #57245，2026-12-11 合入。 原文是合并说明，无配图。关键数据已抄录成表。</p>
+<h2>人话解读</h2>
+<p>看图请求先算一份图特征。 特征就是图片的数字摘要。 算一次要跑视觉编码器。 编码器就是看图的那部分。 算好的特征存在显卡里。 显卡缓存有大小上限。 满了就踢最久没用的。 这叫 LRU 淘汰。 以前踢掉就彻底没了。 下次同一张图再来。 只能把编码器重跑一遍。 这篇给缓存加了第二层。 被踢的特征先抄一份。 抄到主机内存里存着。 主机内存比显卡大得多。 以后读回来就能跳过重算。</p>
+<p>划重点：现在只通了一半。 这篇只负责往主机里存。 读回来用的路还没合。 作者明说后续 PR 再补。 所以现在开开关。 还省不了任何重算。 先存后读，分两步走。 好处是存的对不对。 可以单独逐字节验证。</p>
+<h2>核心方法</h2>
+<ul><li>开关叫 SGLANG_VLM_HOST_CACHE_SIZE_MB。</li><li>默认值是 0，就是关。</li><li>设了大小才分配主机区。</li><li>主机区是锁页内存。</li><li>锁页就是不被换出的内存。</li><li>启动时一次性分配好。</li><li>服务中途不再申请。</li><li>区里按环形顺序写入。</li><li>写满绕回来覆盖最旧的。</li><li>像循环录像的存储卡。</li><li>每份拷贝记了索引。</li><li>索引含位置、大小、形状。</li><li>还记了数据类型和设备。</li><li>只抄普通的图特征。</li><li>带额外状态的子类跳过。</li><li>不连续的张量也跳过。</li><li>拷贝跑在旁路通道上。</li><li>不堵主计算的路。</li><li>拷贝前等原计算写完。</li><li>显卡那块等抄完才释放。</li><li>显卡缓存本身没改。</li><li>踢谁留谁，规则照旧。</li><li>显卡缓存大小设为 0 时。</li><li>主机层也不分配。</li><li>因为没有淘汰就没有抄。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>项目</th><th>结果</th></tr></thead><tbody><tr><td>默认状态</td><td>关，不分配内存</td></tr><tr><td>开关</td><td>SGLANG_VLM_HOST_CACHE_SIZE_MB</td></tr><tr><td>拷贝正确性</td><td>逐字节一致</td></tr><tr><td>覆盖形状</td><td>一维、二维、三维</td></tr><tr><td>覆盖精度</td><td>bf16、fp16、fp32、int32</td></tr><tr><td>特殊数值</td><td>负零、无穷、NaN 都保真</td></tr><tr><td>单元测试</td><td>8 个全过，单卡跑</td></tr><tr><td>速度数字</td><td>没给</td></tr><tr><td>读取路径</td><td>还没合，后续 PR</td></tr></tbody></table>
+<p>测试还验了几件事。 环形区绕圈覆盖时。 被压掉的旧拷贝会清索引。 同一张图再被踢一次。 新拷贝替换旧拷贝。 原计算还没写完时。 拷贝会等，不会抄到半截。 太大的、空的、主机上的。 这些都跳过，不抄。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你做多模态推理优化。 图特征重算是真实成本。 多轮对话里图反复出现。 截图、文档页尤其常见。 显卡缓存装不下工作集时。 淘汰和重算会来回打架。 主机层是便宜的扩容。 内存比显存便宜得多。 但要算三笔账。 第一笔是拷贝开销。 每次淘汰多一次下行拷贝。 旁路通道能藏多少。 要实测，别想当然。 第二笔是读回开销。 后续 PR 合了才有数。 读回比起重算编码器。 到底快多少，看图大小。 第三笔是命中率。 环形区大小设多少。 覆盖太快等于白存。 压测建议这样排。 图工作集故意超显卡缓存。 同一批图轮着反复问。 开关关、开小、开大三档。 看编码器重跑次数。 也看首字延迟的尾巴。 注意现在只能测存的开销。 读的收益等后续 PR。 别把预期收益提前算进结论。 还有个相关提案 #54205。 那是另一套主机缓存设计。 两套最后留哪套，未定。 评估时留意别押错接口。</p>
+<h2>术语表</h2>
+<ul><li>图特征：图片算出的数字摘要。</li><li>视觉编码器：负责看图的部分。</li><li>LRU：踢最久没用的淘汰规则。</li><li>锁页内存：不被换出的主机内存。</li><li>环形区：写满绕圈覆盖的存储。</li><li>旁路通道：不堵主路的拷贝通道。</li><li>逐字节一致：拷贝和原样完全相同。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/57245">https://github.com/sgl-project/sglang/pull/57245</a></p>
+<p>数字均为 PR 自报，未独立复测。</p></body></html>
