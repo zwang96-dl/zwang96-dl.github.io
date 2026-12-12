@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 八卡启动排队税：调度进程并行起，113 秒降到 68 秒"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/55472"/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T10:59:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 八卡启动排队税：调度进程并行起，113 秒降到 68 秒</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 八卡启动排队税：调度进程并行起，113 秒降到 68 秒</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/55472">https://github.com/sgl-project/sglang/pull/55472</a> 来源：SGLang 团队，GitHub PR #55472（2026-12-12 合入，2026-12-12 03点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>八张卡一起启动服务。</li><li>每张卡要起一个调度进程。</li><li>调度进程就是管排队的。</li><li>以前八个进程一个个起。</li><li>像八个人排队过安检。</li><li>光排队就花约 52 秒。</li><li>现在八个一起起。</li><li>启动总时间少了四成多。</li><li>答案一个字都没变。</li></ul>
+<h2>核心方法</h2>
+<ul><li>卡点在参数传递上。</li><li>启动参数打包后约 162 KB。</li><li>进程间管道只能装 64 KB。</li><li>管道就是传话的小水管。</li><li>写参数的人写到一半。</li><li>水管满了，只能干等。</li><li>等子进程读完才继续。</li><li>每个进程等约七秒。</li><li>八个排下来就是五十多秒。</li><li>新法先把进程全拉起来。</li><li>拉起时只递一根管道。</li><li>参数等进程都起来再递。</li><li>递参数不再挡住拉进程。</li><li>某个进程提前死了怎么办。</li><li>老的就绪等待会报出来。</li><li>不会多出新的报错方式。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>项目</th><th>以前</th><th>现在</th></tr></thead><tbody><tr><td>启动到能接客</td><td>约 113 秒</td><td>约 68 秒</td></tr><tr><td>并行初始化一步</td><td>约 52 秒</td><td>约 4.6 秒</td></tr><tr><td>调度端到端</td><td>约 95 秒</td><td>约 49 秒</td></tr></tbody></table>
+<ul><li>测的是八张 MI350X。</li><li>就是你手里那款卡。</li><li>模型是八百多 B 的大模型。</li><li>B 就是十亿参数。</li><li>权重从硬盘读，缓存是热的。</li><li>剩下的约五秒在哪。</li><li>大头是卡间通信建连。</li><li>约占 3.9 秒。</li><li>输出和以前逐字一样。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估 PD 分工部署。</li><li>PD 就是读题生成分机器。</li><li>两边都要冷启动。</li><li>启动慢会拖长扩容时间。</li><li>扩容就是临时加机器扛流量。</li><li>这笔账要进 SLA。</li><li>SLA 就是答应的服务指标。</li><li>压测要单独记启动时间。</li><li>分三段记最清楚。</li><li>拉进程一段。</li><li>载权重一段。</li><li>建通信一段。</li><li>只看总时间找不到病根。</li><li>卡数越多排队税越重。</li><li>八卡已经五十多秒。</li><li>十六卡只会更夸张。</li><li>升级后先验这一步。</li><li>看初始化那行日志。</li></ul>
+<h2>术语表</h2>
+<ul><li>调度进程：管请求排队的进程。</li><li>管道：进程间传话的小通道。</li><li>冷启动：从零把服务拉起来。</li><li>SLA：答应用户的服务指标。</li><li>逐字一致：输出每个词都相同。</li></ul>
+<h2>保留意见</h2>
+<ul><li>只测了一个大模型。</li><li>只测了八卡一种规模。</li><li>权重缓存是热的。</li><li>冷盘启动会更慢。</li><li>没加单元测试。</li><li>靠启动实测覆盖。</li><li>数字均为 PR 自报。</li></ul>
+<p>原文是合并说明，无配图，关键数据已抄录成表。</p></body></html>
