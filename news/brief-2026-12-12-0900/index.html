@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T16:58:27"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（09点版）</h1>
+<p>这轮最值得看的是冷启动。 SGLang 在你的 MI350X 上测了。 模型权重从硬盘搬进显卡。 最慢一次要 67 秒。 新法只要 3 到 4 秒。 本轮有一篇值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：权重搬家，MI350X 快了十几倍</strong></p>
+<p>#55966：扩散模型加载的优化。</p>
+<p>扩散就是一步步画图的模型。 以前 AMD 卡不许直搬权重。 直搬就是硬盘直接进显卡。 只能绕道处理器慢慢搬。 多卡时每张卡还各读一遍。 像一本书复印四份再分。 硬盘缓存没热时最惨。 两张 MI350X 冷启动实测。 光搬权重就花了 67 秒。 现在 AMD 也能直搬了。 新读法还要手动打开开关。 16 个线程并行读硬盘。 绕开缓存，直接读盘面。 多卡各读自己那一份。 读完再互相交换拼齐。 整份权重只从硬盘读一遍。 冷启动降到 3 到 4 秒。 能接客的时间也提前了。 从约 65 到 74 秒。 降到约 41 到 50 秒。 读盘速度每秒 20 到 30 GB。 划重点：后续还有一条。 同样的读法要搬进大模型服务。 那时你的冷启动也能用。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55966">https://github.com/sgl-project/sglang/pull/55966</a></p>
+<p><strong>SGLang：Qwen4 思考开关接通了</strong></p>
+<p>#55683：接口层的补齐。</p>
+<p>Qwen4 就是新一代通义模型。 以前思考开关传不进去。 思考就是先想再答那段。 几个开关还可能互相打架。 现在统一成一个思考档位。 打架的输入直接报错。 控制词也不再被吞掉。 控制词就是特殊标记词。 工具调用出错也有明确类型。 工具调用就是让模型用外挂。 不再糊成一团错误信息。 一千多个测试通过。 测的是英伟达新卡。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55683">https://github.com/sgl-project/sglang/pull/55683</a></p>
+<p><strong>llama.cpp：AMD 桌面卡小批量提速</strong></p>
+<p>#34229：选路门槛的调整。</p>
+<p>小批量矩阵乘有两条路。 一条是自家手写核。 核就是显卡小计算程序。 一条是 AMD 官方库。 以前超过 8 列就走官方库。 现在放宽到 14 列。 9 到 14 列快了近五到七成。 15 列以上还是官方库快。 测的是 RX 7900 XTX。 这是 AMD 桌面游戏卡。 不是你的 MI350X。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34229">https://github.com/ggml-org/llama.cpp/pull/34229</a></p>
+<p><strong>llama.cpp：量化数字正负号修好了</strong></p>
+<p>#33585：静默算错的修复。</p>
+<p>量化就是把数字压小存。 压完有正有负。 有些机器默认把负数读成正数。 像温度计只认零上。 结果悄悄算错，不报错。 现在明确按带符号读。 修前 15 个测试挂 5 个。 修后全部通过。 测的是 AMD 桌面卡。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/33585">https://github.com/ggml-org/llama.cpp/pull/33585</a></p>
+<p>其余：vLLM 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 TGI 本轮零合并。 TRT-LLM 本轮零合并。 FlashInfer 本轮零合并。 Dynamo 只修了测试等待。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>这轮查了三组关键词。 最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有新报道</strong></p>
+<p>量子位和机器之心扫了。 只有机器人大会的演讲稿。 推理服务的新报道没有。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、Reddit：本轮没新鲜事</strong></p>
+<p>两个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 权重直搬：冷启动 67 秒变 4 秒</strong></p>
+<p>你评估 PD 分工时。 冷启动要单独记账。 这篇直接在 MI350X 上测。 讲清慢在哪、怎么修。 后续还要进大模型服务。 深读笔记已生成，见深度阅读目录。</p>
+<hr/>
+<p>去重说明：07点版已报的不重复：vLLM #71180、#72578、#70002，SGLang #57474。</p></body></html>

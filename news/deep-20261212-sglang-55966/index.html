@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 权重直搬：MI350X 冷启动 67 秒变 4 秒"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/55966"/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-12T16:58:54"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 权重直搬：MI350X 冷启动 67 秒变 4 秒</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 权重直搬：MI350X 冷启动 67 秒变 4 秒</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/55966">https://github.com/sgl-project/sglang/pull/55966</a> 来源：SGLang 团队，GitHub PR #55966（2026-12-12 合入，2026-12-12 09点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>模型开机先要搬权重。</li><li>权重就是模型的参数文件。</li><li>从硬盘搬进显卡显存。</li><li>搬完才能开始接客。</li><li>这一步以前在 AMD 上很慢。</li><li>最慢一次花了 67 秒。</li><li>现在只要 3 到 4 秒。</li><li>测的就是你的 MI350X。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说清以前慢在哪。</li><li>直搬开关只许英伟达用。</li><li>直搬就是硬盘直接进显卡。</li><li>AMD 卡被一句检查挡住。</li><li>只能绕道处理器慢慢搬。</li><li>读硬盘还走系统缓存。</li><li>缓存就是内存里的副本。</li><li>缓存热时读得快。</li><li>缓存冷时只能等硬盘。</li><li>多卡时更浪费。</li><li>每张卡把整份权重读一遍。</li><li>像一本书复印四份再分。</li><li>新法分三步修。</li><li>第一步放行 AMD 卡。</li><li>检查从只认英伟达放宽。</li><li>改成英伟达和 AMD 都认。</li><li>第二步换读法，要手动开开关。</li><li>16 个线程并行读。</li><li>线程就是并行干活的分身。</li><li>每次读 64 MB 一块。</li><li>读到就立刻送进显卡。</li><li>不等整份读完再送。</li><li>缓存冷时绕开缓存直读盘。</li><li>缓存热时就走缓存。</li><li>系统不支持直读就退回老法。</li><li>第三步多卡分工读。</li><li>每张卡只读自己那一份。</li><li>读完互相交换拼齐。</li><li>整份权重只读硬盘一遍。</li><li>还有两个兜底设计。</li><li>暂存区放不下就退回老读法。</li><li>一张卡读失败，全体一起报错。</li><li>不让其他卡干等到超时。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>MI350X 搬权重耗时</th><th>1 卡冷</th><th>1 卡热</th><th>2 卡冷</th><th>2 卡热</th></tr></thead><tbody><tr><td>老读法</td><td>29 秒</td><td>7 到 8 秒</td><td>20 到 21 秒</td><td>8 到 9 秒</td></tr><tr><td>只开直搬</td><td>4 秒</td><td>4 秒</td><td>6 到 12 秒，最慢 67 秒</td><td>5 秒</td></tr><tr><td>直搬加新读法</td><td>3 秒</td><td>5 秒</td><td>3 到 4 秒</td><td>2 到 3 秒</td></tr></tbody></table>
+<ul><li>模型是 Wan 2.1 视频模型。</li><li>权重文件共 65.6 GB。</li><li>冷就是缓存被故意清掉。</li><li>热就是缓存里已有副本。</li><li>新读法读盘每秒 20 到 30 GB。</li><li>老读法冷读每秒只有 3 到 6 GB。</li><li>能接客时间也提前了。</li><li>从约 65 到 74 秒。</li><li>降到约 41 到 50 秒。</li><li>每个参数逐字节核对过。</li><li>和老读法读出来的一模一样。</li><li>英伟达新卡上也测了。</li><li>那边本来就有专用搬运工具。</li><li>新读法只小赢一点。</li><li>划重点在后续计划。</li><li>同样读法要搬进大模型服务。</li><li>那时不只画图模型能用。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估 PD 分工时。</li><li>冷启动要单独记账。</li><li>这篇把账拆得很细。</li><li>搬权重、编译、建连接。</li><li>每段都要分开计时。</li><li>只看总启动时间会误判。</li><li>缓存冷热差别巨大。</li><li>同一配置能差十几倍。</li><li>压测要故意清缓存测冷启动。</li><li>热启动数字会骗人。</li><li>多卡各读一遍是隐藏税。</li><li>卡越多，重复读越贵。</li><li>分工部署时机器更多。</li><li>这笔税只会更重。</li><li>还有个选型信号。</li><li>AMD 路径以前被检查挡住。</li><li>功能明明能跑却不让开。</li><li>评估 AMD 支持要查开关。</li><li>别只看文档写支不支持。</li><li>等大模型版读法合入。</li><li>在 MI350X 上冷热各测一遍。</li><li>和现在的启动时间对账。</li></ul>
+<h2>保留意见</h2>
+<ul><li>现在只对扩散模型生效。</li><li>大模型服务版还没合入。</li><li>新读法默认关，要手动开。</li><li>测试机硬盘有宿主机缓存。</li><li>冷启动可能没真冷透。</li><li>67 秒那次才是真冷。</li><li>只测了一个视频模型。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>术语表</h2>
+<ul><li>冷启动：缓存全空时开机，什么都要现读现编。</li><li>直搬：权重从硬盘直接进显卡，不绕处理器。</li><li>系统缓存：内存里留的文件副本，热时读得快。</li><li>暂存区：搬运途中临时放数据的中转站。</li><li>扩散模型：一步步去噪画图或视频的模型。</li></ul></body></html>
