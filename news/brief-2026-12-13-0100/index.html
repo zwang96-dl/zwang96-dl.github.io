@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月13日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-13T08:57:37"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-13（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-13（01点版）</h1>
+<p>这轮没有新版本。 有五条合并值得看。 一条正对你的 PD 评估。 一条是 AMD 读题提速。 两条是缓存占着不还。 还有一条是看图偷看未来。 本轮没有新的值得深读。 都是框架层的小步和修复。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：一段草稿纸，两家分着送</strong></p>
+<p>#54240：多连接器的分段加载。</p>
+<p>连接器就是搬草稿纸的通道。 以前只能选一家送全程。 谁先说有缓存就用谁。 哪怕它只有前半段。 后半段也得跟着它绕路。 像快递只能选一家送到底。 明明两家各有一段更近。 现在可以按段分工了。 前半段从外部仓库直接拿。 后半段由读题机送过来。 两条路还能同时跑。 等全部到齐才开始答题。 划重点，这只是框架层。 还没有生产连接器接上。 下一条才接 Mooncake。 默认行为也没有变。 要手动打开才生效。 但这条正对你的评估。 PD 加外存的组合账。 以后不用整段绕一圈了。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/54240">https://github.com/vllm-project/vllm/pull/54240</a></p>
+<p><strong>SGLang：AMD 读题又快了一截</strong></p>
+<p>#49283：读题时三处接缝合并。</p>
+<p>接缝就是层与层交接的地方。 每层开头要混合内部状态。 以前三处还在用老慢路。 现在也走一键合并的快路。 每处耗时少了七成多。 少了 76% 到 83%。 像流水线少了三次停顿。 划重点，测的是 MI355X。 跟你的 MI350X 同代不同卡。 而且要手动开开关才生效。 这是三条连环 PR 的第一条。 后面两条还没合。 生成那头不受影响。 只动读题这一头。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/49283">https://github.com/sgl-project/sglang/pull/49283</a></p>
+<p><strong>vLLM：查不到缓存，旧占座不还</strong></p>
+<p>#73351：外存缓存的占座修复。</p>
+<p>查缓存时会先占个座。 占座就是把数据钉住不许动。 以前查到一半没命中了。 旧占座却一直不释放。 数据被钉死，谁也用不了。 像订了座人却不来。 桌子还一直空着不让坐。 现在查不到就立刻还座。 几种落空情况都覆盖了。 划重点，这类泄漏最阴。 不报错，只是慢慢变卡。 压测时要盯占座数量。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73351">https://github.com/vllm-project/vllm/pull/73351</a></p>
+<p><strong>vLLM：清图片缓存时整机崩了</strong></p>
+<p>#73919：图片缓存的崩溃修复。</p>
+<p>图片特征会先存进缓存。 清缓存时正好有图在读。 以前读完回来找不到条目。 直接报错，整机崩掉。 像仓库盘点时货被搬走了。 回来对账对不上就关门。 现在找不到就当没存过。 重新读一遍或者重看图。 请求照常答完，答案不变。 划重点，换权重时容易踩。 暂停服务再清缓存那套动作。 正好就是触发条件。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73919">https://github.com/vllm-project/vllm/pull/73919</a></p>
+<p><strong>SGLang：看图时偷看了未来</strong></p>
+<p>#51884：图片注意力的范围修复。</p>
+<p>同一张图里词能互相看。 但只许在特定层里这样。 以前有一条快路把限制丢了。 所有层都能偷看后面的图。 像考试时能翻后面的答案。 答得对也算作弊。 现在限制带回来了。 该按顺序看的层恢复顺序。 测的是 B200，不是你的卡。 但这是正确性问题。 快路丢限制，答案会悄悄变。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/51884">https://github.com/sgl-project/sglang/pull/51884</a></p>
+<p>其余：vLLM 还有两条小修。 外存缓存的格式对齐了。 一条旧放宽被撤回了。 混合页大小重新拒绝。 TRT-LLM 本轮只有小修。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 Dynamo 本轮零合并。 FlashInfer 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 分层推理那条前几版报过。 其余跟推理服务关系不大。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：23点版已报的不重复。 vLLM #71778。 SGLang #55303、#55304。 SGLang #57334、#57401。 Mooncake #6365。 FlashInfer #10754。</p></body></html>
