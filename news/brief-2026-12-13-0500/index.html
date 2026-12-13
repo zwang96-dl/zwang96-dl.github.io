@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月13日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-13T12:58:04"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-13（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-13（05点版）</h1>
+<p>这轮没有新版本。 有四条合并值得看。 一条是生成核白慢了八成。 一条是 PD 模拟器修好了。 一条是缓存提示能查账了。 一条是坏音频不再拖死服务。 本轮没有新的值得深读。 都是修复和可观测性。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：一个循环让生成慢了八成</strong></p>
+<p>#56818：生成核的回归修复。</p>
+<p>生成核就是逐字答题的零件。 之前有人给它套了个循环。 默认情况下循环只跑一圈。 但编译器不知道只跑一圈。 于是生成的零件白慢了。 最慢时慢了约 82%。 像只转一圈还要先数圈数。 现在一圈时直接写死。 编译器就能把循环删掉。 整机吞吐涨了 6% 到 8%。 测的是并发 64 和 256。 划重点，测的是 GB200。 用的是 FP8 草稿纸。 不是你的 MI350X。 但教训很通用。 核没改，编译方式改了。 速度就能差出一大截。 升级后要盯生成核耗时。 输出跟修复前逐字节一样。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56818">https://github.com/sgl-project/sglang/pull/56818</a></p>
+<p><strong>SGLang：PD 模拟器又能跑了</strong></p>
+<p>#57549：模拟器的启动顺序修复。</p>
+<p>模拟器就是不用真卡练 PD。 PD 是读题和答题分工。 之前模拟器一跑就崩。 因为它误用了真搬运通道。 真通道就是 Mooncake。 假通道装得太晚了。 调度器已经先记住了真通道。 像替身还没到，主角先上场。 现在假通道先装好。 再去启动调度器。 模拟器测试恢复通过。 划重点，这对你有用。 你评估 PD 不用占真卡。 可以先在模拟器里练。 但模拟的网络数字不算数。 得用你自己的实测校准。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57549">https://github.com/sgl-project/sglang/pull/57549</a></p>
+<p><strong>vLLM：缓存提示终于能查账了</strong></p>
+<p>#73835：外存缓存的计数补齐。</p>
+<p>外存缓存就是草稿纸存内存。 提示就是告诉系统留哪段。 以前只数发了多少提示。 不数到底留住了多少段。 留不住也不知道为啥。 可能是被提前淘汰了。 也可能是租约到上限了。 像只数发了多少张留座牌。 不数人到底坐没坐下。 现在每段都有下场记录。 成功、没缓存、超上限。 还有被别人占着这几种。 划重点，这是查账工具。 不直接让服务变快。 但压测时能定位问题。 复用率低先看这本账。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73835">https://github.com/vllm-project/vllm/pull/73835</a></p>
+<p><strong>llama.cpp：坏音频不再拖死服务</strong></p>
+<p>#34578：多模态输入的容错修复。</p>
+<p>以前喂一段太短的音频。 整个服务直接崩掉。 图片切块参数写错也崩。 像客人点错菜，厨房关门。 现在改成好好报错。 服务返回 400，照常活着。 健康检查也照常通过。 划重点，这是健壮性问题。 多模态服务最怕坏输入。 一个坏请求不该拖死全场。 你做压测时可以加一类。 专门喂坏图和坏音频。 看服务是报错还是崩。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34578">https://github.com/ggml-org/llama.cpp/pull/34578</a></p>
+<p>其余：SGLang 还有两条。 一条是插件接口预留。 给英伟达加速插件留的门。 默认不开，行为不变。 一条是编译报错的修复。 测的是英伟达卡。 vLLM 还有一条测试修复。 测试时显存峰值降下来了。 跟线上服务无关。 TRT-LLM 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 Dynamo 本轮零合并。 FlashInfer 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 分层推理那条前几版报过。 其余跟推理服务关系不大。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：03点版已报的不重复。 SGLang #54178、#56165。 vLLM #72527、#73777。</p></body></html>
