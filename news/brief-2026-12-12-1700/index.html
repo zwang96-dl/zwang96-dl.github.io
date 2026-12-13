@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-13T01:01:26"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（17点版）</h1>
+<p>这轮没有新版本。 有四条合并值得看。 一条是显存泄漏堵上了。 一条跟你的 PD 评估有关。 还有一处静默写坏权重。 本轮没有新的值得深读。 都是修复和清理类合并。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：一次爆显存，后面全陪葬</strong></p>
+<p>#57225：视频生成的显存泄漏。</p>
+<p>VAE 是把画面编解码的部件。 它会留着上一帧的缓存。 正常跑完会自己清掉。 半路爆显存就跳过了清理。 缓存就一直占着不放。 实测占了 8.2 GiB 不还。 后面的请求个个爆显存。 不重启服务就好不了。 像水管爆了没关总闸。 整栋楼跟着一起没水。 现在失败就立刻清缓存。 覆盖 Wan 和 Qwen-Image 两家。 成功路径输出逐字节不变。 测的是 RTX 5090 单卡。 不是你的 MI350X。 但教训是通用的。 失败路径也要验显存回收。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57225">https://github.com/sgl-project/sglang/pull/57225</a></p>
+<p><strong>SGLang：PD 控制消息开始验格式</strong></p>
+<p>#56131：Mori 通道的内部重构。</p>
+<p>Mori 是 AMD 的传输通道。 PD 分工时两头要通消息。 注册、传输、附带数据三种。 以前是手写解析，容易漏。 现在先套进固定格式再处理。 格式坏的消息直接丢弃。 只记一条错误日志。 监听线程继续干活，不陪葬。 划重点，有个不对称。 Mooncake 和 NIXL 那两条路。 处理函数一抛异常。 控制线程就直接退出了。 Mori 这边是全兜住的。 你评估 PD 时值得验一手。 给控制面喂一条坏消息。 看服务是装没事还是躺平。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56131">https://github.com/sgl-project/sglang/pull/56131</a></p>
+<p><strong>vLLM：更新权重时悄悄写坏</strong></p>
+<p>#66944：稀疏权重更新的 bug。</p>
+<p>这是训练和推理轮换的场景。 只更新改动过的那部分权重。 没改的位置用 NaN 做记号。 NaN 就是「这里别动」的标记。 有两条写入路径不认记号。 一条把 NaN 真写进了权重。 另一条把变换又做了一遍。 结果是报告成功，权重是错的。 中招的是 Qwen3.5 这类模型。 还有 Mamba2 那类混合模型。 现在两条路都认记号了。 没适配的模型直接报错。 宁可报错，也不静默写错。 跟你关系不大，但账要记。 增量更新必须验未改部分。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/66944">https://github.com/vllm-project/vllm/pull/66944</a></p>
+<p><strong>vLLM：一个老量化核退役了</strong></p>
+<p>#73517：Exllama 内核被删了。</p>
+<p>它是跑 4-bit 量化权重用的。 现在由 Humming 全面接替。 Humming 是另一套量化核。 实测误差小了约一个量级。 速度也基本不输老核。 有个开关跟着一起没了。 --linear-backend exllama 不能再选。 写了这个参数的脚本会报错。 AMD 这边留了后路。 Triton 那条路放宽了分组限制。 大分组的量化模型还有核可用。 你若在 MI350X 上跑量化。 升级后先确认走的是哪条核。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73517">https://github.com/vllm-project/vllm/pull/73517</a></p>
+<p>其余：TRT-LLM 有一条合并。</p>
+<p>#23845 给 MiniMax-H3 做提速。</p>
+<p>条件卡得很窄，单请求才生效。 首次调用还要多编译几秒。 llama.cpp 修了草稿模型的位置编码。 老文件缺字段时自动补上。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 FlashInfer 本轮零合并。 Dynamo 本轮零合并。 TGI 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 今天讲的是端侧智能。 跟推理服务关系不大。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：15点版已报的不重复：SGLang #55671，vLLM #73426、#73394、#73753。WeaveLayer 那篇 12 月 7 日已报，本轮搜索又冒出来，不重复。</p></body></html>
