@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月13日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-13T14:57:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-13（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-13（07点版）</h1>
+<p>这轮没有新版本。 有四条合并值得看。 一条是视频缓存会串人。 一条是备机账本改成宁停勿错。 一条是看图注意力少复制一份。 一条是英伟达卡上的小优化。 本轮没有新的值得深读。 都是修复和铺路。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：视频缓存以前会串人</strong></p>
+<p>#67561：视频帧的缓存键修复。</p>
+<p>缓存键就是存草稿纸的编号。 同一种视频帧有两种解法。 比如底色填白还是填黑。 以前编号里没算这个选项。 于是两种解法共用一份缓存。 像两桌客人共用一张点菜单。 后来的客人吃到别人的菜。 现在选项算进编号里了。 白底和黑底各存一份。 没带选项的请求不受影响。 图片和音频也没动。 划重点，这是静默算错。 不报错，答案悄悄变样。 你做多模态压测时要查。 同图不同参数别共用缓存。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/67561">https://github.com/vllm-project/vllm/pull/67561</a></p>
+<p><strong>Mooncake：备机账本宁停勿错</strong></p>
+<p>#6127：热备同步的容错修复。</p>
+<p>热备就是备机跟着主机记账。 主机倒了，备机顶上。 以前账本中间缺了一批。 备机不报错，还说一切正常。 甚至原地空转，死等下去。 像账本缺页还说账平了。 现在缺页就直接停下报错。 宁可停，也不带错账上岗。 划重点，这跟你 PD 有关。 Mooncake 是搬草稿纸的工具。 搬运层出事要能查出来。 最怕的是假装没事。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6127">https://github.com/kvcache-ai/Mooncake/pull/6127</a></p>
+<p><strong>TRT-LLM：看图注意力少复制一份</strong></p>
+<p>#23750：一种注意力机制的扩围。</p>
+<p>它叫 DeCo（一种省算力的注意力）。 以前要求两边长度一样。 头数也得一边一个对齐。 头就是并行看东西的眼睛。 现在两边长度可以不同。 眼睛少的这边不用复制凑数。 直接原地读就行。 像合影不用把人克隆一排。 划重点，开关还没打开。 目标模型还没真正用上。 下一条才负责打开。 测的是英伟达新卡。 跟你的 MI350X 无关。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23750">https://github.com/NVIDIA/TensorRT-LLM/pull/23750</a></p>
+<p>其余：SGLang 有两条。 一条是专家分工少跑两步。 测的是英伟达新卡。 一条是草稿模型选路修复。 老英伟达卡以前起不来。 现在能起来了。 llama.cpp 有两条。 一条是显卡后端补精度支持。 一条是多卡通信的测试。 LMDeploy 本轮零合并。 Dynamo 本轮零合并。 FlashInfer 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 对口的还是前几天的旧闻。 跟这轮窗口对不上。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有低分小项目。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：05点版已报的不重复。 SGLang #56818、#57549。 vLLM #73835。 llama.cpp #34578。</p></body></html>
