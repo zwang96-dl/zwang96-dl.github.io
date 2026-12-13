@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-13T04:58:52"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（21点版）</h1>
+<p>这轮没有新版本。 有五条合并值得看。 一条直接关系你的 AMD 卡。 一条是 KV 显存别白留。 一条是换批次答案不变。 本轮没有新的值得深读。 最重的那条还没合完。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：AMD 卡终于能只录一段了</strong></p>
+<p>#57451：AMD 性能分析补齐了。</p>
+<p>以前在 AMD 上抓性能数据。 要么从头录到尾。 要么自己写脚本重放。 启动和加载全混在里面。 像录比赛连热身都录了。 现在可以只录稳态那段。 读题和生成哪段都行。 用法跟英伟达那边对齐了。 开关还是那两个接口。 多卡时每张卡各自开关。 录哪张卡由外部工具定。 在 MI355X 上真跑验证过。 指定录两段就只录两段。 多一段少一段都没有。 划重点，测的是 MI355X。 跟你的 MI350X 同代不同卡。 但这条路本身不挑型号。 你之后在 MI350X 上调性能。 不用再从启动开始录了。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57451">https://github.com/sgl-project/sglang/pull/57451</a></p>
+<p><strong>SGLang：KV 显存别按比例白留了</strong></p>
+<p>#55301：显存余量改成实测。</p>
+<p>KV 就是模型的草稿纸。 草稿纸能放多少决定并发。 以前留余量靠拍比例。 图都录完了还再留一份。 等于同一笔钱扣了两次。 一张 B300 能白留约 55 GB。 现在先真跑一遍最坏形状。 量出到底需要多少余量。 剩下的全给草稿纸。 实测草稿纸多了不少。 一个模型多 12.4%。 另一个多 30.2%。 准确率一点没变。 还有个跟你有关的细节。 PD 分工的生成机不读题。 以前也给它留读题余量。 实测留了 10 GB。 其实只需要 2 GB。 现在生成机不留这份了。 划重点，这只是六分之一。 后面五条还没合进来。 而且要手动开开关才生效。 测的全是 B300，不是你的卡。 但账的算法是通用的。 余量要实测，别拍比例。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55301">https://github.com/sgl-project/sglang/pull/55301</a></p>
+<p><strong>vLLM：跟谁拼批，答案都一样了</strong></p>
+<p>#69488：批次不变性扩围了。</p>
+<p>说白了就是一件事。 同一个请求单独跑。 和跟别人拼批跑。 结果逐位完全一样。 以前千问的混合层做不到。 这次把这层补上了。 分段读题也算在内。 题目怎么切都不影响结果。 缓存命中也不影响结果。 要手动开开关才生效。 不开就跟以前一模一样。 划重点，有两个没覆盖。 请求被抢占后恢复的。 还有缓存只剩一词要算的。 这两种情况还不保证。 草稿猜词模式直接拒绝开。 测的是 H100 单卡。 不是你的 MI350X。 但这事对你评估有用。 拼批会不会翻答案。 现在有一组现成测法了。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/69488">https://github.com/vllm-project/vllm/pull/69488</a></p>
+<p><strong>FlashInfer：小页草稿纸换了个读法</strong></p>
+<p>#10778 和 #10767 两条一起。</p>
+<p>草稿纸是分页存的。 每页存几个词可以选。 页太小的时候有个问题。 老读法翻页翻得特别慢。 新读法不在乎页大小。 现在小页自动走新读法。 读题那边一到八词一页。 实测快 1.27 到 4.70 倍。 生成那边二词四词一页。 也切过去了。 一词一页的还没切。 原因是新读法有个毛病。 一词一页时可能算错。 而且它自己还不报错。 等上游修好再切。 像新路更快但有个坑。 坑没填之前先绕着走。 测的是 B200 和 B300。 跟你的 AMD 卡无关。 但静默算错这个坑记一笔。 选核不能只看速度。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10778">https://github.com/flashinfer-ai/flashinfer/pull/10778</a> 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10767">https://github.com/flashinfer-ai/flashinfer/pull/10767</a></p>
+<p><strong>Dynamo：路由器能认出上一轮的话了</strong></p>
+<p>#20522：多轮对话的认人问题。</p>
+<p>路由器负责把请求分给机器。 分得好就能复用旧草稿纸。 以前它只认提问的指纹。 模型回的话没有指纹。 下一轮用户接着聊。 回话进了新提问里。 路由器认不出这是同一段。 现在回话也有指纹了。 下一轮能对上号。 像快递单号两头都贴了。 回程件也能查到。 这对多轮复用是好事。 复用率高，首字就快。 只过了单元测试。 真流量还没跑过。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20522">https://github.com/ai-dynamo/dynamo/pull/20522</a></p>
+<p>其余：SGLang 还有一条重构。</p>
+<p>#57475 清理了压测的死代码。</p>
+<p>vLLM 修了个测试的显存上限。 llama.cpp 加了个测试构建。 TRT-LLM 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 TGI 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 今天讲的还是端侧智能。 跟推理服务关系不大。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复。 vLLM #71547、#71548。 SGLang #57398、#57493。</p></body></html>
