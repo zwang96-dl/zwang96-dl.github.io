@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月13日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-13T16:58:35"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-13（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-13（09点版）</h1>
+<p>这轮没有新版本。 有四条合并值得看。 一条是补位会污染缓存。 一条是 PD 能收看图向量了。 一条是休眠会误清运行状态。 一条是单专家读题快了近两成。 业内补一条商汤的异构分工。 是 12 月 9 日的演讲整理稿。 前面几版漏了，这版补上。 本轮没有新的值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：补位行会污染零号缓存</strong></p>
+<p>#57045：草稿纸写入的修复。</p>
+<p>拼批时常有补位行凑数。 补位行就是假请求占座。 它带着没初始化的数值。 有时甚至是 NaN（不是数）。 以前补位行照样写缓存。 全都挤着写零号格子。 像假客人往真账本上乱写。 真请求的注意力会被带偏。 现在零号格子禁止写入。 补位行只算不存。 真行结果逐位不变。 划重点，这是静默算错。 不报错，答案悄悄变样。 测的是英伟达 L4 卡。 你的 MI350X 不走这条核。 但教训通用。 拼批压测要故意造补位。 还要混进坏数值一起验。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57045">https://github.com/sgl-project/sglang/pull/57045</a></p>
+<p><strong>TRT-LLM：PD 分工能收看图向量了</strong></p>
+<p>#23657：分工模式的新入口。</p>
+<p>PD 是读题和答题分工。 看图向量就是图先编好的数。 以前答题机先到岗时。 它认不出这份向量是谁的。 于是这种请求直接被拒。 现在向量自带身份指纹。 读题机先核对指纹。 对不上就不传草稿纸。 两边一起报错停下。 像交接前先对暗号。 对不上宁可不交。 划重点，这跟多模态有关。 图在外面编好再喂进来。 分工模式以前接不了。 现在能接，还带防伪。 代价是两边版本必须一致。 协议版本号升了一档。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23657">https://github.com/NVIDIA/TensorRT-LLM/pull/23657</a></p>
+<p><strong>vLLM：深度休眠会误清运行状态</strong></p>
+<p>#73765：休眠模式的修复。</p>
+<p>休眠就是把权重先卸下。 腾出显存给别的活。 醒来再把权重装回去。 以前运行状态跟权重混放。 像把账本塞进货物箱。 卸货时账本一起被清掉。 醒来后思考预算等状态没了。 现在两类东西分开存放。 卸权重只清权重那一堆。 运行状态原地保留。 测的是英伟达新卡。 划重点，教训很通用。 显存分池要按生命周期分。 跟权重同生共死的才同池。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73765">https://github.com/vllm-project/vllm/pull/73765</a></p>
+<p><strong>llama.cpp：单专家读题快了近两成</strong></p>
+<p>#34581：专家分工的快路补齐。</p>
+<p>专家就是模型里的分科小组。 每词只找一位专家时。 以前走的是通用慢路。 像单人窗口还排大队。 现在给单专家开了专窗。 读题速度涨了约 18%。 生成速度基本没变。 输出逐位一致。 测的是英伟达消费卡。 不是你的 MI350X。 划重点，漏的只是个开关。 快路早就写好了。 只是没人给单专家开门。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34581">https://github.com/ggml-org/llama.cpp/pull/34581</a></p>
+<p>其余：SGLang 还有四条。 都是视频生成那边的修复。 一条是双卡假连通会死等。 现在先探活，不通就换路。 vLLM 本轮就这一条。 TRT-LLM 还有一条测试豁免。 LMDeploy 本轮零合并。 Dynamo 本轮零合并。 Mooncake 本轮零合并。 FlashInfer 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>商汤：读题用国产卡，答题用好卡</strong></p>
+<p>这是 12 月 9 日的演讲。 整理稿这两天才流出来。 前面几版漏了，补报一条。 商汤把 PD 分工玩出新花样。 30 台读题机配 1 台答题机。 读题机主要用国产卡。 答题机用高阶进口卡。 还按题目长短分档调度。 短题给便宜的卡。 超长题才给好卡。 他们说产能跟以前一样。 好卡只用了原来的两成。 换句话说，好卡产出翻五倍。 划重点，数字全是自报。 没给模型和批次配置。 没法跟你的实测对齐。 但思路对你 PD 评估有用。 读题和答题不必同规格。 混搭的配比值得单列一档。 来源：<a href="https://www.infoq.cn/article/sd7guGlqoshQQlLxrKBI">https://www.infoq.cn/article/sd7guGlqoshQQlLxrKBI</a></p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：07点版已报的不重复。 vLLM #67561。 Mooncake #6127。 TRT-LLM #23750。</p></body></html>
