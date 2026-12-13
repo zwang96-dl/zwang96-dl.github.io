@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-13T02:59:13"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（19点版）</h1>
+<p>这轮没有新版本。 有四条合并值得看。 两条是看图分工的竞态。 一条是换卡结果会变。 还有一条是启动被误拦。 本轮没有新的值得深读。 都是修复类合并。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：看图结果差点被提前收走</strong></p>
+<p>#71547：编码器分工的竞态修复。</p>
+<p>EC 就是看图和答题分开干。 看图结果先放进内存里。 答题那头抄完才能释放。 以前只等一份抄完报告。 多卡并行时其实有多份。 第一份一到就把内存放了。 其他卡可能还在抄呢。 像合租搬家先到的人交了钥匙。 后面的人还没搬完。 现在要等每张卡都报告。 等齐了才释放那块内存。 划重点，只验了单元测试。 多机真跑还没测过。 你评估编码器分工时记一笔。 释放时机要按卡数数齐。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/71547">https://github.com/vllm-project/vllm/pull/71547</a></p>
+<p><strong>vLLM：塞不下的图别傻等了</strong></p>
+<p>#71548：还是编码器分工那条线。</p>
+<p>远端传来的看图结果太大。 大到整块内存都装不下。 以前会当成暂时没空位。 然后一遍遍重试到超时。 明明永远塞不进去。 像拿着沙发硬挤小门。 挤多久都进不去。 现在先判断装不装得下。 装不下立刻走本地重算。 不再白等那段时间。 生产端那头早先已修过。 这次补的是消费端。 只跑了单元测试，没跑真卡。 对你的启示很直接。 分工交接要先查大小。 超限就立刻兜底，别重试。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/71548">https://github.com/vllm-project/vllm/pull/71548</a></p>
+<p><strong>SGLang：显存小一点，视频就不一样</strong></p>
+<p>#57398：视频生成的精度 bug。</p>
+<p>VAE 是把画面编解码的部件。 显存够时它常驻显卡。 显存紧时它分层卸载。 分层就是用时才搬上卡。 两种放法精度本该一致。 结果分层那条用了高精度。 常驻那条用的是低精度。 同一段视频算出两个样。 最大差值有 0.027。 还慢了约 0.49 秒。 峰值显存还高了 2.9 GB。 像同一道菜换了个灶台。 味道和火候全变了。 现在分层前先统一精度。 两种放法逐位一致了。 测的是 RTX 5090 单卡。 不是你的 MI350X。 但账是通用的。 卸载和常驻必须同精度。 不然压测结果没法比。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57398">https://github.com/sgl-project/sglang/pull/57398</a></p>
+<p><strong>SGLang：专家分组的合法配置被误拦</strong></p>
+<p>#57493：MoE 并行的启动检查。</p>
+<p>MoE 就是一堆专家轮流干活。 专家可以分组放到多张卡。 每组专家还能再切分。 以前检查只认两种切法。 要么不分组，要么全分组。 中间切法启动就报错。 其实底层早就支持了。 像门禁名单漏了合法住户。 人站在门口进不去。 现在分组数能整除就行。 比如四张卡分两组。 每组专家再切两份。 其他检查保持不变。 这是英伟达那条核的路径。 跟你的 AMD 卡关系不大。 但配置矩阵值得记一笔。 合法组合别被检查误拦。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57493">https://github.com/sgl-project/sglang/pull/57493</a></p>
+<p>其余：SGLang 还有一条重构。</p>
+<p>#57182 把验证草稿挪进请求条目。</p>
+<p>以前是单独预留一整块。 不用也占着位置。 现在跟着请求走，用完就还。 llama.cpp 修了两处小问题。 TRT-LLM 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 FlashInfer 本轮零合并。 Dynamo 本轮零合并。 TGI 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 今天讲的是端侧智能。 跟推理服务关系不大。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复：SGLang #57225、#56131，vLLM #66944、#73517。</p></body></html>
