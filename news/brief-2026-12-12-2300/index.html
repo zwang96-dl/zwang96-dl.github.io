@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月12日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-12"/>
+<meta name="doc-ts" content="2026-12-13T06:58:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-12（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-12（23点版）</h1>
+<p>这轮没有新版本。 有六条合并值得看。 一条是 AMD 启动吐乱码。 一条是 KV 显存接着合。 一条是看图租约占满池子。 还有一条是安全洞。 本轮没有新的值得深读。 都是修复和续集。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：AMD 启动吐乱码，还回成功</strong></p>
+<p>#71778：单核模式的启动修复。</p>
+<p>单核就是一颗大核包办生成。 以前在 AMD 卡上常出事。 服务刚起来第一个请求。 可能等同伴等到超时。 有时先吐一段乱码。 状态码却还是成功。 像新店开张第一单就上错菜。 收银台还显示出餐正常。 病根在启动太慢。 每次调用都重新编译一遍。 录图能录到几分钟甚至更久。 各张卡步调就对不齐了。 现在只编译一次就复用。 超时也不再硬撑着答。 发现不对立刻停机报错。 宁可起不来，不许答错的。 划重点，测的是 MI355X。 跟你的 MI350X 同代不同卡。 但这条纪律值得抄。 健康检查要快过吐字速度。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/71778">https://github.com/vllm-project/vllm/pull/71778</a></p>
+<p><strong>SGLang：KV 显存那套，合到第三步了</strong></p>
+<p>#55303 和 #55304 一起。</p>
+<p>21点版报过第一步。 就是余量改成实测那条。 这轮第二步第三步都合了。 第二步管特殊注意力模型。 这类模型的草稿纸长得不一样。 以前只能按比例留余量。 现在也能实测后再定大小。 第三步管读题录图范围。 录图范围不够大时。 整套实测法会被挡在门外。 现在自动把范围撑满。 效果看一组实测数字。 草稿纸从约 141 万词。 涨到约 166 万词。 多了 17.7%，没有爆显存。 另一个模型涨得更夸张。 从约 80 万词涨到 217 万词。 划重点，还剩三步没合。 默认打开那步还没进来。 测的全是 B300，不是你的卡。 但账的算法是通用的。 余量实测，草稿纸才够大。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55303">https://github.com/sgl-project/sglang/pull/55303</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/55304">https://github.com/sgl-project/sglang/pull/55304</a></p>
+<p><strong>SGLang：看图租约占满了整个池子</strong></p>
+<p>#57334：多卡看图的租约修复。</p>
+<p>看图和答题可以分卡干。 图片特征先放共享池子里。 以前每张卡都攥着租约。 一直攥到整个请求答完。 其实只有一张卡真在看图。 其他卡纯粹占着茅坑。 池子很快就被占满了。 新图只能绕道走处理器。 那条路慢得多。 现在图片认准第一张卡。 后续重看也回同一张卡。 其他卡立刻把租约还了。 池子占用从 726 兆降下来。 降到平均 35 到 38 兆。 绕道次数从 48 次降到 17 次。 首字时间没有变化。 答案逐字完全一致。 测的是 H200，不是你的卡。 但租约这账是通用的。 谁干活谁拿租约。 不干活的别占池子。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57334">https://github.com/sgl-project/sglang/pull/57334</a></p>
+<p><strong>SGLang：解析请求的库有个安全洞</strong></p>
+<p>#57401：换掉一个 JSON 库。</p>
+<p>JSON 就是请求和回复的格式。 旧库被曝出严重漏洞。 精心构造的输入能执行代码。 解析结果还能被伪造。 12 月 10 日才公开披露。 到现在没有修复版。 这个库两头都在用。 一头解析用户发来的请求。 一头拼装返回给用户的回复。 等于大门和后门同一把锁。 现在换成它的安全分支。 接口保持完全一样。 输出逐字节对过，没变化。 划重点，这条跟你有关。 你自己部署服务对外时。 先确认旧库没被调用。 光升级环境还不够。 旧库可能还装在环境里。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57401">https://github.com/sgl-project/sglang/pull/57401</a></p>
+<p><strong>Mooncake：缓冲没还，显存翻倍</strong></p>
+<p>#6365：通信缓冲的释放修复。</p>
+<p>卡间传数据要临时缓冲。 以前传完不马上还。 要等句柄被销毁才还。 大批量传输时缓冲越堆越多。 峰值显存直接翻一倍。 更糟的是另一个问题。 别的流水线还在读缓冲。 这边就把内存回收复用了。 读到的数据直接被污染。 像书还没看完就被收走。 下一位读者已经在上面写字了。 现在传完立刻按序归还。 峰值显存降了一半。 流水线堆积降了八成多。 污染测试十次全错变全对。 测的是 H100 和 L4。 跟你的 AMD 卡无关。 但释放时机这账通用。 传完就还，别等句柄死。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6365">https://github.com/kvcache-ai/Mooncake/pull/6365</a></p>
+<p><strong>FlashInfer：生成也能全程低精度了</strong></p>
+<p>#10754：生成注意力的低精度路。</p>
+<p>低精度就是用更少的位数存数。 占地方小，算得也快。 以前读题能走这条路。 生成那边却被拒绝。 只能用高精度问题去查。 现在问题也能压成低精度。 缩放系数运行时再读。 换系数不用重新录图。 实测快了不少。 一百二十种形状里。 一百零九种都更快。 平均快 1.63 倍。 划重点，有个组合被禁了。 带注意力沉降时误差暴涨。 误差能到正常情况的六倍。 现在直接报错拒绝。 宁可不用，不许算错。 测的是 B200 和 B300。 跟你的 AMD 卡无关。 但拒绝的理由值得记。 误差没查清就先关门。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10754">https://github.com/flashinfer-ai/flashinfer/pull/10754</a></p>
+<p>其余：SGLang 还有几条小修。 读题录图的元数据补上了。 TRT-LLM 本轮只有小修。 LMDeploy 本轮零合并。 Dynamo 本轮零合并。 TGI 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 今天讲的还是端侧和机器人。 跟推理服务关系不大。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复。 SGLang #57451、#55301。 vLLM #69488。 FlashInfer #10778、#10767。 Dynamo #20522。</p></body></html>
