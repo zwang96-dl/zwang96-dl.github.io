@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月13日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-13T20:59:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-13（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-13（13点版）</h1>
+<p>这轮没有新版本。 有四条合并值得看。 一条是分工交接直接报 502。 一条是缓存队列会互相死等。 一条是量化会把小权重抹成零。 一条是免量化名单悄悄失效。 本轮没有新的值得深读。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：分工交接直接报 502</strong></p>
+<p>#52741：PD 交接的修复。</p>
+<p>PD 是读题和答题分工。 草稿纸就是 KV 缓存。 读题机分两段流水线时。 草稿纸要走中转区交接。 以前普通模型没层号。 中转区只认层号配对。 两边层号都是空的。 于是每个请求都失败。 客户端只看到 502。 像快递只认门牌号。 没门牌就整单退回。 不开中转区反而正常。 现在没层号就按位置配。 划重点，这跟你评估直接相关。 分工配置一变就可能全挂。 压测要覆盖流水线读题。 还要开中转区一起测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/52741">https://github.com/sgl-project/sglang/pull/52741</a></p>
+<p><strong>SGLang：缓存队列会互相死等</strong></p>
+<p>#52890：分层缓存的修复。</p>
+<p>分层缓存就是草稿纸分仓。 热的放显存，冷的放外存。 流水线分四段时出事了。 第一段数了自己的队列。 让后面几段照数去取。 可每段队列各管各的。 后面那段根本没那么多。 取不到就一直干等。 像照着别人的购物单取货。 货架上压根没有。 整条流水线就卡死。 现在按各段最少的数取。 谁没报数就当没有。 划重点，跨段同步别照抄计数。 要按大家都有的下限走。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/52890">https://github.com/sgl-project/sglang/pull/52890</a></p>
+<p><strong>SGLang：量化会把小权重抹成零</strong></p>
+<p>#54703：FP8 量化的修复。</p>
+<p>FP8 就是八位低精度数。 加载权重时要统一缩放。 以前缩放一样也重算一遍。 先放大再压回去。 中间一步精度不够。 很小的权重直接变零。 像把细盐倒来倒去。 倒两次就洒没了。 现在缩放一样就原样保留。 不重算，也不改数值。 划重点，这是静默改权重。 不报错，精度悄悄掉。 你比量化精度时要留意。 先看加载有没有多余重算。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/54703">https://github.com/sgl-project/sglang/pull/54703</a></p>
+<p><strong>vLLM：免量化名单悄悄失效</strong></p>
+<p>#72380：多模态模型的修复。</p>
+<p>Molmo2 是看图答题模型。 它文字那一半漏了层名。 量化时靠层名认名单。 名单里写了哪些层免量化。 层名是空的就对不上。 于是免量化的层也被压了。 像免检名单上没写名字。 安检照样把你拦下。 看图那一半倒是写全了。 现在文字层名都补齐了。 划重点，这也是静默算错。 配置写对了，执行却走样。 你验多模态量化要查实效。 别只看配置文件写了啥。 测的是英伟达 L4 卡。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/72380">https://github.com/vllm-project/vllm/pull/72380</a></p>
+<p>其余：SGLang 还有一批。</p>
+<p>#55921 是 Mori 通道升级。</p>
+<p>Mori 是 AMD 那边的搬运通道。 控制消息改成带版本号。 但还没在 AMD 卡上跑过。 等 AMD 流水线验证。</p>
+<p>#50953 是交接清单提速。</p>
+<p>长上下文能省几十毫秒。 TRT-LLM 有一条专家调度。 小批次步时降几个百分点。 llama.cpp 修了掩码越界。 LMDeploy 本轮零合并。 Dynamo 本轮零合并。 Mooncake 本轮零合并。 FlashInfer 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 对口的还是前几天的旧闻。 跟这轮窗口对不上。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 播客没有新单集。 大 V 名单没有新帖。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 SGLang #54989。 SGLang #57689。 vLLM #73862。 vLLM #71308。</p></body></html>
