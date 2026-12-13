@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：AMD 上草稿纸压小四成，读题却慢了"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/54178"/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-13T10:59:44"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：AMD 上草稿纸压小四成，读题却慢了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：AMD 上草稿纸压小四成，读题却慢了</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/54178">https://github.com/sgl-project/sglang/pull/54178</a> 来源：SGLang 团队，GitHub PR #54178（2026-12-13 合入，2026-12-13 03点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>草稿纸就是 KV 缓存。</li><li>模型读题时写下的笔记。</li><li>生成时翻笔记，不用重读。</li><li>有些模型笔记存得更省。</li><li>先压成一小团潜空间。</li><li>潜空间就是压缩版笔记。</li><li>以前每个词占 656 字节。</li><li>现在只占 400 字节。</li><li>少了约 39%。</li><li>像行李箱又多塞四成。</li><li>但有个代价。</li><li>读题时解压笔记变慢了。</li><li>专用快路还没合进来。</li></ul>
+<h2>核心方法</h2>
+<ul><li>笔记分两部分存。</li><li>一部分是内容本身。</li><li>一部分是位置信息。</li><li>内容部分以前用 8 位存。</li><li>现在压到 4 位存。</li><li>每 32 个数共用一个缩放尺。</li><li>缩放尺就是放大倍数表。</li><li>位置部分保持原样不压。</li><li>因为位置对精度更敏感。</li><li>压缩和解压都写了新零件。</li><li>零件就是底层计算程序。</li><li>专门给 AMD 新卡用。</li><li>默认行为完全不变。</li><li>不开开关就走老路。</li><li>划重点，现在只有零件。</li><li>服务层还没接上这套压法。</li><li>接服务的是下一条 PR。</li><li>后面还要接外存缓存。</li><li>还要接 AMD 专用快路。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>精度测试（八卡）</th><th>老压法</th><th>新压法</th></tr></thead><tbody><tr><td>数学题（宽松判分）</td><td>97.30%</td><td>97.27%</td></tr><tr><td>数学题（严格判分）</td><td>97.27%</td><td>97.25%</td></tr><tr><td>科学问答</td><td>85.02%</td><td>86.87%</td></tr><tr><td>竞赛数学</td><td>100%</td><td>100%</td></tr></tbody></table>
+<ul><li>精度基本没掉。</li><li>科学问答还涨了。</li><li>但那项样本只有 198 道。</li><li>涨幅可能只是运气。</li><li>每项都跑了三遍取平均。</li></ul>
+<table><thead><tr><th>速度测试（单卡）</th><th>老压法</th><th>新压法</th></tr></thead><tbody><tr><td>压缩笔记</td><td>27.6 微秒</td><td>16.7 微秒</td></tr><tr><td>生成时读笔记</td><td>67.3 微秒</td><td>68.8 微秒</td></tr><tr><td>读题时读笔记</td><td>522.7 微秒</td><td>616.4 微秒</td></tr></tbody></table>
+<ul><li>压缩快了约 1.6 倍。</li><li>生成读速基本持平。</li><li>读题读速慢了约一成五。</li><li>测的是 MI355X。</li><li>跟你的 MI350X 同代不同卡。</li><li>读题慢是因为走通用路。</li><li>AMD 专用快路还没合。</li><li>老压法的专用快路只要 271.8 微秒。</li><li>差距其实比表面更大。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估 PD 分工。</li><li>分工就是读题生成分开干。</li><li>草稿纸要在两边之间搬。</li><li>草稿纸小四成，搬运便宜四成。</li><li>这是实打实的收益。</li><li>但读题那头变慢了。</li><li>读题慢会拖首字时间。</li><li>两笔账要一起算。</li><li>不能只看体积变小。</li><li>生成那头速度没变。</li><li>这点对分工很友好。</li><li>生成机不用为压缩买单。</li><li>等专用快路合进来。</li><li>读题那笔慢账可能消失。</li><li>到时再测才算数。</li><li>现在别急着开这个开关。</li><li>服务层都还没接上。</li></ul>
+<h2>保留意见</h2>
+<ul><li>现在只有底层零件。</li><li>服务层接入还没合。</li><li>外存缓存支持还没做。</li><li>读题专用快路还没合。</li><li>精度是借下一条 PR 测的。</li><li>测的是 MI355X，不是 MI350X。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>术语表</h2>
+<ul><li>KV 缓存：模型读题时写的笔记，生成时翻着用。</li><li>潜空间：笔记的压缩版，先压小再存。</li><li>PD 分工：读题和生成分给不同机器干。</li><li>缩放尺：一组数共用的放大倍数，解压时乘回去。</li></ul></body></html>
