@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月14日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T22:59:43"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-14（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-14（15点版）</h1>
+<p>这轮没有新正式版。 有四条合并值得看。 一条是你的卡首字快了一成多。 一条是截图直传省首字费草稿纸。 一条是猜词草稿又出新拼法。 一条是机器死了要早点发现。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13269。 快照不是正式发版。</p>
+<p><strong>SGLang：你的卡首字快一成多</strong></p>
+<p>#46323：AMD 上的提速合并。</p>
+<p>测的就是 MI350X。 场景叫确定性模式。 就是同题必出同答案。 批大小变了也不能变。 以前专家计算只用一套参数。 专家就是分工小组。 一套参数图的是答案稳。 但读长题时这套太慢。 现在词数超过 64 就换快参数。 64 以下还用老参数。 两套算出的答案逐位一样。 像换了把快刀切菜。 切出来的片还一模一样。 一千词输入时首字快 15% 到 17%。 吞吐最高涨约 9%。 划重点，这直接关系你的卡。 只对没量化的专家模型生效。 量化过的还走老路。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/46323">https://github.com/sgl-project/sglang/pull/46323</a></p>
+<p><strong>SGLang：截图直传省首字</strong></p>
+<p>#57916：看图搬运的实测账。</p>
+<p>每单带一张屏幕截图。 提示约一万九千词。 以前截图特征绕处理器中转。 现在能显卡之间直传。 首字中位数从 471 毫秒。 降到约 449 毫秒。 快了约 4.7%。 代价也写清楚了。 直传要预留 1 GB 显存。 草稿纸因此少约 3.8%。 草稿纸就是 KV 缓存。 像包了个专用车道。 送货快了，仓库小了。 划重点，这笔账要两边算。 默认还是自动选路。 没替你把直传设成默认。 测的是两张 H200。 AMD 卡上这个开关用不了。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57916">https://github.com/sgl-project/sglang/pull/57916</a></p>
+<p><strong>SGLang：猜词草稿新拼法</strong></p>
+<p>#55468：推测解码的新组合。</p>
+<p>推测解码就是先猜再验。 实习生打草稿，专家改。 这次草稿分两段接力。 第一词用模型自带的猜词头。 后面几词用另一个草稿模型。 一共一次猜八个词。 平均每轮能留约 4.7 个。 数学题得分没掉。 还略有上升。 划重点，有个大保留。 它现在不支持 PD 分工。 PD 就是读题生成分机器。 也不支持草稿纸外存那套。 测的是 B300。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55468">https://github.com/sgl-project/sglang/pull/55468</a></p>
+<p><strong>Dynamo：机器死了早点发现</strong></p>
+<p>#19765：健康检查的修复。</p>
+<p>一台生成机死了。 以前最慢要约 5 秒才发现。 这 5 秒里还在接新单。 新单全堵在门口。 堵到健康检查都跑不了。 像前台晕倒了。 门口的人还往里挤。 现在另派一个看门线程。 检查 overdue 就它自己查。 overdue 就是超时没查。 发现死亡快到约 2 到 3 秒。 划重点，故障半径要进账。 死机发现慢也算延迟。 测的是英伟达小卡。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19765">https://github.com/ai-dynamo/dynamo/pull/19765</a></p>
+<p>其余几条简单带过。 SGLang #58147。 一条 AMD 提速合并被撤回了。 撤的是生成步的快矩阵乘。 合并说明没写撤回原因。 先别指望那份提速了。 SGLang #56540。 权重直搬的映射别乱关。 加载失败也不能留悬空引用。 vLLM 本轮共一条。 SGLang 本轮共十一条。 TRT-LLM 本轮四条。 llama.cpp 本轮十一条。 Dynamo 本轮十四条。 FlashInfer 本轮四条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 11 日那批。 周末攒的还没公布。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 对口的还是前几天的旧闻。 跟这轮窗口对不上。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 播客没有对口新单集。 大 V 名单没有新帖。 X 和 Reddit 也没新讨论。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 你的卡提速那条</strong></p>
+<p>它测的就是 MI350X。 首字快一成多还不改答案。 确定性压测能直接用上。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。 SGLang #54200。 SGLang #54128。 SGLang #57317。 vLLM #74021。</p></body></html>

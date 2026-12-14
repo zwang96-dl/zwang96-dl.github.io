@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang MI350X 确定性首字快一成：换快参数，答案逐位不变"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/46323"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T23:00:14"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang MI350X 确定性首字快一成：换快参数，答案逐位不变</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang MI350X 确定性首字快一成：换快参数，答案逐位不变</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/46323">https://github.com/sgl-project/sglang/pull/46323</a> 来源：SGLang 团队，GitHub PR #46323（2026-12-14 合入，2026-12-14 15点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这条测的就是 MI350X。</li><li>场景叫确定性模式。</li><li>就是同题必出同答案。</li><li>批大小变了也不能变。</li><li>以前专家计算只用一套参数。</li><li>专家就是分工小组。</li><li>一套参数图的是答案稳。</li><li>但读长题时这套太慢。</li><li>现在词数多就换快参数。</li><li>两套答案逐位一样。</li><li>首字快了 15% 到 17%。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说为什么只用一套。</li><li>参数一换，算法细节就变。</li><li>答案可能跟着漂移。</li><li>确定性模式不许漂移。</li><li>所以以前全程一套参数。</li><li>小批生成时这套不慢。</li><li>读长题时词数上千。</li><li>这套参数就拖后腿了。</li><li>新法按词数分两档。</li><li>64 个词以下用老参数。</li><li>超过 64 用快参数。</li><li>关键是先证明一件事。</li><li>两套参数答案逐位一样。</li><li>作者扫了 288 套参数。</li><li>每套结果都逐位相同。</li><li>还跟高精度参照对过。</li><li>误差也一模一样。</li><li>所以换档不破确定性。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>一千词输入首字</td><td>基准</td><td>快 15% 到 17%</td></tr><tr><td>吞吐</td><td>基准</td><td>最高涨约 9%</td></tr><tr><td>答案</td><td>基准</td><td>逐位不变</td></tr><tr><td>数学题得分</td><td>基准</td><td>完全相同</td></tr></tbody></table>
+<ul><li>测了两个专家模型。</li><li>一个是 Qwen3 小专家版。</li><li>一个是 DeepSeek 旧闪版。</li><li>批大小从 1 到 50 都测了。</li><li>每模型比对 2550 条回答。</li><li>一条都没变。</li><li>数学题 1319 道全测。</li><li>两模型得分都没变。</li><li>生成文字也全相同。</li><li>测的是 MI350X 单卡。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>有个保留</h2>
+<ul><li>只对没量化的模型生效。</li><li>量化过的还走老路。</li><li>只改专家计算这一块。</li><li>别的部分没动。</li><li>只在新一代 AMD 卡生效。</li><li>老一代卡不受影响。</li><li>普通模式本来就调过参。</li><li>这条只补确定性模式。</li><li>多卡场景没测。</li><li>PD 分工没测。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>这直接关系你的 MI350X。</li><li>确定性模式是压测利器。</li><li>答案稳才好对账。</li><li>以前开它要付速度税。</li><li>现在读题那笔税小了。</li><li>压测可以放心开着它。</li><li>首字和吞吐分开记。</li><li>词数跨 64 那档单独测。</li><li>量化模型别指望这条。</li><li>换量化要重新测速度。</li><li>PD 分工时两边都查。</li><li>读题机词数多最受益。</li></ul>
+<h2>术语表</h2>
+<ul><li>确定性模式：同题必出同答案。</li><li>专家：模型里的分工小组。</li><li>首字：第一个词等多久。</li><li>逐位不变：每个数字都相同。</li><li>量化：把权重压小存。</li></ul>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>
