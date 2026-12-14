@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月14日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T20:59:28"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-14（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-14（13点版）</h1>
+<p>这轮没有新正式版。 有四条合并值得看。 一条是 AMD 上接客途中现编译。 一条是看图别走调优快路。 一条是多卡看图要每张预热。 一条是草稿纸被踢时才搬走。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13269。 快照不是正式发版。</p>
+<p><strong>SGLang：AMD 上接客途中现编译</strong></p>
+<p>#54200：一个核的现编译修复。</p>
+<p>核就是显卡上的一段小程序。 它管位置编号和草稿纸。 以前按批大小分版本编译。 批大小就是这批多少词。 词数不是 16 的倍数。 就可能没预编译过。 接客途中现编译。 整台服务停约 2 秒。 像开着店现磨刀。 客人全在门口等。 31 份日志里出现 38 次。 每次停 2.1 到 2.6 秒。 有几轮压测吞吐掉一到三成。 修法是别按词数分版。 也别按地址对齐分版。 这些信息本来用不上。 划重点，这直接关系你的卡。 测的就是 MI350X 和同代卡。 压测故意造怪词数。 别只测整齐的批大小。 修后接客途中零现编译。 核本身速度没变。 答案逐位没变。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/54200">https://github.com/sgl-project/sglang/pull/54200</a></p>
+<p><strong>SGLang：看图别走调优快路</strong></p>
+<p>#54128：AMD 上看图的省法。</p>
+<p>看图部分叫视觉塔。 以前它走调优过的快路。 快路在显卡上并不快。 慢在每次调用的开销。 像走高速却要排队交费。 新图尺寸第一次来。 还要现编译，停十几毫秒。 现在看图改走普通路。 504 的图首字从 0.23 秒。 降到约 0.07 秒。 精度基本没变。 吞吐也没变。 划重点，快路不一定快。 调用开销也要进账。 测的是 MI350X 和同代卡。 只对一个模型生效。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/54128">https://github.com/sgl-project/sglang/pull/54128</a></p>
+<p><strong>SGLang：多卡看图要每张预热</strong></p>
+<p>#57317：看图预热的修复。</p>
+<p>预热就是开机先空跑一遍。 以前只发一张图预热。 只热到一张卡。 别的卡第一次接图才热。 那一单要多等约半秒。 像分店没提前开火。 第一桌客人等最久。 而且热的卡要等冷的卡。 整单一起被拖慢。 两张图首单 0.76 秒。 正常只要 0.26 秒。 修法是每张卡都预热。 用假图走真路一遍。 开机时间没变长。 划重点，多卡预热要查覆盖。 只看开机就绪不够。 第一单也要单独测。 测的是 B200。 AMD 卡这边没测。 只覆盖两个看图模型。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57317">https://github.com/sgl-project/sglang/pull/57317</a></p>
+<p><strong>vLLM：草稿纸被踢时才搬走</strong></p>
+<p>#74021：草稿纸外存的新开关。</p>
+<p>草稿纸就是 KV 缓存。 外存就是搬到主机内存。 以前算完就马上搬。 没被踢的也搬。 白白占搬运带宽。 像没退房先打包行李。 新开关改成被踢时才搬。 被踢就是显存不够先让位。 搬走后还能被复用。 同前缀的请求能捡回来。 默认行为没变。 要手动打开才生效。 划重点，这笔账值得测。 少搬能省带宽。 但被踢那一刻更忙。 没给速度数字。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74021">https://github.com/vllm-project/vllm/pull/74021</a></p>
+<p>其余几条简单带过。 TRT-LLM #23532。 看图位置表缓存复用。 作者报快约 7% 到 13%。 测的是 GB300。 vLLM #70920。 批大小不改打分结果。 原始打分也统一精度。 Dynamo #20554。 加了 SGLang 的部署清单。 vLLM 本轮共九条。 SGLang 本轮共四条。 TRT-LLM 本轮五条。 llama.cpp 本轮四条。 Dynamo 本轮七条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 11 日那批。 周末攒的还没公布。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 对口的还是前几天的旧闻。 跟这轮窗口对不上。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 播客没有对口新单集。 大 V 名单没有新帖。 X 和 Reddit 也没新讨论。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 现编译那条</strong></p>
+<p>它测的就是你的 MI350X。 接客停 2 秒最伤尾巴延迟。 怪词数压测能直接抓到。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 vLLM #73889。 SGLang #55516。 vLLM #71245。 vLLM #72034。</p></body></html>

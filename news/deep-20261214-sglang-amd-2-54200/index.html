@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang AMD 现编译停 2 秒：批大小一怪，整机停等"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/54200"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T20:59:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang AMD 现编译停 2 秒：批大小一怪，整机停等</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang AMD 现编译停 2 秒：批大小一怪，整机停等</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/54200">https://github.com/sgl-project/sglang/pull/54200</a> 来源：SGLang 团队，GitHub PR #54200（2026-12-14 合入，2026-12-14 13点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>核就是显卡上的一段小程序。</li><li>这个核管位置编号。</li><li>还管草稿纸往哪存。</li><li>草稿纸就是 KV 缓存。</li><li>以前它按批大小分版。</li><li>批大小就是这批多少词。</li><li>词数一怪就没预编译。</li><li>接客途中现编译。</li><li>整台服务停约 2 秒。</li><li>像开着店现磨刀。</li><li>客人全在门口等。</li><li>修法是别按词数分版。</li><li>这些信息本来用不上。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说为什么会分版。</li><li>编译器爱按参数分版。</li><li>比如整数是不是 1。</li><li>比如能不能被 16 整除。</li><li>比如地址对不对齐。</li><li>对齐就是地址整不整齐。</li><li>这个核吃了三个参数。</li><li>一个是这批的词数。</li><li>两个是数组的地址。</li><li>开机只预编译一部分。</li><li>剩下的接客时才编译。</li><li>触发条件有两个。</li><li>一是词数不是 16 的倍数。</li><li>二是地址没对齐。</li><li>每次编译停约 2 秒。</li><li>修法是明确标注。</li><li>这三个参数别分版。</li><li>词数只用来画边界。</li><li>地址只用来查行号。</li><li>分版对速度没好处。</li><li>修后只剩两个版本。</li><li>开机预热都能盖住。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>接客途中现编译</td><td>每卡 1 次</td><td>0 次</td></tr><tr><td>编译缓存里的版本数</td><td>5 个</td><td>2 个</td></tr><tr><td>31 份日志里出现</td><td>38 次</td><td>不再出现</td></tr><tr><td>每次停顿</td><td>2.1 到 2.6 秒</td><td>无</td></tr><tr><td>核本身速度</td><td>基准</td><td>基本没变</td></tr></tbody></table>
+<ul><li>日志来自真实压测。</li><li>一共 31 份服务日志。</li><li>现编译出现 38 次。</li><li>19 轮压测里有 4 轮中招。</li><li>编译落在测量区间里。</li><li>吞吐被拉低 10% 到 27%。</li><li>修后做了对照实验。</li><li>24 个请求词数都怪。</li><li>词数从 17 到一万六。</li><li>修前每卡现编译一次。</li><li>修后一次都没有。</li><li>答案逐位没变。</li><li>30 种组合全对齐。</li><li>数学题得分基本没变。</li><li>测的是 MI350X 和同代卡。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>有个保留</h2>
+<ul><li>只修了这一个核。</li><li>别的核也可能现编译。</li><li>日志里别的都没超 1 秒。</li><li>但不代表以后没有。</li><li>只对一个模型生效。</li><li>是 MiniMax 新闪版。</li><li>别的模型要逐个查。</li><li>地址不对齐那条。</li><li>是在实验分支上看到的。</li><li>主线未必常触发。</li><li>词数那条是真常触发。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>这直接关系你的 MI350X。</li><li>尾巴延迟最怕这种停顿。</li><li>平均速度看不出来。</li><li>压测要故意造怪词数。</li><li>别只测整齐的批大小。</li><li>词数取 17 这种数。</li><li>再取一万多这种长题。</li><li>盯接客途中的编译次数。</li><li>开机预热盖住不算数。</li><li>第一单和中途单分开记。</li><li>吞吐掉一成先查现编译。</li><li>别误判成带宽不够。</li><li>PD 分工也要这样测。</li><li>读题机和生成机都查。</li><li>两边批大小形状不同。</li></ul>
+<h2>术语表</h2>
+<ul><li>核：显卡上的一段小程序。</li><li>现编译：接客途中才编译。</li><li>分版：按参数编多个版本。</li><li>对齐：地址整不整齐。</li><li>草稿纸：KV 缓存的俗称。</li><li>尾巴延迟：最慢那几单的延迟。</li></ul>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>
