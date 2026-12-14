@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM PD 格式表对不上：留表按猜词数，读表按验词数"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/73889"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T19:02:37"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM PD 格式表对不上：留表按猜词数，读表按验词数</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM PD 格式表对不上：留表按猜词数，读表按验词数</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/73889">https://github.com/vllm-project/vllm/pull/73889</a> 来源：vLLM 团队，GitHub PR #73889（2026-12-14 合入，2026-12-14 11点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>PD 分工就是读题生成分机器。</li><li>结构化输出就是按格式答。</li><li>比如必须回一段 JSON。</li><li>系统用一张表管格式。</li><li>表里标着哪些词能选。</li><li>这张表叫格式表。</li><li>读题机可以跳过验草稿。</li><li>草稿就是先猜的几个词。</li><li>跳过验算时出问题了。</li><li>留表的人按猜词数留。</li><li>读表的人按验词数读。</li><li>两边行数对不上。</li><li>这一步直接崩掉。</li><li>优化模式下更坑。</li><li>检查被拿掉后。</li><li>会读到表外面去。</li><li>读错了不一定报错。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说三个开关。</li><li>第一个是 PD 分工。</li><li>第二个是跳过验草稿。</li><li>读题机只读题。</li><li>猜词的验算交给生成机。</li><li>第三个是按格式输出。</li><li>还要开着猜词。</li><li>猜词数至少是一个。</li><li>管格式的在引擎侧。</li><li>它按猜词数加一留表。</li><li>猜三个词就留四行。</li><li>干活的在显卡侧。</li><li>它按验词数加一读表。</li><li>跳过验算，验词数是零。</li><li>所以它只读一行。</li><li>四行对一行。</li><li>检查发现对不上。</li><li>直接断言失败，整步崩掉。</li><li>优化模式会拿掉检查。</li><li>这叫 python -O 模式。</li><li>检查没了，照样往下读。</li><li>读的位置跑到表外。</li><li>结果不可预测。</li><li>像表格行数写错了。</li><li>没人拦就读串行。</li><li>修法只改一行。</li><li>留表改按验词数算。</li><li>跟读表用同一个数。</li><li>两个数只在跳过验算时不同。</li><li>其他配置完全不受影响。</li><li>顺带还有个好处。</li><li>读题机只填一行表。</li><li>猜三个词时表小四倍。</li><li>搬运和填写都省一点。</li><li>这笔没测速度。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>跳过验草稿，猜 3 词</td><td>留 4 行读 1 行，崩</td><td>留 1 行读 1 行，正常</td></tr><tr><td>不跳过验草稿</td><td>正常</td><td>正常，没变化</td></tr><tr><td>8 种组合探针</td><td>4 种断言失败</td><td>8 种全过</td></tr><tr><td>优化模式下</td><td>检查被拿掉，读表外</td><td>8 种全过</td></tr></tbody></table>
+<ul><li>探针组合这样造。</li><li>猜词数取 0、1、3、8。</li><li>跳过验算开和关都测。</li><li>另一种草稿模式也测。</li><li>一共八种组合。</li><li>修前一半出问题。</li><li>修后全部通过。</li><li>格式相关的测试全跑了。</li><li>143 个通过。</li><li>1 个是老问题。</li><li>跟这次无关。</li><li>新回归测试两个都过。</li><li>没上真卡跑 PD 整机。</li><li>崩溃是在检查处复现的。</li><li>没给速度数字。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>有个保留</h2>
+<ul><li>三个开关凑齐才中招。</li><li>少一个就不中招。</li><li>没开按格式输出。</li><li>这张表根本不存在。</li><li>没跳过验草稿。</li><li>两个数本来就相等。</li><li>所以平时很难撞上。</li><li>撞上了分两种下场。</li><li>普通模式直接崩。</li><li>崩了至少看得见。</li><li>优化模式静默读错。</li><li>这种最难查。</li><li>只验了行数对不对齐。</li><li>整机答案没实测对比。</li><li>AMD 卡这边没测。</li><li>你的 MI350X 要自己验。</li><li>这个坑是形式化排查找到的。</li><li>不是线上事故报出来的。</li><li>同类对不齐可能还有。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>这正对你的 PD 评估。</li><li>分工会拆开两本账。</li><li>读题机一本，生成机一本。</li><li>两本账的口径要对齐。</li><li>猜词数和验词数。</li><li>听着像一回事。</li><li>跳过验算时就分家了。</li><li>压测要把开关凑齐。</li><li>PD 分工加跳过验算。</li><li>再加按格式输出。</li><li>猜词数取几个档位。</li><li>一、二、三个都测。</li><li>优化模式也要测一遍。</li><li>检查被拿掉的下场不同。</li><li>答案跟单机版对一遍。</li><li>格式对不对也要查。</li><li>JSON 能不能解析。</li><li>字段全不全。</li><li>只看状态码不够。</li><li>静默读错时状态码正常。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分机器。</li><li>结构化输出：按格式答，如 JSON。</li><li>格式表：标着哪些词能选的表。</li><li>猜词：先打草稿再验算。</li><li>跳过验草稿：读题机不验，生成机验。</li><li>优化模式：拿掉检查的运行方式。</li></ul>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>
