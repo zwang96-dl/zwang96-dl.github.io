@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 模拟器：搬运账算错三倍，配比会估偏"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/57867"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T09:00:16"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 模拟器：搬运账算错三倍，配比会估偏</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 模拟器：搬运账算错三倍，配比会估偏</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/57867">https://github.com/sgl-project/sglang/pull/57867</a> 来源：SGLang 团队，GitHub PR #57867（2026-12-14 合入，2026-12-14 01点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>模拟器就是不用真卡先推演。</li><li>它估每个请求要多久。</li><li>用来先算读题生成配比。</li><li>HiCache 是分层存草稿纸。</li><li>草稿纸就是 KV 缓存。</li><li>一层在显卡里。</li><li>二层在主机内存里。</li><li>用时要从主机搬回显卡。</li><li>这次发现模拟器三处算错。</li><li>第一处把搬运算太贵。</li><li>第二处把搬算算太串行。</li><li>第三处有条路绕过了记账。</li><li>结果是首字估得太慢。</li><li>拿它定配比会配错。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说搬运太贵那处。</li><li>草稿纸碎成很多小段。</li><li>以前每段每层都收启动费。</li><li>不管实际用哪种搬法。</li><li>只有一种搬法真按段搬。</li><li>融合搬法一层只发一次。</li><li>像快递按件收费还是按车。</li><li>现在按搬法分别收。</li><li>再说太串行那处。</li><li>真机是一层层搬的。</li><li>搬完一层，算一层。</li><li>搬和算大部分重叠。</li><li>模拟器以前等全搬完。</li><li>然后才开始算。</li><li>现在也改成逐层流水。</li><li>第三处是记账绕行。</li><li>有条物理搬运的路没记账。</li><li>单位也对不上。</li><li>现在统一走同一本账。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>修前误差</th><th>修后误差</th></tr></thead><tbody><tr><td>单卡碎块搬运</td><td>虚报约 223%</td><td>已按搬法收</td></tr><tr><td>单卡首字</td><td>误差约 +84%</td><td>明显收窄</td></tr><tr><td>八卡搬运平均</td><td>约 11.3%</td><td>约 3.8%</td></tr><tr><td>八卡稳态执行</td><td>+3.7% 到 +11.8%</td><td>+0.1% 到 +2.7%</td></tr></tbody></table>
+<ul><li>单卡测的是 A100。</li><li>模型是七十亿参数那个。</li><li>碎块时平均 123 段。</li><li>共 28 层，段层乘起来很多。</li><li>虚报的启动费约 502 毫秒。</li><li>真搬运只要约 207 毫秒。</li><li>八卡测的是混合专家模型。</li><li>六十层，八卡分工。</li><li>命中率和搬运量全对齐。</li><li>七个场景一个不差。</li><li>有个保留要说清。</li><li>八卡带宽是实测校准的。</li><li>换机器要重新校准带宽。</li><li>AMD 卡这边没测。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估 PD 分工要定配比。</li><li>读题几张，生成几张。</li><li>模拟器就是干这个的。</li><li>它虚报搬运成本。</li><li>你会以为搬运是瓶颈。</li><li>可能多配读题卡。</li><li>或者不敢开分层缓存。</li><li>划重点，先确认版本。</li><li>旧模拟器的结论要重跑。</li><li>尤其是碎块多的场景。</li><li>前缀越碎，虚报越狠。</li><li>搬算重叠也要进账。</li><li>首字不是搬完再加算。</li><li>两者大半是并行的。</li><li>校准带宽要用自己的机器。</li><li>八卡同时搬会抢带宽。</li><li>单卡峰值不能直接套。</li><li>这一点对 AMD 卡也成立。</li><li>先实测再喂给模拟器。</li></ul>
+<h2>术语表</h2>
+<ul><li>模拟器：不用真卡推演耗时的工具。</li><li>草稿纸：KV 缓存，存算好的中间结果。</li><li>HiCache：草稿纸分层存放的机制。</li><li>二层：主机内存那一层。</li><li>首字：第一个字出来的等待时间。</li><li>PD 分工：读题和生成分机器跑。</li></ul></body></html>
