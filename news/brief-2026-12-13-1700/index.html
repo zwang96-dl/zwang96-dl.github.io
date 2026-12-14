@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月13日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-14T00:57:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-13（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-13（17点版）</h1>
+<p>这轮没有新版本。 有三条合并值得看。 一条是看图别再偷占邻卡。 一条是缓存池一个数配齐。 一条是机器人会话能拼批了。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：看图别再偷占邻卡</strong></p>
+<p>#55504：多模态的显存修复。</p>
+<p>服务放在一号卡上时。 看图和看视频的解码线程。 以前默认跑去零号卡。 像借邻居家的桌子摊图。 第一张图就占约 620 兆。 视频进来涨到约 1030 兆。 那张卡可能是别人的服务。 人家显存就被悄悄吃掉。 视频还有更狠的毛病。 解码器在一张卡上建好。 读帧的线程在另一张卡。 直接报非法内存访问。 现在线程先认准自己的卡。 只在真要显卡解码时认。 纯音频不白占显存。 划重点，这跟你评估相关。 多服务拼一台机器时。 要盯每张卡的进程占用。 别只看自己那张卡。 测的是两张 H200。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/55504">https://github.com/sgl-project/sglang/pull/55504</a></p>
+<p><strong>vLLM：缓存池一个数配齐</strong></p>
+<p>#68771：前缀缓存的配置简化。</p>
+<p>前缀缓存就是复用旧草稿。 草稿纸就是 KV 缓存。 有些模型还有索引缓存。 索引就是找草稿的目录。 以前主机缓存池开得再大。 目录只放显卡上。 几道题就把目录挤掉。 草稿还在，却找不到了。 复用直接归零。 像仓库堆满，目录被扔了。 现在只写一个总数就行。 比如给主机内存 64 吉字节。 引擎自己分给两边。 草稿池拿约 60 吉字节。 目录拿约 3.8 吉字节。 分工场景也能叠加。 原有搬运配置不用改。 划重点，缓存命中要查两本账。 草稿和目录缺一不可。 只看池子大小会误判。 测的是四张 B200。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/68771">https://github.com/vllm-project/vllm/pull/68771</a></p>
+<p><strong>SGLang：机器人会话能拼批了</strong></p>
+<p>#53176：视频动作模型上线。</p>
+<p>这是看视频出动作的模型。 不是普通聊天模型。 多个机器人能拼一批算。 但各自的观察互不共享。 各自的历史也互不共享。 像同桌考试，各写各的。 同一台机器人必须守顺序。 上一步没确认，下一步不发。 重复步数直接报冲突。 过期请求直接报超时。 缺摄像头只挂那一个。 同批的另一个照常过。 两路拼批时吞吐近翻倍。 每秒约 0.69 涨到 1.33 块。 延迟基本没涨。 划重点，拼批不等于共享。 隔离和顺序要一起验。 跟你的聊天服务不直接相关。 但拼批隔离的账能借鉴。 测的是英伟达卡。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/53176">https://github.com/sgl-project/sglang/pull/53176</a></p>
+<p>其余：llama.cpp 有四条。 都是手机和核显的计算核。 跟你的服务场景无关。 Dynamo 有一条许可证修复。 TRT-LLM 本轮零合并。 LMDeploy 本轮零合并。 Mooncake 本轮零合并。 FlashInfer 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 对口的还是前几天的旧闻。 跟这轮窗口对不上。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 看图偷占邻卡那条</strong></p>
+<p>它能帮你避开一个坑。 多服务拼机时显存对不上。 问题可能不在模型本身。 而在解码线程跑错了卡。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：15点版已报的不重复。 SGLang #57359。 SGLang #51604。 vLLM #73172。</p></body></html>

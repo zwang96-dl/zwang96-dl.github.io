@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：看图解码偷占邻卡，显存账对不上"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/55504"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T00:58:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：看图解码偷占邻卡，显存账对不上</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：看图解码偷占邻卡，显存账对不上</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/55504">https://github.com/sgl-project/sglang/pull/55504</a> 来源：SGLang 团队，GitHub PR #55504（2026-12-13 合入，2026-12-13 17点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>服务可以指定放在哪张卡。</li><li>比如放在一号卡上。</li><li>零号卡留给别的服务。</li><li>看图时要先解码图片。</li><li>解码就是把图展开成数据。</li><li>看视频也要解码帧。</li><li>以前解码线程没认卡。</li><li>没认卡就默认去零号卡。</li><li>像在邻居桌上摊开图纸。</li><li>第一张图就占约 620 兆。</li><li>视频进来涨到约 1030 兆。</li><li>邻居的显存被悄悄吃掉。</li><li>人家按计划留的空间没了。</li><li>视频还有更狠的毛病。</li><li>解码器在一张卡上建好。</li><li>读帧的线程在另一张卡。</li><li>直接报非法内存访问。</li><li>请求当场就挂了。</li></ul>
+<h2>核心方法</h2>
+<ul><li>每个解码线程先认卡。</li><li>认卡就是绑定自己的显卡。</li><li>第一个任务来时认一次。</li><li>后面的任务沿用这张卡。</li><li>但不是所有请求都认。</li><li>只在真要显卡解码时认。</li><li>纯音频请求不认卡。</li><li>处理器上解码的也不认。</li><li>因为认卡本身要占显存。</li><li>实测约占 518 兆。</li><li>白认一次就是白占。</li><li>预先算好的输入也不认。</li><li>这种请求不用再解码。</li><li>没有解码工人时怎么办。</li><li>预处理跑在主线程上。</li><li>主线程默认在零号卡。</li><li>现在临时切到服务那张卡。</li><li>处理完再切回来。</li><li>视频解码器也改了。</li><li>建解码器时记下卡号。</li><li>读帧时强制用同一张卡。</li><li>不再看读帧线程在哪。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>分词进程显存</th><th>请求前</th><th>发图后</th><th>发视频后</th></tr></thead><tbody><tr><td>修复前</td><td>一号卡 612 兆</td><td>零号卡 620 兆加一号卡 612 兆</td><td>零号卡 1030 兆加一号卡 614 兆</td></tr><tr><td>修复后</td><td>一号卡 612 兆</td><td>一号卡 712 兆</td><td>一号卡 1034 兆</td></tr></tbody></table>
+<ul><li>测的是两张 H200。</li><li>服务指定放在一号卡。</li><li>先发一张高清图片。</li><li>再发一段视频。</li><li>修复前零号卡被占满一截。</li><li>修复后零号卡一点没占。</li><li>只发视频的单独测试里。</li><li>修复前零号卡占 950 兆。</li><li>答案内容前后完全一致。</li><li>图片请求都是 2054 个词。</li><li>视频请求都是 2352 个词。</li><li>速度没有单独测。</li><li>因为解码的活没变。</li><li>只是换回了正确的卡。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估多模态推理服务。</li><li>一台机器常拼多个服务。</li><li>读题机和生成机也拼机。</li><li>显存账必须按卡对。</li><li>不能只看自己那张卡。</li><li>解码线程是隐藏占用。</li><li>它不在模型进程里。</li><li>在分词进程里。</li><li>压测前先发一张图。</li><li>再发一段视频。</li><li>然后看每张卡的占用。</li><li>谁偷占了邻卡一眼可见。</li><li>纯文字压测测不出这个。</li><li>必须带图和视频测。</li><li>还要换卡号再测一遍。</li><li>默认零号卡时问题藏住了。</li><li>放到非零号卡才暴露。</li><li>划重点，故障半径不小。</li><li>一个服务的图请求。</li><li>能挤掉另一个服务的空间。</li><li>轻则缓存变小。</li><li>重则启动直接失败。</li></ul>
+<h2>保留意见</h2>
+<ul><li>只测了英伟达 H200。</li><li>AMD 卡这边没测。</li><li>你的 MI350X 要另验。</li><li>认卡占的 518 兆是实测。</li><li>换卡型数字会变。</li><li>有些模型在处理器解码。</li><li>那些本来就不占显卡。</li><li>这次修复对它们无影响。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<h2>术语表</h2>
+<ul><li>解码：把图片或视频展开成数据。</li><li>分词进程：接请求做预处理的进程。</li><li>认卡：线程绑定到指定显卡。</li><li>显存：显卡自己的内存。</li><li>非法内存访问：读了不属于自己的显存。</li></ul></body></html>
