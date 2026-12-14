@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang：PD 取消请求，要等搬运排空再回收"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/56602"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T08:32:29"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang：PD 取消请求，要等搬运排空再回收</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang：PD 取消请求，要等搬运排空再回收</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/56602">https://github.com/sgl-project/sglang/pull/56602</a> 来源：SGLang 团队，GitHub PR #56602（2026-12-14 合入，2026-12-13 23点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>PD 分工就是读题生成分机器。</li><li>读题机先把题读完。</li><li>算出的草稿纸搬给生成机。</li><li>草稿纸就是 KV 缓存。</li><li>搬运是分块一块块搬的。</li><li>有个搬运工在后台搬。</li><li>请求中途被取消了。</li><li>或者搬运本身失败了。</li><li>以前马上回收草稿纸格子。</li><li>可搬运工手里还攥着一块。</li><li>它还在读那块格子。</li><li>格子却已经还回去了。</li><li>新请求可能马上占走格子。</li><li>搬运工读到的就串了。</li><li>像快递没搬完就拆货架。</li><li>成功那条路以前就没这毛病。</li><li>成功要等搬运工手里空了。</li><li>取消和失败两条路漏了。</li><li>代码里还留着待办注释。</li><li>这次就是把这个洞补上。</li></ul>
+<h2>核心方法</h2>
+<ul><li>释放格子之前先等一等。</li><li>等搬运工手里没有这单的块。</li><li>等待发生在标记失败之后。</li><li>之后新拿的块会被直接丢掉。</li><li>所以等的是已经攥住的那块。</li><li>最多等五秒就放行。</li><li>五秒远超一块的搬运时间。</li><li>又远低于健康检查的红线。</li><li>健康检查红线是二十秒。</li><li>一轮调度共用这五秒预算。</li><li>多个坏单子不会轮流等满。</li><li>最多拖慢一轮调度一次。</li><li>有两种情况不等。</li><li>一种是搬运状态已经坏死。</li><li>等它计数永远降不下来。</li><li>一种是假发送，热身探活用。</li><li>各种取消入口都走同一条路。</li><li>包括排队中取消和探活失败。</li><li>还加了两个监控指标。</li><li>一个记等了多久。</li><li>一个记排空还是超时。</li><li>等超一秒会打警告日志。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>摆法</th><th>吞吐（词每秒）</th><th>旁观者首字中位</th></tr></thead><tbody><tr><td>改前第一轮</td><td>119053</td><td>297.1 毫秒</td></tr><tr><td>改后第一轮</td><td>118732</td><td>295.8 毫秒</td></tr><tr><td>改前第二轮</td><td>119318</td><td>298.0 毫秒</td></tr><tr><td>改后第二轮</td><td>119264</td><td>288.7 毫秒</td></tr></tbody></table>
+<ul><li>测的是一台四张 GB300。</li><li>读题机分三层流水线。</li><li>每轮混打取消和正常请求。</li><li>吞吐只差约 0.16%。</li><li>改前两轮自己的波动是 0.22%。</li><li>所以算不出有代价。</li><li>首字也没有变慢。</li><li>旁观者答案 180 个全没变。</li><li>健康探活 282 次全过。</li><li>还故意把超时调到两毫秒。</li><li>逼它走超时放行那条路。</li><li>超时放行了 13 次。</li><li>答案照样全对，没挂没串。</li><li>有个保留要说清。</li><li>这几轮其实没真等过。</li><li>搬运工手里恰好都是空的。</li><li>真等待的路径靠单元测试盖。</li><li>永远排不空的搬运没上真卡测。</li><li>AMD 卡这边也没测。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这正对你的 PD 评估。</li><li>取消是最容易漏测的路径。</li><li>正常跑通不代表取消安全。</li><li>格子回收和搬运在抢时间。</li><li>错了可能污染邻居的答案。</li><li>压测要故意中途取消请求。</li><li>取消时机要卡在搬运途中。</li><li>还要混着正常请求一起打。</li><li>正常请求的答案要逐个对。</li><li>只看成功率看不出串数据。</li><li>监控要盯那两个新指标。</li><li>等待时长和超时次数都看。</li><li>超时放行后要单独验答案。</li><li>分层读题时每层都要等。</li><li>层数越多，等待点越多。</li><li>五秒预算也要进 SLA 账。</li><li>坏单子扎堆时尾巴会变长。</li><li>这一点值得单独造场景。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分机器跑。</li><li>草稿纸：KV 缓存，存算好的中间结果。</li><li>搬运工：后台搬草稿纸的线程。</li><li>排空：等手里的活全部干完。</li><li>旁观者：没被取消的正常请求。</li><li>首字：第一个字出来的等待时间。</li></ul></body></html>

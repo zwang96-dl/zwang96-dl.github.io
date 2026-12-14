@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月13日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-14T08:32:12"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-13（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-13（23点版）</h1>
+<p>先说一句，21点版没出来。 这期把 19 点之后的一起报。 这轮没有新版本。 有四条合并值得看。 一条是取消请求要等搬运排空。 一条是生成机改成自己来取草稿。 一条是换了看图权重还读旧缓存。 一条是并发上限能运行时调了。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>SGLang：取消请求要等搬运排空</strong></p>
+<p>#56602：PD 分工的取消修复。</p>
+<p>PD 分工就是读题生成分机器。 读题机算好草稿纸再搬过去。 草稿纸就是 KV 缓存。 请求中途取消或者搬运失败。 以前马上就把草稿纸格子回收。 可搬运工手里还攥着一块。 它还在读，格子已经被收了。 像快递还没搬完就拆了货架。 新格子可能被别人占走。 读到的就可能是别人的东西。 成功那条路以前就等排空。 取消和失败这两条没等。 现在释放前先等搬运排空。 最多等五秒，超时就放行。 一轮里多个请求共用五秒。 不会一个个排队等满。 还加了两个监控指标。 等了多久、超时几次都记。 划重点，这跟你评估直接相关。 压测要故意中途取消请求。 还要混着正常请求一起打。 看邻居的答案有没有被污染。 取消多的时候吞吐没掉。 自报只差约 0.16%。 在一台四张 GB300 上测的。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56602">https://github.com/sgl-project/sglang/pull/56602</a></p>
+<p><strong>vLLM：生成机改成自己来取草稿</strong></p>
+<p>#61974：Mooncake 新增拉取模式。</p>
+<p>Mooncake 是搬草稿纸的工具。 以前是读题机主动推过去。 推就是往生成机内存里写。 现在生成机可以自己来取。 取就是读对方的草稿纸。 好处是节奏归生成机管。 它忙不过来就少取一点。 取消时也不会被远处写坏。 以前取消后还有写入在路上。 格子回收了还可能被写。 现在只有生成机写自己的内存。 读题机那边靠租约保护。 租约就是借条，到期才回收。 划重点，推和拉是两种记账。 取消和抢占时谁负责不同。 你评估时两种都要验取消。 旧的推模式保持不变。 新模式要两边都开同一个开关。 没给速度数字。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/61974">https://github.com/vllm-project/vllm/pull/61974</a></p>
+<p><strong>vLLM：换了看图权重还读旧缓存</strong></p>
+<p>#74150：看图缓存的过期修复。</p>
+<p>看图结果会存一份缓存。 同一张图下次不用重看。 缓存有内存层和硬盘层。 中途换了看图部分的权重。 以前只清了内存那层。 硬盘上还是旧权重的结果。 同一张图再来，读到旧的。 答案还是旧权重的答案。 像换了厨师，冰箱里还是旧菜。 现在重置时换一把新钥匙。 旧缓存用新钥匙查不到。 迟到的旧写入也查不到。 共享目录本身不动。 别的引擎还能用旧文件。 划重点，缓存要带版本意识。 换权重和清缓存要一起验。 重启换权重还要换目录。 这一点文档里写明了。 五种过期场景修前全挂。 修后全过，另有 140 个测试。 测的是单张 B200。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74150">https://github.com/vllm-project/vllm/pull/74150</a></p>
+<p><strong>SGLang：并发上限能运行时调了</strong></p>
+<p>#57834：调度新增一个活上限。</p>
+<p>上限就是同时跑几个请求。 以前启动时定死，改要重启。 现在运行时发个请求就能调。 调低了不赶人，慢慢排空。 调高了马上就能多接客。 内存还是按启动上限备好。 所以调的只是接客节奏。 像餐厅座位不变，先少翻台。 划重点，这对调 SLA 很有用。 过载时不用重启就能降并发。 先保住首字尾巴再说。 但报表会出现一个怪象。 排空时在跑数会大于上限。 外面算空位时别假设够减。 没开这个上限时行为不变。 顺带修了利用率一直报零。 只在单张英伟达卡上验过。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/57834">https://github.com/sgl-project/sglang/pull/57834</a></p>
+<p>其余几条简单带过。 SGLang #53821。 分层读题能提前发最后一块了。 以前这类模型被排除在外。 现在验过逐词一致才放行。 Dynamo #20521。 路由器放行时能改优先级。 LMDeploy #5292。 补了 Mooncake 分工的文档。 SGLang 还有两条防崩。 坏参数不再拖垮整个调度。 TRT-LLM 本轮十二条。 多是编译和测试维护。 Mooncake 本轮十六条。 多是存储层的修复。 llama.cpp 本轮十一条。 多是手机和核显的计算核。 FlashInfer 本轮三条。 TGI 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 11 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 对口的还是前几天的旧闻。 跟这轮窗口对不上。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 取消等搬运排空那条</strong></p>
+<p>它正对你的 PD 评估。 取消是压测里最容易漏的。 格子回收和搬运在抢时间。 错了还可能污染邻居答案。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复。 vLLM #69616。 SGLang #54313。 vLLM #74104。 SGLang #49933。</p></body></html>
