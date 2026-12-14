@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 搬运队列只用一个：四个窗口开一个"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/42163"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T11:00:29"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 搬运队列只用一个：四个窗口开一个</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 搬运队列只用一个：四个窗口开一个</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/42163">https://github.com/sgl-project/sglang/pull/42163</a> 来源：SGLang 团队，GitHub PR #42163（2026-12-14 合入，2026-12-14 03点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>PD 分工就是读题生成分机器。</li><li>读题机先把题读完。</li><li>草稿纸就是 KV 缓存。</li><li>草稿纸要搬给生成机。</li><li>Mooncake 是搬草稿纸的工具。</li><li>搬运有好几条队列。</li><li>每条队列一个搬运工。</li><li>以前选队列的方法有问题。</li><li>所有请求都挤进一条。</li><li>四个搬运工只干活一个。</li><li>排队越来越长。</li><li>生成速度几乎掉到零。</li><li>现在把请求打散到各队列。</li><li>实测吞吐涨到 1.85 倍。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说以前怎么选队列。</li><li>按目标机器的端口总和选。</li><li>端口就是机器的门牌号。</li><li>一台生成机多卡分工时。</li><li>每个请求的门牌都一样。</li><li>总和自然也都一样。</li><li>于是全落进同一条队列。</li><li>像四个窗口只开了一个。</li><li>所有人排同一条队。</li><li>简单取余也不够。</li><li>取余就是除完看余数。</li><li>读题机也按余数分活。</li><li>同一台读题机的请求。</li><li>余数全都相同。</li><li>还是会挤在一起。</li><li>新法先把请求号搅乱。</li><li>搅乱用的是哈希函数。</li><li>哈希就是把号码打散。</li><li>再按打散结果选队列。</li><li>同一请求的块走一条队。</li><li>块的顺序不会乱。</li><li>模拟器也同步改了。</li><li>模拟器就是不用真卡推演。</li><li>它现在也按新法分队列。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>方案</th><th>每卡吞吐（词/秒）</th><th>干活的搬运工</th></tr></thead><tbody><tr><td>旧版四队列</td><td>约 2904</td><td>4 个里 1 个</td></tr><tr><td>旧版单队列</td><td>约 3661</td><td>1 个里 1 个</td></tr><tr><td>新版四队列</td><td>约 5376</td><td>4 个全干</td></tr></tbody></table>
+<ul><li>测的是两台 GB300 机器。</li><li>读题机一卡一组四段流水。</li><li>生成机四卡分工。</li><li>并发是 32 个请求。</li><li>每题读 8192 个词。</li><li>每题只答 2 个词。</li><li>这是故意压搬运的形状。</li><li>新版是旧版的 1.85 倍。</li><li>旧版单队列也有 1.26 倍。</li><li>说明旧版四队列更差。</li><li>多配队列反而拖后腿。</li><li>答案正确率没掉。</li><li>数学题从 0.965 到 0.985。</li><li>只测了 200 道题。</li><li>这个差别别当真。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>有个保留</h2>
+<ul><li>还有两个同类问题没修。</li><li>NIXL 还是按端口总和选。</li><li>Mori 还是简单取余。</li><li>用这两条路还会中招。</li><li>机器挂了时有个副作用。</li><li>以前一个搬运工干等超时。</li><li>现在最多四个一起等。</li><li>超时默认是 30 秒。</li><li>等待是重叠的。</li><li>总停顿还是约一个超时。</li><li>但健康机器的请求。</li><li>也可能被这次等待拖住。</li><li>AMD 卡这边没测。</li><li>测的是英伟达机器。</li><li>你的 MI350X 要自己验。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>这正对你的 PD 评估。</li><li>搬运队列数调大没用。</li><li>先看几个搬运工真在干活。</li><li>日志里排队数是个信号。</li><li>排队数接近并发数。</li><li>生成速度却掉到零。</li><li>这就是队列挤爆的样子。</li><li>只看配置会误判。</li><li>你会以为是带宽不够。</li><li>其实是窗口没开够。</li><li>压测要故意造这种形状。</li><li>一台生成机多卡分工。</li><li>并发拉满，答题要短。</li><li>这样搬运压力最大。</li><li>换搬运工具要重测。</li><li>三条路的选法不一样。</li><li>Mooncake 修了。</li><li>另外两条还没修。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分机器。</li><li>草稿纸：KV 缓存。</li><li>Mooncake：搬草稿纸的工具。</li><li>队列：排队等搬运的队伍。</li><li>哈希：把号码打散的方法。</li><li>取余：除完看剩多少。</li><li>模拟器：不用真卡先推演。</li></ul>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>
