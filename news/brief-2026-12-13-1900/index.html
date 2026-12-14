@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月13日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-13"/>
+<meta name="doc-ts" content="2026-12-14T02:58:50"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-13（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-13（19点版）</h1>
+<p>这轮没有新版本。 有四条合并值得看。 一条是 AMD 上专家算错卡了。 一条是短题插队学会分贵贱。 一条是迟到回信害缓存白查。 一条是看图找标记快了几十倍。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 b13171。 快照不是正式发版。</p>
+<p><strong>vLLM：AMD 上专家算错卡了</strong></p>
+<p>#69616：专家模型在 AMD 上修错。</p>
+<p>专家模型就是分工答题的模型。 每道题只叫几个专家。 共享专家是每题都叫的那个。 多卡并行时要先分派活。 分派单上写了谁算共享专家。 以前单子合并时编号没改。 编号还是各卡自己的小号。 合到一起就对不上人了。 结果是有的题每卡都算。 有的题一张卡都不算。 输出直接变成胡话。 像排班表合并后工号撞了。 两个人去干同一份活。 另一份活没人干。 现在合并后重新写分派单。 每道题只归一张卡算。 划重点，这跟你的卡相关。 测的是 MI355X，不是 MI350X。 但同是 AMD 这一代。 你开专家并行要先验答案。 修前冒烟测试五项全挂。 修后五项全过。 数学题得分约 0.97。 另一个模型也一样。 修前得分接近零。 修后约 0.94。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/69616">https://github.com/vllm-project/vllm/pull/69616</a></p>
+<p><strong>SGLang：短题插队学会分贵贱</strong></p>
+<p>#54313：调度策略补了个组合。</p>
+<p>调度就是决定谁先读题。 短题优先就是短的先读。 读题就是处理输入那一步。 以前短题优先不能带优先级。 优先级就是贵客先办。 想两个都要，只能二选一。 现在两个能一起开了。 先按贵贱分档。 同一档里再比谁的题短。 贵客的长题不会被便宜短题挤。 共享前缀也改了领队规则。 前缀就是大家共用的开头。 以前最短的那个当领队先算。 现在贵客里最短的当领队。 贵客不用等便宜客人算开头。 生成机那头也顺带修了。 它不再乱改缓存位置记录。 划重点，排队规则要分开验。 贵贱和长短是两本账。 只看平均首字看不出问题。 要看贵客的首字尾巴。 这条没给速度数字。 只改排队顺序，不改答案。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/54313">https://github.com/sgl-project/sglang/pull/54313</a></p>
+<p><strong>vLLM：迟到回信害缓存白查</strong></p>
+<p>#74104：查缓存的竞态修复。</p>
+<p>缓存就是存好的旧草稿。 草稿纸就是 KV 缓存。 查一次有没有现成草稿。 要等对方回信确认。 上一次查超时了。 回信却迟到了。 迟到回信把下一次查询吵醒。 程序以为这次也没查到。 明明草稿就在那儿。 却报了个没找到。 像快递员敲错了门。 你以为自己的包裹没到。 其实包裹已经在楼下了。 现在被吵醒后会再等一会儿。 等真正的回信到。 总等待时间不变。 请求也只发一次。 划重点，缓存命中会假阴性。 查不到不等于真没有。 你测命中率时要留意。 超时后的下一次最可疑。 复现里 32 个词的命中。 修前报成零个。 修后全数找回。 一百次真实检查全对。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74104">https://github.com/vllm-project/vllm/pull/74104</a></p>
+<p><strong>SGLang：看图找标记快了几十倍</strong></p>
+<p>#49933：多模态的处理器提速。</p>
+<p>看图请求里有特殊标记。 标记就是图片的起止牌。 以前逐个词慢慢找牌子。 整段题要扫两遍。 题越长，扫得越慢。 现在整段一起批量找。 像用磁铁吸一遍找针。 不用一根根翻草堆。 三万二千词的长题。 以前要约 1838 微秒。 现在只要约 32 微秒。 快了约 57 倍。 一千词时快约 10 倍。 短题反而略慢一点。 一百词以下不划算。 划重点，长图题的处理器税。 这一步以前没人单独算。 你测首字时可以单列。 答案内容完全没变。 只改找牌子的方式。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/49933">https://github.com/sgl-project/sglang/pull/49933</a></p>
+<p>其余：Dynamo 有一条。 路由器记事本从一千涨到四千。 冷启动少要一次全量同步。 TRT-LLM 有四条。 都是编译和测试维护。 Mooncake 有三条。 FlashInfer 有三条。 都是底层计算核。 LMDeploy 本轮零合并。 llama.cpp 本轮零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：新一批还没到</strong></p>
+<p>最新还是 12 月 10 日那批。 周末本来就不发新批。 前面几版报过的就不重复了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 对口的还是今天早些的旧闻。 商汤那条 9点版已报过。 跟这轮窗口对不上。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 播客没有新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 的 AMD 专家算错那条</strong></p>
+<p>它跟你的卡最接近。 同是 AMD 这一代的卡。 专家并行一开就可能中招。 而且错得不报错，只出胡话。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复。 SGLang #55504。 vLLM #68771。 SGLang #53176。</p></body></html>

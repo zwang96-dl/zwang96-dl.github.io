@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM：AMD 上专家算错卡，输出变胡话"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/69616"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T02:59:23"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM：AMD 上专家算错卡，输出变胡话</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM：AMD 上专家算错卡，输出变胡话</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/69616">https://github.com/vllm-project/vllm/pull/69616</a> 来源：vLLM 团队，GitHub PR #69616（2026-12-14 合入，2026-12-13 19点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>专家模型就是分工答题的模型。</li><li>每道题只叫几个专家。</li><li>共享专家是每题都叫的那个。</li><li>多卡并行时先要分派活。</li><li>分派单写了谁算共享专家。</li><li>以前各卡先写好自己的单子。</li><li>单子上的编号是本卡小号。</li><li>然后把所有单子合并到一起。</li><li>编号却没有跟着改。</li><li>合并后编号就对不上人了。</li><li>有的题每张卡都去算。</li><li>有的题一张卡都不算。</li><li>输出直接变成胡话。</li><li>还不报错，服务照常回话。</li><li>像排班表合并后工号撞了。</li><li>两个人去干同一份活。</li><li>另一份活没人干。</li></ul>
+<h2>核心方法</h2>
+<ul><li>合并之后重新写分派单。</li><li>每道题只归一张卡算。</li><li>各卡看到的合并顺序一样。</li><li>所以分工结果不会打架。</li><li>分派单的格子也放大了。</li><li>格子数按合并后的总量算。</li><li>超了就直接报错。</li><li>不再悄悄用错的分派单。</li><li>只在 AMD 这条路上改。</li><li>英伟达那条路不受影响。</li><li>不开专家并行也不受影响。</li><li>不用共享专家融合也不受影响。</li><li>换别的分派方式也不受影响。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>模型和摆法</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>GLM-5.2，四卡专家并行</td><td>冒烟五项全挂，数学题跑不完</td><td>冒烟五项全过，数学约 0.97</td></tr><tr><td>DeepSeek-V3，八卡专家并行</td><td>冒烟五项全挂，数学接近零</td><td>冒烟五项全过，数学约 0.94</td></tr></tbody></table>
+<ul><li>测的是 MI355X。</li><li>不是你的 MI350X。</li><li>但同是 AMD 这一代。</li><li>草稿猜中长度约 2.95。</li><li>目标值是 2.99，算过关。</li><li>冒烟含一题六万六千词长题。</li><li>同一题发了两次。</li><li>第二次走缓存命中。</li><li>两次都对了。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你手里有 MI350X 和 MI300X。</li><li>专家并行是常用摆法。</li><li>这个错只在特定组合出现。</li><li>要同时开三个开关才中招。</li><li>一是数据并行加专家并行。</li><li>二是共享专家融合。</li><li>三是这种合并式分派。</li><li>少一个开关就测不出来。</li><li>验收时要把开关凑齐测。</li><li>只测单卡等于没测。</li><li>只看速度也看不出来。</li><li>速度可能还挺正常。</li><li>必须带答案正确性检查。</li><li>冒烟加数学题的组合就够。</li><li>胡话一眼就能看出来。</li></ul>
+<h2>术语表</h2>
+<ul><li>专家并行：专家分到不同卡上算。</li><li>数据并行：每卡处理不同的题。</li><li>共享专家：每题都参与的专家。</li><li>分派：把题送到该去的卡。</li><li>冒烟测试：最基本的能跑检查。</li></ul>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。 数字是 PR 自报，未独立复测。</p></body></html>
