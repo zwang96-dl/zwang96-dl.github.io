@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM PD 草稿纸错位一格：清单多带一格，整份草稿全错位"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/73972"/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-14T16:58:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM PD 草稿纸错位一格：清单多带一格，整份草稿全错位</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM PD 草稿纸错位一格：清单多带一格，整份草稿全错位</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/73972">https://github.com/vllm-project/vllm/pull/73972</a> 来源：vLLM 团队，GitHub PR #73972（2026-12-14 合入，2026-12-14 09点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>PD 分工就是读题生成分机器。</li><li>草稿纸就是 KV 缓存。</li><li>读题机读完把草稿搬过去。</li><li>生成机接着草稿往下写。</li><li>这次的坑在交接清单。</li><li>清单多带了一格草稿。</li><li>生成机只留最后几格。</li><li>于是整份草稿错位一格。</li><li>第一格永远没送到。</li><li>最后一格装错了东西。</li><li>全程不报错。</li><li>答案悄悄就变了。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说三个开关。</li><li>第一个是 PD 分工。</li><li>第二个是读题拆多卡。</li><li>这叫生成上下文并行。</li><li>英文缩写是 DCP。</li><li>拆卡后一格装的词变多。</li><li>拆两卡，一格装两倍词。</li><li>第三个是读题侧猜词。</li><li>猜词就是先打草稿再验。</li><li>猜词要预留几格位置。</li><li>题加预留刚好跨一格。</li><li>问题就出在这里。</li><li>清单按没拆的格子算。</li><li>算出来多一格。</li><li>多的那格是预留格。</li><li>本不该交给生成机。</li><li>生成机按自己格数截取。</li><li>它留清单的最后几格。</li><li>第一格被截掉了。</li><li>后面每格都往前错一位。</li><li>像搬家箱子编号错一位。</li><li>每箱东西都放错房间。</li><li>修法很简单。</li><li>清单按拆卡后的格子算。</li><li>跟真正预留格子的口径一致。</li><li>多的那格不再进清单。</li><li>所有搬运工具都受益。</li><li>不只出事的那一种。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>拆两卡，62 词题加 3 预留</td><td>清单三格，错位</td><td>清单两格，对齐</td></tr><tr><td>拆四卡，同样的题</td><td>清单两格，错位</td><td>清单两格变一格</td></tr><tr><td>不拆卡，同样的题</td><td>正常</td><td>正常，没变化</td></tr></tbody></table>
+<ul><li>例子里每格装 16 个词。</li><li>题是 62 个词。</li><li>猜词预留 3 个词。</li><li>合起来 65 个词。</li><li>刚好跨过一格边界。</li><li>拆两卡时一格装 32 词。</li><li>62 词只需要两格。</li><li>修前清单给了三格。</li><li>生成机第一格收到第二格。</li><li>真正的第一格没人送。</li><li>新测试在旧代码上失败。</li><li>在新代码上通过。</li><li>只跑了处理器上的测试。</li><li>没上真卡跑整机。</li><li>没给速度数字。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>有个保留</h2>
+<ul><li>三个开关凑齐才中招。</li><li>少一个就不中招。</li><li>题长还要刚好跨界。</li><li>题短一点也不中招。</li><li>所以平时很难撞上。</li><li>撞上了也不报错。</li><li>只验了清单对不对齐。</li><li>整机答案没实测对比。</li><li>AMD 卡这边没测。</li><li>你的 MI350X 要自己验。</li><li>搬运工具换一种。</li><li>截取方式可能不一样。</li><li>每种都要单独验。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>这正对你的 PD 评估。</li><li>静默错位是最坑的一类。</li><li>速度和成功率都正常。</li><li>只有答案变了。</li><li>压测要把开关凑齐。</li><li>读题生成都拆卡。</li><li>读题侧开猜词。</li><li>题长故意造在边界上。</li><li>格子装满再多几个词。</li><li>这种题长最容易中招。</li><li>答案跟单机版对一遍。</li><li>同题同参数跑两遍。</li><li>一遍分工，一遍不分工。</li><li>逐字对，别只看长度。</li><li>换搬运工具重测一遍。</li><li>清单口径是共用代码。</li><li>但截取逻辑各家不同。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分机器。</li><li>草稿纸：KV 缓存。</li><li>DCP：读题拆给多张卡。</li><li>猜词：先打草稿再验算。</li><li>预留格：给猜词留的位置。</li><li>交接清单：要搬的格子名单。</li></ul>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>
