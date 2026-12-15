@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 看图并发限流：显卡没满，内存先爆"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/74458"/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T07:01:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 看图并发限流：显卡没满，内存先爆</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 看图并发限流：显卡没满，内存先爆</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/74458">https://github.com/vllm-project/vllm/pull/74458</a> 来源：vLLM 团队，GitHub PR #74458（2026-12-14 合入，2026-12-14 23点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这条讲前端备图。</li><li>备图就是下载加解码加工。</li><li>图片请求一来就开始备。</li><li>多少请求就同时备多少份。</li><li>每份都占着内存不放。</li><li>备完特征才释放。</li><li>并发一高，内存就爆。</li><li>有人四 GB 机器被系统杀了。</li><li>显卡那边还没开工。</li><li>服务先死在门口。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说为什么限流管不住。</li><li>排队上限在备图之后才查。</li><li>查的时候内存已经吃上了。</li><li>像安检设在候机厅里面。</li><li>门口挤爆了才开始拦。</li><li>新法在备图前加一道门。</li><li>同时备图默认最多四份。</li><li>多出来的请求排队等门票。</li><li>备完立刻把门票还回去。</li><li>纯文字请求不用门票。</li><li>文字不陪图片一起排队。</li><li>门票数可以自己调。</li><li>调到二或一，内存更省。</li><li>代价是突发跑得慢一点。</li><li>这个开关以前是摆设。</li><li>现在真管事了。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>并发</th><th>修前峰值内存</th><th>修后峰值内存</th></tr></thead><tbody><tr><td>1</td><td>1.1 GB</td><td>1.1 GB</td></tr><tr><td>4</td><td>3.4 GB</td><td>3.4 GB</td></tr><tr><td>8</td><td>5.4 GB</td><td>4.6 GB</td></tr><tr><td>16</td><td>7.1 GB</td><td>4.0 GB</td></tr><tr><td>32</td><td>8.0 GB</td><td>4.0 GB</td></tr></tbody></table>
+<ul><li>并发翻倍，内存不再涨。</li><li>十六并发突发跑得更快。</li><li>从约 4.0 秒降到 1.45 秒。</li><li>三十二并发从 5.91 秒降到 1.41 秒。</li><li>限流反而更快。</li><li>因为不用互相抢内存带宽。</li><li>文字请求也没被拖累。</li><li>图片扎堆时文字中位 2.5 毫秒。</li><li>修前是 12.5 毫秒。</li><li>门票调到二，峰值 2.4 GB。</li><li>调到一，峰值 1.5 GB。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>有个保留</h2>
+<ul><li>测的是苹果芯片。</li><li>只跑渲染模式，没加载权重。</li><li>没上真卡跑完整服务。</li><li>每请求四张大图。</li><li>图是内嵌数据，不是网址。</li><li>网址图还有下载那段税。</li><li>分词和模板渲染没限流。</li><li>只管备图这一段。</li><li>AMD 卡这边没测。</li><li>原文是合并说明。</li><li>没有配图。</li><li>关键数据已抄录成表。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>这跟多模态评估正对口。</li><li>压测别只盯显卡占用。</li><li>主机内存曲线也要盯。</li><li>图片并发阶梯往上加。</li><li>看内存是涨还是稳住。</li><li>内嵌图和网址图分开测。</li><li>文字请求混在图片里打。</li><li>看文字有没有被拖慢。</li><li>门票数扫几个档位。</li><li>内存和速度一起记账。</li><li>PD 分工时更要注意。</li><li>读题机门口备图最挤。</li></ul>
+<h2>术语表</h2>
+<ul><li>备图：下载加解码加工。</li><li>门票：同时备图的名额。</li><li>限流：排队等名额。</li><li>峰值内存：最高占用。</li><li>草稿纸：KV 缓存。</li></ul></body></html>

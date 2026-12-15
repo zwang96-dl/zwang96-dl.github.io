@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月14日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-15T07:01:13"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-14（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-14（23点版）</h1>
+<p>这轮正式版还是没动。 测试版有一家往前走了一格。 有四条合并值得看。 一条是看图并发把内存吃爆。 一条是视频解码不用写临时文件。 一条是模拟器之前算得太乐观。 一条是路由和引擎共用一套数法。 论文这轮结构性零入库。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：测试版动了一格</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版从 rc6 升到 rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13304。 快照不是正式发版。 rc7 里有几处接口大改。 升级前先看说明再动手。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc7">https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc7</a></p>
+<p><strong>vLLM：看图并发把内存吃爆</strong></p>
+<p>#74458：前端加了限流门。</p>
+<p>以前图片请求一来就备图。 备图就是下载加解码加工。 多少请求就同时备多少份。 内存跟着并发一起涨。 有人四 GB 机器直接被杀。 像自助餐厅不设人数上限。 人一多，厨房先挤爆。 现在同时备图默认最多四份。 多出来的排队等门票。 纯文字请求不用排队。 十六并发内存稳在约四 GB。 以前是 7.1 GB。 三十二并发还是约四 GB。 以前涨到 8.0 GB。 突发还跑得更快了。 划重点，这跟你评估正对口。 显卡没满，主机内存先爆。 压测要盯前端内存曲线。 测的是苹果芯片加渲染模式。 没上真卡跑完整服务。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74458">https://github.com/vllm-project/vllm/pull/74458</a></p>
+<p><strong>vLLM：视频解码不用写临时文件</strong></p>
+<p>#74096：视频解码库升了版。</p>
+<p>以前视频先写临时文件。 再从文件里读出来解码。 现在内存里直接解。 像寄快递不用先中转一站。 三十二并发视频测下来。 H100 上速度涨约 75%。 新卡上直接翻了一倍多。 以前还要开多进程共享。 现在不开也能跑满。 划重点，看视频的税在解码。 不在显卡算力上。 但增益来自解码库升级。 删临时文件本身不提速。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74096">https://github.com/vllm-project/vllm/pull/74096</a></p>
+<p><strong>SGLang：模拟器之前算得太乐观</strong></p>
+<p>#58260：修了三处高估。</p>
+<p>模拟器就是不用真卡估速度。 以前有几笔账算太便宜。 草稿纸回载藏不住延迟。 以前按层流水算能藏住。 草稿接受率也没分长短。 像天气预报总报晴天。 照它排班准出事。 现在三处都按实修正。 划重点，你做 PD 评估要注意。 旧模拟数字要打折看。 最好拿真机数据重新校。 没给新的误差数字。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/58260">https://github.com/sgl-project/sglang/pull/58260</a></p>
+<p><strong>Dynamo：路由和引擎共用一套数法</strong></p>
+<p>#20279：多模态计数统一了。</p>
+<p>路由要先数图占多少词。 引擎那边也数一遍。 以前两边各写一套算法。 数对不上，缓存就白存。 还不报错，悄悄归零。 像两个会计各记一本账。 对不上还不知道。 现在共用同一套规格。 顺手删了两千多行重复代码。 划重点，计数口径是隐藏坑。 路由指纹对不上最坑。 没给速度数字。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20279">https://github.com/ai-dynamo/dynamo/pull/20279</a></p>
+<p>其余几条简单带过。 SGLang #57049。 PD 生成机放开前缀复用。 但只在昇腾卡上。 不是你的卡，先别惦记。 SGLang #56025。 AMD 专家合并合成一个核。 快了好几倍，答案逐位不变。 测的是 MI325X，不是你的卡。 vLLM #69873。 混合模型状态能存处理器。 续聊不用从头算。 vLLM #70391。 AMD 包装瘦了四成。 测的是 MI355X，不是你的卡。 TRT-LLM #23108。 视频加载只跳关键帧。 加载时间少了约九成。 默认关，只建议可信输入。 llama.cpp 两条静默算错修复。 都在手机显卡那条路上。 Mooncake #6336。 点对点存储进了主线。 vLLM 本轮共八条。 SGLang 本轮共十三条。 TRT-LLM 本轮十二条。 Dynamo 本轮两条。 其余几家零到三条。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮结构性零入库</strong></p>
+<p>五组关键词都查了。 最新提交停在昨天白天。 批次还没到，今晚没新论文。 不是漏查，是真没有。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 只有白天的旧帖子。 播客没有对口新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 看图并发限流那条</strong></p>
+<p>它直击多模态压测的盲区。 显卡没满，内存先爆。 限流门这个数值得抄。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复。 SGLang #56684。 SGLang #56952。 SGLang #51742。 vLLM #68853。</p></body></html>
