@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 生成快两成：换快核，首字却变慢"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #65248（2026-12-15 合入）"/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T19:01:06"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 生成快两成：换快核，首字却变慢</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 生成快两成：换快核，首字却变慢</h1>
+<p>原文：vLLM 团队，GitHub PR #65248（2026-12-15 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/65248">https://github.com/vllm-project/vllm/pull/65248</a></p>
+<h2>人话解读</h2>
+<ul><li>这条是换生成注意力核。</li><li>测的是通义千问新款。</li><li>单张 AMD 卡跑。</li><li>开一个洗牌排布开关。</li><li>生成吞吐涨一到两成。</li><li>每词间隔降一到两成。</li><li>但首字反而变慢。</li><li>并发越高首字越慢。</li><li>像高速路快了。</li><li>收费站却更堵了。</li><li>值不值看你的延迟账。</li></ul>
+<h2>核心方法</h2>
+<ul><li>新后端只管单步生成。</li><li>一步只生成一个词那种。</li><li>读题走老后端不变。</li><li>多词生成步也走老路。</li><li>只认一种头形状。</li><li>头大小和分组都对才开。</li><li>草稿纸要洗牌排布。</li><li>洗牌就是换个存法。</li><li>不开开关就不用它。</li><li>开猜词时默认不用。</li><li>猜词是实习生打草稿。</li><li>多卡拆分时也不用。</li><li>专家并行时也不用。</li><li>以前这条路被撤过。</li><li>参差批次会把它搞崩。</li><li>这次只在最稳形状开。</li><li>手动指定后端仍优先。</li><li>不合条件硬指定会报错。</li><li>启动就报，不带病跑。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>指标</th><th>数值</th></tr></thead><tbody><tr><td>测试硬件</td><td>MI355X，单卡</td></tr><tr><td>并发四吞吐</td><td>涨 21.5%</td></tr><tr><td>并发十六吞吐</td><td>涨 16.3%</td></tr><tr><td>并发三十二吞吐</td><td>涨 15.0%</td></tr><tr><td>并发六十四吞吐</td><td>涨 8.9%</td></tr><tr><td>每词间隔</td><td>降 9.2% 到 17.9%</td></tr><tr><td>首字延迟</td><td>慢 1.2% 到 10.9%</td></tr><tr><td>数学题得分</td><td>基本没变</td></tr><tr><td>单元测试</td><td>十五项全过</td></tr></tbody></table>
+<ul><li>数字是 PR 自报。</li><li>未独立复测。</li><li>测的不是 MI350X。</li><li>是同代的 MI355X。</li><li>每格只跑了一轮。</li><li>对照组是老后端。</li><li>老后端没有洗牌版。</li><li>涨幅含排布加换核。</li><li>两笔账没法拆开算。</li><li>只测了一个模型。</li><li>只测单卡一种规模。</li><li>输入输出都是一千词。</li><li>前缀缓存当时是关的。</li><li>看图那条路没测。</li><li>模型当时只跑纯文字。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估 AMD 推理服务。</li><li>这条直接对口。</li><li>先看开关开没开。</li><li>没开就还是老速度。</li><li>生成和首字分开记账。</li><li>吞吐涨不等于首字好。</li><li>并发越高首字代价越大。</li><li>低并发收益最大。</li><li>高并发收益缩水。</li><li>猜词和它默认互斥。</li><li>两个开关要分开测。</li><li>多卡时它自动退场。</li><li>拆卡方案别算它的账。</li><li>换批形状要故意造。</li><li>参差批次是历史坑。</li><li>你的 MI350X 要自己测。</li><li>同代卡数字不能直搬。</li></ul>
+<h2>术语表</h2>
+<ul><li>生成：一个词一个词往外吐。</li><li>读题：先把题目读完。</li><li>草稿纸：记上下文的缓存。</li><li>洗牌排布：换一种存法。</li><li>猜词：小模型先打草稿。</li><li>首字：第一个词等多久。</li><li>每词间隔：吐词的节奏。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/65248">https://github.com/vllm-project/vllm/pull/65248</a></p>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>
