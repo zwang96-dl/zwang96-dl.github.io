@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang PD 视频像素别搬生成机：不用看图，还搬整箱像素"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/54560"/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T00:59:52"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang PD 视频像素别搬生成机：不用看图，还搬整箱像素</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang PD 视频像素别搬生成机：不用看图，还搬整箱像素</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/54560">https://github.com/sgl-project/sglang/pull/54560</a> 来源：SGLang 团队，GitHub PR #54560（2026-12-14 合入，2026-12-14 17点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这条讲 PD 分工。</li><li>PD 就是读题生成分机器。</li><li>读题机负责看图读题。</li><li>生成机只管往下写。</li><li>生成机不跑看图编码器。</li><li>以前像素还全搬过去。</li><li>一条视频一到三 GB。</li><li>搬运卡住正在生成的文字。</li><li>最长能卡一秒多。</li><li>现在只留位置和指纹。</li><li>像素本体不再搬。</li><li>最长卡顿降约 86%。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说像素为什么要过去。</li><li>生成机要算位置编号。</li><li>还要算缓存指纹。</li><li>以前图省事，整包搬。</li><li>像素写进共享内存。</li><li>再广播给生成机每张卡。</li><li>广播是同步的。</li><li>搬不完，后面全等。</li><li>文字流就被卡在原地。</li><li>新法先把账算好。</li><li>指纹和填充值提前算。</li><li>然后把像素本体清空。</li><li>只剩轻量元数据过桥。</li><li>元数据就是位置和指纹。</li><li>显卡直传的图不剥。</li><li>那条路本来就不占这条道。</li><li>混着来的逐项判断。</li><li>能剥的剥，不能剥的留。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>指标</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>最长生成卡顿</td><td>约 1203 毫秒</td><td>约 172 毫秒</td></tr><tr><td>大卡顿次数</td><td>21 次</td><td>0 次</td></tr><tr><td>搬去生成机的像素</td><td>14.29 GB</td><td>0</td></tr></tbody></table>
+<ul><li>测的是读题八张 H100。</li><li>生成也是八张 H100。</li><li>模型是 GLM 新闪版。</li><li>八条 720p 视频一起打。</li><li>旁边两条三万词文字流。</li><li>纯文字时卡顿 25 到 50 毫秒。</li><li>带视频时涨到 265 毫秒起。</li><li>最长涨到 1233 毫秒。</li><li>答案和词数基本没变。</li><li>改一个像素，指纹就变。</li><li>没有误命中旧缓存。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>有个保留</h2>
+<ul><li>只对验过的模型开启。</li><li>目前只有 GLM 这一家。</li><li>别的模型还没放行。</li><li>几种特殊模式不剥。</li><li>比如外部看图处理器。</li><li>指纹计算要花处理器时间。</li><li>这笔账挪到了桥外算。</li><li>测的是英伟达卡。</li><li>AMD 卡这边没测。</li><li>原文是合并说明。</li><li>没有配图。</li><li>关键数据已抄录成表。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>这跟 PD 评估正对口。</li><li>多模态税不只在编码器。</li><li>搬运元数据也能卡生成。</li><li>压测要混打视频和文字。</li><li>只测文字看不见这笔税。</li><li>只测视频也看不见。</li><li>受害者是旁边的文字流。</li><li>盯生成间隔的最长卡顿。</li><li>平均值会把卡顿藏掉。</li><li>查生成机收到多少像素。</li><li>收到 GB 级就是没剥干净。</li><li>换模型先确认放行名单。</li><li>没放行的模型还走老路。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题生成分机器。</li><li>元数据：位置编号和指纹。</li><li>共享内存：同机进程共用区。</li><li>指纹：内容算出的身份号。</li><li>前缀缓存：旧题草稿复用。</li><li>草稿纸：KV 缓存。</li></ul></body></html>
