@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 生成快半成多：传话存两份，尾巴并成两个核"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #71505（2026-12-15 合入）"/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T17:00:03"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 生成快半成多：传话存两份，尾巴并成两个核</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 生成快半成多：传话存两份，尾巴并成两个核</h1>
+<p>原文：vLLM 团队，GitHub PR #71505（2026-12-15 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/71505">https://github.com/vllm-project/vllm/pull/71505</a></p>
+<h2>人话解读</h2>
+<ul><li>低并发下生成是等出来的。</li><li>一步约 2.5 毫秒。</li><li>两层大核占约三分之二。</li><li>卡间传话要轮询远处。</li><li>远处那半边慢约一半。</li><li>尾巴还串一串小核。</li><li>每个小核启动都要花时间。</li><li>像流水线末端全是碎活。</li><li>这轮专治这三处等待。</li><li>不改模型，不改数学。</li><li>作者说结果逐位不变。</li></ul>
+<h2>核心方法</h2>
+<ul><li>只对新一代 AMD 卡生效。</li><li>只对单核生成模式生效。</li><li>单核模式就是整层一个核。</li><li>不合条件的走老路。</li><li>没有新增开关。</li><li>传话内容两边各存一份。</li><li>开机探一次哪份近。</li><li>猜错只慢，不出错。</li><li>专家路由的发送提前发。</li><li>专家权重先全发加载。</li><li>再等，不串行干等。</li><li>尾巴小核合成两个。</li><li>一个负责挑词和广播。</li><li>一个负责汇总和验算。</li><li>草稿准备的启动也合并。</li><li>六发并一发，三发并一发。</li><li>带随机种子的走老尾巴。</li><li>温度采样也走老尾巴。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>指标</th><th>数值</th></tr></thead><tbody><tr><td>测试硬件</td><td>MI355X，四卡和八卡</td></tr><tr><td>四卡生成提速</td><td>约 6.0% 到 7.2%</td></tr><tr><td>八卡生成提速</td><td>约 5.3% 到 5.4%</td></tr><tr><td>噪声地板</td><td>约 1.2% 到 1.9%</td></tr><tr><td>逐位比对</td><td>零处不同</td></tr><tr><td>数学题得分</td><td>基本没变</td></tr><tr><td>长文找针</td><td>360 题全对</td></tr><tr><td>总吞吐</td><td>作者不敢报</td></tr></tbody></table>
+<ul><li>数字是 PR 自报。</li><li>未独立复测。</li><li>测的不是 MI350X。</li><li>是同代的 MI355X。</li><li>只测并发一和二。</li><li>并发更高没测。</li><li>只测了一个模型。</li><li>草稿纸用了八位压缩。</li><li>猜中长度是模拟值。</li><li>准确率跑用真实验算。</li><li>难题得分在噪声内晃。</li><li>作者把晃动都报了。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估 AMD 推理服务。</li><li>低并发延迟账值得学。</li><li>一步拆成大核和碎活。</li><li>碎活占比高先治碎活。</li><li>传话距离也进延迟账。</li><li>同卡两半边速度不一样。</li><li>逐位不变要单独验。</li><li>不能只看得分没变。</li><li>总吞吐别被输出长度骗。</li><li>输出越飘越要固定长度测。</li><li>模拟猜中和真实猜中分开。</li><li>速度跑和准确率跑分开。</li><li>你的 MI350X 要自己测。</li><li>同代卡数字不能直搬。</li></ul>
+<h2>术语表</h2>
+<ul><li>生成：一个词一个词往外吐。</li><li>单核模式：整层合成一个核。</li><li>传话：卡之间交换中间结果。</li><li>尾巴：一步末尾的收尾活。</li><li>草稿：小模型先猜的词。</li><li>逐位不变：结果一模一样。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/71505">https://github.com/vllm-project/vllm/pull/71505</a></p>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>
