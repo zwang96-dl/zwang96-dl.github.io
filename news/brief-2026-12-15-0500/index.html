@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月15日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T13:00:06"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-15（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-15（05点版）</h1>
+<p>这轮正式版还是没动。 有四条合并值得看。 两条是读题拆多卡进分工。 一条是分工调度台加了门锁。 一条是聊天模板能绕过门禁。 值得深读是第一组。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照升到 b13331。 快照不是正式发版。</p>
+<p><strong>vLLM：读题拆多卡，进 PD 分工了</strong></p>
+<p>两条合并一起看。</p>
+<p>#61746 和 #73066。</p>
+<p>读题拆多卡叫 PCP。 说白了，一道长题拆给多卡读。 以前一开草稿纸搬运就被拦。 草稿纸就是记上下文的缓存。 现在两条搬运路都放行了。 一条走 NIXL 搬运工具。 只许读题侧拆，生成侧不拆。 另一条走 Mooncake 搬运。 读题生成两边都能拆。 两边拆的份数还能不一样。 像流水线两头工位不等。 关键在交接记账。 读题侧零号卡负责发送。 草稿纸要等所有生成侧读完。 读完才许回收格子。 没发送的陪跑卡也要报完成。 不报，格子就一直占着。 实测只给了正确率。 拆两份对不拆，差五道题。 一千三百多道里差五道。 搬运量两边完全一样。 零报错，零搬运失败。 划重点，没给速度数字。 快不快，这条没证明。 只证明能跑通、不出错。 另一条完整测试还没重跑。 测的是英伟达卡。 AMD 这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/61746">https://github.com/vllm-project/vllm/pull/61746</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/73066">https://github.com/vllm-project/vllm/pull/73066</a></p>
+<p><strong>TRT-LLM：分工调度台加门锁</strong></p>
+<p>#22935：调度台以前不验身份。</p>
+<p>调度台管分工机器的名单。 谁连上都能发请求。 现在设了密钥才验签名。 签名带时间和序号。 重放的请求会被拒。 时钟差超过一分钟也拒。 名单存储也加了上限。 慢消费者队列不再无限涨。 像仓库门口加了门禁。 还要限每人占多少格子。 划重点，密钥不设等于没锁。 不设时行为跟以前一样。 升级要整组一起升。 只升一半会连不上。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/22935">https://github.com/NVIDIA/TensorRT-LLM/pull/22935</a></p>
+<p><strong>SGLang：聊天模板能绕门禁</strong></p>
+<p>#58285：门禁只守了两个入口。</p>
+<p>聊天模板决定对话怎么拼。 默认不许请求自带模板。 以前只查聊天和分词入口。 另外三个入口没查。 请求塞模板就能换掉官方的。 像正门查票，侧门没人。 现在所有拼模板的入口都查。 运维自己设的模板仍放行。 划重点，你评估时要注意。 开不开这个开关要记清。 客户端不可信就别开。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/58285">https://github.com/sgl-project/sglang/pull/58285</a></p>
+<p><strong>vLLM：专家搬家工死了没人报</strong></p>
+<p>#66146：后台搬家工会静默死。</p>
+<p>专家就是模型里的分科小组。 搬家是把专家挪到闲卡上。 以前搬家工出错只写日志。 引擎还以为自己很健康。 搬家从此停了，没人知道。 现在出错就报给容错系统。 重试后搬家能接着干。 像快递员倒了要有人报警。 不能让包裹一直躺着。 划重点，健康检查会骗人。 能接客不等于零件都活着。 压测要故意注入故障。 看恢复后活还干不干。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/66146">https://github.com/vllm-project/vllm/pull/66146</a></p>
+<p>其余几条简单带过。 vLLM #74548。 看图小表走钉住内存。 不然主机被同步拷贝卡住。 llama.cpp #33830。 图形接口支持八位浮点。 AMD 消费卡读题快不少。 不是你的 MI350X。 Mooncake #5941。 硬盘副本校验漏注册了。 坏副本没法治，还挡好副本。 vLLM 本轮共八条。 SGLang 本轮共六条。 TRT-LLM 本轮共两条。 llama.cpp 本轮共十条。 Mooncake 本轮共五条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。 英文站只有框架对比文。 没有新的实质消息。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 读题拆多卡那组</strong></p>
+<p>它跟你的 PD 评估正对口。 两条搬运路规则还不一样。 没给速度数字这点最重要。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：03点版已报的不重复。 vLLM #70176。 vLLM #73780。 SGLang #50631。 Mooncake #6446。</p></body></html>
