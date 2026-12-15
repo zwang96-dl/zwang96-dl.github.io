@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月15日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T10:59:31"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-15（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-15（03点版）</h1>
+<p>这轮正式版还是没动。 有四条合并值得看。 一条正好测在你的卡上。 AMD 冷启动热身快了十几倍。 一条是看图缓存自己踢自己。 一条是混合模型读到旧状态。 一条是草稿纸能钉死不许踢。 业内有一条跨机房分工。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照升到 b13327。 快照不是正式发版。</p>
+<p><strong>vLLM：MI350X 热身 40 秒变 2.5 秒</strong></p>
+<p>#70176：编译好的核存仓库。</p>
+<p>核就是显卡干活的小程序。 以前新机器开机要现编译。 或者找活着的旧机器借。 旧机器一停就借不到。 现在编译结果打包存仓库。 仓库走的是 Mooncake。 Mooncake 是搬草稿纸的工具。 新机器按配置对暗号领包。 像外卖提前做好放保温柜。 下一班直接取，不用现炒。 两张 MI350X 实测。 就是你的同款卡。 第一代热身约 40 秒。 第二代只要 2.4 到 2.6 秒。 旧机器目录删了也行。 答案跟本地加载一致。 划重点，冷启动账要分段。 编译热身是能省掉的一段。 前提是开关和目录都设对。 没设就还是老样子。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/70176">https://github.com/vllm-project/vllm/pull/70176</a></p>
+<p><strong>vLLM：看图缓存自己踢自己</strong></p>
+<p>#73780：大请求能把自己踢崩。</p>
+<p>看图结果有个暂存柜。 柜子满了踢最旧的。 一个请求带很多张图。 先报命中的图还没读。 新图插进来把命中图踢了。 读的时候发现图没了。 轻则报错重试。 重则直接断言崩掉。 像排队取餐先报了号。 转头号码牌被别人顶掉。 现在先读命中，再插新图。 顺序换一下就堵住了。 划重点，图越多越容易中。 压测要造超柜子的大请求。 同图重复出现也要造。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73780">https://github.com/vllm-project/vllm/pull/73780</a></p>
+<p><strong>SGLang：混合模型读到旧状态</strong></p>
+<p>#50631：静默算错又一例。</p>
+<p>混合模型有份滚动状态。 状态就是边读边更新的记忆。 请求先占了个状态格子。 排队没被放行，格子留着。 等再匹配时源头被踢了。 格子没人清，也没人填。 读题就从旧主人残留开始。 结果还存进缓存给别人用。 像酒店房间没打扫就入住。 还把脏房间挂牌出租。 现在源头丢了就标格子待清。 划重点，排队加踢缓存要混测。 只看速度看不出这种错。 答案要跟单发对一遍。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/50631">https://github.com/sgl-project/sglang/pull/50631</a></p>
+<p><strong>Mooncake：草稿纸能钉死不许踢</strong></p>
+<p>#6446：存的东西能加硬钉。</p>
+<p>钉住的对象不许覆盖。 不许删除，也不许踢出。 要清只能明确强删。 冷恢复后钉子还在。 像仓库里贴了封条的箱子。 管理员也不能随手扔。 划重点，这对权重快照有用。 权重别被缓存淘汰误伤。 但有个前提很硬。 所有机器要一起升级。 新旧混部不保证生效。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6446">https://github.com/kvcache-ai/Mooncake/pull/6446</a></p>
+<p>其余几条简单带过。 SGLang #56218。 AMD 猜词小活合并了。 你的卡上每词快约 2.7%。 猜中长度基本没变。 llama.cpp #34202。 草稿和主模型共用缓冲。 两者不同时干活，省一份。 vLLM #60612。 视频解码挪进子进程隔离。 坏视频别拖垮主服务。 TRT-LLM 多是猜词核优化。 FlashInfer 多是修修补补。 vLLM 本轮共八条。 SGLang 本轮共七条。 TRT-LLM 本轮共七条。 llama.cpp 本轮共六条。 FlashInfer 本轮共三条。 Mooncake 本轮共两条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是 01点版那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>跨机房分工：读题生成不在一处</strong></p>
+<p>SambaNova 和 Arista 联手。 Arista 是做网络设备的。 读题放原机房的显卡。 生成放附近小机房。 生成机是 SambaNova 的芯片。 草稿纸走网络搬过去。 卖点是小机房有电有空位。 装不下液冷大机柜也能上。 会话旧上下文留在生成侧。 十万词请求只搬新增部分。 号称从约 5 GB 降到 0.46 GB。 像搬家只搬新买的家具。 划重点，这账靠缓存命中。 冷会话还是要全搬。 现在还在联合验证阶段。 没给真实距离的延迟数。 数字是厂商自报，未独立复测。 来源：<a href="https://sambanova.ai/blog/scale-across-inference-ai-capacity-wherever-the-power-is">https://sambanova.ai/blog/scale-across-inference-ai-capacity-wherever-the-power-is</a></p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM MI350X 冷启动那条</strong></p>
+<p>它测的就是你的卡。 热身从 40 秒降到 2.5 秒。 冷启动分段记账能直接用。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：01点版已报的不重复。 vLLM #69240。 vLLM #51448。 SGLang #56495。 FlashInfer #10870。</p></body></html>

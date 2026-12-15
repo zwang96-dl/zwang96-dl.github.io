@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM MI350X 热身存仓库：40 秒变 2.5 秒"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #70176（2026-12-15 合入）"/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T10:59:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM MI350X 热身存仓库：40 秒变 2.5 秒</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM MI350X 热身存仓库：40 秒变 2.5 秒</h1>
+<p>原文：vLLM 团队，GitHub PR #70176（2026-12-15 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/70176">https://github.com/vllm-project/vllm/pull/70176</a></p>
+<h2>人话解读</h2>
+<ul><li>新机器开机有一段热身。</li><li>热身就是把核先编译好。</li><li>核是显卡干活的小程序。</li><li>以前编译结果只在本地。</li><li>借只能找活着的旧机器。</li><li>旧机器一停就借不到。</li><li>现在结果打包存进仓库。</li><li>新机器对上暗号直接领。</li><li>像外卖提前做好放保温柜。</li><li>下一班取走，不用现炒。</li></ul>
+<h2>核心方法</h2>
+<ul><li>每张卡发一个编译包。</li><li>包的钥匙按配置算出来。</li><li>配置含缓存目录和卡号。</li><li>还含设备和框架版本。</li><li>开了相关开关才走这条路。</li><li>还要设好编译缓存目录。</li><li>仓库没收下就不报暗号。</li><li>免得别人领到空包。</li><li>临时文件不打包进去。</li><li>路径指针改指本地目录。</li><li>这步漏了会全部重编译。</li><li>领不到包就退回老路。</li><li>老路就是找旧机器借。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>指标</th><th>数值</th></tr></thead><tbody><tr><td>测试硬件</td><td>两张 MI350X</td></tr><tr><td>第一代热身</td><td>约 40 秒</td></tr><tr><td>第二代热身</td><td>2.4 到 2.6 秒</td></tr><tr><td>旧目录删除后</td><td>仍能领包</td></tr><tr><td>自己编译量</td><td>零</td></tr><tr><td>答案对比</td><td>跟本地加载一致</td></tr><tr><td>连跑十轮</td><td>十轮全过</td></tr><tr><td>相关测试</td><td>15 个通过</td></tr></tbody></table>
+<ul><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>冷启动要分段记账。</li><li>搬权重是一段。</li><li>编译热身是一段。</li><li>建连接又是一段。</li><li>这条能砍掉热身那段。</li><li>扩容速度直接受益。</li><li>评估时先确认开关设对。</li><li>目录没设就还是老样子。</li><li>故意删旧目录再测一遍。</li><li>领包失败要看退回哪条路。</li><li>暗号对不上别静默重编译。</li><li>重编译时间要单独报警。</li></ul>
+<h2>术语表</h2>
+<ul><li>核：显卡干活的小程序。</li><li>热身：开机先编译和试跑。</li><li>AITER：AMD 的加速库。</li><li>Mooncake：搬草稿纸的工具。</li><li>草稿纸：记上下文的缓存。</li><li>冷启动：从零到能接客。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/vllm-project/vllm/pull/70176">https://github.com/vllm-project/vllm/pull/70176</a></p>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>
