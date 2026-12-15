@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月15日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T22:59:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-15（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-15（15点版）</h1>
+<p>这轮正式版还是没动。 测试版有一家升了。 有四条合并值得看。 一条是看图能单独分工了。 一条是草稿纸压四位能搬家。 一条是视频别在门口占内存。 一条是四位计算悄悄算错。 值得深读是第一条。 它跟你的分工评估最对口。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版升到 v0.7.8rc4。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照升到 b13356。 快照不是正式发版。</p>
+<p><strong>Dynamo：看图能单独分工了</strong></p>
+<p>#19246：SGLang 看图拆出去。</p>
+<p>以前这条路直接拒绝启动。 现在有专门的看图工。 图和视频先送它看。 看完把结果递给语言工。 语言工只管读题和生成。 像后厨专设一个备菜间。 划重点，还没全打通。 读题生成再拆还没做。 音频那条路没测过。 请求中途搬家也没测。 每条看图请求多等 0.2 秒。 这是等早期失败的代价。 现成镜像还跑不了。 它缺 SGLang 的新零件。 正式版 v1.0.0 里没有。 实测一张 L40 小卡。 两个看图工轮流接活。 十四条里十二条答对。 错的两条单机也答错。 看图工挂了报 503。 图本身坏了报 400。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19246">https://github.com/ai-dynamo/dynamo/pull/19246</a></p>
+<p><strong>vLLM：草稿纸压四位能搬家</strong></p>
+<p>#74707：接上 13点版那条。</p>
+<p>草稿纸就是上下文缓存。 主力放主机，显卡留热的。 以前四位压缩版被拒绝。 现在这条路能跑了。 能开满一百万词上下文。 划重点，速度反而慢了。 生成约 4080 降到 3103。 单位是每秒出词数。 慢了约四分之一。 数学题得分基本没变。 主机池子要得特别大。 有的配方要几百 GB。 只支持英伟达新卡。 AMD 这条路还用不了。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74707">https://github.com/vllm-project/vllm/pull/74707</a></p>
+<p><strong>Dynamo：视频别在门口占内存</strong></p>
+<p>#20114：内嵌视频及时放手。</p>
+<p>以前请求发出去还攥着。 一直攥到回答全结束。 一份视频还存了两份。 像包裹寄出了还留复印件。 一百条视频同时进来。 门口内存涨到 2.72 GB。 现在发出就放掉。 峰值降到 0.85 GB。 流式回答也降了一半多。 划重点，能搬家的还留着。 怕搬家时还要重发。 放早了就没法重发了。 测的是旧版拼的构建。 不是主线原样实测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20114">https://github.com/ai-dynamo/dynamo/pull/20114</a></p>
+<p><strong>FlashInfer：四位计算悄悄算错</strong></p>
+<p>#10569：静默算错又一例。</p>
+<p>数据跳着存时走错核。 核按紧凑存法去读。 第一行是对的。 后面几乎全是错的。 还不报错，悄悄交卷。 空批次更夸张。 直接把进程搞崩。 现在跳着存就拒绝。 自动选路会换别的核。 空批次正常返回空结果。 划重点，测的是英伟达新卡。 AMD 不走这条路。 但教训通用。 换存法要查选路。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10569">https://github.com/flashinfer-ai/flashinfer/pull/10569</a></p>
+<p>其余几条简单带过。 Dynamo #20893。 音频请求补个占位符。 vLLM #74737。 看图模型评测基准重钉。 SGLang 这轮多是流水线活。 vLLM 本轮共五条。 SGLang 本轮共四条。 TRT-LLM 本轮共两条。 Dynamo 本轮共八条。 FlashInfer 本轮共六条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今早窗口的报道。 英文站只有框架对比文。 没有新的实质消息。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>Dynamo 看图单独分工那条</strong></p>
+<p>它跟你的分工评估对口。 看图、读题、生成三拆。 这条先拆出了看图。 没打通的地方也写清了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。 vLLM #72942 和 #74702。 SGLang #58364 和 #58301。 TRT-LLM #23101。</p></body></html>
