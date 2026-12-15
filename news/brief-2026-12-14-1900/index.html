@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月14日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-15T03:01:07"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-14（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-14（19点版）</h1>
+<p>这轮没有新正式版。 有四条合并值得看。 一条是 PD 验货验错了行。 一条是草稿纸分层压精度。 一条是邻居机器互借草稿纸。 一条是草稿纸加载失败别装没事。 论文里有一篇很扎心。 值得深读就是它。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13304。 快照不是正式发版。</p>
+<p><strong>SGLang：PD 验货验错了行</strong></p>
+<p>#58162：校验和的修复。</p>
+<p>PD 就是读题生成分机器。 草稿纸搬过去要验货。 验货就是算个校验和。 以前验货自己挑行来算。 挑的行跟真搬的对不上。 有的状态行读成了乱码。 有的直接读到非法内存。 像快递验货只看箱子。 不看里面装的啥。 现在按真搬的清单验。 搬什么就验什么。 划重点，这跟你评估正对口。 开了校验还验错行。 等于白开，还可能误报。 测的是两张 H200。 一读题一生成。 故意注错能全部拦下。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/58162">https://github.com/sgl-project/sglang/pull/58162</a></p>
+<p><strong>vLLM：草稿纸分层压精度</strong></p>
+<p>#69031：混合精度的新配方。</p>
+<p>草稿纸就是 KV 缓存。 全注意力层压到四位。 滑窗层只压到八位。 滑窗就是只看最近一段。 像记笔记分轻重。 重点页用小字，草稿页正常写。 容量是纯八位版的 1.44 倍。 考试分数跟不压版打平。 全压四位反而掉分明显。 划重点，压草稿纸要分层。 一刀切全压会翻车。 有个保留要记清。 这是英伟达新卡的四位格式。 AMD 卡用不了这个配方。 测的是 B200。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/69031">https://github.com/vllm-project/vllm/pull/69031</a></p>
+<p><strong>SGLang：邻居机器互借草稿纸</strong></p>
+<p>#56963：超节点共享的后端落地。</p>
+<p>这是五部曲的第五部。 同机房的机器互借草稿纸。 借不到再去远处仓库拿。 像邻居家借酱油。 没有再跑超市。 借的时候还带租约保护。 防止借着借着被回收。 划重点，引擎侧这块齐了。 但路由那两部还没合。 没有路由指挥，借得不聪明。 没给速度数字。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56963">https://github.com/sgl-project/sglang/pull/56963</a></p>
+<p><strong>vLLM：草稿纸加载失败别装没事</strong></p>
+<p>#65159：失败恢复的修复。</p>
+<p>草稿纸从外存加载失败时。 后面排队的步骤还在跑。 跑在坏掉的草稿纸上。 吐出的答案是过期的。 有的请求直接挂死。 像地基塌了还继续盖楼。 现在失败就排空在途步骤。 坏块子从缓存里踢掉。 请求退回去重新算。 划重点，失败恢复要算总账。 只补当前这一步不够。 在途的几步都得清。 没给速度数字。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/65159">https://github.com/vllm-project/vllm/pull/65159</a></p>
+<p>其余几条简单带过。 TRT-LLM 本轮五条。 看图模型进了新版建模。 媒体和草稿纸池对齐了。 Mooncake 本轮四条。 租约改成无锁访问。 Dynamo 本轮九条。 大半是给 1.8 版打补丁。 说明 1.8 版在路上了。 FlashInfer 本轮两条。 预编译核打包进缓存。 llama.cpp 本轮六条。 有一条修静默算错。 vLLM 本轮共十条。 SGLang 本轮共十六条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>PRO-KV：压草稿纸忘了减平均</strong></p>
+<p>这篇说了一个大坑。 草稿纸全层压到四位。 模型能直接变傻。 数学题从八成对到全错。 原因找到了。 每个键都带一个大偏移。 所有词共享这个偏移。 量化器把量程全花在它身上。 像称体重忘了去皮。 秤的刻度全被衣服占了。 解法很简单。 先减掉平均再压。 用的时候精确加回来。 不用训练，不用校准。 崩掉的模型全救回来了。 划重点，这跟你正对口。 上一期刚报四位草稿纸。 这期就有人指出翻车点。 压之前先查偏移大不大。 数字是论文自报，未独立复测。 来源：<a href="https://arxiv.org/abs/2612.19709">https://arxiv.org/abs/2612.19709</a></p>
+<p><strong>CapKV：视频草稿纸配目录</strong></p>
+<p>流式看视频要存旧画面。 全存太占地方。 只存文字说明又丢细节。 这篇把两者绑在一起。 每段画面配一句带时间的说明。 草稿纸只留稀疏的关键行。 提问时先查说明找段落。 再把那段草稿纸调回来。 像图书馆先查目录。 再去书架抽那一本。 草稿纸压到约六分之一。 两个视频基准分数不错。 划重点，看图记忆要配索引。 光压不索引，找不回来。 数字是论文自报，未独立复测。 来源：<a href="https://arxiv.org/abs/2612.19683">https://arxiv.org/abs/2612.19683</a></p>
+<h2>业内新闻</h2>
+<p><strong>小红书：让智能体自动调推理</strong></p>
+<p>小红书开源了 RedRSI-Serve。 一队智能体自动调参数。 底座支持秒级热插拔。 调的是 SGLang 和 vLLM。 还有昇腾的版本。 多模态业务报了个大数字。 合格容量从 3.2 涨到 9.6 QPS。 算力成本降了约三分之二。 像请了个不知疲倦的调参工。 划重点，这跟你的想法同路。 你想做的自动调参有人先跑了。 有个保留要记清。 数字全是官方自报。 测的是昇腾卡，不是你的卡。 来源：<a href="https://lininn.cn/page/ai-daily-2026-12-14-morning">https://lininn.cn/page/ai-daily-2026-12-14-morning</a></p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 社交上只有科普短视频。 播客没有对口新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>PRO-KV 那篇论文</strong></p>
+<p>它直击四位草稿纸的翻车点。 你评估量化时能直接用上。 先减平均这个动作很便宜。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复。 SGLang #54560。 SGLang #55684。 vLLM #60779。 vLLM #72609。</p></body></html>
