@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 四位转八位换首字：容量少三成，假快一倍半被揭"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/69240"/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T08:59:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 四位转八位换首字：容量少三成，假快一倍半被揭</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 四位转八位换首字：容量少三成，假快一倍半被揭</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/69240">https://github.com/vllm-project/vllm/pull/69240</a> 来源：vLLM 团队，GitHub PR #69240（2026-12-15 合入，2026-12-15 01点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这条讲专家权重怎么存。</li><li>专家就是模型里分工的模块。</li><li>原权重用四位压缩存。</li><li>四位就是每个数占四小格。</li><li>AMD 的快路更爱八位。</li><li>八位就是每数占八小格。</li><li>以前要离线转一份权重。</li><li>转完才能走 AMD 快路。</li><li>现在加载时自动转。</li><li>不用提前备一份。</li><li>转完首字变快了。</li><li>但草稿纸容量变少了。</li><li>草稿纸就是记上下文的缓存。</li><li>这是一笔交换账。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说为什么能无损转。</li><li>四位格式带一个缩放尺。</li><li>缩放尺本身是二的幂。</li><li>八位格式也用二的幂缩放。</li><li>一块里尺子跨度不太大时。</li><li>每个四位值都能精确表示。</li><li>作者给了两个条件。</li><li>跨度不超过二的十四次方。</li><li>最大值不能太小。</li><li>实测目标模型全满足。</li><li>各种拆卡方式都满足。</li><li>顺带修了两个静默坑。</li><li>缩放尺是坏值时直接报错。</li><li>以前会算出无穷大的权重。</li><li>还不报错，悄悄带病跑。</li><li>猜词草稿也跟主模型走。</li><li>草稿就是先打稿的小模型。</li><li>以前草稿不跟量化设置。</li><li>现在跟主模型同一套。</li><li>前提是配套库版本够新。</li><li>旧版本会被门禁拦下。</li><li>拦下就走不了快路。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>题目形状</th><th>四位原路（词/秒）</th><th>转八位（词/秒）</th><th>倍数</th></tr></thead><tbody><tr><td>八千词冷题</td><td>338.8</td><td>347.4</td><td>1.03 倍</td></tr><tr><td>五万词共享前缀</td><td>376.4</td><td>393.7</td><td>1.05 倍</td></tr><tr><td>十万词共享前缀</td><td>326.4</td><td>375.5</td><td>1.15 倍</td></tr></tbody></table>
+<ul><li>测的是八张 AMD 卡。</li><li>不是你的 MI350X。</li><li>是同代的另一张卡。</li><li>八路并发，每格六十四题。</li><li>每题答一千零二十四词。</li><li>每格只跑了一轮。</li><li>首字中位从 0.89 秒。</li><li>降到 0.70 秒。</li><li>另外两格也降两成多。</li><li>草稿纸容量从约 2260 万词。</li><li>降到约 1547 万词。</li><li>少了约 31.6%。</li><li>十万词那格要小心看。</li><li>涨幅大半来自猜中变多。</li><li>不是每轮本身快很多。</li><li>每轮速度只快 1% 到 4%。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>假快一倍半的教训</h2>
+<ul><li>早先版本报过快一倍半。</li><li>后来查出是假的。</li><li>配套库漏了一个限幅开关。</li><li>限幅就是把数值压在界内。</li><li>没限幅，算得快但算错。</li><li>作者自己重测并写明。</li><li>这一段最值得学。</li><li>速度突然好得不像话时。</li><li>先怀疑少算了什么。</li><li>再怀疑自己真优化了。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估 AMD 上的服务。</li><li>这条直接给选型口径。</li><li>读题慢、首字紧就转八位。</li><li>并发高、容量紧就留四位。</li><li>两笔账不能只看一笔。</li><li>压测要分冷题和共享前缀。</li><li>共享前缀就是大家共用开头。</li><li>猜中长度要单独记。</li><li>不然会把运气算成速度。</li><li>配套库版本要先核。</li><li>版本不够快路根本不走。</li><li>还可能静默走慢路。</li><li>换权重格式后查限幅开关。</li><li>答案正确性要一起验。</li></ul>
+<h2>保留意见</h2>
+<ul><li>测的不是 MI350X。</li><li>数字不能直接搬。</li><li>每格只跑一轮。</li><li>猜中长度波动没排除。</li><li>只测了一个模型。</li><li>看图请求没测。</li><li>PD 分工没测。</li><li>多模态负载要自己补。</li></ul>
+<h2>术语表</h2>
+<ul><li>四位/八位：每个数占的格子数。</li><li>草稿纸：记上下文的缓存。</li><li>首字：第一个词出来的时间。</li><li>猜词草稿：先打稿的小模型。</li><li>限幅：把数值压在界内。</li><li>共享前缀：大家共用的开头。</li></ul></body></html>

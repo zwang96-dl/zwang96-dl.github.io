@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月15日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T08:59:18"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-15（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-15（01点版）</h1>
+<p>这轮正式版还是没动。 有四条合并值得看。 一条是 AMD 量化换了个走法。 一条是看图缓存能写出界外。 一条是猜词的记账活合并了。 一条是开机调参快了近一倍。 新论文这批刚公布。 有两篇跟搬草稿纸正对口。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13304。 快照不是正式发版。</p>
+<p><strong>vLLM：AMD 四位转八位，换首字</strong></p>
+<p>#69240：专家权重换个存法。</p>
+<p>原权重是四位压缩存的。 四位就是每个数占四小格。 AMD 快路更爱八位格式。 以前要离线转一份才能跑。 现在加载时自动转。 像行李不用提前打包。 上飞机时现场换箱。 八张 AMD 卡实测。 首字中位快了约两成多。 吞吐只涨 3% 到 15%。 代价很实在。 草稿纸容量少了约三成。 草稿纸就是记上下文的缓存。 划重点，这笔账要分开算。 读题慢就转八位。 并发吃容量就留四位。 还有个诚实细节。 早先报的快一倍半是假的。 那版漏了限幅开关。 作者自己查出来重测了。 测的不是你的 MI350X。 是同代的另一张 AMD 卡。 每格只跑了一轮。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/69240">https://github.com/vllm-project/vllm/pull/69240</a></p>
+<p><strong>vLLM：看图缓存能写出界外</strong></p>
+<p>#51448：堵了一个路径漏洞。</p>
+<p>两个示例连接器有毛病。 连接器就是搬缓存的插件。 请求给的名字直接拼路径。 名字里塞两个点加斜杠。 就能跳出指定目录。 像快递单号写成隔壁地址。 包裹就送错了门。 登录用户能往别处写文件。 能覆盖别的工作文件。 现在拼完先验最终路径。 出界的直接拒绝。 当缓存没命中处理。 划重点，你评估连接器要注意。 示例代码不等于安全代码。 自己写的搬运插件也要验。 这是已公开的安全公告。 来源：<a href="https://github.com/vllm-project/vllm/pull/51448">https://github.com/vllm-project/vllm/pull/51448</a></p>
+<p><strong>SGLang：猜词记账活合并了</strong></p>
+<p>#56495：每步少跑几趟小活。</p>
+<p>猜词就是先打草稿再验。 每步要刷新一堆记账表。 以前分好几次小活干。 现在合成一次干完。 像跑腿合并成一趟。 单路生成快了约 1.7%。 每步省约二十微秒。 答案逐位不变。 猜中长度也没变。 划重点，收益虽小但干净。 低并发时记账税最明显。 测的是英伟达新卡。 AMD 这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56495">https://github.com/sgl-project/sglang/pull/56495</a></p>
+<p><strong>FlashInfer：开机调参快近一倍</strong></p>
+<p>#10870：试算子不再试到底。</p>
+<p>开机要给专家层挑算子。 挑法就是挨个试速度。 以前每个候选试满十轮。 明显慢的也试满。 现在三轮就淘汰慢的。 像海选先刷掉明显不行的。 调参时间快 1.4 到 1.9 倍。 选出的赢家基本不变。 划重点，这税在冷启动里。 扩容慢先查调参占多久。 测的是英伟达新卡。 AMD 这边用不上这条。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10870">https://github.com/flashinfer-ai/flashinfer/pull/10870</a></p>
+<p>其余几条简单带过。 TRT-LLM #23113。 PD 搬运加了身份令牌。 搬运落点也限死在登记区。 版本对不上就退回老路。 混部升级要先验兼容。 vLLM #66882。 看图塔量化权重加载时还原。 单卡大模型能跑了。 SGLang #54503。 AMD 多副本放行了一种。 另一种分工直接拒绝。 没上真卡测。 llama.cpp 一条远程查支持。 其余多是修修补补。 vLLM 本轮共十四条。 SGLang 本轮共四条。 TRT-LLM 本轮共八条。 llama.cpp 本轮共四条。 FlashInfer 本轮共三条。 Dynamo 本轮共两条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>BOLT-KV：后台搬运堵前台</strong></p>
+<p>这篇刚公布，值得看。 后台搬草稿纸时。 前台生成能慢约三成。 搬运占着同一条道。 小请求也被大搬运堵住。 像搬家货车堵了整条巷。 救护车也过不去。 作者把大搬运切成小块。 块间给前台留缝。 生成速度回到约 99.7%。 搬运前是百分之百基准。 划重点，跟 PD 评估正对口。 搬运和生成要混着压。 只测搬运速度会漏这笔税。 测的是英伟达卡加保密模式。 普通模式堵多狠没全给。 数字是论文自报，未独立复测。 来源：<a href="https://arxiv.org/abs/2612.22447">https://arxiv.org/abs/2612.22447</a></p>
+<p><strong>DEFECT：草稿纸压到两点一位</strong></p>
+<p>压草稿纸又出新法。 按提问的轻重分配精度。 重要的维度多给位数。 不重要的少给。 像行李箱按重要性打包。 平均每数约 2.13 位。 存储少到原来的约七分之一。 大批量速度最高快 1.59 倍。 划重点，分配按提问校准。 比按维度拍脑袋更准。 测的是单张英伟达卡。 看图和 AMD 都没测。 数字是论文自报，未独立复测。 来源：<a href="https://arxiv.org/abs/2612.22714">https://arxiv.org/abs/2612.22714</a></p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。 英文站只有框架对比文。 没有新的实质消息。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM AMD 量化取舍那条</strong></p>
+<p>它把取舍账算得很诚实。 快多少，容量少多少。 假的一倍半也自己揭了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：23点版已报的不重复。 vLLM #74458。 vLLM #74096。 SGLang #58260。 Dynamo #20279。</p></body></html>
