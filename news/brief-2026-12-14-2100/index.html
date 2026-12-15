@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月14日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-14"/>
+<meta name="doc-ts" content="2026-12-15T05:00:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-14（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-14（21点版）</h1>
+<p>这轮没有新正式版。 有四条合并值得看。 一条是看图结果被邻居盖掉。 一条是路由器改看首字排队。 一条是 PD 两边格子对不上。 一条是看图分工少重算一遍。 论文有两篇没报过的。 值得深读是第一条。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 还是 v1.3.0。 测试版还是 v1.4.0rc6。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc3。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13304。 快照不是正式发版。</p>
+<p><strong>SGLang：看图结果被邻居盖掉</strong></p>
+<p>#56684：编码器分工的修复。</p>
+<p>EPD 就是看图也分机器。 看图结果先放进共用池子。 以前外层包装一扔就还池子。 里面请求还在等着读图。 新请求马上占走同一格。 旧图特征被新图盖掉。 像共用白板还没抄完。 下一个人先擦了重写。 实测串话很严重。 128 个请求漏了 69 个。 比例是 53.9%。 修后漏的变成零。 吞吐还比关池子高 43.4%。 划重点，这跟你评估正对口。 并发看图必须查串答案。 只看成功率看不出来。 测的是九张 H100。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56684">https://github.com/sgl-project/sglang/pull/56684</a></p>
+<p><strong>SGLang：路由器改看首字排队</strong></p>
+<p>#56952：新的分发策略。</p>
+<p>以前总把请求送回老机器。 好处是草稿纸命中高。 坏处是忙的机器更忙。 现在草稿纸能放共享仓库。 路由器就改算总等待。 排队多久也算进去。 去仓库取草稿也算进去。 像点外卖不只看老店。 哪家出餐快就送哪家。 PD 场景首字中位快 10.8%。 排队时间少了 33.8%。 命中率基本没掉。 划重点，共享草稿改了分发账。 只盯命中率会把机器挤爆。 测的是八张显卡加共享仓库。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56952">https://github.com/sgl-project/sglang/pull/56952</a></p>
+<p><strong>SGLang：PD 两边格子对不上</strong></p>
+<p>#51742：搬运前的对暗号。</p>
+<p>PD 就是读题生成分机器。 两边附带信息格子宽度不同。 读题机按自己的宽度写。 生成机那格就被写串了。 像两边表格列宽不一样。 照着填就会填错列。 现在搬运前先对宽度。 对不上直接拒绝这个请求。 宁可报错，也不静默算错。 划重点，升级顺序要注意。 两边版本别混着升太久。 没给速度数字。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/51742">https://github.com/sgl-project/sglang/pull/51742</a></p>
+<p><strong>vLLM：看图分工少重算一遍</strong></p>
+<p>#68853：编码器分工的新接口。</p>
+<p>看图机算完图的位置。 以前下游还要自己重拼。 现在位置表直接传下去。 多张图还能分给多台看图机。 拼回来顺序保持不变。 像分工切菜先标好盘号。 下锅时不用重新数。 吞吐涨了约 6.1%。 首字尾巴快了约 5.9%。 划重点，多图分发能真并行。 但位置表对不对要单独验。 测的是四张 GB200。 AMD 卡这边没测。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/68853">https://github.com/vllm-project/vllm/pull/68853</a></p>
+<p>其余几条简单带过。 SGLang #56400。 AMD 老一代卡放开快通信。 测的是 MI325X，不是你的卡。 四卡服务最高快约 22%。 vLLM #74075 和 #74283。 外存草稿纸坏了别反复中招。 坏文件删掉，下次重新算。 vLLM #72934。 草稿纸验货支持拆卡并行。 FlashInfer #10855。 自动调参先给候选数上限。 免得开机试几千种打法。 vLLM 本轮共十三条。 SGLang 本轮共十五条。 TRT-LLM 本轮五条。 Dynamo 本轮八条。 FlashInfer 本轮九条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>ResGraft：长视频先拼图再读</strong></p>
+<p>长视频画面词太多。 读题又慢又占地方。 这篇分两段压缩画面。 早段先把相邻画面拼合。 中段再按语义合并。 像看监控先拼相册。 再挑关键页细看。 计算量最高少约 67.2%。 双副本吞吐最高涨 20.6%。 划重点，长视频税能砍大半。 但细节丢没丢要单独验。 数字是论文自报，未独立复测。 来源：<a href="https://arxiv.org/abs/2612.20615">https://arxiv.org/abs/2612.20615</a></p>
+<p><strong>混合模型：线性层真记住了吗</strong></p>
+<p>混合模型少存草稿纸。 靠线性层记长上下文。 这篇把标准层缓存遮住。 模型精确回忆直接归零。 说明它在蹭标准层的记忆。 像合唱里有人对口型。 单拎出来就不会唱了。 作者给了新的训练办法。 四分之一草稿纸也能救回。 划重点，省草稿先验真记忆。 别只看完整版分数。 数字是论文自报，未独立复测。 来源：<a href="https://arxiv.org/abs/2612.20573">https://arxiv.org/abs/2612.20573</a></p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 对口的还是前几天的旧闻。 跟这轮窗口对不上。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 HN 上只有旧帖子。 播客没有对口新单集。 大 V 名单没有新帖。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 看图串答案那条</strong></p>
+<p>它直击多模态并发评估。 串话率过半还不报错。 压测方法能直接抄。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复。 SGLang #58162。 SGLang #56963。 vLLM #69031。 vLLM #65159。</p></body></html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 看图结果被邻居盖掉：池子还早了，答案串了"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/56684"/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-15T05:00:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 看图结果被邻居盖掉：池子还早了，答案串了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 看图结果被邻居盖掉：池子还早了，答案串了</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/56684">https://github.com/sgl-project/sglang/pull/56684</a> 来源：SGLang 团队，GitHub PR #56684（2026-12-14 合入，2026-12-14 21点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这条讲编码器分工。</li><li>编码器就是看图的那部分。</li><li>看图机和读题机分开跑。</li><li>看图结果先放共用池子。</li><li>池子默认有 4 GB。</li><li>以前外层包装一扔就还池子。</li><li>里面请求还在等着读图。</li><li>新请求马上占走同一格。</li><li>旧图特征被新图盖掉。</li><li>答案就串到别人图上。</li><li>而且不报错，状态还成功。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说池子为什么存在。</li><li>看图结果不用反复拷贝。</li><li>读题机直接看池子那格。</li><li>这叫零拷贝，就是不搬家。</li><li>问题出在还池子太早。</li><li>释放绑在短命外层包装上。</li><li>包装转换完就被扔掉。</li><li>请求还攥着那格的视图。</li><li>新法改成租约计数。</li><li>谁还在用，谁就攥一份租约。</li><li>最后一份租约放掉才回收。</li><li>显卡那边还有异步计算。</li><li>处理器说用完了不算数。</li><li>还要等显卡真读完。</li><li>没读完的格子先挂起。</li><li>读完了再放回池子。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>修前串话</th><th>修后串话</th></tr></thead><tbody><tr><td>九张 H100</td><td>69/128</td><td>0/128</td></tr><tr><td>十七张 H100</td><td>40/128</td><td>0/128</td></tr></tbody></table>
+<ul><li>九卡场景串话率 53.9%。</li><li>十七卡场景串话率 31.3%。</li><li>关掉池子也能不串话。</li><li>但吞吐掉 26.4% 到 34.0%。</li><li>修后池子照开。</li><li>吞吐比关池子高 43.4%。</li><li>十七卡高了 74.9%。</li><li>首字尾巴也明显变好。</li><li>单元测试修前挂 8 个。</li><li>修后 14 个全过。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>有个保留</h2>
+<ul><li>测的是英伟达卡。</li><li>AMD 卡这边没测。</li><li>每种配置只跑一轮。</li><li>请求是图片验证码会话。</li><li>池子格子现在占更久。</li><li>要等请求结束才释放。</li><li>长会话特征还没挪出池子。</li><li>这是作者留的后续活。</li><li>原文是合并说明。</li><li>没有配图。</li><li>关键数据已抄录成表。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>这跟多模态评估正对口。</li><li>并发看图先查串答案。</li><li>每人一张不同的图。</li><li>答案对不上就是串了。</li><li>只看成功率看不出来。</li><li>只看延迟也看不出来。</li><li>池子开和关要分开测。</li><li>关池子慢多少是真账。</li><li>长会话单独造一组。</li><li>格子占太久会堵新请求。</li><li>取消请求也要混着打。</li><li>邻居答案逐个对一遍。</li></ul>
+<h2>术语表</h2>
+<ul><li>编码器分工：看图机单跑。</li><li>共用池子：看图结果暂存区。</li><li>零拷贝：直接看，不搬家。</li><li>租约：还在用的凭证。</li><li>串话：答了别人的图。</li><li>草稿纸：KV 缓存。</li></ul></body></html>
