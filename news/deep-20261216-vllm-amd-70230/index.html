@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 长题首字快两成：按题目切段，别按头切"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/70230"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T14:59:43"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 长题首字快两成：按题目切段，别按头切</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 长题首字快两成：按题目切段，别按头切</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/70230">https://github.com/vllm-project/vllm/pull/70230</a> 简报：2026-12-16 07点版深读。</p>
+<h2>人话解读</h2>
+<p>长题读题有个老问题。 稀疏注意力就是挑重点看。 题越长，挑重点越费劲。 先有个索引器打分挑段。 索引器就是挑段的那个零件。 挑完再做真正的注意力。</p>
+<p>以前八张卡这样分工。 每张卡管几个注意力头。 头就是并行看题的几个视角。 但挑段这步没法按头切。 八张卡只能各挑一遍。 挑的是同一道题。 等于八个人重复做同一份卷子。</p>
+<p>现在换个切法。 按题目长度切成八段。 每张卡只挑自己那段。 挑完互相换一下结果。 再接着算注意力。 这招叫 ShardQ。 说白了就是按题切，不按头切。</p>
+<h2>核心方法</h2>
+<ul><li>只对声明支持的模型开。</li><li>这轮点名了四个模型。</li><li>包括 GLM 和 Kimi 新款。</li><li>还有 Mistral 和混元新款。</li><li>你的模型不在名单就没份。</li></ul>
+<ul><li>开启有两个门槛。</li><li>一批题总词数要过一千。</li><li>平均每题要过四千词。</li><li>第二条是这轮新加的。</li><li>以前只看总词数。</li><li>一堆短题凑够一千也开。</li><li>那种情况开了反而慢。</li></ul>
+<ul><li>为什么短题不能开。</li><li>换结果要卡间传话。</li><li>传话有固定成本。</li><li>题短时省下的挑段功夫。</li><li>还不够付传话的账。</li><li>题越长，挑段越贵。</li><li>省下的才盖过传话成本。</li></ul>
+<ul><li>省功夫来自两个地方。</li><li>第一，草稿纸不用重复搬。</li><li>草稿纸就是 KV cache。</li><li>以前八张卡搬同一批段。</li><li>现在每段只搬一次。</li><li>第二，不用凑空位。</li><li>计算核按十六个头排版。</li><li>以前每卡只有八个头。</li><li>一半位置是空的陪跑。</li><li>现在八段凑满六十四个头。</li><li>空位没了。</li></ul>
+<ul><li>还有个附带好处。</li><li>挑段的打分表有大小上限。</li><li>以前一道长题要分八次挑。</li><li>现在每卡只挑八分之一。</li><li>一次就挑完了。</li><li>少了七次启动开销。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>首字变化</th></tr></thead><tbody><tr><td>GLM 新款，十二万八千词</td><td>快约 25%</td></tr><tr><td>Mistral 新款，十二万八千词</td><td>快约 40%</td></tr><tr><td>Kimi 新款，六万四到十二万八千词</td><td>快 17% 到 32%</td></tr><tr><td>混元新款，六万四千词</td><td>快约 17%</td></tr></tbody></table>
+<ul><li>上面是作者汇总的说法。</li><li>细表只给了 GLM 新款。</li><li>一千词时基本没差。</li><li>三千词时慢约 2%。</li><li>八千词时快约 2%。</li><li>六万四千词时快约 23%。</li><li>从约 3181 毫秒降到 2594 毫秒。</li></ul>
+<ul><li>混批的情况更说明问题。</li><li>四道两千三百词的题。</li><li>总词数九千多，慢 3.4%。</li><li>一道九千二百词的题。</li><li>总词数差不多，快 1.9%。</li><li>区别只在平均题长。</li><li>这就是四千词门槛的来历。</li></ul>
+<ul><li>测的是 MI350。</li><li>跟你的 MI350X 同代。</li><li>但不是同一张卡。</li><li>数字不能直接搬过去。</li><li>八张卡一起测的。</li><li>用的假权重，只测速度。</li><li>答案对不对没在这轮验。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估 AMD 上的服务。</li><li>长题首字是你的关键账。</li><li>这条直接动这笔账。</li><li>但只对名单里的模型。</li><li>先确认你的模型在不在名单。</li></ul>
+<ul><li>门槛设计值得学。</li><li>总词数够不等于该开。</li><li>平均题长才是真信号。</li><li>你的压测要故意造混批。</li><li>一堆短题凑大批。</li><li>看它会不会误开。</li></ul>
+<ul><li>分工评估时多记一笔。</li><li>读题机上题长分布如何。</li><li>平均过四千才有这份收益。</li><li>短题为主的负载别指望它。</li><li>首字账要按题长分档记。</li></ul>
+<ul><li>假权重只证明速度。</li><li>答案正确性要自己对。</li><li>开和关各跑同一批题。</li><li>逐字比对输出。</li><li>尤其是刚过门槛那档。</li></ul>
+<h2>术语表</h2>
+<ul><li>ShardQ：按题目切段分给各卡。</li><li>稀疏注意力：长题只挑重点段看。</li><li>索引器：给各段打分挑候选的零件。</li><li>首字时间：等第一个字出来的时间。</li><li>草稿纸：KV cache，读题中间结果。</li><li>注意力头：并行看题的几个视角。</li><li>卡间传话：多卡互相换数据的通信。</li></ul>
+<p>原文无静态配图。 关键数据已抄录成表。</p></body></html>
