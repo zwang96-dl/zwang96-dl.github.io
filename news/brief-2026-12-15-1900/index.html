@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月15日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-16T02:59:50"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-15（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-15（19点版）</h1>
+<p>这轮正式版还是没动。 有四条合并值得看。 一条是 AMD 一层只发一核。 一条是视频时间悄悄全变零。 一条是拆卡生成传话合并。 一条是计时不用开监控了。 值得深读是第一条。 它跟你的 AMD 评估对口。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc4。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13358。 快照不是正式发版。</p>
+<p><strong>vLLM：AMD 一层只发一个核</strong></p>
+<p>#74493：低并发生成换打法。</p>
+<p>一层活儿塞进一个大核。 像流水线改成一人包干。 省掉一串小核的交接。 卡间传话也塞进核里。 只管一步十六行以内。 行数多了走老路。 单人生成快约 4.2%。 每秒约 433 涨到 451 词。 划重点，大数字别乱认。 并发八和三十二那两档。 混了别的优化一起测。 不能全算这个核的功劳。 作者自己把这话写清了。 测的是 MI355X。 同代卡，不是你的 MI350X。 早期版在 MI350X 测过。 那版作者说还不算赢。 有个开关拿容量换速度。 草稿纸从约 3390 万词。 降到约 2040 万词。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74493">https://github.com/vllm-project/vllm/pull/74493</a></p>
+<p><strong>vLLM：视频时间悄悄全变零</strong></p>
+<p>#74611：看视频静默算错。</p>
+<p>帧率信息被中途丢了。 处理器自己编了个帧率。 编的是每秒二十四帧。 时间间隔算出来是零。 每一帧位置都是零。 帧的先后就没了。 还不报错，悄悄交卷。 只在借用处理器那条路。 原生那条路一直是对的。 两条路答案对不上。 现在把真帧率递过去。 划重点，验收要带视频。 纯文字测不出这种错。 同一视频两条路各跑一遍。 答案对一遍再放心。 来源：<a href="https://github.com/vllm-project/vllm/pull/74611">https://github.com/vllm-project/vllm/pull/74611</a></p>
+<p><strong>vLLM：拆卡生成传话合并</strong></p>
+<p>#69006：生成拆多卡的新选项。</p>
+<p>每层传话和合并成一个核。 以前要发好几个核。 单人出字间隔降一到两成。 具体看模型和上下文。 长题降幅约 16%。 短题降幅约 20%。 划重点，代价在显存。 每组卡先占约 0.5 GB。 测的是八张 H100。 AMD 这条路用不了。 但账本通用。 传话占一步多少先量。 量完再决定合不合并。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/69006">https://github.com/vllm-project/vllm/pull/69006</a></p>
+<p><strong>SGLang：计时不用开监控了</strong></p>
+<p>#48679：每请求计时放出来。</p>
+<p>排队等了多久有数。 首字等了多久有数。 读题生成各花多久有数。 以前不开监控拿不到。 开了监控又多一套收集器。 其实时间一直记着。 只是不往外报。 现在默认就报。 划重点，嵌入请求没有。 生成延迟那项还要监控。 压测对账方便多了。 不用再读内部字段了。 来源：<a href="https://github.com/sgl-project/sglang/pull/48679">https://github.com/sgl-project/sglang/pull/48679</a></p>
+<p>其余几条简单带过。 Mooncake #5806。 多人分段写同一份草稿纸。 FlashInfer #10239。 七处核里没等齐就走。 平时跑不出来，竞态还在。 SGLang #52095。 局部核快了，整机没涨。 作者明说整机略降。 vLLM 本轮共十二条。 SGLang 本轮共十三条。 TRT-LLM 本轮共三条。 Dynamo 本轮共三条。 FlashInfer 本轮共十一条。 Mooncake 本轮共三条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 那条 AMD 单核生成</strong></p>
+<p>它跟你的 AMD 评估对口。 低并发一步的账拆清了。 大数字的口径也写清了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复。 vLLM 博客多机分工那篇。 vLLM #72769 和 #67584。 SGLang #56548 和 #56302。</p></body></html>

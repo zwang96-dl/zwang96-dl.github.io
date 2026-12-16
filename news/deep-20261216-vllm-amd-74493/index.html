@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 单核生成：一步十六行，一层只发一个核"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/74493"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T03:00:26"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 单核生成：一步十六行，一层只发一个核</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 单核生成：一步十六行，一层只发一个核</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/74493">https://github.com/vllm-project/vllm/pull/74493</a> vLLM 团队，GitHub PR #74493。 2026-12-15 合入。 2026-12-15 19点版深读。</p>
+<h2>人话解读</h2>
+<ul><li>说白了，低并发换打法。</li><li>一层活儿塞进一个大核。</li><li>像流水线改成一人包干。</li><li>省掉一串小核的交接。</li><li>卡间传话也塞进核里。</li><li>单人生成快约 4.2%。</li><li>每秒约 433 涨到 451 词。</li><li>测的是 MI355X。</li><li>同代卡，不是你的 MI350X。</li><li>数字是 PR 自报。</li><li>没有独立复测。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先看问题在哪。</li><li>低并发时一步行数很少。</li><li>生成和验草稿一步七到十四行。</li><li>活儿本身不多。</li><li>时间耗在核与核交接。</li><li>还有卡间传话上。</li><li>并发八那一小时里。</li><li>约八成忙碌时间。</li><li>只有一到两个请求在跑。</li><li>所以小步才是常态。</li><li>新法是一层一个大核。</li><li>每层每卡只发一次。</li><li>路由、专家、传话全在里面。</li><li>下一层的开头也塞进去。</li><li>草稿纸写入也在里面。</li><li>只管一步十六行以内。</li><li>行数多了走老路。</li><li>开关叫 --monokernel。</li><li>默认不开，要手动开。</li></ul>
+<h2>关键数据</h2>
+<ul><li>唯一干净的对照在这里。</li><li>同一构建，开和关各测。</li><li>单人生成 451.1 词每秒。</li><li>不开是 433.0 词每秒。</li><li>快约 4.2%。</li><li>每请求墙钟 0.91 秒。</li><li>不开是 0.94 秒。</li><li>答案质量基本没变。</li><li>排名一致率两边一样。</li><li>都是 0.815。</li><li>并发八跑满一小时。</li><li>一千三百七十五个请求。</li><li>零报错，跑得稳。</li><li>首字中位约 0.54 秒。</li><li>但这档没做同条件对照。</li><li>只能证明稳，不能证明快。</li><li>并发三十二那档涨幅大。</li><li>每人速度比持续集成高六成。</li><li>划重点，那是混测的。</li><li>构建里还混了别的优化。</li><li>不能全算这个核的功劳。</li><li>作者自己把这话写清了。</li><li>早期版在 MI350X 测过。</li><li>八张卡，作者原话。</li><li>还不算赢。</li><li>有个开关拿容量换速度。</li><li>专家权重多存一份切片。</li><li>每卡多占约 67.4 GB。</li><li>草稿纸从约 3390 万词。</li><li>降到约 2040 万词。</li><li>少了约四成。</li><li>换来每步快约一成。</li><li>长上下文那档测的。</li></ul>
+<table><thead><tr><th>对照</th><th>开</th><th>关</th><th>差</th></tr></thead><tbody><tr><td>单人生成词每秒</td><td>451.1</td><td>433.0</td><td>+4.2%</td></tr><tr><td>单请求墙钟秒</td><td>0.91</td><td>0.94</td><td>快 0.03</td></tr><tr><td>草稿纸容量万词</td><td>2040</td><td>3390</td><td>少约四成</td></tr></tbody></table>
+<p>图注：第一行是唯一干净对照。 同一构建只差一个开关。 第三行是容量开关的代价。 速度和容量要一起看。</p>
+<h2>口径与保留</h2>
+<ul><li>大涨幅是混测的。</li><li>别拿去当这个核的账。</li><li>猜词接受长度是模拟值。</li><li>速度跑不是真猜真验。</li><li>真验那档接受长度约 3.79。</li><li>数学题得分基本没变。</li><li>约 0.9689 对 0.9704。</li><li>只对一个模型生效。</li><li>模型叫 Ergo。</li><li>只对新一代 AMD 卡。</li><li>八卡拆分才开得了。</li><li>看图没测，纯文字。</li><li>分工部署没测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>低并发一步的账值得抄。</li><li>先量交接和传话占比。</li><li>占比高才值得包干。</li><li>对照要同构建只差开关。</li><li>混测数字单独标注。</li><li>别把整包涨幅算给一招。</li><li>容量换速度进同一本账。</li><li>草稿纸少四成。</li><li>并发上限跟着降。</li><li>你的 MI350X 要自己测。</li><li>早期版在它上面没赢。</li><li>新版还没在它上面报数。</li><li>压测故意造小步。</li><li>一到两个请求那档单测。</li><li>行数跨十六那档单测。</li><li>跨界走老路别抖动。</li></ul>
+<h2>术语表</h2>
+<ul><li>单核生成：一层只发一个核。</li><li>草稿纸：上下文缓存。</li><li>猜词：实习生先打草稿。</li><li>首字：第一个词等多久。</li><li>专家分工：专家拆到多卡。</li><li>容量开关：多存权重换速度。</li></ul></body></html>
