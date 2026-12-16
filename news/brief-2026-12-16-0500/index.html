@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月16日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T12:58:46"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-16（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-16（05点版）</h1>
+<p>这轮正式版没动。 有四条合并值得看。 一条是本地草稿纸落硬盘。 一条是分工搬运账虚高。 一条是仓库回话少抄一遍。 一条是四位量化核提速。 值得深读是第一条。 它跟你的 Mac 学习线对口。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 v1.2.0。 快照到了 b13372。 快照不是正式发版。</p>
+<p><strong>llama.cpp：草稿纸能存硬盘了</strong></p>
+<p>#32303：本地服务新本事。</p>
+<p>草稿纸就是 KV cache。 也就是读题的中间结果。 以前只放在内存里。 内存满了就被挤掉。 服务一重启也全没了。 下次同样的开头要重读。 现在挤掉的存进硬盘。 重启后还能捡回来用。 开关叫 --cache-disk。 后面跟一个目录路径。 短题目不值得存。 默认一千词以上才存。 太短重读反而更快。 划重点，针对固态硬盘设计。 机械硬盘就别指望了。 读写会挡住别的请求。 这是现在还没解决的短板。 跟你的 Mac 学习线对口。 长提示词不用每次重读。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/32303">https://github.com/ggml-org/llama.cpp/pull/32303</a></p>
+<p><strong>SGLang：分工搬运账算虚高了</strong></p>
+<p>#55984：搬运速度报高了。</p>
+<p>分工模式要交接状态。 状态有好几份，大小不一。 以前记账图省事。 每份都按总大小算一遍。 等于同一件货称了好几次。 报出来的搬运量偏大。 算出的速度也跟着虚高。 现在每份按自己大小算。 划重点，传的数据没变。 变的只是账本数字。 你看分工搬运报表时。 旧数字要打个折看。 来源：<a href="https://github.com/sgl-project/sglang/pull/55984">https://github.com/sgl-project/sglang/pull/55984</a></p>
+<p><strong>Mooncake：仓库回话少抄一遍</strong></p>
+<p>#6481：一个小改动，大收益。</p>
+<p>仓库就是存草稿纸的地方。 查货的回话以前要整份复制。 复制完原件马上扔掉。 白白多抄一遍。 三万个键一起查的时候。 多出约六万次内存分配。 现在直接把原件交出去。 批量查货快了约 6% 到 14%。 等待时间也降了一截。 划重点，小批量基本没差。 批量越大，省得越多。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6481">https://github.com/kvcache-ai/Mooncake/pull/6481</a></p>
+<p><strong>FlashInfer：四位量化核提速</strong></p>
+<p>#10942：量化就是压数字。</p>
+<p>把大数字压成四位小数字。 省显存，也省搬运。 以前修过一个正确性问题。 修法顺带把快路堵了。 整组人要排队等同步。 量化核慢了约一成多。 现在先看人到齐没有。 到齐就走快速通道。 没到齐走原来的稳妥路。 量化速度涨约 7% 到 19%。 划重点，只测了英伟达 B200。 你的 AMD 卡用不上这条。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10942">https://github.com/flashinfer-ai/flashinfer/pull/10942</a></p>
+<p>其余几条简单带过。 vLLM #74692。 某模型一启动就崩。 只在特定并行方式下触发。 llama.cpp #33130。 循环层共用专家别重复登记。 SGLang 本轮共六条。 vLLM 本轮共七条。 llama.cpp 本轮共六条。 Mooncake 本轮共四条。 其余几家这轮没合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>llama.cpp 草稿纸存硬盘</strong></p>
+<p>它跟你的 Mac 学习线对口。 存什么、不存什么都拆清了。 短板在哪也写清了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：03点版已报的不重复。 llama.cpp v1.2.0。 SGLang #43533 和 #58696。 vLLM #74149 和 #74382。</p></body></html>

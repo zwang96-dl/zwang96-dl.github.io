@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · llama.cpp 草稿纸存硬盘：重启不用重读长提示词"/>
+<meta name="doc-description" content="原文：https://github.com/ggml-org/llama.cpp/pull/32303"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T12:59:39"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>llama.cpp 草稿纸存硬盘：重启不用重读长提示词</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>llama.cpp 草稿纸存硬盘：重启不用重读长提示词</h1>
+<p>原文：<a href="https://github.com/ggml-org/llama.cpp/pull/32303">https://github.com/ggml-org/llama.cpp/pull/32303</a> 简报：2026-12-16 05点版深读。</p>
+<h2>人话解读</h2>
+<p>本地跑模型有个老问题。 草稿纸就是 KV cache。 也就是读题的中间结果。 它以前只放在内存里。 内存装不下就被挤掉。 服务一重启也全没了。</p>
+<p>下次来同样的开头。 模型只能从头再读一遍。 长提示词读一遍很贵。 系统提示词就是典型。 每轮对话都要带上它。</p>
+<p>这条合并把草稿纸落硬盘。 挤出内存的那份存成文件。 重启之后还能捡回来。 像把草稿从桌面收进抽屉。 桌面腾空了，草稿还在。</p>
+<h2>核心方法</h2>
+<ul><li>开关叫 --cache-disk。</li><li>后面跟一个目录路径。</li><li>内存缓存挤掉的提示词。</li><li>转手存进这个目录。</li><li>一个提示词一个文件。</li><li>文件名用整段提示词的哈希。</li><li>哈希就是内容的指纹。</li><li>词本身还留在内存里比对。</li><li>新请求来了先对一对。</li><li>对上了就从硬盘读回。</li></ul>
+<ul><li>短提示词不存。</li><li>默认一千词以上才存。</li><li>开关叫 --cache-disk-min-tokens。</li><li>太短的题目重读更快。</li><li>从硬盘读回来反而慢。</li><li>按词数算，不按文件大小。</li><li>因为有的模型状态特别大。</li><li>词不多，文件也可能很大。</li></ul>
+<ul><li>混合模型要多留心。</li><li>混合模型就是两种结构拼一起。</li><li>它有一份检查点状态。</li><li>检查点就是中途存档。</li><li>一份存档可能比别的大很多。</li><li>只留最新一份不够用。</li><li>改最后一句话就对不上。</li><li>现在留最后一次请求的存档。</li><li>再加第一句用户话之前的。</li><li>这样改尾巴还能接上。</li></ul>
+<ul><li>多个模型能共用一个目录。</li><li>目录有总大小上限。</li><li>超了就淘汰最旧的文件。</li><li>淘汰按文件修改时间算。</li><li>内存命中不更新这个时间。</li><li>所以有个坑要注意。</li><li>忙的模型可能挤掉别人的。</li><li>每个服务各算各的上限。</li><li>共用时上限要设成一样。</li></ul>
+<h2>关键数据</h2>
+<p>作者没给速度数字。 这条只讲设计，不讲跑分。 短板作者自己写清了。</p>
+<ul><li>读写是同步的。</li><li>读的时候挡住别的请求。</li><li>写的时候也一样。</li><li>后台写试过，收益不够。</li><li>就没保留那套复杂做法。</li></ul>
+<ul><li>状态比内存缓存还大时。</li><li>现在还处理不了。</li><li>要等底层支持流式读写。</li><li>流式就是边读边用。</li><li>不用整份先搬进内存。</li></ul>
+<ul><li>针对固态硬盘设计。</li><li>机械硬盘读得太慢。</li><li>值不值得存要另算。</li></ul>
+<ul><li>文件权限还没收紧。</li><li>损坏文件的检查也待加强。</li><li>草稿纸里有对话内容。</li><li>共用机器上要注意隐私。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>你买 Mac 是为本地跑小模型。 长系统提示词是常见场景。 开了这个开关。 重启服务不用重读开头。 多轮对话改尾巴也能接。</p>
+<p>这也是分级缓存的活例子。 显卡、内存、硬盘三层。 跟你评估的分工仓库同理。 热的放近处，冷的放远处。 淘汰策略决定命中率。 记账口径决定值不值。</p>
+<p>验收时建议这样测。 先量重读一千词要多久。 再量从硬盘读回要多久。 两个数字比一比。 就知道门槛该设多少。 再故意改最后一句话。 看还能不能命中缓存。</p>
+<h2>术语表</h2>
+<ul><li>KV cache：读题的中间结果。</li><li>提示词：发给模型的输入。</li><li>检查点：中途存的一份状态。</li><li>哈希：内容算出的指纹。</li><li>淘汰：满了删最旧的。</li><li>混合模型：两种结构拼的模型。</li><li>同步读写：干完才处理下一件。</li></ul>
+<p>原文无静态配图。 关键设计已抄录成文。</p></body></html>
