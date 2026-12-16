@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月15日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-16T06:59:10"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-15（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-15（23点版）</h1>
+<p>这轮正式版还是没动。 有四条合并值得看。 一条是分工退让保草稿。 一条是看图预处理挪处理器。 一条是草稿纸串布局静默错。 一条是分工不许自动截题。 还有一篇视频草稿纸论文。 值得深读是那篇论文。 它跟你的多模态方向对口。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版升到 v0.7.8rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照升到 b13361。 快照不是正式发版。</p>
+<p><strong>SGLang：分工退让保草稿</strong></p>
+<p>#44899：生成机内存不够时。</p>
+<p>请求先退让，草稿纸存处理器。 以前只存主模型的草稿纸。 猜词草稿那份没存。 座位被别人占走就覆盖了。 回来接着答，猜词历史没了。 猜中率会悄悄掉。 现在猜词那份一起存。 划重点，这次真卡验过。 测的是你的 MI350X。 真权重，两个长题并发。 一个退让，两个都答完。 存下和恢复逐字节一样。 四张生成卡全对上。 作者没报速度数字。 只证明保得住。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/44899">https://github.com/sgl-project/sglang/pull/44899</a></p>
+<p><strong>SGLang：看图预处理挪处理器</strong></p>
+<p>#54679：看图加工能选地方了。</p>
+<p>新开关三选一。 自动、处理器、显卡。 以前加工可能抢显卡显存。 显存没余量就直接报错。 图片请求返回五百。 现在能明说走处理器。 视频解码也跟着走处理器。 划重点，代价要自己量。 这是保显存的开关。 不是提速开关。 两种加工结果数值可能不同。 缓存指纹已经分开记。 来源：<a href="https://github.com/sgl-project/sglang/pull/54679">https://github.com/sgl-project/sglang/pull/54679</a></p>
+<p><strong>vLLM：草稿纸串布局静默错</strong></p>
+<p>#55907：草稿纸存硬盘的坑。</p>
+<p>两轮运行共用一个目录。 摆放格式不一样。 文件名却算成同一个。 大小检查还能通过。 读回来就是别人的排布。 答案悄悄错，不报错。 现在文件名带上格式。 格式没定就直接报错。 划重点，旧缓存会失效一次。 这是故意的。 旧目录可能已经串了。 宁可重算，别读错稿。 来源：<a href="https://github.com/vllm-project/vllm/pull/55907">https://github.com/vllm-project/vllm/pull/55907</a></p>
+<p><strong>SGLang：分工不许自动截题</strong></p>
+<p>#58585：分工模式加了道门。</p>
+<p>自动截题开关直接拒启。 读题机和生成机各算各的。 截多长没人对账。 生成机可能读没写过的格子。 现在启动就拦下。 划重点，升级前查启动命令。 分工配置里有这开关的。 先拿掉再升级。 超长请求改成直接报错。 来源：<a href="https://github.com/sgl-project/sglang/pull/58585">https://github.com/sgl-project/sglang/pull/58585</a></p>
+<p>其余几条简单带过。 vLLM #74254。 专家摆放分读题生成两本账。 SGLang #57119。 长题分块读能先让一轮。 Mooncake #6461。 小块搬运要等真搬完。 vLLM 本轮共十八条。 SGLang 本轮共三十八条。 TRT-LLM 本轮共十一条。 Mooncake 本轮共十二条。 FlashInfer 本轮共八条。 Dynamo 本轮共两条。 其余几家零星几条。</p>
+<h2>新技术与论文</h2>
+<p><strong>MoMA：视频草稿纸压八倍</strong></p>
+<p>同一视频反复被问。 草稿纸留着最划算。 可长视频草稿纸太大了。 一千多帧约 14.8 GB。 快赶上模型本身了。 旧办法要么挑词扔。 要么简单合并。 后来的问题可能正问扔掉的。 新办法合并时留个锚点。 问题来了按锚点还原。 压四倍时误差降三到四成。 比最强的挑词法还好。 压八倍存 2.82 GB。 答题还比低清原版准。 数字是论文自报，未独立复测。 来源：<a href="https://arxiv.org/abs/2612.24377">https://arxiv.org/abs/2612.24377</a></p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>MoMA 那篇视频草稿纸</strong></p>
+<p>它跟你的多模态方向对口。 视频复用先过容量这一关。 压法和账本都写清了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复。 vLLM #74493 和 #74611。 vLLM #69006。 SGLang #48679。</p></body></html>
