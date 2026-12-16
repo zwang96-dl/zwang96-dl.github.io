@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 接客别现编译：开机先把挑段核全热一遍"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/71572"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T16:59:27"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 接客别现编译：开机先把挑段核全热一遍</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 接客别现编译：开机先把挑段核全热一遍</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/71572">https://github.com/vllm-project/vllm/pull/71572</a> 简报：2026-12-16 09点版深读。</p>
+<h2>人话解读</h2>
+<p>服务接客时最怕停顿。 现编译就是现场编译。 计算核第一次用才编译。 一编就是好几秒。 多卡时所有卡一起等。</p>
+<p>稀疏注意力要挑重点段。 题越长，越不能全看。 先有个索引器挑候选段。 挑段那个核花样最多。 题目长短不同，版本不同。 读题分块大小也影响版本。</p>
+<p>开机空跑只热到几个版本。 空跑就是拿假题热身。 剩下的版本没热到。 真客人一来，现场编译。 客人就得干等好几秒。</p>
+<p>现在开机把版本全编一遍。 接客后不再现编译。 代价是开机多等一会儿。 说白了就是把停顿挪到开机。 开机慢一点，客人稳一点。</p>
+<h2>核心方法</h2>
+<ul><li>只在 AMD 上跑。</li><li>只对用四位索引器的模型。</li><li>四位就是把数字压到四位。</li><li>省显存，也省搬运。</li><li>这轮点名的是 DeepSeek 新款。</li><li>你的模型不用这个索引器。</li><li>这条就跟你没关系。</li></ul>
+<ul><li>热身时把版本挨个编。</li><li>每张卡约七十一个版本。</li><li>分组口径照搬底层库。</li><li>不自己另写一套阈值。</li><li>免得两边对不上。</li></ul>
+<ul><li>有个隐藏的翻倍坑。</li><li>题长上限除以块大小。</li><li>这个宽度不是四的倍数时。</li><li>每行起点可能没对齐。</li><li>编译器按对齐分版本。</li><li>于是每个版本编两遍。</li><li>七十一个变一百四十二个。</li><li>开机等待直接翻倍。</li></ul>
+<ul><li>生成阶段不用管。</li><li>生成就是逐词往外蹦。</li><li>那边开机录图时已编译。</li><li>录图就是把流程录成快照。</li><li>所以只补读题这头。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>改前现编译</th><th>改后现编译</th></tr></thead><tbody><tr><td>默认题长上限</td><td>40 次</td><td>0 次</td></tr><tr><td>题长上限二十万</td><td>24 次</td><td>0 次</td></tr></tbody></table>
+<ul><li>次数是四张卡合计。</li><li>开机冷缓存约五十五秒。</li><li>这是每张卡的等待。</li><li>宽度没对齐时约一百一十六秒。</li><li>缓存热了不到零点三秒。</li><li>缓存就是编译结果存硬盘。</li><li>第二次开机直接捡现成的。</li></ul>
+<ul><li>测的是 MI355X 四卡。</li><li>跟你的 MI350X 同架构。</li><li>数字不能直接搬。</li><li>方向可以参考。</li><li>没测答案对不对。</li><li>理由是热身只读不写。</li><li>结果直接扔掉。</li><li>数字全是 PR 自报。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工模式。</li><li>分工就是读题生成分开。</li><li>读题机冷启动更敏感。</li><li>现编译停顿会污染首字账。</li><li>首字就是等第一个词。</li><li>压测前先确认缓存热没热。</li><li>冷缓存和热缓存分开记账。</li></ul>
+<ul><li>题长上限别随手设。</li><li>设成二十万这种整数。</li><li>宽度没对齐就翻倍等待。</li><li>选上限时顺手算一下宽度。</li><li>能凑成四的倍数最好。</li></ul>
+<ul><li>开机慢和接客稳要权衡。</li><li>弹性扩容时开机时间值钱。</li><li>多等一分钟可能不划算。</li><li>固定机队就无所谓。</li><li>先想清你的部署形态。</li></ul>
+<h2>术语表</h2>
+<ul><li>现编译：第一次用才编译。</li><li>索引器：挑重点段的零件。</li><li>四位量化：数字压到四位。</li><li>热身：开机拿假题空跑。</li><li>录图：把流程录成快照。</li><li>冷缓存：硬盘没存编译结果。</li><li>首字：等第一个词的时间。</li></ul>
+<p>原文无静态配图。 关键数据已抄录成表。</p></body></html>
