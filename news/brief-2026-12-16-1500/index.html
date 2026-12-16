@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月16日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T22:59:21"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-16（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-16（15点版）</h1>
+<p>这轮正式版没动。 有四条合并值得看。 一条是 AMD 别偷偷降精度。 一条是猜词成绩算错了。 一条是看图算位置少重找。 一条是路由亲和断了难恢复。 值得深读是第一条。 它直接关系你的 MI350X。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 v1.2.0。 快照还是 b13385。 快照不是正式发版。</p>
+<p><strong>SGLang：AMD 上别偷偷降精度</strong></p>
+<p>#56410：一个很阴的默认。</p>
+<p>你的卡是新一代 AMD。 跑通义千问三点五时。 没压缩的模型也被压了。 两层计算被改成四位。 四位就是精度砍大半。 你没开口，它自己开。 后果不只是答案变差。 换权重时直接报错。 硬修能跑，账也对不上。 偏差 0.12，上限才 0.03。 现在只压本来就压过的。 没压过的保持原精度。 划重点，这跟你直接相关。 升级后先确认走哪条路。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/56410">https://github.com/sgl-project/sglang/pull/56410</a></p>
+<p><strong>vLLM：猜词成绩算错了</strong></p>
+<p>#67610：分母用错了。</p>
+<p>猜词就是实习生先打草稿。 专家再逐个验收。 以前算第几个词猜中率。 分母用全部草稿数。 可很多草稿根本没猜到那。 成绩被算得特别难看。 实测第二位报 0.071。 真值其实是 0.451。 第三位报 0.039。 真值其实是 0.248。 现在按真猜到的数算。 没猜到的位置报空值。 划重点，调猜词长度时。 旧数字会把你带沟里。 来源：<a href="https://github.com/vllm-project/vllm/pull/67610">https://github.com/vllm-project/vllm/pull/67610</a></p>
+<p><strong>TRT-LLM：看图算位置少重找</strong></p>
+<p>#23069：预处理少做重复活。</p>
+<p>图文混排要算位置编号。 长视频会切成很多段。 后面还跟着一张图时。 每段都要重找那张图。 找的是同一张，白找。 现在记住下张图在哪。 记住下段视频在哪。 走过去了才重新找。 五万六千词的题实测。 预处理约 221 毫秒。 现在约 181 毫秒。 快了约一成八。 位置编号逐个没变。 划重点，只管英伟达那套。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23069">https://github.com/NVIDIA/TensorRT-LLM/pull/23069</a></p>
+<p><strong>Dynamo：路由亲和断了难恢复</strong></p>
+<p>#20655：恢复逻辑自己卡死。</p>
+<p>亲和就是回头客找熟人。 熟人那台有他的缓存。 存亲和记录的仓库重启。 连接全断，要重新连。 可请求只等 20 毫秒。 光查地址就要 21 到 32 毫秒。 每次探活都半路被掐。 仓库好了，亲和还关着。 实测 136 秒后还没恢复。 现在探活单独跑完。 请求不等，连接能建好。 恢复变成 7 秒内。 划重点，超时别掐探活。 掐了就永远好不了。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20655">https://github.com/ai-dynamo/dynamo/pull/20655</a></p>
+<p>其余几条简单带过。 vLLM #75060。 新模型加一读五生配方。 还加了共享缓存仓配方。 vLLM #62043。 全模态模型压缩名单对不上。 输出层名字没传全。 SGLang #56458。 换权重时版本号会串流。 旧权重冒充新权重。 llama.cpp #34947。 看图显存预留按最坏情况。 省得中途重新分配。 TRT-LLM #23807。 新模型在新卡上大批优化。 只管英伟达新卡。 vLLM 本轮共七条。 SGLang 本轮共六条。 TRT-LLM 本轮共五条。 Dynamo 本轮共四条。 llama.cpp 本轮共三条。 FlashInfer 本轮共三条。 其余几家这轮没合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在下午窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang AMD 上别偷偷降精度</strong></p>
+<p>它直接关系你的 MI350X。 没压缩的模型被偷偷压了。 答案和换权重都受影响。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。 FlashInfer v0.7.8。 vLLM #70676 和 #73405。 vLLM #73132。</p></body></html>

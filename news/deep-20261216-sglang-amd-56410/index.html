@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang AMD 别偷偷降精度：没压过的模型别自己压"/>
+<meta name="doc-description" content="原文：SGLang 团队，GitHub PR #56410（2026-12-16 合入）"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T22:59:57"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang AMD 别偷偷降精度：没压过的模型别自己压</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang AMD 别偷偷降精度：没压过的模型别自己压</h1>
+<p>原文：SGLang 团队，GitHub PR #56410（2026-12-16 合入） 链接：<a href="https://github.com/sgl-project/sglang/pull/56410">https://github.com/sgl-project/sglang/pull/56410</a></p>
+<h2>人话解读</h2>
+<ul><li>这条修的是偷偷降精度。</li><li>发生在新一代 AMD 卡上。</li><li>你的 MI350X 就在范围内。</li><li>跑通义千问三点五时出事。</li><li>模型本来没压缩。</li><li>引擎自己把它压了。</li><li>两层计算改成四位。</li><li>四位就是精度砍大半。</li><li>学名叫 MXFP4 在线量化。</li><li>你没开口，它自己开。</li><li>答案悄悄就变了。</li><li>还不报错，最坑。</li></ul>
+<h2>核心方法</h2>
+<ul><li>出事要几个条件凑齐。</li><li>一是新一代 AMD 卡。</li><li>二是开了 AMD 快路。</li><li>三是通义千问三点五。</li><li>四是那两层本来没压。</li><li>满足就自动改四位。</li><li>不管整模型压没压。</li><li>后果分两层。</li><li>第一层是换权重报错。</li><li>训练好的新权重灌不进去。</li><li>形状对不上，直接挂。</li><li>第二层更阴。</li><li>硬改成能灌进去。</li><li>训练和推理精度不一致。</li><li>一边原精度，一边四位。</li><li>两边账对不上。</li><li>修法很简单。</li><li>先看模型压没压过。</li><li>压过的保持四位快路。</li><li>没压过的保持原精度。</li><li>判断只加一个条件。</li><li>其他条件全不变。</li></ul>
+<h2>关键数据</h2>
+<ul><li>偏差实测 0.12。</li><li>允许上限只有 0.03。</li><li>超了整整四倍。</li><li>这是硬修后的对账结果。</li><li>说明精度差不是小事。</li><li>每晚自动测试全挂。</li><li>七个测试文件一起挂。</li><li>从换到正式版就开始挂。</li><li>压过的模型不受影响。</li><li>快路和速度都保留。</li><li>没压过的回到原路。</li><li>数值跟以前逐位一致。</li><li>这条没给速度数字。</li><li>只证明修对了。</li><li>测的是 MI355X。</li><li>你的 MI350X 同架构。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在 AMD 上评估分工。</li><li>精度被偷偷改最坑。</li><li>速度快了，答案变了。</li><li>你会以为是分工的功劳。</li><li>其实是精度砍出来的。</li><li>压测前先确认三件事。</li><li>模型本身压没压过。</li><li>引擎有没有自己再压。</li><li>两边机器走的是哪条路。</li><li>答案跟原精度对一遍。</li><li>只看吞吐会漏掉这种错。</li><li>换权重场景更要小心。</li><li>压过的模型还不支持热换。</li><li>这条修完也一样。</li></ul>
+<h2>术语表</h2>
+<ul><li>MXFP4：四位压缩格式，精度砍大半换速度。</li><li>在线量化：加载时现压，不用提前准备。</li><li>BF16：没压缩的原精度。</li><li>GDN：一种循环层，省草稿纸的那种。</li><li>AITER：AMD 的快计算零件库。</li><li>权重同步：把训练好的新权重灌进推理机。</li></ul></body></html>
