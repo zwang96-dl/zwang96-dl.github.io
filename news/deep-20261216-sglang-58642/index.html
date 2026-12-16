@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 路由排序会把服务打崩：二十一台起触发"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/58642"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T08:58:50"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 路由排序会把服务打崩：二十一台起触发</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 路由排序会把服务打崩：二十一台起触发</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/58642">https://github.com/sgl-project/sglang/pull/58642</a> 简报：2026-12-16 01点版深读。</p>
+<h2>人话解读</h2>
+<p>分工模式有个调度员。 它就是路由，负责派活。 谁手里有现成草稿纸。 谁就优先接这个请求。 草稿纸就是 KV cache。 也就是读题留下的中间结果。 复用它能省掉重读。</p>
+<p>派活前要先排个队。 谁闲谁忙，排清楚再派。 问题出在排队规则上。 规则自己跟自己打架。 规模小的时候看不出来。 规模大了直接把服务打崩。</p>
+<h2>核心方法</h2>
+<ul><li>旧规则分两种情况。</li><li>两台都有排队时间估算。</li><li>就按估算时间比闲忙。</li><li>有一台估不出来。</li><li>就改按等待词数比。</li><li>两种比法混在一起。</li><li>甲比乙闲，乙比丙闲。</li><li>丙又比甲闲，绕成圈。</li><li>排序程序发现规则矛盾。</li><li>直接崩溃，请求返回五百。</li><li>候选到二十一台才触发。</li><li>默认上限是三十二台。</li><li>所以默认配置就能中招。</li></ul>
+<ul><li>新规则只用一把尺子。</li><li>每台都算出一个排队时间。</li><li>有估算就用估算。</li><li>没活等着就是零。</li><li>有活又估不出来。</li><li>先记成无穷大，排最后。</li><li>一把尺子不会绕圈。</li></ul>
+<ul><li>但光改尺子还不够。</li><li>估不出来其实很常见。</li><li>一台机器分好几路干活。</li><li>每一路都要有速度样本。</li><li>有一路闲着没样本。</li><li>整台机器的估算就作废。</li><li>闲路越多，作废越频繁。</li><li>这恰恰是最该派活的机器。</li><li>把它排最后完全反了。</li></ul>
+<ul><li>所以第二刀补在这里。</li><li>闲路保留上次测到的速度。</li><li>一直保留到机器重启。</li><li>重启后计数清零才作废。</li><li>剩下的空缺只有刚启动时。</li><li>那时还没测到第一次速度。</li></ul>
+<h2>关键数据</h2>
+<p>作者模拟了三十二台机器。 跑了二百个上报周期。 每路有活的概率是七成。 看有活却估不出来的比例。</p>
+<ul><li>一路机器：约 24% 降到 0.1%。</li><li>两路机器：约 49% 降到 0.2%。</li><li>四路机器：约 76% 降到 0.4%。</li><li>八路机器：约 94% 降到 0.4%。</li></ul>
+<p>路数越多，旧账越烂。 八路时几乎全估不出来。 修完后基本都能估。</p>
+<p>速度开销作者也测了。 六十四台机器，每台两路。 排序和记账都在噪声内。 等于没多花时间。</p>
+<p>测试也写得很扎实。 四十台混排逐对逐组验。 包括估算值是坏数的情况。 修之前测试先红，修完转绿。</p>
+<p>数字是 PR 自报，未独立复测。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估 SGLang 分工。 路由就是分工的调度员。 读题机和生成机怎么配。 前缀草稿纸在哪台机器。 全靠它来决定。</p>
+<p>这条给你的验收清单加三项。</p>
+<ul><li>候选机器数要测过二十一台。</li><li>小规模压测测不出这个崩。</li><li>上线规模多大就测多大。</li><li>闲路多的机器看派活对不对。</li><li>最闲的被排最后就是中招。</li><li>排队估算覆盖率要单独看。</li><li>估不出来的比例越低越好。</li></ul>
+<p>还有一层更通用的教训。 排序规则混用两把尺子。 小规模下看着完全正常。 规模一过门槛才崩。 这类坑只能靠规模压测抓。 或者靠规则本身自洽来防。</p>
+<h2>术语表</h2>
+<ul><li>路由：负责派活的调度员。</li><li>前缀复用：草稿纸现成，不用重读。</li><li>排队时间估算：猜这台还要等多久。</li><li>DP 路：同一台机器分出的几路。</li><li>全序：任意两台都能比出先后。</li><li>返回五百：服务内部出错。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/58642">https://github.com/sgl-project/sglang/pull/58642</a></p>
+<p>原文没有静态配图。 关键数据已抄录在上。</p></body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月16日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T08:58:28"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-16（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-16（01点版）</h1>
+<p>这轮正式版还是没动。 有四条合并值得看。 一条是路由排序会把服务打崩。 一条是分工读题能拆多卡了。 一条是猜词时草稿纸存漏了。 一条是看图缓存被误删。 值得深读是第一条。 它跟你的 SGLang 评估对口。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13361。 快照不是正式发版。</p>
+<p><strong>SGLang：路由排序会把服务打崩</strong></p>
+<p>#58642：分工路由有个大坑。</p>
+<p>有草稿纸的机器先排队。 谁闲谁忙，排序规则打架。 甲比乙闲，乙比丙闲。 丙又比甲闲，绕成圈。 候选到二十一台就崩。 请求直接返回五百。 默认上限是三十二台。 划重点，规模大了才触发。 小集群测不出来。 根源在排队时间估不准。 一台机器里有一路闲着。 整台的估算就作废了。 八路时九成多估不出来。 现在闲路保留上次速度。 估不出来的降到千分之四。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/58642">https://github.com/sgl-project/sglang/pull/58642</a></p>
+<p><strong>vLLM：分工读题能拆多卡了</strong></p>
+<p>#74478：读题拆卡加分工。</p>
+<p>以前这个模型直接拒启。 现在两种传法都能用。 一种读完一次传。 一种边读边逐层传。 两头传法必须一致。 划重点，只验了英伟达卡。 读题八张，生成四张。 答题准确率约 97%。 两种传法几乎没差。 传输报错一次没有。 你的 AMD 卡还没验。 别把这数字搬过去。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74478">https://github.com/vllm-project/vllm/pull/74478</a></p>
+<p><strong>vLLM：猜词时草稿纸存漏了</strong></p>
+<p>#74672：猜词加存硬盘的坑。</p>
+<p>猜词就是先打草稿再核对。 混合模型有一份状态草稿。 答完本该存进处理器。 开了猜词就被跳过了。 注意力那份倒是存了。 下次复用只能从头重算。 不报错，就是悄悄变慢。 现在这道门去掉了。 划重点，验收要查命中。 只看答案对不对查不出。 要看复用到底命中没有。 来源：<a href="https://github.com/vllm-project/vllm/pull/74672">https://github.com/vllm-project/vllm/pull/74672</a></p>
+<p><strong>vLLM：看图缓存被误删</strong></p>
+<p>#74540：看图特征存硬盘的坑。</p>
+<p>读文件失败，清理来晚了。 这时别人刚把新文件放好。 晚到的清理把新文件删了。 下次同图只能重算。 现在失败只清自己那份。 新放的那份保得住。 划重点，多机共用目录才触发。 单机测不出来。 作者用真图验过。 答案没变，文件保住了。 来源：<a href="https://github.com/vllm-project/vllm/pull/74540">https://github.com/vllm-project/vllm/pull/74540</a></p>
+<p>其余几条简单带过。 SGLang #58623。 模拟器分工账算少了。 Dynamo #20949。 答案里的标记被误删。 vLLM 本轮共十三条。 SGLang 本轮共六条。 TRT-LLM 本轮共十二条。 Mooncake 本轮共三条。 Dynamo 本轮共一条。 其余几家零星几条。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 那条路由排序</strong></p>
+<p>它跟你的 SGLang 评估对口。 分工规模大了先看这里。 估不准的账也拆清了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：23点版已报的不重复。 SGLang #44899 和 #54679。 SGLang #58585。 vLLM #55907。 MoMA 那篇论文。</p></body></html>
