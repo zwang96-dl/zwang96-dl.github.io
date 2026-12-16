@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 分工草稿纸扩容：同等显存多装 89%"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/43533"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T10:58:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 分工草稿纸扩容：同等显存多装 89%</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 分工草稿纸扩容：同等显存多装 89%</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/43533">https://github.com/sgl-project/sglang/pull/43533</a> 简报：2026-12-16 03点版深读。</p>
+<h2>人话解读</h2>
+<p>分工模式就是流水线。 读题机先读完题目。 生成机再逐词答题。 中间要交接一份草稿纸。 草稿纸就是 KV cache。 也就是读题的中间结果。</p>
+<p>有些新模型结构特殊。 它有两份状态要交接。 一份是稀疏注意力用的。 稀疏就是只挑重点看。 另一份是循环状态。 以前分工模式接不住。 稀疏那招只能单机用。</p>
+<p>这条合并把路打通了。 同等显存能多装很多。 逻辑容量涨了 89%。</p>
+<h2>核心方法</h2>
+<ul><li>读题机算完草稿纸。</li><li>直接传进生成机主机内存。</li><li>主机内存就是普通内存。</li><li>它比显存大，但慢一些。</li><li>循环状态留在显卡上。</li><li>它每步都要用，不能搬远。</li><li>稀疏草稿纸按需搬上卡。</li><li>挑中哪段，就搬哪段。</li><li>没挑中的留在主机内存。</li><li>像仓库放货，柜台摆样品。</li></ul>
+<ul><li>交接前先验格式对不对。</li><li>摆布不一致就提前报错。</li><li>主机内存的填充也要尊重。</li><li>填充就是对齐留的空位。</li><li>容量分两本账报告。</li><li>一本是逻辑上能装多少。</li><li>一本是显卡实际占多少。</li><li>两本账别混着看。</li></ul>
+<ul><li>开关只开在生成机一侧。</li><li>读题机不用开这个开关。</li><li>某种压缩格式有额外要求。</li><li>两头都要选同一个后端。</li><li>后端就是具体计算实现。</li></ul>
+<h2>关键数据</h2>
+<p>测试用的是 GLM-5.3-Flash。 八张 H200 显卡。 读题生成各一个实例。 每边四卡分工干活。 没开猜词加速。</p>
+<ul><li>每卡草稿纸约 25.19 GB。</li><li>关掉时装约 451 万词。</li><li>打开后装约 851 万词。</li><li>这是原来的 1.89 倍。</li><li>换句话说涨了 89%。</li></ul>
+<p>准确率也测了。 数学题五例示范。 一千三百多道题。 平均准确率约 95.89%。</p>
+<p>有个保留要说清。 没给速度对比数字。 容量变大不等于变快。 按需搬运可能拖慢生成。 这笔账作者没报。 测的是英伟达 H200。 你的 AMD 卡还没验。 只测了一个模型。 数字是 PR 自报，未独立复测。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估 SGLang 分工。 这条正好补容量这一课。 分工不只看传得快不快。 还要看生成机装得下多少。 装不下就会频繁淘汰。 淘汰就是把旧草稿纸扔掉。 扔了下次只能重读。</p>
+<p>验收时建议这样测。</p>
+<ul><li>容量和速度分开记账。</li><li>装得多但答得慢要看清。</li><li>主机内存占用单独盯。</li><li>它满了会拖累整机。</li><li>挑中比例不同分开测。</li><li>挑得越多搬得越多。</li><li>答案跟单机版对一遍。</li><li>格式对不上要提前报错。</li><li>别等答错了才发现。</li><li>AMD 卡上先验能不能跑。</li><li>能跑再谈容量数字。</li></ul>
+<p>还有一层通用教训。 逻辑容量和实际占用。 这是两本不同的账。 汇报时混在一起。 很容易把自己骗了。</p>
+<h2>术语表</h2>
+<ul><li>分工模式：读题生成分开干。</li><li>草稿纸：读题的中间结果。</li><li>稀疏注意力：只挑重点看。</li><li>循环状态：边答边更新的状态。</li><li>主机内存：显卡外的普通内存。</li><li>逻辑容量：账面上能装多少。</li><li>后端：具体计算实现。</li><li>猜词加速：先打草稿再核对。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/43533">https://github.com/sgl-project/sglang/pull/43533</a></p>
+<p>原文没有静态配图。 关键数据已抄录在上。</p></body></html>

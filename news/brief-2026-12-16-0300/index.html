@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月16日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T10:58:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-16（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-16（03点版）</h1>
+<p>这轮有个正式版动了。 llama.cpp 发了 v1.2.0。 还有四条合并值得看。 一条是分工草稿纸扩容。 一条是 AMD 专家尾巴合并。 一条是冷启动边搬边热身。 一条是草稿纸找邻居不等步。 值得深读是第一条。 它跟你的分工评估对口。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：llama.cpp 升正式版</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc5。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 升到 v1.2.0。 这是正式版，不是快照。 快照另到了 b13368。</p>
+<p><strong>llama.cpp v1.2.0：本地服务变正规了</strong></p>
+<p>说白了，这版料很杂。 新模型加了好几个。 有语音转写模型。 有英伟达决策小模型。 专家缓存也扩了。 读题的临时空间能复用。 生成时拿来放专家。 草稿模型共用计算缓冲。 猜词那套少占一份内存。 服务模式也加上了。 本地服务能当常驻服务管。 看图图片解码换了新库。 划重点，本地跑小模型相关。 跟你的 Mac 学习线对口。 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0">https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0</a></p>
+<p><strong>SGLang：分工草稿纸容量涨 89%</strong></p>
+<p>#43533：分工模式新本事。</p>
+<p>草稿纸就是 KV cache。 也就是读题的中间结果。 混合模型有两份状态。 一份适合稀疏挑着用。 以前分工模式用不了这招。 现在读题机直接传过去。 传到生成机的主机内存。 生成时挑中哪段再搬上卡。 同等显存，容量涨 89%。 从约 451 万词涨到 851 万词。 每卡草稿纸还是约 25 GB。 数学题准确率约 95.9%。 划重点，只验了英伟达卡。 八张 H200 测的。 你的 AMD 卡还没验。 开关只开在生成机一侧。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/43533">https://github.com/sgl-project/sglang/pull/43533</a></p>
+<p><strong>SGLang：AMD 专家尾巴合并</strong></p>
+<p>#58696：AMD 上少搬一趟。</p>
+<p>每个专家算完要归一化。 归一化就是把数值拉齐。 然后按权重加起来。 以前写出去再读回来。 八千词时每层搬约 2 GB。 现在合成一个核一次算完。 整机吞吐涨约 2% 到 7%。 首字时间降约 7.5% 到 8%。 并发越高，涨得越多。 结果跟旧版逐位一样。 划重点，测的是 MI355X。 跟你的 MI350X 同架构。 数字不能直接搬过去。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/58696">https://github.com/sgl-project/sglang/pull/58696</a></p>
+<p><strong>vLLM：冷启动边搬边热身</strong></p>
+<p>#74149：启动别干等了。</p>
+<p>以前先把权重全搬完。 再做编译和预录。 搬运通道后半程闲着。 现在大块权重后台慢慢搬。 前台同时编译和预录。 开门前再等它搬完。 一个模型启动快了 46%。 从约 119 秒降到约 64 秒。 另一个大模型快约 14%。 划重点，测的英伟达机器。 搬运走的是慢速通道。 快通道下收益会变小。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/74149">https://github.com/vllm-project/vllm/pull/74149</a></p>
+<p><strong>vLLM：找邻居草稿纸不等步</strong></p>
+<p>#74382：跨机复用的小坑。</p>
+<p>草稿纸可能在邻居机器上。 先问一句，邻居还没回。 以前要等调度走下一步。 忙的时候这步等很久。 邻居早回了也白等。 现在回话一到就接着办。 马上把草稿纸搬过来。 划重点，没给速度数字。 作者明说还没测整机。 只证明逻辑通了。 来源：<a href="https://github.com/vllm-project/vllm/pull/74382">https://github.com/vllm-project/vllm/pull/74382</a></p>
+<p>其余几条简单带过。 TRT-LLM #24102。 草稿纸别多占座位。 多占会把请求挡在门外。 vLLM #71563。 看图跳转别先吞正文。 这是个安全修复。 vLLM 本轮共八条。 SGLang 本轮共九条。 TRT-LLM 本轮共五条。 Mooncake 本轮共四条。 Dynamo 本轮共七条。 其余几家零星几条。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 分工草稿纸扩容</strong></p>
+<p>它跟你的分工评估对口。 容量账和开关都拆清了。 哪张卡没验也写清了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：01点版已报的不重复。 SGLang #58642。 vLLM #74478 和 #74672。 vLLM #74540。</p></body></html>
