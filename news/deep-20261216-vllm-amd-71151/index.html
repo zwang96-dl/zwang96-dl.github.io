@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 滑窗别读全史：窗外的块一块都不碰"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/71151"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T18:59:08"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 滑窗别读全史：窗外的块一块都不碰</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 滑窗别读全史：窗外的块一块都不碰</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/71151">https://github.com/vllm-project/vllm/pull/71151</a> vLLM 团队，2026-12-16 合入。2026-12-16 11点版深读。</p>
+<h2>人话解读</h2>
+<ul><li>滑窗层只看最近一段。</li><li>比如只看最近 4096 个词。</li><li>以前生成每个词时。</li><li>整段历史全读一遍。</li><li>读完再把窗外的遮掉。</li><li>题越长，白读越多。</li><li>现在从窗边那块开始读。</li><li>窗外的一块都不碰。</li></ul>
+<h2>核心方法</h2>
+<ul><li>草稿纸就是 KV cache。</li><li>也就是读题的中间结果。</li><li>它按块存放，一块一块读。</li><li>以前循环从第一块开始。</li><li>现在算出窗边在哪块。</li><li>循环直接从那块开始。</li><li>改动只有一行起点计算。</li><li>还补了一个专门的测试。</li><li>根源也写清了。</li><li>AMD 专用快路不收滑窗层。</li><li>滑窗层只能走这条慢路。</li><li>所以这条路必须修好。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是单张 AMD 卡。</li><li>一张 MI325X，一张 MI355X。</li><li>题目长十二万八千词。</li><li>同时生成三十二个请求。</li><li>窗口 128 时变化最大。</li><li>核时间从约 10.6 毫秒。</li><li>降到约 0.06 毫秒。</li><li>快了一百倍还多。</li><li>窗口 4096 时也很快。</li><li>从约 10.6 毫秒降到 0.36 毫秒。</li><li>快了约三十倍。</li><li>整机也快了不少。</li><li>每词时间降到原来的三分之一左右。</li><li>最差的设置也快约三成。</li><li>短题基本没损失。</li><li>一千词进、一千词出。</li><li>速度持平到快约一成。</li><li>题比窗口还短时。</li><li>反而慢最多约 0.8%。</li><li>答案逐位没变。</li><li>三十二种设置全对齐。</li><li>数学题一千三百多道全对齐。</li><li>长题找针也没变化。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你有 MI350X 和 MI300X。</li><li>测的卡跟你的同架构。</li><li>混合滑窗模型越来越常见。</li><li>长题生成慢，先查这一项。</li><li>窗口越小，白读占比越高。</li><li>压测要分题长记账。</li><li>短题和长题别混一起平均。</li><li>答案要跟修前对一遍。</li><li>分工评估时也一样。</li><li>生成机读草稿纸的账。</li><li>要按窗口大小单独算。</li></ul>
+<h2>术语表</h2>
+<ul><li>滑窗：只看最近一段词。</li><li>草稿纸：读题中间结果。</li><li>生成：一个词一个词往外写。</li><li>核：显卡上的一段计算程序。</li><li>逐位没变：答案每个数字都一样。</li></ul>
+<p>原文无静态配图，关键数据已抄录成上文。</p></body></html>
