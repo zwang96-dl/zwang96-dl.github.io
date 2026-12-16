@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月15日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-15"/>
+<meta name="doc-ts" content="2026-12-16T00:59:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-15（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-15（17点版）</h1>
+<p>这轮正式版还是没动。 头条是一篇官方长文。 AMD 多机分工的完整账。 分工比单机多赚两到五成。 还有三条合并值得看。 一条是前端默认换新门面。 一条是专家按活量选路。 一条是 SGLang 两处小提速。 值得深读是那篇长文。 它跟你的分工评估最对口。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.7。 测试版还是 v0.7.8rc4。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照升到 b13358。 快照不是正式发版。</p>
+<p><strong>vLLM 博客：AMD 多机分工账</strong></p>
+<p>说白了，分工真赚钱了。 通义千问大模型上多机分工。 读题机和生成机分开配。 配比从一比一到二比三。 每卡产出比单机高两到五成。 具体是 21.9% 到 48.4%。 划重点，账有口径。 钱按每卡每小时 1.5 美元算。 吞吐把缓存命中的词也算了。 猜词接受长度是模拟值。 真权重数学题另测过。 得分约 97.9% 到 98.3%。 测的是 MI355X。 同代卡，不是你的 MI350X。 数字是厂商自报，未独立复测。 来源：<a href="https://vllm.ai/blog/2026-12-16-kimi-k31-pro-di-mi355x">https://vllm.ai/blog/2026-12-16-kimi-k31-pro-di-mi355x</a></p>
+<p><strong>vLLM：前端默认换新门面</strong></p>
+<p>#72769：启动默认自动选。</p>
+<p>新门面是 Rust 写的前端。 能接的配置就用新的。 接不了自动退回老的。 日志会写清用了哪个。 想锁死老的也能锁。 划重点，升级后行为变了。 以前默认一直用老的。 现在不设变量就可能换。 压测前先看启动日志。 别把门面变化算成引擎变化。 来源：<a href="https://github.com/vllm-project/vllm/pull/72769">https://github.com/vllm-project/vllm/pull/72769</a></p>
+<p><strong>vLLM：专家按活量选路</strong></p>
+<p>#67584：AMD 专家计算选路。</p>
+<p>活少走小活专用路。 活多走大活专用路。 以前永远走中间那条。 中间路按最大活量调的。 小活时白白浪费。 现在按每批活量现选。 划重点，有个坑刚填。 草稿模型的层数别算进来。 算进来会把预算撑爆。 快路被悄悄关掉还不报错。 只对两个新模型生效。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/67584">https://github.com/vllm-project/vllm/pull/67584</a></p>
+<p><strong>SGLang：AMD 两处小提速</strong></p>
+<p>#56548 和 #56302 两条。</p>
+<p>一条改状态搬运的摆法。 批量十六时快约一成半。 一条给验草稿换快核。 单层省约四分之一时间。 整机只涨约 1%。 作者明说在波动范围内。 划重点，局部快不等于整机快。 这话作者自己写的。 测的都是 MI355X。 同代卡，不是你的 MI350X。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/sgl-project/sglang/pull/56548">https://github.com/sgl-project/sglang/pull/56548</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/56302">https://github.com/sgl-project/sglang/pull/56302</a></p>
+<p>其余几条简单带过。 Dynamo #20959 和 #20942。 英伟达新机分工配方两份。 vLLM #73156。 专家分工能开重叠调度了。 SGLang #43603。 权重摆放开放插件入口。 vLLM 本轮共六条。 SGLang 本轮共五条。 TRT-LLM 本轮共三条。 Dynamo 本轮共十一条。 FlashInfer 本轮共两条。 其余几家零合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今晚窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 那篇 AMD 多机分工长文</strong></p>
+<p>它跟你的分工评估对口。 配比、缓存、调度全给了。 口径和保留也写清了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：15点版已报的不重复。 Dynamo #19246 和 #20114。 vLLM #74707。 FlashInfer #10569。</p></body></html>
