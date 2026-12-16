@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月16日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T20:59:50"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-16（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-16（13点版）</h1>
+<p>这轮有个正式版发布。 FlashInfer 发了 v0.7.8。 还有两条静默出错的修复。 一条在分工握手上。 一条在前缀缓存上。 值得深读是缓存那条。 它会让后面的客人答错。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：FlashInfer 动了</strong></p>
+<p>FlashInfer 升到 v0.7.8。 这是今天刚发的正式版。 vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 v1.2.0。 快照还是 b13385。 快照不是正式发版。</p>
+<p><strong>FlashInfer v0.7.8：新卡先吃饱</strong></p>
+<p>这是算注意力的零件库。 新版主打英伟达新一代卡。 稀疏注意力挑重点段看。 新卡上有了专用快核。 四位压缩的专家计算也上了。 划重点，跟你关系不大。 它只管英伟达卡。 你的 AMD 卡用不上。 有个细节值得记。 稀疏核能开机前先编好。 不用等客人来才现编译。 这跟今早那条是一个思路。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8">https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8</a></p>
+<p><strong>vLLM：分工握手别只对模型名</strong></p>
+<p>#70676：一个很阴的坑。</p>
+<p>分工就是读题生成分开。 两边开机先握手对暗号。 以前只对模型名字。 权重版本不同也放行。 读题机用旧权重读题。 生成机拿新权重接着写。 答案悄悄就错了。 还不报错，最坑。 现在版本号也进暗号。 对不上直接拦下。 划重点，草稿模型早这么做了。 主模型这回才补上。 来源：<a href="https://github.com/vllm-project/vllm/pull/70676">https://github.com/vllm-project/vllm/pull/70676</a></p>
+<p><strong>vLLM：没算完的草稿别进缓存</strong></p>
+<p>#73405：缓存被下毒了。</p>
+<p>草稿纸就是读题中间结果。 前缀缓存就是存着复用。 按优先级排队时出事。 低优先级客人先排上。 它的草稿纸先登记进缓存。 可这一步它还没真算。 高优先级客人插队进来。 把它的位置抢走了。 登记却没撤销。 后面客人命中这份缓存。 读到的是没算完的垃圾。 答案就这么错了。 现在抢位置时先清登记。 没算完的不许进缓存。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/73405">https://github.com/vllm-project/vllm/pull/73405</a></p>
+<p><strong>vLLM：AMD 两卡分工少发一次活</strong></p>
+<p>#73132：生成步少一次交接。</p>
+<p>两层计算以前分两次发。 四卡八卡早合并了。 两卡这档一直漏着。 现在两卡也合并了。 每步快约 75 到 83 微秒。 整步快约 0.9% 到 1.5%。 划重点，代价有两笔。 草稿纸容量少约 0.9%。 开机预录多等约 15 秒。 测的是 MI355X。 你的 MI350X 同架构。 数字是 PR 自报，未独立复测。 来源：<a href="https://github.com/vllm-project/vllm/pull/73132">https://github.com/vllm-project/vllm/pull/73132</a></p>
+<p>其余几条简单带过。 vLLM #74055。 草稿纸搬主机时地址算错。 恢复出来第一个词就崩。 vLLM #74448。 视频缓存命中丢了时间戳。 同题两次答案不一样。 SGLang #54472。 缓存事件能实时推给路由了。 Dynamo 一堆是给新版攒修复。 vLLM 本轮共十五条。 SGLang 本轮共三条。 llama.cpp 本轮共十二条。 Dynamo 本轮共十九条。 FlashInfer 本轮共四条。 其余几家这轮没合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在今早窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 没算完的草稿别进缓存</strong></p>
+<p>它跟你的评估直接相关。 开优先级排队就可能中招。 命中率好看，答案是错的。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 vLLM #71151 和 #73126。 SGLang #57313 和 #58545。 TRT-LLM #22483。</p></body></html>

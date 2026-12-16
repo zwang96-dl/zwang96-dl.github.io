@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 没算完的草稿别进缓存：抢位置时先清登记"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #73405（2026-12-16 合入）"/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-16T21:00:22"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 没算完的草稿别进缓存：抢位置时先清登记</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 没算完的草稿别进缓存：抢位置时先清登记</h1>
+<p>原文：vLLM 团队，GitHub PR #73405（2026-12-16 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/73405">https://github.com/vllm-project/vllm/pull/73405</a></p>
+<h2>人话解读</h2>
+<ul><li>草稿纸就是读题中间结果。</li><li>学名叫 KV cache。</li><li>前缀缓存就是存着复用。</li><li>后面的客人能省掉重读。</li><li>这条修的是缓存下毒。</li><li>没算完的草稿进了缓存。</li><li>后面客人命中就读到垃圾。</li><li>答案错了，还不报错。</li></ul>
+<h2>核心方法</h2>
+<ul><li>出事要三个条件凑齐。</li><li>一是按优先级排队。</li><li>二是同一轮里抢位置。</li><li>三是被抢的还没真算。</li><li>排队时先登记草稿纸。</li><li>登记就是写进缓存索引。</li><li>可计算还没发生。</li><li>高优先级客人插队。</li><li>低优先级的被踢出去。</li><li>它这一步根本没跑。</li><li>登记却留在了索引里。</li><li>格子还排在空闲队尾。</li><li>抢位置的人往往不用它。</li><li>毒就这么留下了。</li><li>修法是抢位置时先清登记。</li><li>只清没算到的那部分。</li><li>算完的部分照样能复用。</li><li>多种草稿纸类型都覆盖。</li><li>混合模型的状态也算在内。</li></ul>
+<h2>关键数据</h2>
+<ul><li>这条没给速度数字。</li><li>只证明修对了。</li><li>修前三个测试全挂。</li><li>修后全部通过。</li><li>有个细节值得记。</li><li>半块草稿补满也算。</li><li>同一轮补满又被抢。</li><li>一样会留下毒登记。</li><li>这次也一并修了。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估分工和缓存复用。</li><li>命中率是常看的指标。</li><li>这条提醒一件事。</li><li>命中率高不等于答案对。</li><li>压测要故意造抢位置。</li><li>高低优先级客人混着打。</li><li>答案跟不开缓存对一遍。</li><li>只看吞吐会漏掉这种错。</li><li>分工场景更要小心。</li><li>读题机的缓存也可能带毒。</li><li>交接前先确认真算完了。</li></ul>
+<h2>术语表</h2>
+<ul><li>KV cache：读题中间结果，就是草稿纸。</li><li>前缀缓存：存草稿纸给后面客人复用。</li><li>优先级排队：重要客人先算，学名 priority scheduling。</li><li>抢占：把位置抢走，学名 preemption。</li><li>混合模型：注意力加循环状态的模型。</li></ul></body></html>
