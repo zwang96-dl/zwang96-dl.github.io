@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月17日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-17T09:06:39"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-17（01点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-17（01点版）</h1>
+<p>这轮正式版没动。 有四条合并值得看。 一条是分工路由补齐了。 一条是压缩槽位对不齐。 一条是仓库账本双向修。 一条是搬运库升了新版。 还补报一条昨天的。 异构分工真上生产了。 值得深读就是它。 它直接关系你的评估。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 v1.2.0。 快照升到 b13412。 快照不是正式发版。</p>
+<p><strong>LMDeploy：分工路由补齐了</strong></p>
+<p>#5344：路由器升到新版。</p>
+<p>分工就是读题生成分开。 以前路由器不懂分工。 客人来了不知道往哪送。 现在新版路由器懂了。 能把请求拆给两边。 两种新接口也支持了。 一种是消息接口。 一种是响应接口。 像餐厅终于有了领位员。 知道先送后厨还是先上桌。 划重点，只换了路由器。 没给速度数字。 也没说支持哪些搬运路。 来源：<a href="https://github.com/InternLM/lmdeploy/pull/5344">https://github.com/InternLM/lmdeploy/pull/5344</a></p>
+<p><strong>SGLang：压缩槽位对不齐</strong></p>
+<p>#58525：读题图录的对齐坑。</p>
+<p>图录就是预先录好的流程。 回放时能省启动开销。 题长 193 个词。 录的格子有 208 行。 多出 15 行是空位。 压缩器只收到 193 行。 写位置却给了 208 个。 两边对不上，直接报错。 调度器整个退出。 服务就这么挂了。 现在只递前 193 个位置。 空位不再递进去。 完整登记还留着。 下次回放照样能用。 划重点，没给速度数字。 在三款英伟达卡上验过。 不是你的 AMD 卡。 来源：<a href="https://github.com/sgl-project/sglang/pull/58525">https://github.com/sgl-project/sglang/pull/58525</a></p>
+<p><strong>Mooncake：仓库账本双向修</strong></p>
+<p>#6430 和 #6425 一对。</p>
+<p>草稿纸仓库有本账。 账记着每份存货在哪。 删存货时先删货。 再改账，顺序反了。 中途断电，账还指着空位。 现在先把账划掉。 确认落盘了再删货。 反过来也修了。 货还在，账却丢了。 开机时按货把账补回来。 像仓库盘点对账。 账货对不上就当场修。 划重点，不提速。 是断电后少丢存货。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6430">https://github.com/kvcache-ai/Mooncake/pull/6430</a></p>
+<p><strong>TRT-LLM：搬运库升了新版</strong></p>
+<p>#23868：搬运库升 1.6.0。</p>
+<p>搬运库负责搬草稿纸。 分工时两台机器靠它。 旧版是 1.5.2。 新版上周就发布了。 这轮才正式接进来。 镜像和依赖一起升。 划重点，没改测试。 也没给搬运速度数字。 升完要自己验一遍搬运。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23868">https://github.com/NVIDIA/TensorRT-LLM/pull/23868</a></p>
+<p>其余几条简单带过。 SGLang #57432。 猜词草稿带滑窗层。 开机录图录时会挂。 现在这类草稿跳过录制。 llama.cpp #34973。 专家权重缓存改了顺序。 答案跟全放显卡一致了。 SGLang #58596。 关掉调参缓存复用时。 新结果存进单独目录。 旧缓存一点都不碰。 vLLM 本轮共七条。 SGLang 本轮共九条。 TRT-LLM 本轮共五条。 Mooncake 本轮共六条。 其余几家这轮没啥新合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是昨天那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>Gimlet：异构分工上生产了</strong></p>
+<p>这是补报昨天的消息。 前几期漏了这条。 读题用英伟达机柜。 生成用晶圆级大芯片。 两种机器放同一机房。 草稿纸走高速网搬过去。 边读题边搬，不等读完。 两边草稿格式还不一样。 搬的时候顺手转换。 厂商自报每秒 1600 词。 说是纯大芯片的六倍。 划重点，全是厂商自报。 测试条件没公开。 现在还是私人预览。 深读笔记已经同步生成。 来源：<a href="https://tollbit.theregister.com/systems/2026/12/16/gimlet-labs-serves-up-nvidia-gpus-on-cerebras-dinner-plate-sized-chips-for-super-fast-inference/5316845">https://tollbit.theregister.com/systems/2026/12/16/gimlet-labs-serves-up-nvidia-gpus-on-cerebras-dinner-plate-sized-chips-for-super-fast-inference/5316845</a></p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 中文媒体也没有对口的。 没有对口的新内容。</p>
+<h2>值得深读</h2>
+<p><strong>Gimlet 异构分工上生产</strong></p>
+<p>它跟你的评估直接相关。 分工不只分机器。 还能分两种完全不同的芯片。 边读边搬和格式转换。 这两笔账最值得看。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：23点版已报的不重复。 vLLM #72012。 vLLM #67830。 vLLM #71409。 SGLang #51629。</p></body></html>
