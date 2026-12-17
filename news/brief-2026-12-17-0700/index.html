@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月17日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-17T15:00:18"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-17（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-17（07点版）</h1>
+<p>这轮正式版没动。 有五条合并值得看。 一条是分工布局能共享了。 一条是复用前缀别误删。 一条是迟到写入会串话。 一条是单人生成快了。 一条是专家缓存自动调。 还补报一篇昨天的论文。 它说草稿纸别存八份。 值得深读就是它。 它直接关系你的评估。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照升到 b13418。 快照不是正式发版。</p>
+<p><strong>vLLM：分工布局能共享了</strong></p>
+<p>#73209：两边切法不同也能共用。</p>
+<p>分工就是读题生成分开。 两边切卡方式常不一样。 读题这边切成八份。 生成那边也切八份。 切法对不上就没法共享。 草稿纸只能各存各的。 像两把钥匙齿对不上。 同一把锁就是打不开。 现在按实际分组编号。 对得上的分片共用一份。 对不上的继续隔离。 划重点，只改共享仓库这条路。 点对点搬运不在这条里。 没给速度数字。 只给了回归测试。 你的评估要专门造这种题。 两边切法故意设成不同。 看命中是不是真涨了。 来源：<a href="https://github.com/vllm-project/vllm/pull/73209">https://github.com/vllm-project/vllm/pull/73209</a></p>
+<p><strong>vLLM：复用前缀别误删</strong></p>
+<p>#75225：借来的开头被自己删了。</p>
+<p>草稿纸放主机内存里。 下一轮对话能直接复用。 以前只保护自己存的。 借来复用的那段不保护。 存新内容时空间不够。 就把借来的尾巴删了。 中间断了一块。 后面存的再也够不着。 像书架抽掉中间一册。 后面的书全白放了。 现在借来的也一起保护。 删别人的，不删自己的。 划重点，只影响主机卸载。 没开卸载就不中招。 没给速度数字。 是命中率的正确性修复。 来源：<a href="https://github.com/vllm-project/vllm/pull/75225">https://github.com/vllm-project/vllm/pull/75225</a></p>
+<p><strong>vLLM：迟到写入会串话</strong></p>
+<p>#74810：搬一半失败别装没事。</p>
+<p>草稿纸在显卡主机间搬。 搬运失败以前会拖垮整步。 更糟的是缓存重置时。 旧搬运可能迟到落地。 新内容刚放进同一格。 迟到的旧内容盖上去。 查缓存还报命中。 答案就悄悄串了。 像快递迟到还塞错柜。 取件的人拿错包裹。 现在失败只挂这一单。 重置后不再放行可疑格子。 宁可少用，也不串话。 划重点，现在还没真引擎触发。 是先把路堵上。 没给速度数字。 来源：<a href="https://github.com/vllm-project/vllm/pull/74810">https://github.com/vllm-project/vllm/pull/74810</a></p>
+<p><strong>vLLM：单人生成快了</strong></p>
+<p>#64364：一个人用时快约百分之八。</p>
+<p>测的是深度求索新模型。 四张卡一起跑生成。 同时只服务一个人。 作者自报每秒词数涨。 中位数快约百分之八点五。 每词间隔也降了。 像专车道只跑一辆车。 路口全给它让行。 划重点，精度账要看清。 数学题低了零点四五分。 四轮测试还分不清。 是真降了还是噪声。 测的是英伟达大机柜。 不是你的 AMD 卡。 高并发下快不快没测。 来源：<a href="https://github.com/vllm-project/vllm/pull/64364">https://github.com/vllm-project/vllm/pull/64364</a></p>
+<p><strong>llama.cpp：专家缓存自动调</strong></p>
+<p>#34318：不用再人肉调参数了。</p>
+<p>专家混合就是一堆专家轮流干活。 专家放不下就缓存一部分。 以前参数全靠手调。 手调不好慢一倍多。 作者说最多慢三倍。 现在加一个自动开关。 它自己看显存和内存。 参数它帮你配好。 你手动给了的就不动。 像导航自动选路线。 你定的终点它不改。 划重点，有个参数它不自动配。 处理器帮忙那个要自己试。 有的机器帮忙反而更慢。 日志会告诉你怎么测。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34318">https://github.com/ggml-org/llama.cpp/pull/34318</a></p>
+<p>其余几条简单带过。 vLLM #74666。 专家开工顺序挪了。 作者自报吞吐涨约百分之五。 测的是英伟达大机柜。 Dynamo #20592。 智能体标记每条路都带上。 vLLM 本轮共十五条。 llama.cpp 本轮共七条。 SGLang 本轮零条。 TRT-LLM 本轮一条。</p>
+<h2>新技术与论文</h2>
+<p><strong>CP-KV：草稿纸别存八份</strong></p>
+<p>这是补报昨天的论文。 前几期漏了这一篇。 长题读题要切给多张卡。 切分读题能快两倍多。 但每张卡存一份完整草稿纸。 八张卡就存八份一样的。 显存全浪费在副本上。 主机缓存也存八份。 分工搬运也堵在一张卡。 像八个人各抄一本字典。 书架全被字典占满了。 作者改成按块分片存。 每张卡只存自己那份。 要用时提前搬过来藏延迟。 作者自报容量涨六点七倍。 三十四万词涨到二百二十六万。 多轮对话并发涨三点五倍。 划重点，全是论文自报。 测的是生产环境大模型。 不是你的 AMD 卡。 深读笔记已经同步生成。 来源：<a href="http://arxiv.org/abs/2612.26616v1">http://arxiv.org/abs/2612.26616v1</a></p>
+<p><strong>猜词缓存会泄密</strong></p>
+<p>这也是昨天的论文。 猜词就是实习生先打草稿。 有的猜法会记用户历史。 记下来帮下一个人猜。 问题是没做隔离。 别人的秘密影响你的猜测。 攻击者看猜中次数就能推。 三十次试验全猜对了。 像共用一本笔记本。 翻页痕迹能看出前任写了啥。 划重点，草稿纸隔离了还不够。 猜词的记忆也要隔离。 来源：<a href="http://arxiv.org/abs/2612.26615v1">http://arxiv.org/abs/2612.26615v1</a></p>
+<h2>业内新闻</h2>
+<p><strong>这轮没新鲜事</strong></p>
+<p>几个渠道都扫了。 中文媒体也没有对口的。 没有对口的新内容。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。</p>
+<h2>值得深读</h2>
+<p><strong>CP-KV 草稿纸分片</strong></p>
+<p>它跟你的评估直接相关。 分工容量先数副本份数。 显卡存几份。 主机存几份。 搬运堵在哪张卡。 这三笔账最值得看。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：05点版已报的不重复。 SGLang #56023。 SGLang #55741。 TRT-LLM #22416。 vLLM #70270。 llama.cpp #34964。</p></body></html>
