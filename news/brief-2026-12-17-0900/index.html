@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月17日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-17T16:57:35"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-17（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-17（09点版）</h1>
+<p>这轮正式版没动。 有五条合并值得看。 一条是主机缓存淘汰卡顿。 它能把生成拖慢半秒。 一条是长题登记变轻了。 一条是坏图别撑爆服务。 一条是关机别挂着不走。 一条是猜词参数别漏填。 值得深读是第一条。 它直接关系你的评估。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13418。 快照不是正式发版。</p>
+<p><strong>vLLM：淘汰草稿别全表翻</strong></p>
+<p>#73611：主机缓存淘汰卡顿修了。</p>
+<p>草稿纸放主机内存里。 空间不够要淘汰旧的。 以前每次淘汰都全表翻。 不能删的也一个个跳过。 池子大了就翻很久。 像找一本书翻遍整个书架。 作者自报最惨的情况。 每词间隔尾巴超半秒。 现在能删的单独建索引。 淘汰直接去索引里拿。 作者自报吞吐涨八倍多。 那是十五万块的大池子。 小池子也涨一倍多。 划重点，测的是消费级显卡。 模型还是个小模型。 不是你的 AMD 卡。 数字全是作者自报。 你的评估要专门造大池子。 还要故意留住一大半不让删。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/73611">https://github.com/vllm-project/vllm/pull/73611</a></p>
+<p><strong>vLLM：长题登记变轻了</strong></p>
+<p>#75084：格子编号打包发。</p>
+<p>长题草稿纸格子很多。 新客人进门要登记格子。 以前一个个编号慢慢传。 六十四人同时进门。 每张卡光登记约十一毫秒。 像进门先手抄一遍名单。 现在编号打包成数组传。 登记降到约零点四毫秒。 划重点，只测了登记这一步。 整机快多少还没测。 测的是英伟达大机柜。 不是你的 AMD 卡。 来源：<a href="https://github.com/vllm-project/vllm/pull/75084">https://github.com/vllm-project/vllm/pull/75084</a></p>
+<p><strong>vLLM：坏图别撑爆服务</strong></p>
+<p>#69846：图片大小检查收紧。</p>
+<p>看图服务怕坏图片。 文件不大，解开巨大。 内存一下被撑爆。 像压缩包解开塞满硬盘。 现在解开前先算像素账。 超限直接拒绝。 几种冷门格式也拒了。 划重点，这是安全修复。 正常图片不受影响。 没给速度数字。 来源：<a href="https://github.com/vllm-project/vllm/pull/69846">https://github.com/vllm-project/vllm/pull/69846</a></p>
+<p><strong>vLLM：关机别挂着不走</strong></p>
+<p>#64991：关机超时真能停了。</p>
+<p>以前设了关机等待时间。 时间到了请求还挂着。 客户端收不到结束信号。 进程也退不出去。 像打烊了客人还不走。 老板只能干等。 现在到点就中止请求。 客户端能收到结束信号。 进程正常退出。 划重点，正常跑完的不受影响。 来源：<a href="https://github.com/vllm-project/vllm/pull/64991">https://github.com/vllm-project/vllm/pull/64991</a></p>
+<p><strong>SGLang：猜词参数别漏填</strong></p>
+<p>#58908：参数漏填直接报错。</p>
+<p>猜词就是实习生打草稿。 新模型开猜词要填三个参数。 以前漏填一个不报错。 跑到一半才崩。 像出门忘带钥匙。 走到楼下才发现。 现在启动时就检查。 漏填直接告诉你缺哪个。 划重点，只管这一个新模型。 没给速度数字。 来源：<a href="https://github.com/sgl-project/sglang/pull/58908">https://github.com/sgl-project/sglang/pull/58908</a></p>
+<p>其余几条简单带过。 vLLM #75206。 搬运指标以前会悄悄丢。 现在正常上报了。 Mooncake #4961。 显卡驱动改成用时再加载。 没显卡的机器也能装。 vLLM 本轮共十六条。 SGLang 本轮一条。 TRT-LLM 本轮五条。 llama.cpp 本轮两条。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文</strong></p>
+<p>论文站还没出新一批。 最新还是昨天的。 前几期都报过了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没新鲜事</strong></p>
+<p>几个渠道都扫了。 中文媒体也没有对口的。 没有对口的新内容。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 主机缓存淘汰卡顿</strong></p>
+<p>它跟你的评估直接相关。 主机池子越大越容易卡。 淘汰卡在调度线程上。 生成步子全陪着等。 压测要故意造大池子。 还要留住一大半不让删。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：07点版已报的不重复。 vLLM #73209。 vLLM #75225。 vLLM #74810。 vLLM #64364。 llama.cpp #34318。</p></body></html>
