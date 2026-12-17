@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 短题被长题堵三秒：取草稿的窗口被占满了"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #70461（2026-12-16 合入）"/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-17T02:59:32"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 短题被长题堵三秒：取草稿的窗口被占满了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 短题被长题堵三秒：取草稿的窗口被占满了</h1>
+<p>原文：vLLM 团队，GitHub PR #70461（2026-12-16 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/70461">https://github.com/vllm-project/vllm/pull/70461</a></p>
+<h2>人话解读</h2>
+<ul><li>这条修的是交接排队。</li><li>发生在分工部署里。</li><li>分工就是读题生成分开。</li><li>读题机读完题。</li><li>生成机来取草稿纸。</li><li>草稿纸就是中间结果。</li><li>取货窗口只有二十个。</li><li>长题还没读完。</li><li>取货的人占着窗口等。</li><li>短题早读完了。</li><li>却排在后面干等。</li><li>像超市只有一个收银台。</li><li>前面大车没结完账。</li><li>后面买瓶水也走不了。</li><li>这叫队头堵。</li></ul>
+<h2>核心方法</h2>
+<ul><li>以前是固定窗口数。</li><li>窗口数是工人数两倍。</li><li>默认工人十个。</li><li>窗口就是二十个。</li><li>每个取货请求占一个。</li><li>没读完就一直等。</li><li>等的时候窗口不释放。</li><li>超过二十个就堵死。</li><li>读完的也发不出去。</li><li>现在每个请求单独排。</li><li>来一个就开一个任务。</li><li>等待不再占窗口。</li><li>真正搬运还是限流的。</li><li>搬运工人数没变。</li><li>只是等待不堵路了。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是跨机分工。</li><li>两台 H200，一读一生成。</li><li>模型是 Qwen3-8B。</li><li>网络是四百 G 高速网。</li><li>短题交接等 3.14 秒。</li><li>修后只要约 58 毫秒。</li><li>快了约五十四倍。</li><li>短题首字 3.49 秒。</li><li>修后降到 0.44 秒。</li><li>快了约八倍。</li><li>长题首字基本没变。</li><li>约 4.76 秒，前后一样。</li><li>说明没偷长题的资源。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工部署。</li><li>短题首字尾巴最坑。</li><li>你会误判成读题慢。</li><li>其实是取货排队堵的。</li><li>配比结论会被带偏。</li><li>压测要故意混打。</li><li>长题短题一起打。</li><li>长题先占满窗口。</li><li>再看短题首字尾巴。</li><li>交接等待单独计时。</li><li>别只看总首字。</li><li>搬运工人数也记下来。</li><li>窗口数跟它挂钩。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分开跑。</li><li>草稿纸：读题的中间结果。</li><li>队头堵：前面没好，后面全等。</li><li>首字：第一个词等多久。</li><li>Mooncake：搬草稿纸的工具。</li><li>RDMA：机器间直传内存的快路。</li></ul></body></html>
