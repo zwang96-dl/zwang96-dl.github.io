@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 分工草稿纸不回收：空转那步把回执丢了"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #72823（2026-12-16 合入）"/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-17T00:59:06"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 分工草稿纸不回收：空转那步把回执丢了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 分工草稿纸不回收：空转那步把回执丢了</h1>
+<p>原文：vLLM 团队，GitHub PR #72823（2026-12-16 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/72823">https://github.com/vllm-project/vllm/pull/72823</a></p>
+<h2>人话解读</h2>
+<ul><li>这条修的是格子不回收。</li><li>发生在分工部署里。</li><li>分工就是读题生成分开。</li><li>读题机读完题。</li><li>草稿纸传给生成机。</li><li>生成机用完要回个执。</li><li>回执说用完了。</li><li>读题机才能回收格子。</li><li>单卡跑时回执没人拆。</li><li>格子就一直占着。</li><li>占用只涨不落。</li><li>还不报错，最坑。</li></ul>
+<h2>核心方法</h2>
+<ul><li>出事要几个条件凑齐。</li><li>一是分工部署。</li><li>二是读题机单卡跑。</li><li>三是回执记在调度进程。</li><li>读题机闲下来时。</li><li>每步一个词都不算。</li><li>这种步叫空转步。</li><li>空转步的回执是空的。</li><li>代码把空回执直接丢了。</li><li>调度器就没机会拆回执。</li><li>回收那步永远跳过。</li><li>多卡时不中招。</li><li>多卡会拼一份空回执出来。</li><li>空回执不是没有回执。</li><li>调度器照样会拆。</li><li>所以多卡一直掩盖着。</li><li>修法是空转也拆回执。</li><li>没活干也要处理回收。</li></ul>
+<h2>关键数据</h2>
+<ul><li>实测占用卡在 42.6%。</li><li>十二分钟都没落下来。</li><li>另一组卡在 81.6%。</li><li>六台读题两台生成。</li><li>占用一直下不来。</li><li>处理器还一直空转。</li><li>每毫秒转一圈。</li><li>白耗电，还抢资源。</li><li>随便来一个新请求。</li><li>回执就被顺带拆了。</li><li>所以忙时看不出来。</li><li>闲时才暴露。</li><li>这条没给速度数字。</li><li>只证明修对了。</li><li>数字是 PR 自报，未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工部署。</li><li>占用只涨不落最坑。</li><li>你会误判成容量不够。</li><li>其实是格子没回收。</li><li>配比结论都会被带偏。</li><li>压测要故意造空闲。</li><li>打完一波就停下来。</li><li>盯读题机占用回不回落。</li><li>单卡和多卡分开测。</li><li>多卡测不出这个坑。</li><li>处理器空转也一起盯。</li><li>闲着还忙，就是信号。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分开跑。</li><li>草稿纸：读题的中间结果。</li><li>回执：生成机说用完了的通知。</li><li>空转步：一步一个词都不算。</li><li>调度器：管排队和回收格子的。</li><li>TP：一个模型拆几张卡跑。</li></ul></body></html>
