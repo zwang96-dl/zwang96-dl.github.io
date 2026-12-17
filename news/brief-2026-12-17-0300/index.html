@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月17日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-17T11:00:31"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-17（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-17（03点版）</h1>
+<p>这轮正式版没动。 有五条合并值得看。 一条是猜词学会早停。 一条是滑窗缓存命中归零。 一条是工具约束别重建。 一条是搬运失败别装死。 一条是分工草稿新接口。 还补报一篇昨天的论文。 它说分工先算显存账。 值得深读就是它。 它直接关系你的评估。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 v1.2.0。 快照升到 b13413。 快照不是正式发版。</p>
+<p><strong>vLLM：猜词学会早停了</strong></p>
+<p>#63030：草稿别猜满七个。</p>
+<p>猜词就是实习生先打草稿。 专家再一次验一批。 以前每轮固定猜满。 后面几个多半用不上。 白猜还要花一整步。 现在每猜一个就判断。 下一猜还值不值得。 不值得就当场停。 判断全在显卡上做。 不用等主机发话。 像写作业先做会的。 难题别硬耗时间。 作者自报快约一成。 两个模型都测了。 单人到高并发都涨。 划重点，默认是关的。 还要配合自适应验词。 测的是英伟达新卡。 不是你的 AMD 卡。 来源：<a href="https://github.com/vllm-project/vllm/pull/63030">https://github.com/vllm-project/vllm/pull/63030</a></p>
+<p><strong>vLLM：滑窗缓存命中归零</strong></p>
+<p>#75058：存和查算错一格。</p>
+<p>滑窗就是只看最近一段。 草稿纸存到主机内存。 存的时候按六十四格算。 查的时候多算了一格。 查的比存的多。 永远凑不齐，直接不命中。 命中率从满格掉到零。 像存包柜少记一格。 取包时怎么都对不上。 现在存查共用一套算法。 作者自报命中全恢复。 一万三千多词全命中。 答案和原来逐字一致。 划重点，只影响滑窗模型。 还要开了主机卸载才中招。 来源：<a href="https://github.com/vllm-project/vllm/pull/75058">https://github.com/vllm-project/vllm/pull/75058</a></p>
+<p><strong>SGLang：工具约束别重建</strong></p>
+<p>#58976：同一种约束别重算。</p>
+<p>工具调用要先定规矩。 规矩就是能输出什么格式。 以前每来一个请求。 规矩都要从头拼一遍。 工具越多拼得越慢。 现在拼好就存起来。 下次同款直接拿来用。 像常点菜先存好菜单。 不用每次重抄一遍。 作者自报快二十多倍。 一百七十七个工具时。 四点六毫秒降到零点二。 划重点，这是处理器小测。 不是整机速度。 整机能省多少没测。 来源：<a href="https://github.com/sgl-project/sglang/pull/58976">https://github.com/sgl-project/sglang/pull/58976</a></p>
+<p><strong>Mooncake：搬运失败别装死</strong></p>
+<p>#6381：搬运被拒要重试。</p>
+<p>分工时靠它搬草稿纸。 以前搬运一被拒。 这边还傻等结果。 等的是一个不存在的任务。 整队就这么卡死了。 还有更糟的情况。 一批全被拒时。 它把所有同伴都判死。 连活着的也一起判。 现在被拒就隔一会儿重发。 间隔越等越长。 超时后只放弃真没了的。 像快递被退回就再寄。 别把整条街都拉黑。 划重点，不提速。 是搬运出事时少卡死。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6381">https://github.com/kvcache-ai/Mooncake/pull/6381</a></p>
+<p><strong>TRT-LLM：分工草稿新接口</strong></p>
+<p>#24064：草稿缓存归模型管。</p>
+<p>猜词草稿也要存草稿纸。 以前位置由框架统一管。 现在模型可以自己管。 还加了一种分工模式。 读题机只产出草稿纸。 不负责猜词那部分。 像后厨只备菜不上桌。 划重点，现在还用不了。 还没有模型支持这模式。 接口先行，落地在后。 没给速度数字。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24064">https://github.com/NVIDIA/TensorRT-LLM/pull/24064</a></p>
+<p>其余几条简单带过。 vLLM #74600。 小批量默认开双通道。 作者自报快约一成。 测的是英伟达新卡。 Mooncake #6405。 热缓存占座不释放。 读失败就永久占着。 现在失败也自动放座。 vLLM 本轮共十三条。 SGLang 本轮共五条。 TRT-LLM 本轮共五条。 Mooncake 本轮共三条。</p>
+<h2>新技术与论文</h2>
+<p><strong>PD Next：分工先算显存账</strong></p>
+<p>这是补报昨天的论文。 前几期漏了这一篇。 它研究专家混合模型。 就是一堆专家轮流干活。 长对话要留很多草稿纸。 草稿纸和权重抢显存。 分工部署有个隐藏账。 两边各存一份专家权重。 草稿纸池子也被切碎。 省下的还没浪费的多。 作者把账算成一条公式。 先判断分工划不划算。 解法是草稿纸全机共享。 所有卡共用一个大池子。 作者自报快一点七倍。 比最强的分工基线还快。 划重点，全是论文自报。 测的是八卡英伟达节点。 不是你的 AMD 卡。 深读笔记已经同步生成。 来源：<a href="http://arxiv.org/abs/2612.26609v1">http://arxiv.org/abs/2612.26609v1</a></p>
+<h2>业内新闻</h2>
+<p><strong>这轮没新鲜事</strong></p>
+<p>几个渠道都扫了。 中文媒体也没有对口的。 没有对口的新内容。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。</p>
+<h2>值得深读</h2>
+<p><strong>PD Next 分工显存账</strong></p>
+<p>它跟你的评估直接相关。 分工划不划算。 先别看速度，先算显存。 权重重复存了几份。 草稿纸池子碎成几块。 这两笔账最值得看。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：01点版已报的不重复。 LMDeploy #5344。 SGLang #58525。 Mooncake #6430。 TRT-LLM #23868。</p></body></html>
