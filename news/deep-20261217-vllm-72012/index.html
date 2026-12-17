@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 看图结果占座不走：客人走了，座位没还"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #72012（2026-12-17 合入）"/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-17T07:02:33"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 看图结果占座不走：客人走了，座位没还</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 看图结果占座不走：客人走了，座位没还</h1>
+<p>原文：vLLM 团队，GitHub PR #72012（2026-12-17 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/72012">https://github.com/vllm-project/vllm/pull/72012</a></p>
+<h2>人话解读</h2>
+<ul><li>这条修的是占座不走。</li><li>发生在看图分工里。</li><li>看图分工就是单独看图。</li><li>看完的结果先推过来。</li><li>结果叫图片特征。</li><li>推到读题机这边存好。</li><li>还没排上队就先存。</li><li>这样排上队就能直接用。</li><li>问题出在客人先走。</li><li>客人中途取消了。</li><li>或者断线了。</li><li>或者等另一张图超时了。</li><li>这条请求根本没排上队。</li><li>存好的结果没人回收。</li><li>座位一直被占着。</li><li>新图推过来没座位。</li><li>服务越跑越堵。</li><li>重启才能全部放出来。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说回收为什么漏了。</li><li>引擎只回收排上队的。</li><li>没排上队的它不管。</li><li>取消时只停在途的搬运。</li><li>已经落地的结果没人管。</li><li>修法是记清谁要哪张图。</li><li>每张图登记要它的人。</li><li>客人走的时候查一遍。</li><li>还有别人要，就留着。</li><li>没人要了，就清掉。</li><li>清掉前确认还是那一份。</li><li>防止清错新来的结果。</li><li>迟到的搬运回执也防了。</li><li>旧回执不能结算新结果。</li><li>排上队的客人走老路。</li><li>行为完全不变。</li><li>代价有两笔。</li><li>清掉的结果不留复用。</li><li>重试要重新推一遍图。</li><li>每张图多两条小登记。</li><li>客人走时登记一起删。</li></ul>
+<h2>关键数据</h2>
+<ul><li>真实部署里踩过这个坑。</li><li>是看图加读题加生成三拆。</li><li>模型是 DeepSeek 新闪版。</li><li>搬运走的是高速网卡。</li><li>约 1.9 GB 被占住不放。</li><li>占了超过五十分钟。</li><li>重启读题机才放出来。</li><li>新测试在处理器上跑。</li><li>座位只有两个。</li><li>两张新图能推成功。</li><li>就证明座位真还回来了。</li><li>覆盖取消和超时两种走法。</li><li>还覆盖两人共用一张图。</li><li>没给整机速度数字。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估多模态分工。</li><li>跑久了变慢别先怪看图。</li><li>先查座位是不是被占满。</li><li>占座是慢慢累积的。</li><li>短压测根本看不出来。</li><li>压测要故意造取消。</li><li>图推一半客人就走。</li><li>多图请求只到一张。</li><li>另一张故意拖到超时。</li><li>打完一波盯占用回落。</li><li>不回落就是占座没还。</li><li>重试成本也要单独记。</li><li>清掉不留复用。</li><li>重试要重新推图。</li><li>这笔账算进首字里。</li><li>取消率高的场景更明显。</li></ul>
+<h2>术语表</h2>
+<ul><li>看图分工：看图单独一台跑。</li><li>图片特征：看完图的结果。</li><li>座位：存结果的缓冲区。</li><li>占座：结果存着没人回收。</li><li>三拆：看图读题生成全分开。</li></ul></body></html>
