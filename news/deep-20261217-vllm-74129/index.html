@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 搬草稿碎成十九万份：格子顺序一正一倒，拼单全废"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #74129（2026-12-17 合入）"/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-17T04:59:17"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 搬草稿碎成十九万份：格子顺序一正一倒，拼单全废</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 搬草稿碎成十九万份：格子顺序一正一倒，拼单全废</h1>
+<p>原文：vLLM 团队，GitHub PR #74129（2026-12-17 合入） 链接：<a href="https://github.com/vllm-project/vllm/pull/74129">https://github.com/vllm-project/vllm/pull/74129</a></p>
+<h2>人话解读</h2>
+<ul><li>这条修的是搬运碎单。</li><li>发生在分工部署里。</li><li>分工就是读题生成分开。</li><li>读题机读完题。</li><li>草稿纸要搬给生成机。</li><li>草稿纸就是中间结果。</li><li>它按格子存放。</li><li>连着的格子能拼一单。</li><li>拼单搬，又快又省事。</li><li>问题出在顺序上。</li><li>读题机格子是正序。</li><li>比如一二三四。</li><li>生成机格子是倒序。</li><li>比如八七六五。</li><li>一正一倒对不上。</li><li>拼单逻辑直接放弃。</li><li>每一格单独发一单。</li><li>长题就碎成十几万单。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说倒序怎么来的。</li><li>格子用完要回收。</li><li>回收时故意倒着放。</li><li>这样能保住缓存淘汰顺序。</li><li>新客人分格子时。</li><li>拿到手就是倒序的。</li><li>读题机开了前缀缓存。</li><li>前缀缓存就是复用旧草稿。</li><li>它的格子多是正序。</li><li>生成机常不开这个缓存。</li><li>两边顺序就反了。</li><li>修法很小，只排序。</li><li>分完格子排成正序。</li><li>选哪批格子完全没变。</li><li>淘汰谁也完全没变。</li><li>只改交出去的顺序。</li><li>只在开了分工时排序。</li><li>单机跑不付这个开销。</li><li>三条搬运路都受益。</li><li>不用每条路单独改。</li></ul>
+<h2>关键数据</h2>
+<ul><li>例子是三万二千词长题。</li><li>碎单时十九万份搬运单。</li><li>原数是 192512 份。</li><li>拼好只要 94 份。</li><li>差了两千多倍。</li><li>这组数来自上游讨论。</li><li>不是这条新测的。</li><li>这条没给整机速度数。</li><li>只证明拼单能拼上了。</li><li>还加了两个回归测试。</li><li>验淘汰顺序没被改坏。</li><li>验前缀命中还正常。</li><li>数字是 PR 自报。</li><li>未独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工部署。</li><li>搬运慢别先怪带宽。</li><li>先看搬运单碎不碎。</li><li>碎单会吃满处理器。</li><li>首字尾巴会被拖长。</li><li>你会误判成网不够快。</li><li>配比结论会被带偏。</li><li>压测要故意造回收。</li><li>先打一波把格子用旧。</li><li>再打长题看搬运单数。</li><li>读题机缓存开和关。</li><li>生成机缓存开和关。</li><li>四种组合分开测。</li><li>长题短题也要混打。</li><li>碎单在长题上最明显。</li></ul>
+<h2>术语表</h2>
+<ul><li>PD 分工：读题和生成分开跑。</li><li>草稿纸：读题的中间结果。</li><li>拼单：连着的格子一单搬完。</li><li>前缀缓存：旧草稿直接复用。</li><li>搬运单：一次搬运的指令。</li></ul></body></html>

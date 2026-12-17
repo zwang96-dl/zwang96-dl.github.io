@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月16日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-16"/>
+<meta name="doc-ts" content="2026-12-17T04:58:41"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-16（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-16（21点版）</h1>
+<p>这轮正式版没动。 有四条合并值得看。 一条是搬草稿碎成十九万份。 一条是滑窗猜词分工能启动了。 一条是猜词草稿可以瘦一半。 一条是内存挂了改读硬盘。 值得深读是第一条。 它直接关系你的分工评估。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 还是 v1.2.0。 快照升到 b13408。 快照不是正式发版。</p>
+<p><strong>vLLM：搬草稿碎成十九万份</strong></p>
+<p>#74129：分工搬运的碎单坑。</p>
+<p>分工就是读题生成分开。 草稿纸按格子搬过去。 连着的格子能拼一单搬。 读题机格子是正序的。 生成机回收后是倒序的。 一正一倒，拼不起来。 三万二千词的长题。 搬运单碎成十九万份。 拼好本该只要九十四份。 像寄一箱书。 本该一箱寄走。 却拆成十九万个信封。 现在分格子后排个序。 两边都正序，就能拼了。 选哪批格子完全没变。 只改发出去的顺序。 没开分工就不排序。 单机一点开销都不加。 划重点，数字是 PR 自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/74129">https://github.com/vllm-project/vllm/pull/74129</a></p>
+<p><strong>vLLM：滑窗猜词分工能启动了</strong></p>
+<p>#73566：AMD 分工的启动坑。</p>
+<p>滑窗就是只看最近一段。 猜词就是先猜再验。 这条走的是 AMD 搬运路。 以前三个开关凑齐。 服务直接拒绝启动。 原因是两边对账对不齐。 读题机多留了猜词尾巴。 生成机按尾巴对格子。 格子一错位就串话。 宁可不启动也不乱跑。 现在两边按同一段切。 窗口大小也先对暗号。 对不上就拒绝握手。 划重点，这是 AMD 专属路。 跟你的卡直接相关。 来源：<a href="https://github.com/vllm-project/vllm/pull/73566">https://github.com/vllm-project/vllm/pull/73566</a></p>
+<p><strong>TRT-LLM：猜词草稿可以瘦一半</strong></p>
+<p>#23891：实习生可以更瘦了。</p>
+<p>猜词就是先让小模型打草。 大模型再逐个验。 以前草稿模型有个硬规矩。 身材必须跟大模型一样宽。 现在可以瘦一半。 甚至瘦到四分之一。 两头各加一个转接层。 把尺寸对齐就行。 瘦了，猜得更快。 猜中率大半还能保住。 以前瘦草稿塞进来。 转接层会被悄悄扔掉。 现在缺了就启动报错。 划重点，格式三家已对齐。 SGLang 那边也能用。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23891">https://github.com/NVIDIA/TensorRT-LLM/pull/23891</a></p>
+<p><strong>Mooncake：内存挂了改读硬盘</strong></p>
+<p>#6450：仓库的兜底修复。</p>
+<p>草稿纸仓库有两份存货。 一份在内存，快。 一份在硬盘，慢一点。 内存那台机器断线了。 以前直接报搬运失败。 明明硬盘还有一份。 现在内存读失败后。 自动改读硬盘那份。 大小对得上才读。 内存那条路还留着。 机器恢复了还能用。 划重点，不提速。 是少一次无谓失败。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6450">https://github.com/kvcache-ai/Mooncake/pull/6450</a></p>
+<p>其余几条简单带过。 vLLM #74463。 AMD 读题预录抬到八千词。 测的是 MI355X，不是你的卡。 短题首字从约 110 毫秒。 降到约 47 毫秒。 SGLang #47359。 新猜词法 DSpine 进主线。 复用已有的猜词运行时。 vLLM #72981。 某种草稿压缩格式会崩。 现在启动前就拦住。 vLLM 本轮共七条。 SGLang 本轮共七条。 TRT-LLM 本轮共四条。 Mooncake 本轮共四条。 其余几家这轮没啥新合并。</p>
+<h2>新技术与论文</h2>
+<p><strong>arXiv：这轮没有新批次</strong></p>
+<p>最新还是今早那批。 新批次还没公布。 不拿旧论文凑数。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口的新报道</strong></p>
+<p>量子位和机器之心扫了。 没有落在晚间窗口的报道。 英文站多是旧闻转述。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 没有对口的新内容。 播客没有新单集。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 搬草稿碎成十九万份</strong></p>
+<p>它跟你的评估直接相关。 搬运慢不一定是带宽不够。 可能是格子顺序对不上。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复。 vLLM #70461。 vLLM #75094。 TRT-LLM #23036。 Dynamo #14634。</p></body></html>
