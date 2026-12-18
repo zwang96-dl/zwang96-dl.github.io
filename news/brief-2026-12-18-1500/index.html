@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月18日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-18"/>
+<meta name="doc-ts" content="2026-12-18T22:58:14"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-18（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-18（15点版）</h1>
+<p>这轮正式版没动。 接着 13 点版往后看。 最值得看的还是路由坑。 生成队先上线。 全队的缓存复用就哑了。 而且不报错，静悄悄哑。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照升到 b13468。 13 点版时还是 b13467。 快照不是正式发版。</p>
+<p><strong>SGLang：生成队先上线，复用全哑</strong></p>
+<p>#59484：路由认错了规矩。</p>
+<p>分工部署有两队人。 读题队存旧稿。 生成队不存旧稿。 路由按旧稿派活。 谁存了开头就派给谁。 这叫缓存亲和路由。 以前生成队也来登记。 它报的格子大小不一样。 路由先到先得，认了它的。 读题队后来登记全被拒。 全队复用派活静悄悄关掉。 像新员工先定了错规矩。 老员工全按错规矩被拒。 生成队先上线很常见。 现在生成队不参与登记。 只报忙闲，不报旧稿。 划重点，不分工不受影响。 你的分工压测要造这个场。 故意让生成队先上线。 看命中率是不是归零。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/59484">https://github.com/sgl-project/sglang/pull/59484</a></p>
+<p><strong>SGLang：短开头别把客人钉死</strong></p>
+<p>#59483：派活门槛补齐了。</p>
+<p>一台机器里有几条流水线。 以前一条线存了短开头。 比如共用的系统提示词。 新客人全被钉到这条线。 别的线闲着没活干。 整机派活本来有门槛。 命中太短不算亲和。 线内派活以前没门槛。 现在两边用同一把尺。 默认至少命中一千词。 短开头改按忙闲派活。 长对话照样回老线。 划重点，没加新开关。 你的压测要看线间忙闲。 只看整机命中率不够。 来源：<a href="https://github.com/sgl-project/sglang/pull/59483">https://github.com/sgl-project/sglang/pull/59483</a></p>
+<p><strong>vLLM：客人走了，存档别丢</strong></p>
+<p>#70835：收尾存档补上了。</p>
+<p>草稿纸能卸到主机内存。 像把草稿放进抽屉。 下次来不用重读。 以前客人刚答完那一刻。 最后一份存档赶不上登记。 抽屉里少了最后一页。 下次只能重读一截。 现在先登记再收尾。 存档整份进抽屉。 作者实测命中翻了一倍。 从五百多词涨到一千多。 划重点，测的是小模型。 英伟达卡，不是你的卡。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/70835">https://github.com/vllm-project/vllm/pull/70835</a></p>
+<p><strong>vLLM：猜词小模型别套大模型规矩</strong></p>
+<p>#56936：启动崩溃修好了。</p>
+<p>猜词就是先让实习生打草稿。 专家再改，省时间。 大模型是专家分工型。 小模型不是。 以前拿小模型套大模型规矩。 检查一看没专家，直接拒。 服务根本起不来。 现在各用各的规矩。 作者实测猜中率约一半。 划重点，只在专家并行时中招。 测的是两张英伟达卡。 来源：<a href="https://github.com/vllm-project/vllm/pull/56936">https://github.com/vllm-project/vllm/pull/56936</a></p>
+<p>其余几条简单带过。 llama.cpp #34199。 大视频分块喂给解码器。 四吉以上不再直接失败。 只影响视窗系统。 Dynamo #19189。 权重发布改按存活清单。 以前会踩到只读内存崩掉。 SGLang 本轮四条。 vLLM 本轮三条。 TRT-LLM 本轮三条。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 生成队先上线那条</strong></p>
+<p>它跟你的分工评估直接对口。 复用哑了不报错。 吞吐掉了你还以为是分工的锅。 这篇给了现成的验收题。 两种上线顺序各测一遍。 命中率对一遍就知道。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。 TRT-LLM #24230。 vLLM #75328 和 #72364。 Dynamo #21134。 llama.cpp #35140。</p></body></html>
