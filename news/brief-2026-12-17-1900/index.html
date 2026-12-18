@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月17日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-17"/>
+<meta name="doc-ts" content="2026-12-18T03:00:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-17（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-17（19点版）</h1>
+<p>这轮正式版没动。 接着 15 点版往后看。 有五条合并值得看。 一条是路由别轻易搬家。 一条是分工两边卡数不同。 一条是重连别干等几分钟。 一条是看图一批别全陪葬。 一条是大图排队少存一份。 业内有个新模型发布。 值得深读是第一条。 它直接关系你的评估。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.7.1。 llama.cpp 快照还是 b13435。 快照不是正式发版。</p>
+<p><strong>SGLang：路由别轻易搬家</strong></p>
+<p>#59195：搬家门槛翻了一倍。</p>
+<p>先说这事是啥。 客人常带同一段开头。 哪台机器存了旧稿。 路由就想把他送回去。 旧稿接着用，不用重读。 但那台机器太忙时。 路由会把客人改派别家。 代价是整段开头重读一遍。 以前忙两倍就搬家。 现在改成忙四倍才搬。 为啥以前太容易搬？ 比忙闲时算错了账。 别家那边的等待数里。 已经含了整段重读的量。 门槛看着是两倍。 实际一晃就触发。 搬一次，全队更忙。 越忙越搬，越搬越忙。 像堵车时全员换道。 换完新道也堵死了。 划重点，只影响一种模式。 你手动开了均衡亲和才算。 默认模式不受影响。 长题高复用场景更狠。 作者建议门槛调到六到十。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/59195">https://github.com/sgl-project/sglang/pull/59195</a></p>
+<p><strong>SGLang：两边卡数不同也能搬</strong></p>
+<p>#58299：分工搬运补了一块。</p>
+<p>读题用四张卡。 生成用八张卡。 这种摆法以前会出事。 带滑窗的模型搬不全。 滑窗就是只看最近一段。 猜词的草稿环直接被拒。 草稿环就是猜词的暂存圈。 服务默认开着它。 所以这摆法默认就起不来。 现在先在读题卡上拼好。 每张生成卡要哪份。 提前分好，再一整批搬。 不用一个词一个词地搬。 划重点，只限英伟达卡。 你的 AMD 卡还走老路。 流水线拆层时也不生效。 搬失败只挂单个请求。 不会把整台机器判死。 来源：<a href="https://github.com/sgl-project/sglang/pull/58299">https://github.com/sgl-project/sglang/pull/58299</a></p>
+<p><strong>SGLang：重连别干等几分钟</strong></p>
+<p>#49445：读题机挂了早点知道。</p>
+<p>生成机把客人请出去时。 要找读题机重读开头。 以前等一个总超时。 连不上也要等满几分钟。 像打电话没人接。 还举着听筒等五分钟。 现在拆成两个超时。 接通最多等五秒。 真读题还是等老时长。 读题本来就慢，不能砍。 连不上，五秒就放弃。 划重点，没上真卡测。 只跑了处理器单元测试。 你的评估要造读题机挂掉。 看客人多久被放行。 来源：<a href="https://github.com/sgl-project/sglang/pull/49445">https://github.com/sgl-project/sglang/pull/49445</a></p>
+<p><strong>vLLM：看图一批别全陪葬</strong></p>
+<p>#75336：一张图没座位。</p>
+<p>同批的图全被拖下水。 看图分工里先订座位。 订不到座的那张图。 以前混在整批里一起推。 整批报错，好图也丢。 好图的客人只能干等。 等到超时再重试。 现在没座位的单独成批。 有座位的照常送达。 作者实测六十个请求。 以前第一次全军覆没。 现在三十个直接答对。 剩下三十个是真没座位。 划重点，测的是小显卡。 模型也是小号看图版。 座位故意调得特别小。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/75336">https://github.com/vllm-project/vllm/pull/75336</a></p>
+<p><strong>Dynamo：大图排队少存一份</strong></p>
+<p>#21161：重试别再复制大图。</p>
+<p>这是接着 15 点版那条。 大图直接塞在请求里。 排队重试时存了两份。 现在两份共用同一份。 像合租共用一个冰箱。 不用一人买一个。 每单排队内存少近一半。 从十一点五兆降到六点一兆。 以前排六百单就被杀。 现在九百多单全接住。 划重点，测的是假工人。 真模型没跑过。 跟你的看图压测对口。 大图扎堆先盯前台内存。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/21161">https://github.com/ai-dynamo/dynamo/pull/21161</a></p>
+<p>其余几条简单带过。 vLLM #71675。 看图回执迟到会串图。 现在每单编号对暗号。 迟到的回执直接作废。 llama.cpp #32358。 几个座位共用同一段开头。 长系统提示只读一遍。 TRT-LLM #23383。 看图分工的交接单补齐了。 只跑了处理器测试。 SGLang 本轮合并很多。 共四十三条。 vLLM 本轮二十二条。 Dynamo 本轮五条。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文</strong></p>
+<p>论文站还没出新一批。 最新还是昨天的。 前几期都报过了。</p>
+<h2>业内新闻</h2>
+<p><strong>Mistral：新模型能看图</strong></p>
+<p>今天发了两个新模型。 小号叫 Nano。 九百五十亿参数。 每词只激活约六十七亿。 权重约六十三吉。 官方说单张 H100 能跑。 大号叫 Flash。 四千二百亿参数。 每词激活约二百四十亿。 要八张 H100 才装得下。 两个都能看图。 上下文都是一百万词。 划重点，全是厂商自报。 没有独立复测。 现在还是预览版。 自家服务用的是 vLLM 分支。 主线还没合进去。 llama.cpp 已接上猜词头。 但只测了切片权重。 猜的词一个都没被采纳。 你的 AMD 卡能不能跑。 目前没人测过。 来源：<a href="https://gpujournal.ai/story/mistral-5-flash-nano-nemochonk-open-weights-dec-17">https://gpujournal.ai/story/mistral-5-flash-nano-nemochonk-open-weights-dec-17</a></p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 播客今天聊的是生物。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 路由搬家门槛</strong></p>
+<p>它跟你的评估直接相关。 复用旧稿省的是读题。 搬家花的是整段重读。 门槛设错会越搬越忙。 压测时命中率要单独盯。 别只看首字和产出。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：15点版已报的不重复。 SGLang #40731。 vLLM #75264。 Dynamo #20890。 Dynamo #21145。</p></body></html>
