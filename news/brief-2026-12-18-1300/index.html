@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月18日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-18"/>
+<meta name="doc-ts" content="2026-12-18T21:00:17"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-18（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-18（13点版）</h1>
+<p>这轮正式版没动。 接着 11 点版往后看。 最值得看的是一条坑。 分工加缓存复用一起开。 图片答案会串到别人。 十五道题错了八道。 官方干脆禁止这个组合。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13467。 快照不是正式发版。</p>
+<p><strong>TRT-LLM：分工加复用，图片串答案</strong></p>
+<p>#24230：新模型能分工了。</p>
+<p>读题队把草稿纸交给生成队。 看图请求也能走这条路。 十五道看图题全过。 但缓存复用不能一起开。 一起开，十五道错八道。 错法很吓人。 客人拿到上一张图的答案。 两张图大小一样就会撞。 占位词长得一模一样。 交接单上没带图片指纹。 生成队分不清是哪张图。 像取餐只报桌号不报菜。 现在这个组合直接拒绝。 关掉复用，十五道全过。 划重点，还在开发分支。 没进主线，没进正式版。 你的 AMD 卡也用不上。 但这个坑跟引擎无关。 你的分工评估要照着验。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24230">https://github.com/NVIDIA/TensorRT-LLM/pull/24230</a></p>
+<p><strong>vLLM：读题机下线别装成功</strong></p>
+<p>#75328：下线时机有个竞态。</p>
+<p>客人刚进门，机器收到停机令。 以前回一个假的成功。 其实一个字都没算。 路由以为读题做完了。 转头让生成队接着干。 生成队找不到草稿纸。 当场崩掉。 真出过事。 一台读题机被摘掉。 两组生成队跟着倒。 现在改回可重试的错误。 路由能换一台重发。 划重点，弹性扩缩时最危险。 你的分工压测要造这个场。 摘一台读题机看谁陪葬。 来源：<a href="https://github.com/vllm-project/vllm/pull/75328">https://github.com/vllm-project/vllm/pull/75328</a></p>
+<p><strong>Dynamo：大请求上限翻倍</strong></p>
+<p>#21134：入口能收六十四兆了。</p>
+<p>以前上限是三十二兆。 大图和视频更容易塞进来。 但发送端还守三十二兆。 老版本工人收大包会断。 所以先收后发，分步来。 划重点，每一跳单独量大小。 并发大请求更吃内存。 内嵌媒体的上限没变。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/21134">https://github.com/ai-dynamo/dynamo/pull/21134</a></p>
+<p><strong>vLLM：新模型猜词要选对表示</strong></p>
+<p>#72364：猜词小模型接上了。</p>
+<p>只对一个新大模型。 英伟达和 AMD 两边都支持。 但有个开关必须选对。 小模型训练时看的是哪种表示。 部署时就得喂同一种。 选错不会报错提醒你。 只会悄悄猜不准。 没填或填错直接拒绝启动。 划重点，没给速度数字。 测试只在处理器上跑过。 你的卡上快多少没测。 来源：<a href="https://github.com/vllm-project/vllm/pull/72364">https://github.com/vllm-project/vllm/pull/72364</a></p>
+<p><strong>llama.cpp：AMD 预编译包暂停</strong></p>
+<p>#35140：乌班图版先停发。</p>
+<p>AMD 版下载暂时没了。 构建流水线出了问题。 还在排查中。 划重点，只是预编译包。 源码自己编不受影响。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/35140">https://github.com/ggml-org/llama.cpp/pull/35140</a></p>
+<p>其余几条简单带过。 vLLM #75613。 猜词记数不再卡一下显卡。 三十二次同步降到零。 FlashInfer #10858。 猜词树能一次验一整棵。 SGLang 本轮三条。 全是测试和配套的活。 vLLM 本轮四条。 TRT-LLM 本轮十条。</p>
+<h2>新技术与论文</h2>
+<p><strong>亚马逊：草稿纸按圈子分组</strong></p>
+<p>新博客讲了个老论文。 方法叫 CommunityKV。 长题生成不用翻全本草稿。 读题时先把词分组。 互相盯着看的词成一圈。 每圈算一个中心点。 生成时先比中心点。 只翻最相关的几圈。 像图书馆先查分区目录。 不用一排排书架找。 作者自报生成快七成一。 长文答题分数几乎没掉。 划重点，论文是九月底的。 测的是英伟达卡。 你的 AMD 卡没测。 还没进主流引擎。 来源：<a href="https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference">https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference</a></p>
+<p>论文站这轮没新一批。 最新还是 17 号那批。 那批前面几期报过了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>TRT-LLM 图片串答案那条</strong></p>
+<p>它跟你的分工评估直接对口。 分工和复用单独开都好。 一起开就可能串图。 而且错了不报错。 这篇给了现成的验收题。 同大小不同图连着发。 答案对一遍就知道。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 SGLang #57371 和 #57288。 SGLang #59363 和 #59386。 vLLM #74799。 llama.cpp #33562。</p></body></html>

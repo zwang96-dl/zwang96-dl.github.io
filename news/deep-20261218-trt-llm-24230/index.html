@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · TRT-LLM 分工加复用图片串答案：交接单没带图片指纹"/>
+<meta name="doc-description" content="原文：https://github.com/NVIDIA/TensorRT-LLM/pull/24230"/>
+<meta name="doc-date" content="2026-12-18"/>
+<meta name="doc-ts" content="2026-12-18T21:00:41"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TRT-LLM 分工加复用图片串答案：交接单没带图片指纹</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>TRT-LLM 分工加复用图片串答案：交接单没带图片指纹</h1>
+<p>原文：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24230">https://github.com/NVIDIA/TensorRT-LLM/pull/24230</a> TensorRT-LLM 团队，2026-12-18 合入开发分支，2026-12-18 13点版深读。</p>
+<h2>人话解读</h2>
+<p>分工单独开，没问题。 缓存复用单独开，没问题。 两个一起开，出大事。 客人拿到上一张图的答案。 十五道看图题错了八道。 而且不报错，静悄悄地错。 官方的修法很干脆。 这个组合直接拒绝启动。 像两个开关不能同时按。</p>
+<h2>核心方法</h2>
+<ul><li>新模型叫 Inkling-2-Small。</li><li>这轮给它补齐三件事。</li><li>一是能看图。</li><li>二是缓存能复用。</li><li>三是能分工部署。</li><li>分工就是读题生成分开。</li><li>读题队算完交草稿纸。</li><li>生成队拿着接着写。</li><li>看图请求也能走分工。</li><li>十五道看图题全过。</li><li>问题出在复用一起开。</li><li>复用就是旧稿不用重读。</li><li>两张图大小一样时。</li><li>占位词长得一模一样。</li><li>占位词就是图在题里的位置。</li><li>交接单只写位置和长度。</li><li>没写图片的指纹。</li><li>指纹就是能认出哪张图的记号。</li><li>生成队分不清是哪张图。</li><li>于是复用了上一张的旧稿。</li><li>答案就串了。</li><li>纯文字检查全过。</li><li>所以禁令盖住纯文字部署。</li><li>服务器不知道会不会来图。</li><li>宁可全禁，不留口子。</li><li>不开复用时默认就是关的。</li><li>没写这个开关的部署放行。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表。</p>
+<table><thead><tr><th>场景</th><th>结果</th></tr></thead><tbody><tr><td>分工加看图，不开复用</td><td>十五道全过，两轮都过</td></tr><tr><td>分工加复用一起开</td><td>十五道错八道</td></tr><tr><td>关掉复用再测</td><td>十五道全过</td></tr><tr><td>纯文字检查</td><td>全过</td></tr></tbody></table>
+<ul><li>错法是拿到上一张图的答案。</li><li>前提是两张图占位词相同。</li><li>同大小的图最容易撞。</li><li>根源是作者读代码推出来的。</li><li>还没被测试直接证明。</li><li>作者留了待办标记。</li><li>如果根源确认了。</li><li>其他看图模型可能同病。</li><li>数字全是作者自报。</li><li>没有独立复测。</li></ul>
+<h2>有个大保留</h2>
+<ul><li>还在开发分支上。</li><li>没进主线，没进正式版。</li><li>只对这一个新模型验证。</li><li>测的是英伟达卡。</li><li>你的 AMD 卡用不上。</li><li>根源只是推测，未证实。</li><li>禁令比故障范围更宽。</li><li>纯文字流量也被一起禁。</li><li>复用关掉要付重读的账。</li><li>这笔账没给数字。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这是分工评估的必验题。</li><li>分工和复用要四种组合测。</li><li>单开都好不等于一起好。</li><li>验收题现成。</li><li>同大小不同图连着发。</li><li>中间穿插纯文字请求。</li><li>答案跟单机版对一遍。</li><li>错了不报错是最坑的。</li><li>只看吞吐和命中率发现不了。</li><li>命中率高可能正是串图。</li><li>交接单带不带图片指纹。</li><li>这条要列进检查清单。</li><li>你用的引擎也要问这一句。</li><li>路由层同理。</li><li>按占位词认图的地方都危险。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：读题和生成分两队。</li><li>缓存复用：旧稿不用重读。</li><li>占位词：图在题目里的位置记号。</li><li>图片指纹：能认出哪张图的记号。</li><li>交接单：读题队给生成队的说明。</li><li>草稿纸：算好的中间结果。</li></ul></body></html>
