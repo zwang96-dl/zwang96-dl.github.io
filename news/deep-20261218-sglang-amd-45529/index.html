@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang AMD 少发一次核：生成准备二合一"/>
+<meta name="doc-description" content="原文：SGLang 团队，GitHub PR #45529"/>
+<meta name="doc-date" content="2026-12-18"/>
+<meta name="doc-ts" content="2026-12-18T04:59:51"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang AMD 少发一次核：生成准备二合一</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang AMD 少发一次核：生成准备二合一</h1>
+<p>原文：SGLang 团队，GitHub PR #45529 链接：<a href="https://github.com/sgl-project/sglang/pull/45529">https://github.com/sgl-project/sglang/pull/45529</a></p>
+<h2>人话解读</h2>
+<ul><li>这条讲 AMD 生成优化。</li><li>模型每生成一个词。</li><li>有十五层要先做准备。</li><li>准备就是整理查询和键。</li><li>还要把门控分出来。</li><li>门控就是控制信息通路。</li><li>以前 AMD 上分两步算。</li><li>第一步做归一和分门控。</li><li>第二步加位置编号。</li><li>位置编号就是词的座位号。</li><li>英伟达上一步就算完。</li><li>多发一次核就多等一次。</li><li>核就是显卡上的一段活。</li><li>像做菜多洗一次锅。</li><li>现在 AMD 也合成一步。</li></ul>
+<h2>核心方法</h2>
+<ul><li>模型一共六十层。</li><li>十五层是完整注意力层。</li><li>注意力就是回看历史。</li><li>每层生成前要做准备。</li><li>以前每层发两个核。</li><li>现在每层只发一个核。</li><li>用的核英伟达早就在用。</li><li>它是通用语言写的。</li><li>所以 AMD 也能跑。</li><li>导入失败就走老路。</li><li>不会直接起不来。</li><li>有个内部开关能对照。</li><li>开关不在命令行里。</li><li>改代码才能切换。</li><li>只对新一代 AMD 卡开。</li><li>还要开配套库才生效。</li><li>配套库就是 AITER。</li><li>其他卡完全不受影响。</li><li>顺带修了一个传参问题。</li><li>多卡汇总融合开着时。</li><li>输入格式要先拆开。</li><li>不拆会传错给下一层。</li></ul>
+<h2>关键数据</h2>
+<ul><li>测的是 MI355X。</li><li>不是你的 MI350X。</li><li>两张卡同架构。</li><li>模型是三千九百七十亿参数。</li><li>每词激活一百七十亿。</li><li>用了两张卡拆分。</li><li>输入八千一百九十二词。</li><li>输出一千零二十四词。</li><li>并发四时产出涨约百分之零点九。</li><li>并发一百二十八涨约百分之一点二。</li><li>并发六十四基本没涨。</li><li>每词间隔降约百分之一。</li><li>精度基本没变。</li><li>数学题得分在误差内。</li><li>作者自己也说了。</li><li>涨幅小但稳。</li><li>从没测出变慢。</li><li>准备只是生成一小步。</li><li>所以天花板本来就低。</li><li>划重点，全是作者自报。</li><li>没有独立复测。</li><li>自动测试有一项没过。</li><li>是 AMD 那套测试。</li><li>合并说明里挂着红叉。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你的卡同架构。</li><li>这条值得你亲自验。</li><li>先确认配套库开没开。</li><li>没开这条就不生效。</li><li>低并发时收益更明显。</li><li>高并发时容易被淹没。</li><li>压测要分并发记账。</li><li>生成账和读题账分开。</li><li>别把涨幅算到分工头上。</li><li>答案要跟老路对一遍。</li><li>位置编号算错最隐蔽。</li><li>短答对了不算数。</li><li>长题也要对一遍。</li><li>导入失败走老路这点。</li><li>升级后要确认走哪条。</li><li>别以为合了就生效。</li></ul>
+<h2>术语表</h2>
+<ul><li>核：显卡上的一段活。</li><li>准备步：生成前的整理。</li><li>门控：控制信息通路。</li><li>位置编号：词的座位号。</li><li>配套库：AMD 优化库。</li></ul>
+<h2>原文链接</h2>
+<p><a href="https://github.com/sgl-project/sglang/pull/45529">https://github.com/sgl-project/sglang/pull/45529</a></p>
+<p>注：原文是合并说明，无配图，关键数据已抄录。</p></body></html>
