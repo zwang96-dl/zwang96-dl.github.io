@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 看图自动挑算法：开机计时，按图大小分档选"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/57371"/>
+<meta name="doc-date" content="2026-12-18"/>
+<meta name="doc-ts" content="2026-12-18T18:59:08"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 看图自动挑算法：开机计时，按图大小分档选</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 看图自动挑算法：开机计时，按图大小分档选</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/57371">https://github.com/sgl-project/sglang/pull/57371</a> SGLang 团队，2026-12-18 合入，2026-12-18 11点版深读。</p>
+<h2>人话解读</h2>
+<p>看图慢，不一定是模型慢。 可能只是算法没挑对。 以前按显卡型号定死一种。 小图大图都用同一种。 这条改成开机先计时。 几种算法挨个跑一遍。 按图片大小分档记录。 哪档哪种最快，就用哪种。 像给每种菜配最顺手的刀。</p>
+<h2>核心方法</h2>
+<ul><li>新开关叫自动档。</li><li>英文名是 --mm-attention-backend auto。</li><li>只管看图那部分计算。</li><li>开机热身时挨个计时。</li><li>候选有五六种算法。</li><li>按注意力形状分档。</li><li>形状就是图片大小那类参数。</li><li>换算法有三道门槛。</li><li>最大那档要快百分之五以上。</li><li>最小和最大档都不能变慢。</li><li>编译的代价要一次能赚回。</li><li>只从能处理遮罩的算法里挑。</li><li>遮罩就是标出哪些是填充。</li><li>有个模型默认算法会丢遮罩。</li><li>自动档给它换了正确的。</li><li>那个换法更慢，但答得对。</li><li>计时不用真客人的数据。</li><li>计时爆显存也不连累客人。</li><li>没测完的档下次开机接着测。</li><li>选择结果会存到硬盘。</li><li>默认算法没有变。</li><li>不开自动档，一切照旧。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表。</p>
+<table><thead><tr><th>场景</th><th>默认算法</th><th>自动档</th><th>对照</th></tr></thead><tbody><tr><td>消费级新卡，长视频</td><td>2481.5 毫秒</td><td>1530.9 毫秒</td><td>另一引擎 1821.8 毫秒</td></tr><tr><td>专业卡，长视频</td><td>2059.7 毫秒</td><td>1080.7 毫秒</td><td>另一引擎 1155.8 毫秒</td></tr><tr><td>数据中心卡，大图</td><td>默认较慢</td><td>快约一倍</td><td>对比默认算法</td></tr></tbody></table>
+<ul><li>长视频是一百三十段的视频。</li><li>模型是通义千问专家版。</li><li>消费级卡快约四成。</li><li>专业卡快约一半。</li><li>大图那格在数据中心卡上测。</li><li>图片从四千到六万四千块。</li><li>两种新算法比默认快一倍。</li><li>数字全是作者自报。</li><li>没有独立复测。</li></ul>
+<h2>有个大保留</h2>
+<ul><li>只支持英伟达卡。</li><li>你的 AMD 卡没份。</li><li>要手动开自动档。</li><li>默认行为没有变。</li><li>只测了看图那一段。</li><li>整机首字快多少没给。</li><li>计时本身花多久没细说。</li><li>开机时间会变长多少要自己量。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>看图账要单独记一笔。</li><li>首字慢，先拆看图和读题。</li><li>算法没挑对会冒充模型慢。</li><li>压测前先确认走哪种算法。</li><li>小图和大图分开测。</li><li>视频帧数分档测。</li><li>换算法后答案对一遍。</li><li>遮罩丢了答案会悄悄错。</li><li>你的卡上没有这个开关。</li><li>但思路能搬。</li><li>开机计时挑算法，值得借鉴。</li><li>分工部署时看图单独拆。</li><li>那时这笔账更要算清。</li></ul>
+<h2>术语表</h2>
+<ul><li>看图塔：模型里负责看图的部分。</li><li>注意力算法：算词与词关系的算法。</li><li>形状分档：按图片大小分组。</li><li>遮罩：标出哪些位置是填充。</li><li>热身：开机先空跑几遍做准备。</li><li>首字：第一个字出来的等待。</li></ul></body></html>
