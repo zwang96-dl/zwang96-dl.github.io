@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 分工读题坏数进草稿：少传一个标记，答案全变坏数"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/75409"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T16:59:35"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 分工读题坏数进草稿：少传一个标记，答案全变坏数</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 分工读题坏数进草稿：少传一个标记，答案全变坏数</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/75409">https://github.com/vllm-project/vllm/pull/75409</a> vLLM 团队，2026-12-19 合入。 2026-12-19 09点版深读。 原文是合并说明，没有配图。 关键情况抄录成表。</p>
+<h2>人话解读</h2>
+<p>长题可以切开读。 多张卡各读一段。 这叫切分读题。 读完草稿要拼齐。 草稿就是旧稿记录。 后面生成全靠它。</p>
+<p>拼齐这步靠标记触发。 标记说这题是切开的。 系统才去各卡收集。 以前标记没传下去。 系统以为是整题。 收集这步直接跳过。</p>
+<p>后果很阴。 每卡手里只有自己那段。 代码却按整题去读。 读过头，读到别处。 坏数写进了草稿纸。 位置区那部分全坏。</p>
+<p>修前实测很吓人。 四十八个答案全是坏数。 系统还不报错。 悄悄把坏答案给出去。 像拼图少拼一半。 还硬说拼完了。</p>
+<p>还有第二个小坑。 记录本按单卡尺寸备。 切分后一题变两段。 记录本不够长。 运行时被迫扩容。 警告刷屏，还拖速度。</p>
+<p>修法就两处。 标记老实传下去。 记录本按两倍备好。 切分时不再临时扩。</p>
+<h2>核心方法</h2>
+<ul><li>标记从上层传到下层。</li><li>收集草稿的步骤恢复。</li><li>记录本预先备两倍。</li><li>只在切分读题时备两倍。</li><li>单卡尺寸一点不变。</li><li>新增两个单元测试。</li><li>一个验标记传到。</li><li>一个验记录本够长。</li><li>不改模型权重。</li><li>只改元数据传递。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场面</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>冷启动读题</td><td>四十八个答案全坏数</td><td>四十八个全正常</td></tr><tr><td>记录本扩容警告</td><td>六条</td><td>零条</td></tr><tr><td>切分两种档位</td><td>跑不通</td><td>都跑通</td></tr><tr><td>跟单卡答案差距</td><td>没法比</td><td>平均差约千分之三</td></tr><tr><td>位置往返误差</td><td>有坏数</td><td>误差为零</td></tr></tbody></table>
+<p>测试机器是四张 H20。 不是你的 MI350X。 整套测试约一百六十六秒。 数字全是作者自报。 没有独立复测。</p>
+<h2>有个保留</h2>
+<ul><li>只在切分读题时中招。</li><li>单卡跑完全测不出来。</li><li>只测了稀疏注意力模型。</li><li>别的模型走别的路。</li><li>没给整机速度数字。</li><li>只证明修对了。</li><li>快多少没测。</li><li>测的是 H20。</li><li>不是你的 MI350X。</li></ul>
+<h2>跟你的研究怎么对口</h2>
+<p>你正在评估分工部署。 切分读题是常见组合。 静默算错最坑人。</p>
+<p>第一，切分开和关对答案。 同一批题跑两遍。 答案逐个对一遍。 只看产出会漏掉坏数。</p>
+<p>第二，冷启动单独测。 第一批客人最容易中招。 热起来反而看不见。 坏数检查要加进压测。</p>
+<p>第三，警告别当噪音。 扩容警告刷屏。 往往是尺寸算错的信号。 压测日志要扫一遍。</p>
+<p>第四，组合别只测一种。 切分档位多扫几档。 单卡、双卡、四卡都跑。 每档答案跟单卡对齐。</p>
+<p>第五，坏数率进报告。 产出和首字之外。 加一列坏答案计数。 有坏数先停再查。</p>
+<h2>术语表</h2>
+<ul><li>切分读题：长题切给多卡读。</li><li>草稿纸：读完题的旧稿记录。</li><li>标记：告诉系统这题切过。</li><li>坏数：算出来的无效数值。</li><li>静默算错：错了还不报错。</li><li>记录本：存每题长度的表。</li><li>冷启动：刚开机第一批客人。</li></ul></body></html>
