@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月19日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T10:58:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-19（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-19（03点版）</h1>
+<p>这轮正式版还是没动。 接着 01 点版往后看。 最对口的是草稿压太狠那条。 短题看着没事。 长题直接记不住。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照到 b13504。 快照不是正式发版。</p>
+<p><strong>SGLang：草稿压太狠，长题记不住</strong></p>
+<p>#56387：补了个长题测试。</p>
+<p>草稿就是旧稿缓存。 压草稿能省显存。 以前只拿短题验精度。 短题几百词。 误差还没长起来。 现在造三万二千词长题。 里面埋三十二个暗号。 问哪个要答对哪个。 原精度三十二个全对。 四位压缩短题也全对。 长题只对十个。 像笔记缩写太狠。 短篇还能看懂。 长篇关键数字全糊了。 划重点，这测试现在标预期失败。 修好了测试会反过来报警。 提醒人把标记摘掉。 测的是一张 H100。 不是你的 MI350X。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/56387">https://github.com/sgl-project/sglang/pull/56387</a></p>
+<p><strong>SGLang：峰值产出以前数错了</strong></p>
+<p>#58026：压测尺子修好了。</p>
+<p>流式回复是一包一包来的。 一包能装好几个词。 猜词时一包约两个半词。 以前按包数算产出。 不按词数算。 峰值看着比平均还低。 像数快递箱不数件数。 一箱多件全漏数了。 现在按词数加权。 非流式也修了。 以前八个人算成每秒八词。 现在是每秒二千零四十八词。 划重点，服务器没变快。 是尺子以前量错了。 你比峰值产出时要小心。 旧数据跟新数据不能直比。 测的是消费级显卡。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/58026">https://github.com/sgl-project/sglang/pull/58026</a></p>
+<p><strong>TRT-LLM：文字向量能发了，占位号算账</strong></p>
+<p>#24130：两个新模型补上了。</p>
+<p>文字向量是预先算好的。 不用引擎再查词表。 以前发它直接报错。 因为模型还要读词编号。 拿编号决定走哪条路。 向量行没有真编号。 现在给它一个占位号。 路由就按占位号算。 像没名牌先贴个临时贴。 划重点，答案可能跟真编号不一样。 占位号会影响选路。 带记忆组件的配置还拒绝。 新一代模型也拒绝。 截断题目的老用法会报错。 只跑了小模型和单元测试。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24130">https://github.com/NVIDIA/TensorRT-LLM/pull/24130</a></p>
+<p><strong>vLLM：决策模型别当普通模型跑</strong></p>
+<p>#74504：新决策模型接上了。</p>
+<p>它在普通模型上加了个头。 这个头专门给选项打分。 一次读题评完所有选项。 以前引擎认不出这个头。 要么直接报不支持。 要么当普通模型跑。 答案就不是它的答案了。 还不报错，最坑。 像把选择题当作文批。 现在认头文件选对路。 图和视频也能走。 合成图六张全对。 划重点，检查点还带门禁。 自动测试跑不了真模型。 真机验证是作者手跑的。 没跟参考答案比媒体概率。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/74504">https://github.com/vllm-project/vllm/pull/74504</a></p>
+<p><strong>llama.cpp：老 AMD 卡读题快一成九</strong></p>
+<p>#34153：消费级老卡优化了。</p>
+<p>这是本地跑模型的框架。 读题那步换了走法。 长题读题快约一成九。 八千词那档最明显。 生成速度基本没变。 划重点，测的是老消费卡。 不是你的 MI350X。 别把数字搬到数据中心卡。 同轮还有看图修复。 新看图模型数值溢出。 答案全是重复字母还报错。 改成高精度累加就好了。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34153">https://github.com/ggml-org/llama.cpp/pull/34153</a> 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/35195">https://github.com/ggml-org/llama.cpp/pull/35195</a></p>
+<p>其余几条简单带过。 SGLang 新看图模型草稿合入。 说明只有四行。 AMD 测试还是红的。 vLLM 补了个新模型配方。 权重还没公开。 先别急着照着跑。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 草稿压太狠那条</strong></p>
+<p>它跟你的量化评估对口。 短题精度会骗人。 长题才是误差现形的地方。 这篇把验法摆得很清楚。 压测清单值得照着补。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：01点版已报的不重复。 SGLang #58069 和 #58432。 vLLM #75536。 FlashInfer #11093。</p></body></html>
