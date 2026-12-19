@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 长视频只看一遍：分块读题别把视频看三遍"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/44129"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T21:00:41"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 长视频只看一遍：分块读题别把视频看三遍</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 长视频只看一遍：分块读题别把视频看三遍</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/44129">https://github.com/sgl-project/sglang/pull/44129</a> SGLang 团队，2026-12-19 合入。 2026-12-19 13点版深读。 原文是合并说明，没有配图。 关键数据抄录成表。</p>
+<h2>人话解读</h2>
+<p>长题读不完要分块。 这叫分块读题。 每块读之前。 都要拿到图片特征。 图片特征是看图的结果。 视频先被看一遍。 结果存进一个缓存。 每块去缓存里找。</p>
+<p>坑出在缓存太小。 默认只有一百兆。 长视频的特征比这大。 根本存不进去。 有的大显存机器上。 这个缓存干脆是关的。 存了也可能被挤掉。 下一块来找时已经没了。</p>
+<p>找不到怎么办。 以前的办法是重看。 整段视频再看一遍。 不是只看自己那块。 三块读题。 视频就被看三遍。 像一本书分三天读。 每天把插图重画一遍。</p>
+<p>修法很直接。 第一块看完先留着。 留的是后面还没读的部分。 后面几块直接接着用。 读过的部分随手扔掉。 不用再去缓存里找。 客人取消或走完时。 留着的部分一并清掉。 换权重和清缓存时也清。</p>
+<p>同图出现两次要分清。 键里带上客人和位置。 免得串到别人的份上。 留的是副本不是原件。 免得拖住整批数据不放。 副本也不是每块都抄。 读过一半才再抄一次。</p>
+<h2>核心方法</h2>
+<ul><li>第一块编码后留住未读部分。</li><li>后块先读留住的，再找缓存。</li><li>读过的行随手扔掉。</li><li>最后一块读完就清掉。</li><li>取消、回退、结束都清。</li><li>清缓存和换权重也清。</li><li>键带客人编号和位置。</li><li>同图两次出现不串份。</li><li>留副本，不拖住整批。</li><li>读过一半才再抄一次。</li><li>没新开关，默认就生效。</li><li>一块读完的题走老路。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场面</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>三十三秒视频看几遍</td><td>三遍</td><td>一遍</td></tr><tr><td>三十三秒视频总耗时</td><td>3.66 秒</td><td>2.25 秒</td></tr><tr><td>十六秒视频看几遍</td><td>两遍</td><td>一遍</td></tr><tr><td>十六秒视频总耗时</td><td>0.87 秒</td><td>0.76 秒</td></tr><tr><td>八人并发产出</td><td>每秒 1.53 单</td><td>每秒 1.89 单</td></tr><tr><td>八人并发首字中位</td><td>3100 毫秒</td><td>2713 毫秒</td></tr><tr><td>四人并发产出</td><td>每秒 1.48 单</td><td>每秒 1.76 单</td></tr><tr><td>答案和概率</td><td>对照组</td><td>完全一致</td></tr></tbody></table>
+<p>三十三秒那行是旧模型。 测的是一张 H200。 十六秒那行也是 H200。 并发那几行是 H100。 不是你的 MI350X。 数字全是作者自报。 没有独立复测。</p>
+<h2>有个保留</h2>
+<ul><li>分工部署没真机测过。</li><li>多卡切分也没测。</li><li>双路并行也没测。</li><li>合入前最后一版没上显卡。</li><li>只跑了处理器上的单元测试。</li><li>AMD 自动测试是警告状态。</li><li>有个模型的数字是旧的。</li><li>测完之后主线又改过视频路。</li><li>那几行没重新测。</li><li>老式看图模型没改。</li><li>它们在自己肚子里看图。</li><li>同样的问题还在。</li><li>留住的部分不算进缓存上限。</li><li>视频越长留得越多。</li><li>实测最多留了三十六兆。</li><li>测的是 H200 和 H100。</li><li>不是你的 MI350X。</li></ul>
+<h2>跟你的研究怎么对口</h2>
+<p>你正在评估多模态分工。 长视频是重灾区。 重复看图吃掉首字账。</p>
+<p>第一，长视频单独压。 题长跨过分块线。 数一数编码跑了几遍。 一遍才是对的。</p>
+<p>第二，缓存开和关对照。 关掉时最容易重看。 开着也可能被挤掉。 两种都要测。</p>
+<p>第三，首字账拆开记。 看图、读题、搬运分开。 重复看图会冒充读题慢。 拆开才看得清。</p>
+<p>第四，分工组合补测。 作者没测分工部署。 你的场面正好是这个。 读题机上先数编码遍数。</p>
+<p>第五，显存占用盯尾巴。 留住的部分随视频涨。 长视频扎堆时看峰值。 别把占座误判成泄漏。</p>
+<h2>术语表</h2>
+<ul><li>分块读题：长题切块慢慢读。</li><li>图片特征：看图编码的结果。</li><li>特征缓存：存看图结果的小仓库。</li><li>编码遍数：视频被看了几次。</li><li>首字：第一个字等多久。</li><li>旧稿复用：相同开头不用重读。</li><li>分工部署：读题生成分开跑。</li></ul></body></html>
