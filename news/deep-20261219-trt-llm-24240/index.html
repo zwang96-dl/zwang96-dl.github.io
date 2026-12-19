@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · TRT-LLM 远程仓库异步搬：跨机柜追平同机柜，开关开错锁一半"/>
+<meta name="doc-description" content="原文：https://github.com/NVIDIA/TensorRT-LLM/pull/24240"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T13:00:09"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TRT-LLM 远程仓库异步搬：跨机柜追平同机柜，开关开错锁一半</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>TRT-LLM 远程仓库异步搬：跨机柜追平同机柜，开关开错锁一半</h1>
+<p>原文：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24240">https://github.com/NVIDIA/TensorRT-LLM/pull/24240</a> TensorRT-LLM 团队，2026-12-19 合入。 2026-12-19 05点版深读。 原文是合并说明，没有配图。 关键数据抄录成表。</p>
+<h2>人话解读</h2>
+<p>旧稿就是读完题的草稿纸。 复用旧稿能省重读时间。 显卡装不下的放主机。 主机再装不下放远程。 远程仓库是第二层存放处。</p>
+<p>以前搬运是同步的。 搬完才能干下一件事。 跨机柜搬运路又长。 柜台全堵在等快递上。</p>
+<p>现在开一队搬运工。 搬运在后台异步跑。 主线不用堵着等。 像快递改成专人跑腿。</p>
+<p>跨两个机柜实测。 产出追到同机柜九成八。 听着像把距离抹平了。</p>
+<p>但有个大坑。 边搬边留副本的开关。 开错会锁死一半仓库。 那组产出反而更低。 首字却快了四倍多。</p>
+<p>说白了，快慢两本账。 一本是搬运等不等。 一本是仓库装多少。 只看一本就会被骗。</p>
+<h2>核心方法</h2>
+<ul><li>远程层加异步搬运池。</li><li>搬运工数量可以配置。</li><li>各远程层数量必须一致。</li><li>默认还是同步老样子。</li><li>边搬边留副本要手动开。</li><li>开它必须配搬运工。</li><li>中转缓冲区先占后确认。</li><li>拿不到就明确返回空。</li><li>失败处理和拆机顺序重做。</li><li>测试里加了故障注入钩子。</li></ul>
+<h2>关键数据</h2>
+<p>分工部署跨两个机柜。 读题十六张卡。 生成十六张卡。 跨机柜走高速网络。 智能体类长对话负载。 八百三十二个并发请求。 全程零报错。</p>
+<table><thead><tr><th>配置</th><th>每秒单数</th><th>每卡每秒词数</th><th>复用率</th><th>首字中位</th></tr></thead><tbody><tr><td>同步版</td><td>21.42</td><td>73349</td><td>93.91%</td><td>14.26 秒</td></tr><tr><td>异步加留副本</td><td>19.72</td><td>67569</td><td>92.80%</td><td>3.41 秒</td></tr><tr><td>异步不留副本</td><td>24.45</td><td>105128</td><td>95.50%</td><td>14.43 秒</td></tr><tr><td>异步加零拷贝</td><td>26.38</td><td>115025</td><td>95.56%</td><td>10.66 秒</td></tr></tbody></table>
+<p>异步加留副本那组。 产出掉约百分之七点九。 首字中位快约四点二倍。 但一半仓库被锁死。 锁住那半利用率是零。</p>
+<p>异步不留副本那组。 跑满一小时零报错。 仓库利用率到百分之百。 产出比同步版高约一成四。</p>
+<p>再开零拷贝接收。 产出再涨一截。 到同机柜的约九成八。 同机柜是每卡约十一万八千词。</p>
+<p>本地单元测试也报了。 新搬运池二十三个全过。 配置校验二十一个全过。 都在一张 B200 上跑的。</p>
+<h2>有个保留</h2>
+<ul><li>测的是英伟达下一代机柜。</li><li>不是你的 MI350X。</li><li>跨机网络规格极高。</li><li>你的互联未必够得着。</li><li>复用率高达九成五。</li><li>你的负载未必这么高。</li><li>首字中位十几秒很长。</li><li>这是长对话重负载。</li><li>不能拿来对日常延迟。</li><li>自动测试有失败记录。</li><li>失败的是哪项没说清。</li><li>数字全是作者自报。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究怎么对口</h2>
+<p>你正在评估分工部署。 远程仓库这层早晚要碰。</p>
+<p>第一，搬运等不等。 同步搬运堵主线。 压测时单独量搬运等待。 别把等待算成读题慢。</p>
+<p>第二，仓库装多少。 留副本看着能加速。 实际可能锁死容量。 盯仓库利用率和复用率。 两个数一起看才准。</p>
+<p>第三，开关组合分开测。 异步开和关一组。 留副本开和关一组。 零拷贝开和关一组。 别一锅烩了算总账。</p>
+<p>第四，首字和产出分开。 这篇首字快四倍那组。 产出反而是最低的。 只报一个数必被误导。</p>
+<p>第五，故障时怎么收尾。 搬运工挂了谁兜底。 拆机时缓冲区归谁。 压测故意杀一个搬运工。 看请求是报错还是挂死。</p>
+<h2>术语表</h2>
+<ul><li>旧稿：读完题留下的草稿纸。</li><li>远程仓库：第二层旧稿存放处。</li><li>异步搬运：后台搬，主线不等。</li><li>留副本：边搬边在原地留一份。</li><li>零拷贝：数据直达，不中转抄写。</li><li>复用率：旧稿命中占多少。</li><li>首字：第一个词等多久。</li><li>分工部署：读题生成分开跑。</li></ul></body></html>
