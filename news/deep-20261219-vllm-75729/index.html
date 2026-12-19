@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 图和文字向量混发别崩：先拆开再拼，位置才对齐"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/75729"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T06:59:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 图和文字向量混发别崩：先拆开再拼，位置才对齐</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 图和文字向量混发别崩：先拆开再拼，位置才对齐</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/75729">https://github.com/vllm-project/vllm/pull/75729</a> 来源：vLLM 团队，GitHub PR #75729。 2026-12-18 合入。 数字全是作者自报。 没有独立复测。</p>
+<h2>人话解读</h2>
+<p>多模态请求不只有图加文字。 文字还能预先算成向量发。 向量就是一串数字。 代表这段文字的意思。 省掉引擎查词表那步。 图和文字向量一起发。 以前直接崩，报五百。 两个模型都中招。 单发图没事。 单发文字也没事。 混在一起才崩。 像两种插头硬往一起插。</p>
+<h2>核心方法</h2>
+<ul><li>先说清宽度为什么对不上。</li></ul>
+<p>- 看图结果打包了四份。 - 主结果一份。 - 细节特征三份。 - 拼起来八千一百九十二列。 - 文字向量只有两千零四十八列。 - 直接拼接就失败。</p>
+<ul><li>修法是先拆再拼。</li></ul>
+<p>- 图结果先拆成主结果。 - 细节特征单独拿出来。 - 文字向量直接用。 - 文字那边的细节补零。 - 占位位置就对齐了。</p>
+<ul><li>两个模型共用一套拆法。</li></ul>
+<p>- 不再各写一份。</p>
+<ul><li>视频裁剪那条路也修了。</li></ul>
+<p>- 裁剪就是扔掉部分画面。 - 重算位置时别丢文字列。 - 只有媒体带额外位置信息。</p>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>改之前</th><th>改之后</th></tr></thead><tbody><tr><td>图加文字向量</td><td>报五百错误</td><td>正常回答</td></tr><tr><td>图在前、文在后</td><td>崩</td><td>答案一致</td></tr><tr><td>文在前、图在后</td><td>崩</td><td>答案一致</td></tr><tr><td>视频裁剪开一半</td><td>没验过</td><td>答案一致</td></tr></tbody></table>
+<ul><li>测了两个看图模型。</li><li>每个服务一张英伟达新卡。</li><li>一次只发一条请求。</li><li>答案跟纯文字版逐词对过。</li><li>生成的词完全一致。</li><li>输入词数也完全一致。</li><li>第二个模型测了七条请求。</li><li>裁剪开和关各测一遍。</li><li>七条全部正常回答。</li></ul>
+<h2>保留</h2>
+<ul><li>没给速度数字。</li><li>这是能不能跑的账。</li><li>只测了一次一条请求。</li><li>并发混打没测。</li><li>分工部署没测。</li><li>测的是英伟达卡。</li><li>不是你的 MI350X。</li><li>还有一条相关问题没修。</li></ul>
+<p>- 是看图结果存主机那条。 - 那是另一条合并在处理。</p>
+<ul><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>混发输入最容易漏测。</li><li>单发都正常不算过关。</li><li>压测清单补四种组合。</li><li>图加文字。</li><li>图加文字向量。</li><li>图在前和图在后。</li><li>视频裁剪开和关。</li><li>答案跟纯文字版对一遍。</li><li>输入词数也对一遍。</li><li>词数对不上就是位置错位。</li><li>分工部署再单独测一轮。</li><li>看图结果交接别丢细节份。</li></ul>
+<h2>术语表</h2>
+<ul><li>文字向量：预先算好的文字表示。</li><li>看图结果：图片算出的特征。</li><li>细节特征：图片的细粒度信息。</li><li>占位位置：图在句子里占的格子。</li><li>视频裁剪：扔掉部分画面省计算。</li><li>报五百：服务内部错误。</li></ul>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>

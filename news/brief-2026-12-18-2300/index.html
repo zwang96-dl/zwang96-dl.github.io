@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月18日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-18"/>
+<meta name="doc-ts" content="2026-12-19T06:59:18"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-18（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-18（23点版）</h1>
+<p>这轮正式版还是没动。 接着 21 点版往后看。 最对口的是看图那条。 图和文字向量一起发。 以前直接报五百错误。 现在修好了。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13494。 快照不是正式发版。 SGLang 这轮没新合并。</p>
+<p><strong>vLLM：图和文字向量混发别崩</strong></p>
+<p>#75729：混发请求修好了。</p>
+<p>文字向量就是预先算好的。 不用引擎再查词表。 图和它一起发会崩。 看图结果打包太宽。 主结果加三份细节。 一共八千多列。 文字向量只有两千列。 两边拼不到一起。 第一条请求就报五百。 像两种插头硬往一起插。 现在先把图结果拆开。 主结果和细节分开拼。 文字那边细节补零。 位置就对齐了。 两个模型都实测过。 图在前图在后都行。 答案跟纯文字版一致。 词数也完全一致。 视频裁剪开着也测了。 划重点，没给速度数字。 这是能不能跑的账。 测的是英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/75729">https://github.com/vllm-project/vllm/pull/75729</a></p>
+<p><strong>vLLM：看图检索向量一直算错</strong></p>
+<p>#73801：一个静默错误修了。</p>
+<p>这是看图检索的模型。 把图和文变成向量。 向量像内容的指纹。 拿指纹去找相似内容。 以前按写文章的规矩跑。 每个词只看前面的词。 检索模型要前后都看。 最后还多做了一步缩放。 官方做法是不做这步。 结果是指纹全偏了。 不报错，服务照常跑。 像秤的零点一直没校。 称什么都差一截。 修前跟官方对，差很多。 纯文字相似度只有零点四四。 满分是一，差得远。 图加文也只有零点五八。 修后都回到零点九九九。 划重点，用它做检索要重验。 旧向量跟新向量不能混。 混着查会查错东西。 测的是消费级显卡。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/73801">https://github.com/vllm-project/vllm/pull/73801</a></p>
+<p><strong>TRT-LLM：分工首词没进惩罚账</strong></p>
+<p>#24260：惩罚账又补一处。</p>
+<p>重复惩罚就是压重复词。 它要记住客人说过什么。 分工时首词读题机给。 生成机接手时已有首词。 以前这首词没人记账。 惩罚当它没出现过。 被内存挤出去再回来。 已经生成的词也漏记。 重新读题那条路也漏。 现在接手先把旧词记上。 再开始算惩罚。 划重点，只跑了单元测试。 整机分工没实测。 19点版报过同类问题。 那次是串上个客人的账。 这次是首词没进账。 你的压测要连打几轮。 开惩罚跟单机对答案。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24260">https://github.com/NVIDIA/TensorRT-LLM/pull/24260</a></p>
+<p><strong>Mooncake：旧存储实现直接删了</strong></p>
+<p>#6618：两套实现合成一套。</p>
+<p>这是点对点存草稿的组件。 以前新旧两套并存。 配置调度各有一份。 现在旧的整套删掉。 只留按块存的新版。 划重点，配置要跟着改。 旧写法可能悄悄失效。 不报错，默默用默认值。 像搬家后门牌没更新。 信寄到了默认地址。 旧参数位置也变了。 按位置传参会串位。 存量数据不自动迁移。 旧文件要跟新目录分开。 你若在用这组件。 升级前先改配置。 别直接覆盖升级。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6618">https://github.com/kvcache-ai/Mooncake/pull/6618</a></p>
+<p><strong>FlashInfer：慢衰减的头单独处理</strong></p>
+<p>#11021：读题核补了个慢路。</p>
+<p>这是循环状态那类模型。 状态像一路记的笔记。 有的头忘得特别慢。 一个慢头拖住整段重算。 现在先探一下衰减快慢。 慢的头走单独的路。 快的头照常走老路。 一万六千词实测。 单慢头从七百六十九微秒。 降到五百九十八微秒。 二十六万词更明显。 一万一千七降到六千四。 划重点，全快时反而微慢。 快头场景慢约百分之一。 还加了状态存档点。 前缀复用能接着用。 测的是英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/11021">https://github.com/flashinfer-ai/flashinfer/pull/11021</a></p>
+<p>其余几条简单带过。 vLLM 本轮三条。 TRT-LLM 本轮四条。 Mooncake 本轮两条。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 白天那几条前面报过了。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 图和文字向量混发那条</strong></p>
+<p>它跟你的多模态评估对口。 混发输入是最容易漏测的。 单发图没事，单发文没事。 混在一起就崩。 这篇把崩法和验法都摆清了。 压测清单值得照着补。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复。 SGLang #54891 和 #57345。 TRT-LLM #20781 和 #23522。</p></body></html>
