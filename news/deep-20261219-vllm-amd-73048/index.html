@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 稀疏注意力别算空白：算到最后一个真词就停"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/73048"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T00:58:39"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 稀疏注意力别算空白：算到最后一个真词就停</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 稀疏注意力别算空白：算到最后一个真词就停</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/73048">https://github.com/vllm-project/vllm/pull/73048</a> vLLM 团队，2026-12-18 合入，2026-12-18 17点版深读。</p>
+<h2>人话解读</h2>
+<p>稀疏注意力就是挑重点看。 不用每个词都看一遍。 每行最多挑两千来个词。 题还短的时候挑不满。 剩下的位置全是空白格。 以前空白也照算不误。 像点名点到空座位。 一千七百多词的题。 一半以上在算空白。 现在算到真词就停。 短题一下快了好几倍。</p>
+<h2>核心方法</h2>
+<ul><li>每行有一张挑选名单。</li><li>名单宽度是固定死的。</li><li>大约两千零五十一个位置。</li><li>题短时真词排在前面。</li><li>后面全填空白标记。</li><li>以前核把整张名单走完。</li><li>空白的索引也加载。</li><li>空白的草稿纸也加载。</li><li>两次矩阵乘也照算。</li><li>草稿纸就是缓存的旧计算。</li><li>英伟达版早就提前停了。</li><li>AMD 版这轮才补上。</li><li>修法是先扫一遍名单。</li><li>从后往前找最后一个真词。</li><li>算到那一格就停。</li><li>中间有空洞照样遮住。</li><li>扫名单要在加载问题之前。</li><li>顺序反了长题反而变慢。</li><li>作者实测过两种顺序。</li><li>全是空白的行直接跳过。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>短题三百词读题</td><td>约 3918 微秒</td><td>约 384 微秒</td></tr><tr><td>一千七百词读题</td><td>约 19564 微秒</td><td>约 6867 微秒</td></tr><tr><td>长题格子挑满</td><td>基准</td><td>基本不变</td></tr><tr><td>同代卡首块读题</td><td>基准</td><td>快约 1.8 倍</td></tr><tr><td>答案</td><td>基准</td><td>逐位没变</td></tr></tbody></table>
+<ul><li>上表是消费级 AMD 卡。</li><li>用的是八位草稿纸。</li><li>同代数据中心卡也测了。</li><li>首块读题快一点八倍。</li><li>这是几何平均。</li><li>范围一点一到三倍。</li><li>长题挑满时基本不变。</li><li>有个小倒退要知道。</li><li>一种配置长题慢约一成。</li><li>只出现在特定组合。</li><li>没测多卡拆分。</li><li>数字全是作者自报。</li><li>原文没有配图。</li><li>关键数据已抄成表。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这跟 AMD 评估直接对口。</li><li>测的是同代数据中心卡。</li><li>不是你的 MI350X 本人。</li><li>但架构同代，值得验。</li><li>短题慢先别怪卡。</li><li>可能是在算空白格。</li><li>压测要分题长记账。</li><li>短题和长题分开测。</li><li>首字时间单独看。</li><li>格子挑满的长题当对照。</li><li>那档应该基本不变。</li><li>答案要跟修前对一遍。</li><li>作者说逐位没变。</li><li>你在自己卡上再验一次。</li><li>分工部署时读题队受益。</li><li>首字账会直接变好看。</li><li>别把这笔算成分工的功劳。</li></ul>
+<h2>术语表</h2>
+<ul><li>稀疏注意力：挑重点词看。</li><li>草稿纸：缓存的旧计算。</li><li>读题：处理输入的阶段。</li><li>首字：第一个字的时间。</li><li>空白格：名单里的填充位。</li></ul></body></html>
