@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 图片串进下一位答案：白板没擦，下一场写在旧字上"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/70083"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T18:59:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 图片串进下一位答案：白板没擦，下一场写在旧字上</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 图片串进下一位答案：白板没擦，下一场写在旧字上</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/70083">https://github.com/vllm-project/vllm/pull/70083</a> vLLM 团队，2026-12-19 合入。 2026-12-19 11点版深读。 原文是合并说明，没有配图。 关键情况抄录成表。</p>
+<h2>人话解读</h2>
+<p>看图模型有个共用草稿区。 图片特征先写在这里。 再喂给语言部分。 用完本该清干净。</p>
+<p>清扫动作挂在流程末尾。 条件是这批写过图片。 开机时要录制流程。 录制就是提前录好动作。 接客时直接回放。 省掉每步现想。</p>
+<p>坑出在录制那一刻。 录制时草稿区是空的。 清扫被判断成没事可做。 录制里就没有这一步。 后面每次回放。 都照着录制走。 清扫永远不发生。</p>
+<p>后果很阴。 上一位客人发了图。 图片特征留在草稿区。 下一位只发纯文字。 读到上一位的图片残留。 答案悄悄被污染。 系统还不报错。 像白板没擦干净。 下一场写在旧字上。</p>
+<p>修法很直接。 每批开工前先擦。 擦上一批写过的行。 纯文字批次也照样擦。 不再等流程末尾。 也不靠条件判断。</p>
+<h2>核心方法</h2>
+<ul><li>开工前清上一批残留。</li><li>只清写过的那些行。</li><li>纯文字批次也清。</li><li>多个看图模型一起改。</li><li>通义千问看图版在内。</li><li>AMD 和英伟达都改。</li><li>新增串话回归测试。</li><li>同一问题图前图后各问。</li><li>两次答案必须一致。</li><li>旧稿复用先关掉再测。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场面</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>图后问纯文字</td><td>八次只对一次</td><td>八次全对</td></tr><tr><td>答案概率差距</td><td>超过上限</td><td>回到正常</td></tr><tr><td>回放对普通跑法</td><td>对不上</td><td>首词一致</td></tr></tbody></table>
+<p>测试机器是 H100。 不是你的 MI350X。 数字全是作者自报。 没有独立复测。</p>
+<h2>有个保留</h2>
+<ul><li>只在录制回放时中招。</li><li>普通跑法测不出来。</li><li>只测了几个看图模型。</li><li>别的模型要逐个确认。</li><li>没给整机速度数字。</li><li>只证明修对了。</li><li>快慢没测。</li><li>测的是 H100。</li><li>不是你的 MI350X。</li></ul>
+<h2>跟你的研究怎么对口</h2>
+<p>你正在评估多模态分工。 图和文字混打是常态。 串话是最坑的一类错。</p>
+<p>第一，图后接纯文字。 同一问题前后各问一遍。 答案逐个对一遍。 只看产出会漏掉串话。</p>
+<p>第二，录制回放开和关对照。 关掉时正常。 打开时串话。 就是这类坑的指纹。</p>
+<p>第三，旧稿复用先关再开。 复用会掩盖残留问题。 分开测才看得清。 两笔账别混一起。</p>
+<p>第四，多位客人连着打。 发图和纯文字交替。 每人答案跟单跑对齐。 串一位就停下来查。</p>
+<p>第五，串话率进报告。 产出和首字之外。 加一列答案污染计数。 有串话先停再查。</p>
+<h2>术语表</h2>
+<ul><li>草稿区：图片特征的共用存放处。</li><li>录制回放：提前录好动作直接重放。</li><li>串话：上一位的残留污染下一位。</li><li>旧稿复用：相同开头不用重读。</li><li>静默算错：错了还不报错。</li><li>纯文字批次：这批没人发图。</li></ul></body></html>
