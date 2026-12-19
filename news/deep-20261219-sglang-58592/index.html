@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 生成队饿死：中位数为零，忙闲检查被跳过"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/58592"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T14:58:41"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 生成队饿死：中位数为零，忙闲检查被跳过</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 生成队饿死：中位数为零，忙闲检查被跳过</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/58592">https://github.com/sgl-project/sglang/pull/58592</a> SGLang 团队，2026-12-19 合入。 2026-12-19 07点版深读。 原文是合并说明，没有配图。 关键情况抄录成表。</p>
+<h2>人话解读</h2>
+<p>分工部署分两队。 读题队负责读题。 生成队负责出词。 中间有个派活员。 它决定客人去哪台。</p>
+<p>派活有个偏好。 优先挑同机的生成机。 同机搬草稿路更短。 搬运等待更少。</p>
+<p>但偏好有上限。 同机那台太忙时。 就该改派给闲着的。 规矩拿中位数比忙闲。 忙过中位若干倍就改派。</p>
+<p>坑出在中位数为零。 一半生成机闲着时。 中位数就是零。 代码把零当成不用管。 忙闲检查直接跳过。</p>
+<p>于是活全堆一台。 第一台同机越堆越忙。 其他生成机一直闲着。 闲的接不到活。 中位数永远是零。 检查永远被跳过。 死循环就这么锁死了。</p>
+<p>像餐厅派桌只认一个人。 其他服务员站着看。 他忙死也没人分担。</p>
+<p>修法只删一个条件。 零也得老实比忙闲。 全闲时照样挑同机。 因为零不大于零。 正常情况一点没变。</p>
+<h2>核心方法</h2>
+<ul><li>派活在路由组件里。</li><li>只影响老式同机亲和模式。</li><li>删掉零就跳过的条件。</li><li>忙闲比较恢复正常。</li><li>新增四个单元测试。</li><li>三个正常情况。</li><li>一个饿死异常情况。</li><li>不改模型输出。</li><li>只改派活选择。</li></ul>
+<h2>关键情况</h2>
+<table><thead><tr><th>场面</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>全闲</td><td>挑同机</td><td>挑同机</td></tr><tr><td>同机忙、别家闲</td><td>继续堆同机</td><td>改派闲家</td></tr><tr><td>一半闲着</td><td>中位为零、检查跳过</td><td>正常比忙闲</td></tr><tr><td>冷启动</td><td>容易堆一台</td><td>按忙闲派</td></tr><tr><td>刚扩容</td><td>新机接不到活</td><td>新机能接活</td></tr></tbody></table>
+<p>堆积过程作者给了例子。 三台生成机忙闲是一比零比零。 然后堆到二十比零比零。 再堆到更多比零比零。 闲的两台始终是零。</p>
+<p>容易中招的配比。 一读三生成。 二读五生成。 生成队比读题队大。 闲机占比就容易过半。</p>
+<p>测试情况也报了。 路由组件一千二百七十九个测试。 全部通过。 格式和静态检查也过了。</p>
+<h2>有个保留</h2>
+<ul><li>只影响一种派活模式。</li><li>老式同机亲和才中招。</li><li>默认模式未必中招。</li><li>先确认你用的哪种。</li><li>没有整机速度数字。</li><li>只证明派活修对了。</li><li>快多少没测。</li><li>数字全是作者自报。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究怎么对口</h2>
+<p>你正在评估分工部署。 生成队配比是核心变量。</p>
+<p>第一，先确认派活模式。 你用的模式中不中招。 别拿默认模式测。 却用亲和模式上线。</p>
+<p>第二，故意造一半闲着。 冷启动直接打流量。 看活有没有堆一台。 每台忙闲单独记。</p>
+<p>第三，扩容时盯新机。 新加的生成机接活没。 接不到就是这个坑。 别误判成扩容没用。</p>
+<p>第四，配比扫档时小心。 生成队越大越容易中招。 产出不涨可能不是卡的问题。 是派活把活堆死了。</p>
+<p>第五，忙闲分布进压测报告。 只看总产出会漏掉。 一台爆满两台闲着。 总产出看着像到顶了。 其实是派活的锅。</p>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>生成队：负责出词那队。</li><li>派活员：决定客人去哪台。</li><li>同机亲和：优先挑同机机器。</li><li>中位数：一队忙闲的中间值。</li><li>饿死：闲机永远接不到活。</li><li>热点堆积：活全堆在一台上。</li></ul></body></html>
