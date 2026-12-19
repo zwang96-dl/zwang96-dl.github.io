@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月19日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T22:58:32"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-19（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-19（15点版）</h1>
+<p>这轮正式版还是没动。 接着 13 点版往后看。 最对口的是死拷贝那条。 每步生成都白抄两份数。 抄过去根本没人看。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照到 b13526。 快照不是正式发版。</p>
+<p><strong>SGLang：每步白抄两份数，现在不抄了</strong></p>
+<p>#59755：一个死拷贝删了。</p>
+<p>这是多卡分工那条线。 每步生成前先报人数。 各卡这步有几个词。 以前每步都抄上显卡。 抄两份，一份不落。 问题是没人看它。 录制回放走静态账本。 真人数另有地方填。 普通跑法更逗。 刚抄上去就被覆盖。 像开会前复印名单。 发下去没人看。 散会直接扔掉。 现在需要时才抄。 没人用就不生成。 猜词时收益翻倍。 草稿和验稿各省两份。 一步省四份死拷贝。 划重点，没给速度数字。 省多少要自己量。 自动测试这轮跳过了。 只跑了处理器单元测试。 不是你的 MI350X 实测。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/59755">https://github.com/sgl-project/sglang/pull/59755</a></p>
+<p><strong>SGLang：挑位置读分，读题也能走快路</strong></p>
+<p>#59756：一个快路放开了。</p>
+<p>有些客人要挑位置看分。 比如只看某几个词的把握。 以前一挑位置。 读题就退回慢路。 一步步现算。 现在单卡能走录制快路。 录好的流程直接回放。 挑位置那步在录制外。 用的还是同一批结果。 所以答案不变。 像套餐能走流水线。 单点加菜在窗口现做。 划重点，限制不少。 多卡切分不行。 流水线并行不行。 分段录制也不行。 只对单卡生成模型。 没给速度数字。 自动测试还在跑。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59756">https://github.com/sgl-project/sglang/pull/59756</a></p>
+<p><strong>SGLang：交答案别堵调度，抄回别等下一批</strong></p>
+<p>#59760：一个堵门点挪了。</p>
+<p>挑位置的分在显卡上。 以前调度线程亲自去取。 取的时候要等显卡。 下一批活已经排上了。 调度就堵在门口等。 现在分跟着整批一起抄回。 抄完有回执再读。 像快递跟整车一起到。 不用派人去仓库蹲守。 分块读题有个细节。 中间块只留抄好的清单。 不拖着整车不放。 划重点，没给速度数字。 只证明堵点没了。 自动测试这轮跳过了。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59760">https://github.com/sgl-project/sglang/pull/59760</a></p>
+<p><strong>FlashInfer：猜词核提前打包，开机少等十秒</strong></p>
+<p>#11022：冷启动优化了。</p>
+<p>这是猜词验稿那条线。 新模型验稿要用专用核。 以前开机现编译。 四五个版本挨个编。 首批客人要等十秒左右。 现在提前编好打包发货。 一百零一个版本全备齐。 开机直接拿来用。 像出门前把工具装好。 不用到现场再打一把。 划重点，只对英伟达老卡。 就是 H100 和 H200 那代。 新卡和你的 MI350X 没份。 只备默认那条路。 特殊草稿布局还要现编。 生成的机器码逐字没变。 数字全是作者自报。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/11022">https://github.com/flashinfer-ai/flashinfer/pull/11022</a></p>
+<p><strong>SGLang：画图缓存开关来回切，不再报五百</strong></p>
+<p>#55760：一个开关坑修了。</p>
+<p>画图有个省算力缓存。 客人能自己开和关。 以前关了再开。 或者改个参数。 直接报五百错误。 原因是旧标记没清。 系统以为缓存还在。 新缓存就不挂了。 像退房没注销房卡。 下一位刷卡进不去。 现在每次挂载分开登记。 开关来回切都正常。 答案跟以前逐位一致。 划重点，没给速度数字。 只证明开关修对了。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/55760">https://github.com/sgl-project/sglang/pull/55760</a></p>
+<p>其余几条简单带过。 SGLang 性能剖析少抄一份。 llama.cpp 手机芯片又提速。 本地跑的，不展开。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 每步白抄两份数那条</strong></p>
+<p>它跟你的分工评估直接对口。 多卡每步的固定开销。 最容易藏这种死拷贝。 产出账会被它悄悄吃掉。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。 SGLang #44129 和 #57928。 SGLang #59704 和 #58734。 SGLang #53493。</p></body></html>
