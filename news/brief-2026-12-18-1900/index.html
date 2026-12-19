@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月18日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-18"/>
+<meta name="doc-ts" content="2026-12-19T02:59:17"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-18（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-18（19点版）</h1>
+<p>这轮正式版还是没动。 接着 17 点版往后看。 最对口的是 AMD 那条。 主模型借草稿的低精度头。 每步能省一点时间。 但答案可能悄悄变。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照到 b13494。 快照不是正式发版。</p>
+<p><strong>vLLM：主模型借用低精度词表头</strong></p>
+<p>#73133：默认关，要手动开。</p>
+<p>猜词就是先打草稿再验。 草稿手里有一份低精度头。 词表头就是选下一个词的层。 主模型以前读高精度那份。 每步都要读一大块。 两卡拆分时每卡六百多兆。 现在主模型能借草稿那份。 不新增一份权重。 同代 AMD 卡上实测。 一步生成短了约百分之一内。 四个人并发时没测准。 划重点，答案会跟着变。 每个词都按低精度选。 两组考试都低约零点六分。 差距还没测到能下结论。 但也没排除真会掉分。 只许两卡拆分时开。 四卡八卡反而更慢。 直接被启动检查拒绝。 测的是同代卡。 不是你的 MI350X 本人。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/73133">https://github.com/vllm-project/vllm/pull/73133</a></p>
+<p><strong>vLLM：Mooncake 登记别靠猜</strong></p>
+<p>#75166：搬草稿的登记改了。</p>
+<p>分工搬运先要登记地址。 哪页草稿在哪要说清。 以前靠看张量形状猜。 猜错会登记到界外。 有些组合直接启动失败。 像门牌号靠目测填写。 现在核心直接给地址清单。 登记照清单走，不再猜。 五百零四种组合测过。 三十种以前被拒的放行了。 以前能跑的没多拒一种。 逐层搬运那种也能启动了。 读题生成拆卡数不同也行。 答案逐词对过，没变。 划重点，没给速度数字。 这是能不能跑通的账。 你的分工压测要重验组合。 来源：<a href="https://github.com/vllm-project/vllm/pull/75166">https://github.com/vllm-project/vllm/pull/75166</a></p>
+<p><strong>vLLM：双向搬运加主机缓冲直接拒</strong></p>
+<p>#75323：危险组合启动就拦。</p>
+<p>双向搬运就是两边互取。 草稿放主机内存时有个坑。 生成机的草稿没抄回主机。 读题机来取会拿到旧的。 严重时直接挂住不动。 而且不报错，静悄悄错。 现在这个组合直接报错。 启动时就拒绝，不让跑。 划重点，这是防错不是提速。 你若开过这个组合。 升级后会启动失败。 那是故意拦的。 来源：<a href="https://github.com/vllm-project/vllm/pull/75323">https://github.com/vllm-project/vllm/pull/75323</a></p>
+<p><strong>SGLang：看图队列满了别报故障</strong></p>
+<p>#59518：默认关，要手动开。</p>
+<p>多模态队列满了会拒客。 以前回的是五零三。 五零三听着像机器坏了。 路由会把这台踢出队伍。 其实只是排队的人太多。 像餐厅满座被报成倒闭。 现在能改回四二九。 四二九就是请稍后再来。 还写明是哪条队列满了。 划重点，只改报错说法。 不改排队和接客逻辑。 没给速度数字。 你的多模态压测要看。 满载时路由会不会误踢。 来源：<a href="https://github.com/sgl-project/sglang/pull/59518">https://github.com/sgl-project/sglang/pull/59518</a></p>
+<p><strong>SGLang：读题结果别绕一圈传话</strong></p>
+<p>#56605：这条默认就开。</p>
+<p>读题拆多卡时有个老规矩。 结果要绕一圈传回各卡。 每卡都要等最后一卡。 像开会等纪要传遍全桌。 现在符合条件就不绕了。 各卡算完自己的就处理。 最后一卡自己留着结果。 划重点，条件很窄。 只对一种搬运工具生效。 生成也拆卡就不走新路。 带文法约束也不走。 没给速度数字。 别默认你的部署吃到了。 压测前先确认走哪条路。 来源：<a href="https://github.com/sgl-project/sglang/pull/56605">https://github.com/sgl-project/sglang/pull/56605</a></p>
+<p><strong>TRT-LLM：分工生成别串上个客人的账</strong></p>
+<p>#24141：惩罚账串人修好了。</p>
+<p>重复惩罚就是压重复词。 它要记住客人说过什么。 分工时生成机不读题。 以前只在读题时开新账。 生成机接新人不开账。 还记着上个客人的话。 新人的题也没算进去。 答案被上个客人带偏。 而且不报错。 现在换人就重开账。 题面也算进惩罚里。 划重点，只跑了单元测试。 整机分工没实测。 你的压测要连打不同客人。 看答案跟单机对不对。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24141">https://github.com/NVIDIA/TensorRT-LLM/pull/24141</a></p>
+<p>其余几条简单带过。 vLLM 本轮八条。 SGLang 本轮七条。 FlashInfer 本轮十三条。 多是矩阵乘的修复。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 借用低精度词表头那条</strong></p>
+<p>它跟你的 AMD 评估直接对口。 省的时间不到百分之一。 掉分的风险还没排除。 这篇把两笔账都摆清了。 开之前先看值不值。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复。 vLLM #73048 和 #63851。 SGLang #57942 和 #59488。</p></body></html>

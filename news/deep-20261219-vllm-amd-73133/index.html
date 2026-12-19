@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 借用低精度词表头：省不到百分之一，掉分没排除"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/73133"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T02:59:43"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 借用低精度词表头：省不到百分之一，掉分没排除</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 借用低精度词表头：省不到百分之一，掉分没排除</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/73133">https://github.com/vllm-project/vllm/pull/73133</a> vLLM 团队，2026-12-18 合入，2026-12-18 19点版深读。</p>
+<h2>人话解读</h2>
+<p>猜词就是先打草稿再验。 草稿模型先猜几个词。 主模型一次验完。 草稿手里有一份低精度头。 词表头就是选词的那层。 主模型以前读高精度那份。 每步都要读一大块。 现在主模型能借草稿那份。 不新增一份权重。 一步能省一点时间。 但每个词都按低精度选。 答案可能悄悄变。</p>
+<h2>核心方法</h2>
+<ul><li>低精度就是八位浮点。</li><li>高精度是十六位浮点。</li><li>词表头有十二万多行。</li><li>两卡拆分时每卡一半。</li><li>每卡每步读六百多兆。</li><li>像每写一字翻整本字典。</li><li>新开关默认关。</li><li>要在猜词配置里手动开。</li><li>开了主模型借草稿那份。</li><li>高精度那份还留着。</li><li>加载和换权重不变。</li><li>只许两卡拆分时开。</li><li>只许新一代 AMD 卡。</li><li>只对一个草稿模型开。</li><li>条件不对启动直接拒绝。</li><li>四卡八卡反而更慢。</li><li>分片太小，低精度不划算。</li><li>弹性扩容时也拒绝。</li><li>新卡加入会拿到占位权重。</li><li>没人刷新那份低精度头。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>高精度头</th><th>低精度头</th></tr></thead><tbody><tr><td>两卡每步读头</td><td>约 100 微秒</td><td>约 61 微秒</td></tr><tr><td>四卡每步读头</td><td>约 55 微秒</td><td>约 61 微秒</td></tr><tr><td>八卡每步读头</td><td>约 27 微秒</td><td>约 61 微秒</td></tr><tr><td>一人一步生成</td><td>基准</td><td>短约 0.8%</td></tr><tr><td>四人一步生成</td><td>基准</td><td>没测准</td></tr><tr><td>数学题得分</td><td>0.9287</td><td>0.9227</td></tr><tr><td>理科题得分</td><td>85.61%</td><td>85.04%</td></tr></tbody></table>
+<ul><li>上表是同代 AMD 卡。</li><li>不是你的 MI350X 本人。</li><li>一步只短百分之一内。</li><li>四人并发时测不准。</li><li>每秒出词没测出涨幅。</li><li>猜中长度也没测出差别。</li><li>两组考试都低约零点六分。</li><li>差距没测到能下结论。</li><li>但也没排除真会掉分。</li><li>两份头选词有百分之一点五不同。</li><li>显存占用没变。</li><li>草稿纸大小也没变。</li><li>合入的代码还没上真卡跑。</li><li>测量是合入前做的。</li><li>数字全是作者自报。</li><li>原文没有配图。</li><li>关键数据已抄成表。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这跟 AMD 评估直接对口。</li><li>测的是同代卡。</li><li>不是你的 MI350X 本人。</li><li>先确认你的拆卡数。</li><li>不是两卡就开不了。</li><li>省的时间不到百分之一。</li><li>并发高了更测不出来。</li><li>掉分风险还没排除。</li><li>这不是白捡的加速。</li><li>压测要开和关对照。</li><li>一人四人分开测。</li><li>答案要跟高精度对一遍。</li><li>只看速度会漏掉掉分。</li><li>猜中长度单独记。</li><li>别把猜中变化算成提速。</li><li>分工部署时生成队受益。</li><li>出字账会好看一点。</li><li>首字账不受影响。</li></ul>
+<h2>术语表</h2>
+<ul><li>词表头：选下一个词的层。</li><li>猜词：草稿先猜，主模型验。</li><li>低精度：八位浮点格式。</li><li>两卡拆分：模型切两半。</li><li>草稿纸：缓存的旧计算。</li></ul></body></html>
