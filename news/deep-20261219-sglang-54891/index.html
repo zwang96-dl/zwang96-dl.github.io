@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 分工读题别堵调度：抄写改异步，首字快约百分之四"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/54891"/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-19T04:58:52"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 分工读题别堵调度：抄写改异步，首字快约百分之四</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 分工读题别堵调度：抄写改异步，首字快约百分之四</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/54891">https://github.com/sgl-project/sglang/pull/54891</a> 来源：SGLang 团队，GitHub PR #54891，2026-12-18 合入。 数字全是作者自报。 没有独立复测。</p>
+<h2>人话解读</h2>
+<p>分工就是读题生成分开跑。 读题机读完题要交接。 草稿纸要搬给生成机。 猜词就是先打草稿再验。 草稿的输入也要一起交。 这些小件要抄回主机内存。 以前抄写是堵着等的。 调度线程钉在原地。 像快递员等打印面单。 后面的客人全跟着等。 现在抄写改成异步排队。 调度交代完就去忙别的。 抄完再回来取。</p>
+<h2>核心方法</h2>
+<ul><li>堵点一：草稿输入抄回主机。</li></ul>
+<p>- 以前同步等抄完。 - 现在异步排队抄。</p>
+<ul><li>堵点二：稀疏名单的页号。</li></ul>
+<p>- 稀疏就是只看挑中的段。 - 页号以前同步算。 - 现在走异步那条路。</p>
+<ul><li>堵点三：循环状态的座位号。</li></ul>
+<p>- 循环状态就是压缩的记忆。 - 取座位号会偷偷同步。 - 改成切片取，避开同步。</p>
+<ul><li>单卡读题和多卡读题统一。</li></ul>
+<p>- 共用同一条主机镜像路。</p>
+<ul><li>有些情况故意不走新路。</li></ul>
+<p>- 元数据留在显卡上时不走。 - 比如同机直连那种部署。</p>
+<h2>关键数据</h2>
+<table><thead><tr><th>场景</th><th>改之前</th><th>改之后</th><th>变化</th></tr></thead><tbody><tr><td>长题首字中位</td><td>733.0 毫秒</td><td>701.6 毫秒</td><td>快约百分之四点三</td></tr><tr><td>长题产出</td><td>每秒 7.52 个请求</td><td>每秒 7.66 个</td><td>涨约百分之一点九</td></tr><tr><td>中题产出</td><td>每秒 17.34 个</td><td>每秒 17.62 个</td><td>涨约百分之一点六</td></tr><tr><td>调度堵住时间</td><td>基线</td><td>快 4.1 到 7.3 倍</td><td>微基准自报</td></tr></tbody></table>
+<ul><li>整机是八张 H200。</li><li>一读一生成，各四卡。</li><li>模型是三千亿级大模型。</li><li>开了猜词和稀疏注意力。</li><li>长题约两千七百词。</li><li>八个人同时在跑。</li><li>中题约一千一百词。</li><li>十六个人同时在跑。</li><li>单人答案逐字对过。</li><li>跟改之前完全一致。</li><li>猜中长度在 2.66 到 2.91。</li></ul>
+<h2>保留</h2>
+<ul><li>要开猜词才吃得到。</li><li>不开猜词零开销。</li><li>也没有收益。</li><li>单卡读题那条路才走。</li><li>主机内存要能锁页。</li><li>锁页就是内存不被换走。</li><li>测的是英伟达卡。</li><li>不是你的 MI350X。</li><li>AMD 那边测试还在跑。</li><li>没跑完，不能默认能用。</li><li>第一轮冷启动被剔除了。</li><li>编译热身会影响首轮。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向</h2>
+<ul><li>首字慢先分三笔账。</li><li>读题本身算多久。</li><li>草稿搬运搬多久。</li><li>调度被堵住多久。</li><li>第三笔以前容易漏记。</li><li>压测要开猜词对照。</li><li>开和关各测一遍。</li><li>长题中题分开记。</li><li>并发八和十六分开记。</li><li>答案跟改之前逐字对。</li><li>猜中长度单独记。</li><li>AMD 上先确认测试过没。</li><li>没过就别默认吃到收益。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：读题生成分开跑。</li><li>草稿纸：读题算出的中间结果。</li><li>猜词：先打草稿再验。</li><li>调度线程：负责派活的线程。</li><li>锁页内存：不被换走的内存。</li><li>首字：第一个词等多久。</li><li>稀疏注意力：只看挑中的段。</li><li>循环状态：压缩版的记忆。</li></ul>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p></body></html>

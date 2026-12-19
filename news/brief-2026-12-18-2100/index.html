@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月18日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-18"/>
+<meta name="doc-ts" content="2026-12-19T04:58:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-18（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-18（21点版）</h1>
+<p>这轮正式版还是没动。 接着 19 点版往后看。 最对口的是 SGLang 那条。 分工读题时别堵调度。 首字能快几个百分点。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13494。 快照不是正式发版。</p>
+<p><strong>SGLang：分工读题别堵调度</strong></p>
+<p>#54891：读题收尾改异步了。</p>
+<p>分工就是读题生成分开跑。 读题机读完要交接草稿。 猜词就是先打草稿再验。 草稿的输入要抄回主机。 以前是堵着等抄完。 调度线程被钉在原地。 像快递员等打印面单。 后面的客人全跟着等。 现在抄写改成异步排队。 调度不用原地干等。 稀疏名单的页号也一样。 循环状态的座位号也一样。 八张 H200 整机实测。 一读一生成，各四卡。 长题首字中位快约百分之四。 产出涨约百分之一点九。 中题产出涨约百分之一点六。 单人答案逐字对过。 跟改之前完全一致。 划重点，条件不窄也不宽。 要开猜词才吃得到。 单卡读题那条路才走。 主机内存要能锁页。 测的是英伟达卡。 不是你的 MI350X。 AMD 那边测试还在跑。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/54891">https://github.com/sgl-project/sglang/pull/54891</a></p>
+<p><strong>SGLang：新卡专家计算能跑了</strong></p>
+<p>#57345：新一代卡接上了。</p>
+<p>专家混合就是分工答题。 每题只叫几个专家。 以前只认上一代卡。 新卡来了直接报错。 现在新卡有专用算法。 三种低精度权重都支持。 划重点，快慢没赢。 跟老路比产出还低一点。 读题慢约百分之五点六。 生成快约百分之零点六。 要等后续三条补齐。 补齐后生成快约百分之四。 还是输给自家另一条路。 答案分数基本没变。 这是能不能跑的账。 不是提速的账。 来源：<a href="https://github.com/sgl-project/sglang/pull/57345">https://github.com/sgl-project/sglang/pull/57345</a></p>
+<p><strong>TRT-LLM：权重每节点只读一遍</strong></p>
+<p>#20781：加载权重换新路。</p>
+<p>大模型权重有几百吉。 以前每张卡各读各的。 硬盘被重复读很多遍。 像八个人各抄一本词典。 现在一个节点读一遍。 读完分给需要的卡。 边读边装，不等全到。 划重点，默认不开。 要手动选这条路。 模型还得自己适配。 目前只有一个模型在排队。 不支持就直接报错。 不会偷偷退回老路。 没给加载快多少。 这是冷启动的账。 弹性扩容时要算进去。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/20781">https://github.com/NVIDIA/TensorRT-LLM/pull/20781</a></p>
+<p><strong>TRT-LLM：开机十分钟后首字变慢</strong></p>
+<p>#23522：一个隐蔽的坑修了。</p>
+<p>权重从共享存储加载。 加载完占着主机缓存。 几百吉全堆在内存里。 十分钟后系统来清理。 清理时整机卡几秒。 首字时间涨一到两成。 最慢的能拖到一秒多。 显卡本身一点没降频。 像仓库半夜盘点堵门。 现在加载完主动清缓存。 只清共享存储那部分。 服务启动默认自动开。 划重点，同机多实例不开。 怕清掉邻居还要用的。 你的压测要留意。 开机十分钟是个坎。 首字变慢先查主机缓存。 别先怪显卡和网络。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23522">https://github.com/NVIDIA/TensorRT-LLM/pull/23522</a></p>
+<p>其余几条简单带过。 vLLM 本轮三条。 多是代码搬家整理。 FlashInfer 本轮两条。 都是小修复。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 分工读题别堵调度那条</strong></p>
+<p>它跟你的分工评估直接对口。 首字慢可能不是读题慢。 是调度被抄写堵住了。 这篇把堵点和账都摆清了。 压测前值得先看。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复。 vLLM #73133 和 #75166。 SGLang #59518 和 #56605。</p></body></html>
