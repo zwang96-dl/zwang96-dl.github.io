@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 看图门口排队：图还没开算，门口先砍掉一半多"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/59853"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T23:00:10"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 看图门口排队：图还没开算，门口先砍掉一半多</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 看图门口排队：图还没开算，门口先砍掉一半多</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/59853">https://github.com/sgl-project/sglang/pull/59853</a> SGLang 团队，GitHub PR #59853（2026-12-20 合入，2026-12-20 15点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这是看图前处理那条线。</li><li>前处理就是门口安检。</li><li>图还没进模型开算。</li><li>门口先排二十多毫秒。</li><li>整单才六十多毫秒。</li><li>安检占了三分之一。</li><li>像登机五分钟。</li><li>安检排了二十分钟。</li><li>作者拿性能剖析器量过。</li><li>剖析器就是查慢在哪的工具。</li><li>测的是多相机看图题。</li><li>三台相机一起发图。</li><li>三处白忙活被找出来。</li><li>这条一次全砍了。</li></ul>
+<h2>核心方法</h2>
+<ul><li>第一处是指纹白算。</li><li>指纹就是图片身份证。</li><li>用来查缓存里有没有。</li><li>缓存全关时没人查。</li><li>指纹算了纯属白算。</li><li>现在缓存全关就跳过。</li><li>改用一个递增编号占位。</li><li>各张卡拿到同一个编号。</li><li>缓存开着时也不散算。</li><li>多张图指纹合成一批算。</li><li>只惊动显卡一次。</li><li>第二处是占位白拼。</li><li>图片在题里占一串位置。</li><li>以前先拼成一长串文字。</li><li>再重新切词一遍。</li><li>现在直接拼编号。</li><li>省掉拼字再切词。</li><li>没开预处理缓存时。</li><li>原图也不再抄一份存档。</li><li>解码改成单线程排队。</li><li>多线程抢显卡反而慢。</li><li>第三处是回收白忙。</li><li>旧地盘回收要查占用。</li><li>以前在显卡上算着查。</li><li>还要临时占显存。</li><li>现在走搬运通道悄悄查。</li><li>不惊动计算核心。</li><li>临时显存从五份变零。</li><li>图片预处理查表也缓存了。</li><li>同样尺寸不用反复查。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表。</p>
+<table><thead><tr><th>场景</th><th>改前</th><th>改后</th></tr></thead><tbody><tr><td>门口等待</td><td>约 21.9 毫秒</td><td>约 8.74 毫秒</td></tr><tr><td>整单中位</td><td>约 63.62 毫秒</td><td>约 51.16 毫秒</td></tr><tr><td>整单慢尾</td><td>约 66.79 毫秒</td><td>约 51.96 毫秒</td></tr><tr><td>缓存开整单</td><td>约 68.01 毫秒</td><td>约 56.48 毫秒</td></tr></tbody></table>
+<ul><li>门口等待快约二点四倍。</li><li>整单省约十二点五毫秒。</li><li>缓存开着省约十一点五毫秒。</li><li>测的是三相机看图题。</li><li>看图部分约九百五十词。</li><li>文字部分约一百一十九词。</li><li>只生成五个词就停。</li><li>每组测了三十五次。</li><li>答案二十一题全对。</li><li>重复图缓存照样命中。</li><li>一千零六十五词命中一千零二十四。</li><li>不同图没有误命中。</li><li>显存基本没多占。</li><li>数字全是作者自报。</li><li>有个保留要记。</li><li>自动测试 AMD 那项挂了。</li><li>挂的原因没在说明里写。</li><li>测的是英伟达 B200。</li><li>不是你的 MI350X。</li><li>只生成五个词。</li><li>长生成时占比会变小。</li><li>门口省的是固定开销。</li><li>输出越长越不显眼。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在做多模态评估。</li><li>首字慢不一定是模型慢。</li><li>可能慢在门口前处理。</li><li>这笔账要单独量。</li><li>别全算到读题头上。</li><li>分工部署同理。</li><li>读题机收到图先安检。</li><li>安检慢会冒充读题慢。</li><li>缓存开和关分开测。</li><li>两条路省的账不一样。</li><li>图数分档测。</li><li>一张图和多相机不一样。</li><li>指纹那笔随图数涨。</li><li>输出长度分档测。</li><li>短输出时门口占比大。</li><li>长输出时别拿这个做预算。</li><li>AMD 上要自己重测。</li><li>这条自动测试 AMD 挂了。</li><li>上你的卡前先验一遍。</li><li>答案跟改前逐词对。</li><li>缓存命中率单独记。</li></ul>
+<h2>术语表</h2>
+<ul><li>前处理：图进模型前的安检。</li><li>指纹：图片的身份证编号。</li><li>占位：图片在题里占的位置。</li><li>剖析器：查慢在哪的工具。</li><li>搬运通道：显卡专门搬数据的路。</li><li>慢尾：最慢那批客人的等待。</li></ul></body></html>
