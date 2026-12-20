@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月19日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-19"/>
+<meta name="doc-ts" content="2026-12-20T06:58:48"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-19（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-19（23点版）</h1>
+<p>这轮正式版还是没动。 接着 21 点版往后看。 最对口的是续集那条。 19 点版修了退房漏账。 这轮发现修过头了。 客人回来续住被拦在门外。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13527。 快照不是正式发版。</p>
+<p><strong>SGLang：客人回来续住，换个新房间号</strong></p>
+<p>#59821：19 点版的续集来了。</p>
+<p>这是分工部署那条线。 读题机和生成机分工。 两边靠房间号对账。 19 点版加了退房名单。 迟到的旧单子直接扔。 防的是空房间被复活。</p>
+<p>这轮发现一个新坑。 生成机有时要暂停请求。 比如显存不够先撤下来。 回来要重算前半段。 重算前先发交接单。 再发正式的重算请求。 两份用的还是旧房间号。 交接单先到。 读题机一看退房名单。 当成迟到单扔了。 正式请求后到。 房间重开了。 却等不到交接单。 客人只能干等。 最后只出四五个词。 本该出五百一十二个。</p>
+<p>像退房后回来续住。 前台把行李单扔了。 人进了房，行李没了。 修法很简单。 续住就换新房间号。 旧单子照扔不误。 新单子走新号。 两边不用商量就对齐。 号码由旧号推出来。 每台机器算得一样。</p>
+<p>划重点，没测速度。 正常生成一步没变。 只在续住时多算个号。 真机测了两张新卡。 修前出四到八个词。 修后五百一十二个齐了。 英伟达的卡和流水线。 不是你的 MI350X。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/59821">https://github.com/sgl-project/sglang/pull/59821</a></p>
+<p><strong>SGLang：生成队分工后，草稿池也多装六成</strong></p>
+<p>#55307：19 点版那条的收尾。</p>
+<p>19 点版讲长题分工读。 录完快路再量剩余显存。 剩多少全给草稿池。 草稿池就是存中间结果的地方。 这条补上生成队分工。 生成队分工是常见配法。 大模型分工部署常用。 以前这配法量不准。 要么直接报错。 要么白留十个 G 以上。 现在按真实形状量。 每台量完取最小值。 保证各台装量一致。 实测八张英伟达新卡。 草稿池装量涨一点六二倍。 同时在跑的人数翻倍多。 答案分数基本没掉。 划重点，默认还不开。 要手动开环境开关。 多机大部署还没验过。 作者自己写了待办。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/55307">https://github.com/sgl-project/sglang/pull/55307</a></p>
+<p><strong>Mooncake：六十四份拷贝并成一份</strong></p>
+<p>#6608：搬运环节合并了。</p>
+<p>这是多卡传话那条线。 每台卡给同伴发一份数据。 以前逐个同伴发。 六十四台就发六十四次。 每次都要等系统调度。 现在连着的合并成一次。 像六十四封信分开寄。 改成装一个大箱子。 实测拷贝快约六十一倍。 从二百一十四微秒。 降到三点五微秒。 划重点，这只是拷贝环节。 不是整单快六十一倍。 整单收益没给。 还有个顺带修复。 掉线的同伴以前被乱写。 旧数据会盖进它的位置。 现在跳过掉线的。 测的是英伟达小卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6608">https://github.com/kvcache-ai/Mooncake/pull/6608</a></p>
+<p><strong>vLLM：清缓存别把账本一起清了</strong></p>
+<p>#75075：一个记账坑修了。</p>
+<p>这是草稿外存那条线。 草稿放不下就存到内存。 存之前先看用过几次。 用得多的才值得存。 像图书馆只留热门书。 清缓存时有个问题。 总账本留下了。 每个客人的小账被清了。 客人跨过清理还在跑。 同一本书会被数两次。 热门判断就失真了。 现在小账也保留。 只清无关的记录。 划重点，没给速度数字。 只证明账记对了。 四百八十五个测试过了。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/75075">https://github.com/vllm-project/vllm/pull/75075</a></p>
+<p>其余几条简单带过。 vLLM 看图预处理挪到显卡。 只对一个国产看图模型。 没给速度数字。 SGLang 英特尔卡猜词补齐。 跟你的卡无关。 llama.cpp 手机芯片又提速。 本地跑的，不展开。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 周末本来就不发新批。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 续住换新房间号那条</strong></p>
+<p>它跟你的分工评估直接对口。 19 点版的修复有副作用。 暂停续住是压测必造的场面。 不出错，只出几个词就停。 这种坑最难查。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复。 vLLM #64634 和 #75925。 llama.cpp #35226。 TRT-LLM #24199。</p></body></html>
