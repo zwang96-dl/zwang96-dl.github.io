@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 共享开头还在写：别清掉，后面整段都作废"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/75430"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T10:59:24"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 共享开头还在写：别清掉，后面整段都作废</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 共享开头还在写：别清掉，后面整段都作废</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/75430">https://github.com/vllm-project/vllm/pull/75430</a> vLLM 团队，2026-12-20 合入。 2026-12-20 3点版深读。 原文是合并说明，没有配图。 关键数据抄录成表。</p>
+<h2>人话解读</h2>
+<p>这是草稿外存那条线。 草稿就是算过的中间结果。 放不下就存到内存里。 下次开头一样能复用。 省掉重新读一遍题。</p>
+<p>两单开头一样时。 开头那段只存一份。 后面各自的部分。 接在共享开头后面。 像两本书共用第一章。 后面章节各写各的。</p>
+<p>仓库满了要清理。 清掉不常用的旧稿。 腾地方给新稿。 以前只护已经存好的。 共享开头存好了。 清理时不会动它。</p>
+<p>漏就漏在还在写的。 第一单正在写共享开头。 还没写完，账上没有。 第二单的后半段先到了。 清理这时扫过来。 把还在写的开头清了。 后半段留着也没用。 没有开头，接不上。 整段复用直接归零。</p>
+<p>现在还在写的也护住。 护法是发一张保留牌。 清理看到牌就绕开。 写完牌才收回。 命中计数不受影响。 清理顺序也不受影响。 只多护这一段。</p>
+<h2>核心方法</h2>
+<ul><li>共享开头分两种状态。</li><li>已经存好的以前就护。</li><li>还在写的以前没人护。</li><li>现在两种都发保留牌。</li><li>清理时绕开带牌的。</li><li>不改命中计数。</li><li>不改清理先后顺序。</li><li>这是前一条修复的续集。</li></ul>
+<h2>关键数据</h2>
+<p>测法先说清。 小模型，零点六十亿参数。 一张英伟达 H200。 内存仓库故意开小。 只有四百四十八兆。 就是要逼出清理。</p>
+<p>两单共享开头两千多词。 第二单全长四千多词。 中间插一单无关的。 清掉显卡缓存再重放。 数第二单复用了多少词。</p>
+<table><thead><tr><th>到达顺序</th><th>修前复用词数</th><th>修后复用词数</th></tr></thead><tbody><tr><td>先共享单，再无关单，再重放</td><td>0</td><td>4096</td></tr><tr><td>先无关单，再共享单，再重放</td><td>4096</td><td>4096</td></tr></tbody></table>
+<p>划重点，顺序决定一切。 第一种顺序修前全丢。 修后几乎全中。 第二种顺序本来就全中。 修不修没差别。 别只报第一种顺序。 那是中招的那种。 另一种是正常情况。</p>
+<p>跑了三个随机种子。 结果完全一样。 第一个生成的词。 修前修后也对得上。 说明没把答案弄坏。</p>
+<p>没给速度数字。 只数复用词数。 复用多不等于快多少。 快多少要自己测。 测的是英伟达卡。 不是你的 MI350X。 数字全是作者自报。 没有独立复测。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估旧稿复用。 这条最值得学的是造顺序。 复用为零有两种可能。 一种是真没命中。 一种是开头被清了。 只看复用率分不出来。</p>
+<p>你的压测要故意排顺序。 先发共享开头的单。 再发无关单把仓库挤满。 最后重放共享单。 数复用词数掉没掉。 换个顺序再跑一遍。 两种顺序对照着记。</p>
+<p>仓库大小也要分档。 仓库大时清理不触发。 这个坑根本不露头。 仓库小才中招。 你的评估仓库开多大。 决定这类坑算不算数。 别拿小仓库的账。 去套大仓库的部署。</p>
+<p>同轮还有两个亲戚坑。 清缓存后旧稿盖新稿。 存稿失败掀翻生成。 三条都是外存的账。 你的压测清单里。 清理、重置、存失败。 这三场都要造。</p>
+<h2>术语表</h2>
+<ul><li>草稿：算过的中间结果。</li><li>外存：草稿存到内存或硬盘。</li><li>共享开头：两单一样的那段。</li><li>保留牌：清理时绕开的标记。</li><li>复用词数：真借到的词数。</li><li>清理：仓库满时清旧稿。</li></ul></body></html>
