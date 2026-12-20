@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 跨机借草稿：只锁要借的那几页，别封整排书架"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/74689"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T08:58:03"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 跨机借草稿：只锁要借的那几页，别封整排书架</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 跨机借草稿：只锁要借的那几页，别封整排书架</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/74689">https://github.com/vllm-project/vllm/pull/74689</a> vLLM 团队，2026-12-20 合入。 2026-12-20 1点版深读。 原文是合并说明，没有配图。 关键数据抄录成表。</p>
+<h2>人话解读</h2>
+<p>这是跨机共享旧稿那条线。 旧稿就是算过的中间结果。 专业叫法是草稿纸缓存。 题目开头一样时能复用。 省掉重新读一遍题。 旧稿可以存在同伴机器上。 要用时跨机借过来。</p>
+<p>借之前要先锁住。 锁住是防它被清掉。 以前查到命中就全锁。 连用不上的部分也锁。 客人只需要前半段。 后半段也跟着锁。 超出的部分还要等。 最长能等五秒。 等的是锁的确认。</p>
+<p>像去图书馆借三页。 却把整排书架封起来。 别人借不了。 自己还要等封条贴完。 明明只看三页。 等的时间比看还长。</p>
+<p>现在只锁真正要借的。 借哪几页锁哪几页。 用不上的不锁不等。 还有个顺带改进。 没有别的搬运在跑时。 写完立刻报完成。 不用等下一轮汇总。</p>
+<p>有个保留要记清。 查到和真借之间。 稿可能被清掉。 这时没法只补缺页。 整段旧稿只能重算。 因为回执报不了部分成功。 要么全借到。 要么全重算。</p>
+<h2>核心方法</h2>
+<ul><li>只锁真正要借的页。</li><li>用不上的命中不锁。</li><li>不再为多余部分干等。</li><li>没别的搬运时立刻报完。</li><li>借前被清就整段重算。</li><li>回执不支持部分成功。</li><li>借稿逻辑其余不变。</li></ul>
+<h2>关键数据</h2>
+<p>测法先说清。 小模型，零点六十亿参数。 每轮两张英伟达 H200。 题目约四千词。 只出八个词。 每组配对跑六轮。</p>
+<p>小仓库组，每台一 G。</p>
+<table><thead><tr><th>并发</th><th>修前每秒单数</th><th>修后每秒单数</th><th>涨幅</th></tr></thead><tbody><tr><td>8</td><td>2.94</td><td>26.74</td><td>约九倍</td></tr><tr><td>16</td><td>3.58</td><td>31.49</td><td>约九倍</td></tr><tr><td>32</td><td>6.09</td><td>34.51</td><td>约五点七倍</td></tr><tr><td>64</td><td>11.97</td><td>29.41</td><td>约二点五倍</td></tr><tr><td>128</td><td>19.00</td><td>19.10</td><td>基本没差</td></tr></tbody></table>
+<p>划重点，这组没借到稿。 作者自己明说了。 修后复用为零。 快在不再干等。 修前三十轮里二十六轮。 都撞上五秒等待上限。 修后零轮撞上。 九倍是止损的账。 不是借稿的功劳。</p>
+<p>大仓库组，每台十六 G。</p>
+<table><thead><tr><th>并发</th><th>修前每秒单数</th><th>修后每秒单数</th><th>涨幅</th></tr></thead><tbody><tr><td>8</td><td>5.82</td><td>6.28</td><td>约百分之八</td></tr><tr><td>16</td><td>6.35</td><td>6.80</td><td>约百分之七</td></tr><tr><td>32</td><td>6.54</td><td>7.03</td><td>约百分之八</td></tr><tr><td>64</td><td>11.99</td><td>12.26</td><td>约百分之二</td></tr><tr><td>128</td><td>18.29</td><td>19.34</td><td>约百分之六</td></tr></tbody></table>
+<p>这组才是真借到。 八到三十二并发时。 整段旧稿都复用了。 首字等待中位降四成多。 具体是百分之四十二到四十八。</p>
+<p>答案对不对也验了。 贪心出词对了绝大多数。 约三千单对了九成七。 另一组严格对照全对。 四百九十六单全对。 没对上的原因没细说。</p>
+<p>测的是英伟达卡。 不是你的 MI350X。 小模型短出词。 跟你的多模态长题不同。 数字全是作者自报。 没有独立复测。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估旧稿复用。 这条最值得学的是记账法。 同一条改动两本账。 没借到时涨九倍。 真借到时涨百分之七。 只看标题数字会被骗。 先问复用率是多少。 再看产出涨了多少。</p>
+<p>仓库大小要分档测。 仓库小装不下整段。 借稿容易变干等。 仓库大才真复用。 你的压测要扫仓库档位。 每档记复用率和等待。 撞等待上限的次数。 也要单独计数。</p>
+<p>整段重算这个保留。 也要进压测。 故意让稿在借前被清。 看产出掉多少。 看首字尾巴拉多长。 部分成功不支持。 是设计取舍不是 bug。 但账要算在它头上。</p>
+<p>换到你的卡上要重测。 锁和等待是软件逻辑。 跟卡关系不大。 但搬运通道是另一套。 你的卡跨机怎么搬。 等待的样子可能不同。 先确认只锁要借的。 再扫仓库档位。</p>
+<h2>术语表</h2>
+<ul><li>旧稿：算过的中间结果。</li><li>草稿纸：同上，存中间结果处。</li><li>锁住：防旧稿被清掉的标记。</li><li>命中：查到能复用的旧稿。</li><li>首字等待：第一字出来要多久。</li><li>复用率：真借到的比例。</li><li>回执：搬运完成的通知。</li></ul></body></html>

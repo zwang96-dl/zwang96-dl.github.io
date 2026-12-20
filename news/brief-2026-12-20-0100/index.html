@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月20日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T08:57:46"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-20（1点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-20（1点版）</h1>
+<p>这轮正式版还是没动。 接着 23 点版往后看。 最对口的是借草稿那条。 跨机借旧稿以前干等五秒。 现在只锁真正要借的那几页。 深读笔记已经同步生成。 另有一条昨晚漏掉的补报。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13532。 快照不是正式发版。</p>
+<p><strong>vLLM：跨机借草稿，别把整排书都锁上</strong></p>
+<p>#74689：借草稿的等法改了。</p>
+<p>这是跨机共享旧稿那条线。 旧稿就是算过的中间结果。 存同伴机器上能省重算。 以前查到命中就全锁上。 锁住防它被清掉。 连用不上的部分也锁。 超出的部分还要干等。 最长能等五秒。 像去图书馆借三页。 却把整排书架封起来。 现在只锁真正要借的。 借哪几页锁哪几页。 划重点，数字要分开看。 小仓库那组涨得吓人。 八人并发产出涨约九倍。 但那组其实没借到稿。 快在不再干等五秒。 不是借稿本身变快了。 大仓库那组才是真借到。 整段旧稿都复用了。 产出涨约百分之七。 首字等待中位降四成多。 还有个保留要记。 借之前稿被清掉的话。 整段只能重算。 没法只补缺的那页。 测的是英伟达 H200。 不是你的 MI350X。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/74689">https://github.com/vllm-project/vllm/pull/74689</a></p>
+<p><strong>vLLM：看图位置传过来，生成机先验一遍</strong></p>
+<p>#70082：分工交接加了道安检。</p>
+<p>这是多模态分工那条线。 读题机和生成机分工。 图片位置要跟着传过去。 位置就是图在题里的坐标。 以前生成机不验这个数。 数太大超出它的表。 可能直接写坏内存。 读题机也验不了。 它不知道生成机的表多大。 现在生成机自己报上限。 收到位置先对一遍。 连猜词要多看的几步。 也一起算进去。 超限就拒掉这一单。 机器照常接下一单。 划重点，没给速度数字。 只证明拒得对。 测的是假权重小模型。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/70082">https://github.com/vllm-project/vllm/pull/70082</a></p>
+<p><strong>Xinference v5.1.0：昨晚漏掉的补报</strong></p>
+<p>这是昨晚发的新版本。 23 点版没赶上收。 它是个统一部署平台。 底下能挂好几个引擎。 这版主打跨机共享旧稿。 多卡切分也能共享了。 三个主流引擎都支持。 分工交接也扩了范围。 一组模型有多份草稿。 现在能一起交接。 派活也变聪明了。 优先派给有旧稿的机器。 划重点，没给速度数字。 发布说明只有功能清单。 快多少要自己测。 来源：<a href="https://github.com/xorbitsai/inference/releases/tag/v5.1.0">https://github.com/xorbitsai/inference/releases/tag/v5.1.0</a></p>
+<p>其余几条简单带过。 SGLang 只修了测试夹具。 运行代码一点没动。 TRT-LLM 修了新版语言兼容。 首单不返回的问题。 llama.cpp 手机芯片又提速。 本地跑的，不展开。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 周末本来就不发新批。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有新的推理服务发布。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>讨论还是前几天的。 跟推理服务不对口。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 跨机借草稿那条</strong></p>
+<p>它跟你的旧稿评估直接对口。 九倍那个数字最容易误读。 那是没借到稿时的账。 真借到是另一本账。 两本账分开记才不被骗。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：23点版已报的不重复。 SGLang #59821 和 #55307。 Mooncake #6608。 vLLM #75075。</p></body></html>
