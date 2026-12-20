@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 迟到交接单：清掉的房间被复活，账本只涨不消"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/58401"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T03:00:00"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 迟到交接单：清掉的房间被复活，账本只涨不消</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 迟到交接单：清掉的房间被复活，账本只涨不消</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/58401">https://github.com/sgl-project/sglang/pull/58401</a> SGLang 团队，2026-12-19 合入。 2026-12-19 19点版深读。 原文是合并说明，没有配图。 关键情况抄录成表。</p>
+<h2>人话解读</h2>
+<p>这是分工部署那条线。 读题机先把题读完。 草稿纸搬给生成机。 生成机接着往下写。 两边靠房间号对账。 房间号就是每单的编号。</p>
+<p>客人等太久会超时。 客人也可能中途取消。 这时读题机把房间清掉。 账本上这单就算结了。</p>
+<p>麻烦出在迟到的交接单。 生成机晚一步才报到。 说我这边准备好了。 旧代码照单全收。 清掉的房间又活了。</p>
+<p>像酒店已经退房了。 快递还往房间里塞包裹。 前台账本上又有了记录。 却没人再来清理。 包裹越堆越多。</p>
+<p>更阴的是房间号复用。 下一位客人用了同号。 账本里还躺着旧记录。 系统可能读到旧地址。 把草稿搬去错的地方。 还不一定报错。</p>
+<p>修法是留一份退房名单。 清掉的房间记在名单上。 迟到单子对上名单。 直接扔掉，不登记。 名单最多记一万六千间。 满了先忘最旧的。</p>
+<p>真要复用房间号也行。 走正门重新登记。 登记那一刻才从名单划掉。 先到交接单后登记的正常流程。 一点不受影响。</p>
+<h2>核心方法</h2>
+<ul><li>清房间和收单子共用一把锁。</li><li>以前两边各干各的会打架。</li><li>现在排队一个个来。</li><li>退房名单最多一万六千间。</li><li>满了按先来后到忘旧的。</li><li>迟到单子查名单直接扔。</li><li>重新登记才划掉名单。</li><li>三条搬运路共用这套逻辑。</li><li>搬运路就是草稿的运输方式。</li><li>传输协议一点没改。</li><li>老版本不用跟着升级。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场面</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>超时后迟到单子</td><td>房间被复活</td><td>单子被扔掉</td></tr><tr><td>账本残留</td><td>一直堆着</td><td>不留残留</td></tr><tr><td>房间号复用</td><td>可能读到旧地址</td><td>走正门重新登记</td></tr><tr><td>正常先单后登记</td><td>正常</td><td>正常，不受影响</td></tr></tbody></table>
+<p>测法也要看清。 新写了七个场面测试。 单对单迟到测了。 多对一迟到也测了。 流水线多卡复制也测了。 多线程同时清和收也测了。 没出现死锁和残留。</p>
+<p>老测试跑了二百七十九个。 全过，一个没挂。 真机测了一读一生成。 两张英伟达 H20 卡。 小模型走真实搬运通道。 五单故意让它超时。 再发迟到单子看反应。</p>
+<p>没测的也明说了。 没给速度数字。 只证明漏账堵住了。 测的不是你的 MI350X。 数字全是作者自报。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工部署。 超时和取消必须造进压测。 正常跑通不算数。 客人中途跑掉才是常态。</p>
+<p>压测时盯三笔账。 账本条目数随时间涨不涨。 显存占用回不回落。 取消后新单答案对不对。</p>
+<p>故意造迟到场面。 生成机晚报到几秒。 读题机先超时清房。 看账本有没有残留。 再复用同号发新单。 答案跟单机对一遍。</p>
+<p>长跑测试更要看。 漏账一小时看不出来。 跑一夜账本堆满。 产出慢慢掉还不报错。 最容易误判成卡不行。</p>
+<p>退房名单有上限。 一万六千间满了忘旧的。 超高频取消时。 很旧的迟到单子可能漏网。 这个边界自己记一笔。</p>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>房间号：每单的对账编号。</li><li>交接单：生成机报到的消息。</li><li>退房名单：已清房间的记录。</li><li>漏账：账本只涨不消。</li><li>搬运路：草稿的运输方式。</li><li>流水线：模型切段分卡跑。</li></ul>
+<h2>保留</h2>
+<ul><li>没给速度数字。</li><li>只证明漏账堵住了。</li><li>退房名单满了会忘旧的。</li><li>真机只测小模型一读一生成。</li><li>测的 H20 不是 MI350X。</li><li>数字全是作者自报。</li></ul></body></html>
