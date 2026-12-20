@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 抢位置先结账：别让客人把同一句重读一遍"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/59736"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T15:00:08"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 抢位置先结账：别让客人把同一句重读一遍</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 抢位置先结账：别让客人把同一句重读一遍</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/59736">https://github.com/sgl-project/sglang/pull/59736</a> SGLang 团队，2026-12-20 合入。 2026-12-20 7点版深读。 原文是合并说明，没有配图。 关键数据抄录成表。</p>
+<h2>人话解读</h2>
+<p>这是分工部署那条线。 分工就是读题生成分开跑。 读题机负责读懂题目。 生成机负责一个词一个词答。 两边靠交接单对账。</p>
+<p>生成这边有个时间差。 显卡算得比调度快一步。 新词已经算出来了。 模型的循环状态已经往前走了。 循环状态是压缩的记忆。 但调度还没把新词记进账本。 账本还停在上一个词。</p>
+<p>这时显存紧张了。 要抢位置，请客人先让位。 让位前要存一份状态。 存的是已经往前走的状态。 账本却以为还没走。 回来接着跑时。 客人会把同一句再读一遍。 像存档存到了下一页。 回来还从上一页接着读。 同一段读了两遍。 答案悄悄变，还不报错。 这是最坑的一种错。</p>
+<p>现在抢位置前先结账。 把待记的新词先记上。 已经答完的客人先送走。 送走就腾出位置了。 再重新看显存够不够。 够了就不抢了。 白抢一通也省了。</p>
+<p>还有一处顺手改了。 生成时副本往外存。 以前边算边往外搬。 现在等抢谁定下来再搬。 被抢走的客人不用搬了。 省下白搬的功夫。 最后的副本和释放顺序不变。</p>
+<h2>核心方法</h2>
+<ul><li>抢位置前先提交待记的新词。</li><li>答完的客人先移除。</li><li>再重新检查显存够不够。</li><li>够了就跳过抢位置。</li><li>副本搬运等名单定下来再发。</li><li>只搬留下来的客人。</li><li>最后副本和释放顺序不变。</li></ul>
+<h2>关键数据</h2>
+<p>先说速度。 作者明说没测出稳定涨幅。 产出没有一致的提升。 这条只证明答案修对了。 别拿它做速度预算。</p>
+<table><thead><tr><th>测法</th><th>结果</th></tr></thead><tbody><tr><td>处理器聚焦测试</td><td>183 个加 334 个子测试全过</td></tr><tr><td>显卡备份测试</td><td>18 个全过</td></tr><tr><td>两张 H200 分工强抢两次</td><td>答案跟没抢时一致</td></tr><tr><td>九十六个回答抢四十七次</td><td>答案全对上参考</td></tr><tr><td>猜词缓存文件</td><td>621 个逐字节一致</td></tr></tbody></table>
+<p>九十六个回答那组覆盖面广。 有文件外存草稿。 有显存压力下回放。 有主机池备份。 还有猜词草稿。 四种场面都抢过。 答案全对上。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>它跟你的分工评估直接对口。 你正在评估 SGLang 分工部署。 抢位置是压测必造的场面。 显存故意开小就会触发。</p>
+<p>这个时间差平时看不见。 不抢位置一切正常。 一抢位置答案就变。 还不报错，不留痕迹。 只看产出根本发现不了。</p>
+<p>压测要这样造。 故意把显存压紧。 逼它反复抢位置。 同一题抢和不抢各跑一遍。 答案逐词对一遍。 对不上就是中招了。</p>
+<p>还有一笔账要分开记。 抢完发现位置够了。 那就不该抢。 白抢一次的代价也要数。 回来首词等待单独记。</p>
+<h2>保留</h2>
+<ul><li>没给速度数字。</li><li>产出没稳定涨幅。</li><li>测的是两张英伟达 H200。</li><li>小模型，不到十亿参数。</li><li>多卡切分没测。</li><li>多段流水线没测。</li><li>不是你的 MI350X。</li><li>数字全是作者自报。</li><li>没有独立复测。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>抢位置：显存紧张请客人让位。</li><li>循环状态：模型压缩的记忆。</li><li>草稿：算过的中间结果。</li><li>猜词草稿：先猜几个词再验。</li><li>回放：提前录好的动作重放。</li></ul></body></html>
