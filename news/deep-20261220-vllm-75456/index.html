@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 混合模型被抢位置：草稿也能存了，回来不用重读"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/75456"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T12:58:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 混合模型被抢位置：草稿也能存了，回来不用重读</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 混合模型被抢位置：草稿也能存了，回来不用重读</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/75456">https://github.com/vllm-project/vllm/pull/75456</a> vLLM 团队，2026-12-20 合入。 2026-12-20 5点版深读。 原文是合并说明，没有配图。 关键数据抄录成表。</p>
+<h2>人话解读</h2>
+<p>这是草稿外存那条线。 草稿就是算过的中间结果。 显存紧张时要抢位置。 低优先级客人先让位。 让位前把草稿存出去。 存到主机内存里。 位置空出来再回来。 把草稿读回来接着生成。 不用从头再读一遍题。 像游戏写到一半先存档。</p>
+<p>这个开关叫抢占时存稿。 以前混合模型用不了。 混合模型有两种状态。 一种是普通注意力草稿。 一种是循环状态。 循环状态是压缩的记忆。 不像草稿逐词存着。 两种状态必须配套。 只存一种回来接不上。 所以以前直接报错拒绝。 宁可不用，也不存半套。</p>
+<p>现在两种一起存。 存的时机有讲究。 生成走到整齐的存档点。 核心会把循环状态留一份。 这条就存那一份。 连同注意力草稿一起。 回来正好能接上。</p>
+<p>还没存档点怎么办。 比如读题时就被抢了。 这时还没有可存的状态。 那就跳过，不硬存。 回来老老实实重算。 总比存半套读错强。</p>
+<p>还有两个前置条件。 保留间隔必须设为零。 每块大小必须是一。 不满足就别开这个模式。 这是这条定的规矩。</p>
+<h2>核心方法</h2>
+<ul><li>抢占时存稿扩到混合模型。</li><li>注意力草稿和循环状态一起存。</li><li>只存最近整齐存档点的状态。</li><li>没存档点就跳过存稿。</li><li>保留间隔必须为零。</li><li>每块大小必须为一。</li><li>没被抢的客人零写入。</li></ul>
+<h2>关键数据</h2>
+<p>测法先说清。 小模型，零点八十亿参数。 一张英伟达 H200。 每单强制抢占一次。 回来前清掉显卡缓存。 逼它真从内存读回。 数存了多少、读回多少。</p>
+<table><thead><tr><th>存档点词数</th><th>存出大小</th><th>读回大小</th><th>答案对上</th></tr></thead><tbody><tr><td>8640</td><td>119.9 MiB</td><td>119.9 MiB</td><td>32/32</td></tr><tr><td>16704</td><td>214.4 MiB</td><td>214.4 MiB</td><td>32/32</td></tr><tr><td>32832</td><td>403.4 MiB</td><td>403.4 MiB</td><td>32/32</td></tr></tbody></table>
+<p>划重点，存多少读多少。 三档一兆不差。 答案三十二个词全对。 说明接得上、没读错。</p>
+<p>再看省了多少写入。 没被抢的客人零写入。 一开始就存的那种模式。 同三档要写更多。 分别是一百三十八兆多。 二百三十三兆。 四百二十二兆。 抢占时才存更省。 代价是没抢到就没存档。 真被抢时才临时存。</p>
+<p>没给速度数字。 只证明存得下读得回。 回来快多少没测。 重算省了多少也没测。 测的是英伟达卡。 不是你的 MI350X。 小模型单卡。 数字全是作者自报。 没有独立复测。</p>
+<p>还有个细节值得记。 存哪一块状态有讲究。 测试专门验了一件事。 存的那块。 和核心回来用的那块。 必须是同一块。 对不上回来就接错。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估旧稿复用。 抢位置是必造的场面。 并发压满时总有人让位。 让位的人回来快不快。 直接影响尾巴延迟。</p>
+<p>先确认你的模型类型。 纯注意力模型没这问题。 混合模型以前直接被拒。 现在能开，但有条件。 保留间隔和块大小。 两个参数先对一遍。 对不上开关开了也白开。</p>
+<p>压测要故意造抢占。 每单强制抢一次。 回来前清显卡缓存。 数存出和读回的兆数。 对不上就是账有问题。 答案跟没抢的对一遍。</p>
+<p>三笔账分开记。 没被抢时写了多少。 被抢时存了多少。 回来读回花多久。 零写入是这模式的卖点。 但临时存可能堵回来。 回来首词等待单独量。</p>
+<p>读题时被抢也要造。 那时没存档点会跳过。 回来只能整段重算。 这笔重算账别漏。 它可能正是尾巴来源。</p>
+<p>同轮还有个亲戚坑。 清理卡住命令会丢。 清稿和留稿都不生效。 你的压测清单里。 抢占、清理、清稿。 这三场都要造。</p>
+<h2>术语表</h2>
+<ul><li>草稿：算过的中间结果。</li><li>外存：草稿存到内存或硬盘。</li><li>抢占：显存紧张时先让位。</li><li>混合模型：两种状态的模型。</li><li>循环状态：压缩的记忆。</li><li>存档点：状态整齐的时刻。</li></ul></body></html>
