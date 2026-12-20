@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月20日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T18:58:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-20（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-20（11点版）</h1>
+<p>这轮正式版还是没动。 接着 9 点版往后看。 最对口的是 Dynamo 那条。 客人排队开始讲公平了。 谁被拖得最惨谁先上。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 Xinference 还是 v5.1.0。 llama.cpp 快照涨到 b13550。 快照不是正式发版。</p>
+<p><strong>Dynamo：排队讲公平，被拖惨的先上</strong></p>
+<p>#20523：新排队规矩合入了。</p>
+<p>这是路由派活那条线。 智能体就是会自己干活的程序。 它一会儿查资料。 一会儿回来接着问模型。 以前谁先来谁先上。 忙起来有人一直被插队。 现在按被拖的程度排。 拖得越惨，越靠前。 像医院分诊。 重症先看，不按挂号顺序。 子任务跟父任务算一户。 拆再多小号也不占便宜。 查资料那段时间不计时。 回来接着算旧账。 共享开头算省下的活。 哪怕草稿被挤掉了。 也照样给它记功。 被拖到两倍就强制放行。 这个门槛能调，也能关。 划重点，没给速度数字。 只证明排队规矩跑得对。 重叠请求和三代子任务都测了。 测的是路由逻辑测试。 没上真显卡整机测。 不是你的 MI350X。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20523">https://github.com/ai-dynamo/dynamo/pull/20523</a></p>
+<p><strong>Dynamo：探图片大小，别把整张图吞进来</strong></p>
+<p>#20172：一个多模态小坑修了。</p>
+<p>路由派活前要看图多大。 它只想偷看图片开头。 先拿四千字节。 不够再拿六万四千字节。 以前对方多塞数据。 它也照单全收进内存。 像问个身高。 对方把整本相册塞过来。 现在多塞就直接拒绝。 只留说好的那一段。 探不到也不耽误答题。 退回按文字开头派活。 请求照样能成功。 划重点，没给速度数字。 只证明超量会被拦。 正常图片尺寸照样读得出。 测的是本地小服务器。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20172">https://github.com/ai-dynamo/dynamo/pull/20172</a></p>
+<p><strong>SGLang：腾讯新看图模型来了，带猜词</strong></p>
+<p>#51672：一条大改合入了。</p>
+<p>新模型叫 Hy4。 能看图，也能看视频。 还带猜词草稿。 猜词就是实习生先打草稿。 专家再一遍改对。 图片编码留了固定地盘。 不跟生成抢显存抢到崩。 不合规的请求进门就拒。 不占队列，不白算。 划重点，没给速度数字。 只给了答题分数。 数学题对了约九成六。 一千三百多道题全跑完。 零报错。 测的是八张英伟达 H200。 还有新一代英伟达机柜。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/51672">https://github.com/sgl-project/sglang/pull/51672</a></p>
+<p><strong>SGLang：看图算法别悄悄降级</strong></p>
+<p>#59812：一个静默降级的坑修了。</p>
+<p>看图算法以前按卡写死。 只有新卡走自动挑选。 别的卡悄悄退回慢算法。 不报错，也不提醒。 像开关写着自动挡。 其实一直挂着一挡跑。 现在各家卡都走统一挑选。 AMD 卡默认走自家快算法。 多段图片拼一起也不崩了。 划重点，旧挑法确实亏。 新卡上慢算法慢三到四成。 这是看图一小段的账。 不是整单首字的账。 只跑了单元测试。 没给整机速度。 测的是英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59812">https://github.com/sgl-project/sglang/pull/59812</a></p>
+<p><strong>SGLang：生图题面录制别一失败就全关</strong></p>
+<p>#59907：生图又快了一点点。</p>
+<p>还是扩散生图那条线。 题面动作提前录好回放。 以前第一次录制就报错。 后面整场都不再回放。 图片照样生成。 光看图发现不了变慢。 像录像机第一次卡带。 后面全改现场直播。 现在单行题面也能录。 划重点，涨幅很小。 平均快约百分之一点八。 最慢那批反而慢了。 第五单录制时卡了一下。 只测了五百一十二小图。 测的是英伟达专业卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59907">https://github.com/sgl-project/sglang/pull/59907</a></p>
+<p>其余几条简单带过。 vLLM 引擎挂了别关门。 旧环境变量换成新开关。 旧写法下一版才删。 llama.cpp 还是日常快照。 TRT-LLM 只动了内存记账。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 周末本来就不发新批。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 讨论还是前几天的。 没有新的推理服务发布。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>Dynamo 排队讲公平那条</strong></p>
+<p>它跟你的过载账直接对口。 忙起来谁先上。 以前只看先来后到。 现在看谁被拖得最惨。 压测不造多户抢卡就看不见。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：9点版已报的不重复。 vLLM #75630 和 #75986。 SGLang #59897。 SGLang #59827 和 #59895。</p></body></html>
