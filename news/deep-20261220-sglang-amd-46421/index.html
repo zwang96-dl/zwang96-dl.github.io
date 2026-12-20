@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang AMD 混批别崩：缓存命中时，一批短客加一个长客就爆表"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/46421"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T20:59:52"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang AMD 混批别崩：缓存命中时，一批短客加一个长客就爆表</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang AMD 混批别崩：缓存命中时，一批短客加一个长客就爆表</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/46421">https://github.com/sgl-project/sglang/pull/46421</a> SGLang 团队，GitHub PR #46421（2026-12-20 合入，2026-12-20 13点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这是 AMD 卡专属的崩溃坑。</li><li>出事的是新一代千问模型。</li><li>它有一层特殊的短卷积。</li><li>卷积就是滑动窗口算特征。</li><li>一批客人一起读题时。</li><li>每个人都被补齐到最长。</li><li>像合影全员站最高台阶。</li><li>短客脚下全是垫的空白。</li><li>补齐后的格子数会爆表。</li><li>超过三十二位整数上限。</li><li>调度线程直接崩掉。</li><li>两张卡一起崩。</li><li>全新长题反而不中招。</li><li>分块读题把人数压住了。</li><li>一批最多塞三单长题。</li><li>缓存命中才中招。</li><li>命中后每单只补一点点。</li><li>一批能塞进九十四单。</li><li>其中一单要补两千多词。</li><li>格子数照样爆表。</li><li>预热最容易踩中。</li><li>一百二十八单同题预热。</li><li>第二轮全命中缓存。</li><li>服务在预热阶段就崩。</li><li>还没正式接客就死了。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先看为什么只有 AMD 崩。</li><li>英伟达有专门的打包快路。</li><li>不用把短客补齐。</li><li>实在走补齐路也有兜底。</li><li>新版底层库能接大格子。</li><li>AMD 这边没有这条兜底。</li><li>补齐路是唯一选择。</li><li>格子数超限就报错。</li><li>修法是切小块分段算。</li><li>每块格子数压在限内。</li><li>先按人切。</li><li>每行客人互不影响。</li><li>一行单独就超限时。</li><li>再按长度切那一行。</li><li>切口带上九列的边料。</li><li>边料就是卷积要看的邻居。</li><li>没超限的批次照旧算。</li><li>一次调用，一步不多。</li><li>顺手还省了点内存。</li><li>补齐的临时表用完就扔。</li><li>不等算完才释放。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表。</p>
+<table><thead><tr><th>场景</th><th>修前</th><th>修后</th></tr></thead><tbody><tr><td>九十四单混批</td><td>调度崩溃</td><td>正常跑完</td></tr><tr><td>预热一百二十八单</td><td>预热就崩</td><td>正常跑完</td></tr><tr><td>每秒出词</td><td>绕法约 2323</td><td>约 2325</td></tr><tr><td>九十四单峰值内存</td><td>先占约 12 吉再崩</td><td>约 11.95 吉</td></tr><tr><td>单行超长峰值内存</td><td>约 20 吉</td><td>约 16 吉</td></tr></tbody></table>
+<ul><li>速度跟绕法基本一样。</li><li>绕法是限制每批人数。</li><li>每批最多十二单。</li><li>绕法只在当前分块下管用。</li><li>分块开大照样崩。</li><li>这条修法不限批次形状。</li><li>崩的那批数据也给了。</li><li>一百二十五单一批。</li><li>新算一万多词。</li><li>命中缓存九十二万词。</li><li>显存开到九成没爆。</li><li>切分结果逐字节一致。</li><li>在你的 MI350X 上验过。</li><li>整机崩溃在 MI355X 上复现。</li><li>双卡切分跑的。</li><li>数字全是作者自报。</li><li>有个保留要记。</li><li>补齐的临时表还在。</li><li>只是切小了算。</li><li>内存账没有根治。</li><li>根治要等打包快路移植。</li><li>那条还在另一条改动里。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在 AMD 卡上做评估。</li><li>这个坑就在你的卡上。</li><li>缓存命中反而更容易崩。</li><li>这点最反直觉。</li><li>命中率高不等于安全。</li><li>预热同题重复发。</li><li>正是压测的常规动作。</li><li>崩了容易误判成卡不行。</li><li>其实是批次形状的问题。</li><li>压测故意造这种混批。</li><li>一批多单命中缓存。</li><li>混进一单要补长尾的。</li><li>人数和补长分开扫。</li><li>找爆表的临界点。</li><li>预热轮次也要单独记。</li><li>第一轮和第二轮分开看。</li><li>第二轮全命中最危险。</li><li>分工部署同理。</li><li>读题机收到混批。</li><li>一样会踩这个坑。</li><li>崩溃和速度分开记账。</li></ul>
+<h2>术语表</h2>
+<ul><li>混批：一批里长短客人混着。</li><li>补齐：短客垫空白到最长。</li><li>缓存命中：共享开头不用重算。</li><li>短卷积：滑动小窗口算特征。</li><li>边料：切口处要带的邻居列。</li><li>预热：正式压测前的热身轮。</li></ul></body></html>

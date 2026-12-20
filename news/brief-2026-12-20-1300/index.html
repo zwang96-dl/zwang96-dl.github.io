@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月20日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T20:59:22"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-20（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-20（13点版）</h1>
+<p>这轮正式版还是没动。 接着 11 点版往后看。 最对口的是 SGLang 那条。 AMD 卡上混批会直接崩。 而且是缓存命中时才崩。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 正式版还是 v1.3.0。 测试版还是 v1.4.0rc7。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 TGI 还是 v3.3.7。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 Xinference 还是 v5.1.0。 llama.cpp 快照涨到 b13555。 快照不是正式发版。</p>
+<p><strong>SGLang：AMD 混批别崩，缓存命中最危险</strong></p>
+<p>#46421：一个崩溃坑修了。</p>
+<p>这是 AMD 卡专属的坑。 一批里混着长短客人。 短客全被补齐到最长。 像合影全员站最高台阶。 补齐后的格子数爆表。 超过三十二位整数上限。 调度直接崩掉。 全新长题反而不中招。 分块读题把人数压住了。 缓存命中才中招。 命中后一单只补一点点。 一批能塞进九十四单。 其中一单要补两千多词。 格子数照样爆表。 预热一百二十八单同题。 第二轮全命中缓存。 预热阶段就崩。 现在切小块分段算。 没超限的批次照旧算。 划重点，速度没掉。 每秒出词跟绕法一样。 约两千三百二十五词。 测的是 MI355X 双卡。 还有你的 MI350X 单卡。 切分结果逐字节一致。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/46421">https://github.com/sgl-project/sglang/pull/46421</a></p>
+<p><strong>vLLM：音频预处理，按单扣费</strong></p>
+<p>#69236：一个内存坑堵上了。</p>
+<p>这是听音频那条线。 以前只数有几段音频。 不算预处理要占多少内存。 一段音频先切成声学特征。 特征比原文件大得多。 塞满一单能把内存吃爆。 像只数行李件数。 不称重量。 现在按整单特征大小扣费。 超预算进门就拒绝。 默认预算约六百八十兆。 设成零就关掉检查。 便宜的短音频不误伤。 两百段一秒音频照样过。 九百九十九段一秒音频。 特征约四十九兆。 旧估法错报成一点四吉。 划重点，没给速度数字。 只证明超量会被拦。 缓存复用的也照样扣费。 测的是处理器小测试。 没上真显卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/69236">https://github.com/vllm-project/vllm/pull/69236</a></p>
+<p><strong>vLLM：猜词草稿错位，答案没错但猜不准</strong></p>
+<p>#70439：一个竞态坑修了。</p>
+<p>这是猜词草稿那条线。 猜词就是实习生先打草稿。 草稿窗口每步左移一格。 原地移动，没人喊口令。 下一行还没读完。 上一行先被覆盖了。 窗口一下移了两格。 后面几层草稿全错位。 答案最后有专家把关。 所以答案不会错。 只是猜中率悄悄掉。 像接力棒还没递稳。 下一个人先跑了。 现在移动前加一道屏障。 等大家都读完再写。 划重点，修前次次中招。 两千词长题约百分之六错位。 修后三次全对。 开销在噪声里，测不出。 有个保留要记。 AMD 卡还没测过。 屏障在 AMD 上可能只等本地。 测的是英伟达 H200。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/70439">https://github.com/vllm-project/vllm/pull/70439</a></p>
+<p><strong>SGLang：循环状态别算完就扔</strong></p>
+<p>#59856：一个崩溃坑修了。</p>
+<p>这是混合模型那条线。 这类模型一半靠注意力。 一半靠循环状态记事。 循环状态就是它的笔记本。 共享开头复用要查笔记本。 每块开头那页要留档。 新算法其实算了留档页。 算完顺手扔了。 后面查档查不到。 直接断言崩溃。 像写了会议纪要。 转头塞进碎纸机。 现在留档页老实交出来。 不多算，也不多占内存。 划重点，没给整机速度。 只证明不崩了。 一千多词图文题零崩溃。 缓存命中答案逐词一致。 冷启动还快了约一毫秒多。 测的是英伟达 B200。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59856">https://github.com/sgl-project/sglang/pull/59856</a></p>
+<p><strong>SGLang：新模型验稿提速，旧卡也吃</strong></p>
+<p>#59930：一条提速合入了。</p>
+<p>还是猜词验稿那条线。 四层索引共用候选名单。 以前各查各的。 现在查一次共享。 专家计算换上融合快路。 划重点，涨幅不小。 索引共享涨约一成二。 融合快路再涨约一成九。 八张 H200 两百人并发。 每秒出词约一万一千。 这是合成会话的账。 不是真实流量。 答题分数基本没动。 有个保留要记。 要用新版底层库。 自带版本还不够新。 测的是英伟达 H200。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59930">https://github.com/sgl-project/sglang/pull/59930</a></p>
+<p>其余几条简单带过。 TRT-LLM 只修了测试开关。 Xinference 只瘦了安装包。 llama.cpp 还是日常快照。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 17 号那批。 那批前面几期报过了。 周末本来就不发新批。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 讨论还是前几天的。 没有新的推理服务发布。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang AMD 混批那条</strong></p>
+<p>它跟你的 AMD 评估直接对口。 缓存命中反而更容易崩。 预热阶段就能把服务打死。 压测要专门造这种混批。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 Dynamo #20523 和 #20172。 SGLang #51672 和 #59812。 SGLang #59907。</p></body></html>
