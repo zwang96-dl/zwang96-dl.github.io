@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM Glimmer 新模型：MI350X 真机验过，猜词也通了"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/75897"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T00:58:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM Glimmer 新模型：MI350X 真机验过，猜词也通了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM Glimmer 新模型：MI350X 真机验过，猜词也通了</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/75897">https://github.com/vllm-project/vllm/pull/75897</a> vLLM 团队，2026-12-19 合入。 2026-12-19 17点版深读。 原文是合并说明，没有配图。 关键数据抄录成表。</p>
+<h2>人话解读</h2>
+<p>Meta 前天发了新模型。 叫 Muse Glimmer 1.5。 能看图，也能看视频。 个头约三百亿参数。 号称能读一百万词长题。</p>
+<p>这条不是模型本身。 是 vLLM 给它的使用配方。 配方就是现成启动参数。 照着抄就能把服务开起来。 不用自己一个个试开关。</p>
+<p>对你最要紧的一句。 你的 MI350X 真机验过了。 标了已验证的牌子。 跑的是原精度那一版。 量化版在 AMD 上没份。 量化版要英伟达专用核。</p>
+<p>猜词也一起验了。 猜词就是先打草稿再验。 草稿小模型叫 DFlash2。 一次猜十五个词。 平均能对上约四个半多。 你卡上对上四点六九个。 跟英伟达卡基本一个水平。</p>
+<p>像新菜谱先在你家灶上试过。 火候和时间都标好了。 不用拿别人的灶猜。</p>
+<p>但有三个保留要记。 第一，只测了六万四千词。 一百万词只是页面默认值。 没人真跑满过。 第二，正式版还没带这个模型。 现在只能用专用镜像跑。 镜像是打包好的运行环境。 第三，猜词后数学分微降。 九十七降到九十六点七。 在误差里，还是要自己对答案。</p>
+<h2>核心方法</h2>
+<ul><li>配方文件写清两种精度。</li><li>原精度版各卡都能跑。</li><li>量化版只给英伟达新卡。</li><li>一张卡跑一个服务。</li><li>默认读题长度一百万词。</li><li>思考和工具调用有专用解析。</li><li>猜词草稿跟精度版本配对。</li><li>一次猜十五个词。</li><li>同时最多六十四位客人。</li><li>四位草稿纸是可选开关。</li><li>那个开关只给英伟达新卡。</li><li>正式版没带前只用专用镜像。</li><li>AMD 镜像单独一份。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场面</th><th>数学分</th><th>猜中长度</th></tr></thead><tbody><tr><td>MI350X 原精度</td><td>97.0%</td><td>没开猜词</td></tr><tr><td>MI350X 加猜词</td><td>96.7%</td><td>4.69 个词</td></tr><tr><td>英伟达新卡原精度</td><td>96.3%</td><td>没开猜词</td></tr><tr><td>英伟达新卡加猜词</td><td>96.3%</td><td>4.72 个词</td></tr><tr><td>英伟达新卡量化版</td><td>97.3%</td><td>没开猜词</td></tr><tr><td>英伟达新卡量化加猜词</td><td>97.0%</td><td>4.63 个词</td></tr></tbody></table>
+<p>测法也要看清。 每组四十二道探针题。 含文字、工具、图片、视频。 四十二道全过。 工具调用十二种场面全过。 数学题取前三百道。 读题长度只开到六万四千。 同时最多六十四位客人。</p>
+<p>没测的也明说了。 几张英伟达卡没硬件没测。 你的卡同代大哥也没测。 六万四千词以上没测。 四位草稿纸只在英伟达验过。 数字全是作者自报。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你手里就有 MI350X。 这模型能在你卡上直接开跑。 还是看图看视频的多模态。 拿来当评估对象正合适。</p>
+<p>压测时分开三笔账。 原精度开和关猜词对照。 猜中长度单独记。 数学分和图片题对一遍。 别只看每秒出多少词。</p>
+<p>长题要自己补测。 页面默认一百万词。 实测只到六万四千。 六十四人并发乘长题。 草稿纸显存先算清。 装不下就别硬开满。</p>
+<p>量化那条路别惦记。 量化版要英伟达专用核。 AMD 上只有原精度。 拿量化版速度做预算会错。 四位草稿纸同理。 你卡上开不了。</p>
+<p>分工部署这条没提。 配方是一张卡一个服务。 读题生成分工能不能跑。 要自己另测。 别把单卡验证当分工验证。</p>
+<h2>术语表</h2>
+<ul><li>配方：现成的启动参数表。</li><li>猜词：先打草稿再让专家改。</li><li>猜中长度：一轮草稿对上几个词。</li><li>草稿纸：算过的中间结果。</li><li>原精度：没压缩的原始精度。</li><li>量化版：压缩过的小体积版本。</li><li>镜像：打包好的运行环境。</li><li>探针题：探路用的小测试题。</li></ul>
+<h2>保留</h2>
+<ul><li>只测到六万四千词长题。</li><li>一百万词没真跑满过。</li><li>正式版还没带这个模型。</li><li>现在只能用专用镜像。</li><li>量化版在 AMD 上跑不了。</li><li>四位草稿纸你卡开不了。</li><li>猜词后数学分微降。</li><li>分工部署没测过。</li><li>数字全是作者自报。</li></ul></body></html>
