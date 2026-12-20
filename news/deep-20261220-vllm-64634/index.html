@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 看图快路没接上：开关开了，一直悄悄走慢路"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/64634"/>
+<meta name="doc-date" content="2026-12-20"/>
+<meta name="doc-ts" content="2026-12-20T04:59:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 看图快路没接上：开关开了，一直悄悄走慢路</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 看图快路没接上：开关开了，一直悄悄走慢路</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/64634">https://github.com/vllm-project/vllm/pull/64634</a> vLLM 团队，2026-12-19 合入。 2026-12-19 21点版深读。 原文是合并说明，没有配图。 关键数据抄录成表。</p>
+<h2>人话解读</h2>
+<p>这是多模态看图那条线。 图片先被看成一串数。 这步叫看图编码。 编码就是把图翻译成数。 后面读题才看得懂。</p>
+<p>看图有一条快路。 快路是提前录好动作。 录好后一键回放。 省去逐个发令的等待。 小图时发令等待占比大。 快路最能省这部分。</p>
+<p>问题是这个模型没接快路。 模型叫 Intern-S1。 开关开了也白开。 系统不报错。 也不提醒你没生效。 看图一直走慢路。</p>
+<p>像高速入口修好了。 导航却一直带你走小路。 你以为自己在高速上。 其实全程在小路上。</p>
+<p>这条把快路接上了。 图片和视频都接。 同类的老模型也受益。 老模型共用同一套代码。 不用再单独改一遍。</p>
+<p>还有个细节值得学。 图是按块切的。 每块固定二百五十六个数。 快路按整块录。 不用凑数填充。 录的档位从二十八个。 降到十八个。 少录十个，省开机时间。</p>
+<h2>核心方法</h2>
+<ul><li>模型补上快路接口。</li><li>接口就是接快路的插座。</li><li>没插座，开关白开。</li><li>快路档位按整块切。</li><li>每块二百五十六个数。</li><li>不凑数，不填充。</li><li>档位十八个，少录十个。</li><li>超出档位的图走慢路。</li><li>比如五块图就走慢路。</li><li>新测试盯住这件事。</li><li>快路慢路答案必须一致。</li><li>一致到逐位相同。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场面</th><th>慢路</th><th>快路</th><th>说明</th></tr></thead><tbody><tr><td>单张图看图</td><td>基准</td><td>快约 1.98 倍</td><td>发令等待占比大</td></tr><tr><td>两张图看图</td><td>基准</td><td>快约 1.20 倍</td><td>收益变小</td></tr><tr><td>三张图往上</td><td>基准</td><td>0.99 到 1.04 倍</td><td>基本没差</td></tr><tr><td>单图首字中位</td><td>约 81 毫秒</td><td>约 76 毫秒</td><td>降约百分之六</td></tr><tr><td>单图看图尾巴</td><td>约 11.5 毫秒</td><td>约 7.7 毫秒</td><td>最慢那批变快</td></tr><tr><td>四图一单</td><td>基准</td><td>没差</td><td>算力本身是瓶颈</td></tr></tbody></table>
+<p>高并发要单独看。 每秒十单时测了两轮。 首字中位快百分之一到二。 但最慢那批变差了。 两轮分别慢百分之四和九。 作者自己把这条写出来了。</p>
+<p>精度也对过账。 看图答题分数没掉。 快路 64.87，慢路 64.00。 百分之九十六点九答案相同。 作者还测了慢路对慢路。 只改并发人数。 二十六道题答案就变了。 说明这点差距是噪声。</p>
+<p>测法也要看清。 测的是英伟达 A100。 不是你的 MI350X。 精度那组测的另一张卡。 数字全是作者自报。 没有独立复测。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估多模态推理。 这条的教训很直接。 开关开了不等于生效。 没生效还不报错。 这是最坑的一类问题。</p>
+<p>压测时先验快路真走通。 别只看启动参数。 数一数快路命中几次。 命中为零就是没接上。 这笔账要进压测报告。</p>
+<p>图的数量要分档测。 单图和多图收益差很多。 单图快一倍。 三图往上没差。 混在一起平均会骗人。</p>
+<p>并发也要分档。 单人时尾巴变好。 每秒十单尾巴变差。 只测单人会得出反结论。 首字中位和尾巴分开记。</p>
+<p>答案一致性单独验。 快路开和关对一遍。 逐位一致才算数。 分数接近不够。 个别答案翻面要数清。</p>
+<p>换到你的卡上要重测。 快路是英伟达那套机制。 AMD 上对应机制不同。 收益不能直接搬过来。 先确认你的卡有没有等价快路。</p>
+<h2>术语表</h2>
+<ul><li>看图编码：把图片翻译成一串数。</li><li>快路：提前录好动作，一键回放。</li><li>慢路：每步现发令，逐个执行。</li><li>块：图片切开的一小片。</li><li>首字等待：从发问到出第一个字。</li><li>尾巴：最慢那一小批请求。</li><li>逐位一致：每个数都完全相同。</li></ul></body></html>
