@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月21日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-21"/>
+<meta name="doc-ts" content="2026-12-21T10:58:59"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-21（3点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-21（3点版）</h1>
+<p>这轮正式版还是没动。 接着 1 点版往后看。 最对口的是编码器那对。 看图听音都接上快路了。 小图快一成七。 大图基本没差。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 Xinference 还是 v5.1.0。 llama.cpp 快照到了 b13565。 快照不是正式发版。</p>
+<p><strong>vLLM：看图听音，动作提前录好</strong></p>
+<p>#72809 和 #74883 合入了。</p>
+<p>这是多模态编码那条线。 编码器就是看图听音的眼睛耳朵。 以前每来一位客人。 几十层小算子现发一遍。 像每单都现念一遍菜谱。 现在动作提前录好。 来了直接一键回放。 划重点，收益看大小。 一张小图快约一成七。 十三毫秒降到十一毫秒。 图越大收益越小。 五块拼图往上基本没差。 听音那条也类似。 三十秒音频首字快百分之一到四。 五秒短音频反而常变慢。 有个保留要记清。 开关默认关着。 要手动开才生效。 测的是英伟达消费卡和工作站卡。 不是你的 MI350X。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/72809">https://github.com/vllm-project/vllm/pull/72809</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/74883">https://github.com/vllm-project/vllm/pull/74883</a></p>
+<p><strong>vLLM：大图请求，门口会永久卡死</strong></p>
+<p>#76092：一个堵车坑修了。</p>
+<p>这是新版前端那条线。 前端就是门口收单的。 图片预处理完体积暴涨。 一单能超过两吉。 像一辆超长货车过收费站。 底层通道写满后误判。 以为没路了就一直等。 请求就此永久卡住。 不报错也不超时。 这是生产环境真遇到的。 修法是升级底层库。 上游已经把坑填了。 两吉多的单子实测能过。 有个保留要记清。 只影响新版前端。 老前端没这坑。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76092">https://github.com/vllm-project/vllm/pull/76092</a></p>
+<p><strong>vLLM：草稿外存，坏了别整单重读</strong></p>
+<p>#74963、#76035、#72819 合入了。</p>
+<p>这是草稿外存那条线。 草稿就是读题的笔记。 外存就是放主机内存里。 以前取回时坏了一块。 整单推倒全部重读。 像一页破了重抄整本。 现在只从坏块往后重读。 前面的好稿照常复用。 还有个崩溃坑修了。 存稿出过致命错误后。 一清缓存引擎就崩。 现在坏块隔离保留。 清缓存不再连带崩。 跨机器取稿也在铺路。 新搬运引擎已经合入。 有个保留要记清。 跨机那条还没接通服务。 是三步计划的第二步。 滑窗和循环模型不享受局部重读。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/74963">https://github.com/vllm-project/vllm/pull/74963</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/76035">https://github.com/vllm-project/vllm/pull/76035</a> 来源：<a href="https://github.com/vllm-project/vllm/pull/72819">https://github.com/vllm-project/vllm/pull/72819</a></p>
+<p><strong>TRT-LLM：读题录制回放，快一倍七</strong></p>
+<p>#24017：一条提速合入了。</p>
+<p>这条上一轮刚合入。 没赶上 1 点版，这轮补上。 这是读题加速那条线。 读题就是先把题目读懂。 以前读题每步现发算子。 现在大段动作提前录好。 中间留几个活口现算。 像流水线提前排好班。 划重点，涨幅不小。 四卡答题耗时快一倍七。 分数基本没变。 有个大保留要记清。 看图听音开着就拒绝启用。 多模态场景吃不到。 要确定性结果也拒绝。 测的是英伟达最新机柜卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24017">https://github.com/NVIDIA/TensorRT-LLM/pull/24017</a></p>
+<p><strong>SGLang：照抄官方写法，终于能续写了</strong></p>
+<p>#59665：一条兼容合入了。</p>
+<p>这是接口写法那条线。 有家官方文档教一种续写写法。 给半截回答让模型接着写。 以前照抄过来会悄悄失效。 半截回答被当成新问题。 模型另起一轮乱答。 现在两种写法都认了。 有个保留要记清。 没给速度数字。 只证明写法对齐。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59665">https://github.com/sgl-project/sglang/pull/59665</a></p>
+<p><strong>Mooncake：仓库账本，每条瘦了六成五</strong></p>
+<p>#6483：一条省内存合入了。</p>
+<p>这是草稿仓库那条线。 每份草稿都要记一条账。 记它存在哪台机器。 以前账本条目很臃肿。 空字段也占着地方。 现在常见情况用瘦条目。 一条从五百一十二字节。 降到一百七十六字节。 像档案袋换成索引卡。 有个保留要记清。 没给整机速度数字。 只证明账本变瘦。 数字全是作者自报。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6483">https://github.com/kvcache-ai/Mooncake/pull/6483</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 18 号那批。 那批前面几期报过了。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 讨论还是前几天的。 华为那条 7 点版报过了。 没有新的推理服务发布。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 看图听音录制回放那对</strong></p>
+<p>它帮你算清编码器账。 小图快一成七不是白来的。 大图收益归零也要记清。 开关默认关最容易踩坑。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：1点版已报的不重复。 FlashInfer #11084。 vLLM #75784 和 #75282。 SGLang #59065 和 #60100。 TRT-LLM rc8。</p></body></html>

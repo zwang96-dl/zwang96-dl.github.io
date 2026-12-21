@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 看图听音录制回放：小图快一成七，大图没差"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/72809"/>
+<meta name="doc-date" content="2026-12-21"/>
+<meta name="doc-ts" content="2026-12-21T10:59:51"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 看图听音录制回放：小图快一成七，大图没差</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 看图听音录制回放：小图快一成七，大图没差</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/72809">https://github.com/vllm-project/vllm/pull/72809</a> 原文：<a href="https://github.com/vllm-project/vllm/pull/74883">https://github.com/vllm-project/vllm/pull/74883</a> 合入：2026-12-21（UTC），2026-12-21 3点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这两条讲同一件事。</li><li>编码器就是看图听音的部分。</li><li>看图模型有视觉塔。</li><li>听音模型有音频塔。</li><li>以前每来一位客人。</li><li>几十层小算子现发一遍。</li><li>小算子就是干活的小程序。</li><li>发算子本身也要时间。</li><li>像每单都现念一遍菜谱。</li><li>现在动作提前录好。</li><li>录好的叫计算图。</li><li>来了直接一键回放。</li><li>省的是发令的时间。</li><li>不是省计算本身。</li><li>所以图越小越划算。</li><li>图越大计算越占大头。</li><li>省下的发令时间被淹没。</li></ul>
+<h2>核心方法</h2>
+<ul><li>看图那条接的是鹰眼模型。</li><li>全名 Eagle2.5-VL。</li><li>视觉塔有二十七层。</li><li>以前整塔每遍现发。</li><li>现在按固定图块录制。</li><li>一块图是二百五十六词。</li><li>档位按整块往上加。</li><li>输入拆分留在图外。</li><li>图内只录编码本身。</li><li>超预算自动退回老路。</li><li>权重放主机时自动关。</li><li>听音那条接的是千问音频。</li><li>全名 Qwen2-Audio。</li><li>音频塔有三十二层。</li><li>卷积和位置编码走老路。</li><li>只录中间的变换层。</li><li>池化和投影也走老路。</li><li>池化就是把帧数压一半。</li><li>超大批次退回老路。</li><li>两条都是手动开关。</li><li>开关默认关着。</li><li>不开就完全没变化。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表。 数字全是作者自报。 没有独立复测。</p>
+<p>看图那条，单张消费级显卡。 图块越多，收益越小。</p>
+<table><thead><tr><th>图块数</th><th>老路编码</th><th>新路编码</th><th>变化</th></tr></thead><tbody><tr><td>一块</td><td>13.39 毫秒</td><td>11.11 毫秒</td><td>快约一成七</td></tr><tr><td>两块</td><td>17.36 毫秒</td><td>16.85 毫秒</td><td>快约百分之三</td></tr><tr><td>三块</td><td>27.75 毫秒</td><td>27.04 毫秒</td><td>快约百分之三</td></tr><tr><td>五块</td><td>44.40 毫秒</td><td>44.45 毫秒</td><td>基本没差</td></tr><tr><td>七块</td><td>53.38 毫秒</td><td>53.18 毫秒</td><td>基本没差</td></tr><tr><td>九块</td><td>70.81 毫秒</td><td>70.78 毫秒</td><td>基本没差</td></tr></tbody></table>
+<p>听音那条，工作站显卡。 测的是首字等待。 首字就是第一个字出来。</p>
+<table><thead><tr><th>音频长度</th><th>结果</th></tr></thead><tbody><tr><td>三十秒</td><td>首字快百分之一到四</td></tr><tr><td>五秒</td><td>反而常常变慢</td></tr><tr><td>两秒</td><td>有快有慢</td></tr><tr><td>两段五秒</td><td>多数变慢</td></tr></tbody></table>
+<ul><li>三十秒那组测了三轮。</li><li>每轮都快了一点。</li><li>五秒那组八对里六对变慢。</li><li>短音频回放开销盖过收益。</li><li>答案一致性也测了。</li><li>看图一百题分数没变。</li><li>答案逐字全对。</li><li>听音首字不是全对。</li><li>三轮里每轮差几个。</li><li>长音频那组逐位一致。</li></ul>
+<h2>有个保留</h2>
+<ul><li>开关默认关着。</li><li>开了不等于命中。</li><li>超预算会退回老路。</li><li>退回不报错。</li><li>只接了两个模型。</li><li>别家模型要逐个接。</li><li>测的是英伟达卡。</li><li>看图用消费级显卡。</li><li>听音用工作站显卡。</li><li>都不是你的 MI350X。</li><li>这套录制是英伟达机制。</li><li>AMD 那边要重测。</li><li>并发只测了一人。</li><li>人多时收益没测。</li><li>分工部署没测。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估多模态推理。</li><li>编码器账要单独记。</li><li>首字慢先拆三笔。</li><li>编码、读题、搬运分开。</li><li>开关开了先数命中。</li><li>没命中等于白开。</li><li>图大小要分档扫。</li><li>小图和大图分开记。</li><li>音频长度也要分档。</li><li>短音频可能反而变慢。</li><li>并发分档也要扫。</li><li>一人时的收益别套多人。</li><li>答案跟老路对一遍。</li><li>听音首字有几个对不上。</li><li>分工时编码在哪台算。</li><li>这笔账也要算进去。</li></ul>
+<h2>术语表</h2>
+<ul><li>编码器：看图听音的部分。</li><li>视觉塔：把图变成向量的塔。</li><li>音频塔：把声音变成向量的塔。</li><li>计算图：提前录好的动作序列。</li><li>录制回放：录一次，之后一键重放。</li><li>图块：一块固定大小的图。</li><li>首字等待：到第一个字的时间。</li><li>池化：把帧数压少一步。</li></ul></body></html>
