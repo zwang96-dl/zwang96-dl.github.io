@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 读题还剩多少实时报：派活别再按整单估价"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/68044"/>
+<meta name="doc-date" content="2026-12-21"/>
+<meta name="doc-ts" content="2026-12-21T17:01:20"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 读题还剩多少实时报：派活别再按整单估价</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 读题还剩多少实时报：派活别再按整单估价</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/68044">https://github.com/vllm-project/vllm/pull/68044</a> 合入：2026-12-21（UTC），2026-12-21 9点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这条讲分工部署。</li><li>分工就是读题生成分开。</li><li>读题机先把题读完。</li><li>生成机再接着写答案。</li><li>中间有个派活的路由。</li><li>路由决定客人去哪台。</li><li>它得知道每台多忙。</li><li>以前它只知道整单多大。</li><li>客人进门时记一笔账。</li><li>读到九成账还是整单。</li><li>像外卖员快送到了。</li><li>系统还当他刚出发。</li><li>新客人一看这台最忙。</li><li>就被派去别家排队。</li><li>其实这台马上就闲了。</li><li>现在读题机实时报进度。</li><li>报的是还剩多少词没读。</li><li>路由按剩余活量派活。</li><li>账就跟真实忙闲对上了。</li></ul>
+<h2>核心方法</h2>
+<ul><li>调度器每读一块就报。</li><li>调度器就是排活的管家。</li><li>报告走客人自己的通道。</li><li>不新开一条通道。</li><li>每单大约报三十二次。</li><li>报太勤也是开销。</li><li>三十二次是算过的拐点。</li><li>读完最后报一个零。</li><li>零丢了也没关系。</li><li>客人结束时路由自己结账。</li><li>开关默认关着。</li><li>要手动打开才报。</li><li>老客户端看不懂就忽略。</li><li>老读题机不报也没事。</li><li>还在排队的客人。</li><li>路由还是只能估。</li><li>这条只管已经开读的。</li></ul>
+<h2>为什么不报总数</h2>
+<ul><li>作者先试过报总数。</li><li>总数就是全队剩多少。</li><li>排队客人的账很难算。</li><li>按整单算会算多。</li><li>因为开头可能命中缓存。</li><li>缓存就是旧稿复用。</li><li>不算排队又有盲区。</li><li>客人排多久盲多久。</li><li>那版首字尾巴差了三成多。</li><li>所以改成一单一报。</li><li>早期几组数字作者撤回了。</li><li>说是单轮跑的不可信。</li><li>这种老实话值得记。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表。 数字全是作者自报。 没有独立复测。</p>
+<p>测的是两读两生成。 模型是四十亿小模型。 卡是英伟达新卡。 一共八百七十八单。 题的中位七万二千词。 没有共享开头复用。 两组轮流跑，防漂移。</p>
+<table><thead><tr><th>指标</th><th>报进度前</th><th>报进度后</th><th>变化</th></tr></thead><tbody><tr><td>首字平均（秒）</td><td>31.47</td><td>28.24</td><td>快 10.3%</td></tr><tr><td>首字中位（秒）</td><td>21.35</td><td>19.89</td><td>快 6.8%</td></tr><tr><td>首字九成五（秒）</td><td>117.87</td><td>84.58</td><td>快 28.2%</td></tr><tr><td>首字最慢百分一（秒）</td><td>159.23</td><td>122.94</td><td>快 22.8%</td></tr><tr><td>整单平均（秒）</td><td>41.59</td><td>38.29</td><td>快 7.9%</td></tr><tr><td>逐词等待（毫秒）</td><td>8.69</td><td>8.59</td><td>基本没变</td></tr><tr><td>读题产出（词每秒）</td><td>12,529</td><td>13,004</td><td>涨 3.8%</td></tr><tr><td>生成产出（词每秒）</td><td>198.5</td><td>206.0</td><td>涨 3.8%</td></tr></tbody></table>
+<ul><li>好处主要在尾巴上。</li><li>倒霉的是长题中途来的。</li><li>它们被旧账误导派错队。</li><li>逐词速度没变很合理。</li><li>这条只管读题那条腿。</li><li>开销也量过了。</li><li>读题机多花约百分之一。</li><li>指的是调度那部分时间。</li><li>路由那边几乎不花钱。</li></ul>
+<h2>有个保留</h2>
+<ul><li>测的是英伟达新卡。</li><li>不是你的 MI350X。</li><li>只测一个小模型。</li><li>题特别长，还没复用。</li><li>这是最吃这条的场面。</li><li>短题读得快。</li><li>旧账还没来得及误导。</li><li>作者明说短题没效果。</li><li>队列短也没效果。</li><li>开关默认关着。</li><li>要配新前端才有。</li><li>路由那边是另一条改动。</li><li>只开这边没人消费。</li><li>等于白报。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工部署。</li><li>派活估价是隐藏变量。</li><li>配比扫档时先查它。</li><li>读题机看着忙。</li><li>可能只是账没更新。</li><li>压测要分题长记账。</li><li>长题和短题分开看。</li><li>首字中位和尾巴分开。</li><li>复用开和关各测一遍。</li><li>复用高时账更难估。</li><li>路由消费没消费要确认。</li><li>开关开了不等于生效。</li><li>先数报告到了没有。</li><li>再看首字尾巴动没动。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>路由：决定客人去哪台。</li><li>首字：第一个词等多久。</li><li>逐词等待：每词间隔多久。</li><li>缓存复用：共享开头不重读。</li><li>尾巴：最慢那批客人。</li></ul></body></html>
