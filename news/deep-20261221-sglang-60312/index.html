@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 猜词每步快了，猜中却变少：整机有涨有跌"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/60312"/>
+<meta name="doc-date" content="2026-12-21"/>
+<meta name="doc-ts" content="2026-12-21T22:59:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 猜词每步快了，猜中却变少：整机有涨有跌</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 猜词每步快了，猜中却变少：整机有涨有跌</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/60312">https://github.com/sgl-project/sglang/pull/60312</a> 发布：SGLang 团队，2026-12-21 合入，2026-12-21 15点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这条讲猜词怎么提速。</li><li>猜词就是先打草稿再验。</li><li>草稿模型先猜一串词。</li><li>主模型一次验一整串。</li><li>猜对的越多越省步数。</li><li>以前每步准备分好几摊。</li><li>转位置是一摊。</li><li>抽下一个词是一摊。</li><li>备下一轮草稿是一摊。</li><li>每摊都要单独发令。</li><li>像做菜来回跑三个灶台。</li><li>现在几摊合成一步发。</li><li>每步时间确实短了。</li><li>但猜中的词变少了。</li><li>整机产出有涨有跌。</li></ul>
+<h2>核心方法</h2>
+<ul><li>转位置和写草稿纸合成一步。</li><li>转位置就是给词标顺序。</li><li>抽词和记状态合成一步。</li><li>一次看十六个候选词。</li><li>草稿宽度和验稿宽度分开。</li><li>以前两边绑死一样宽。</li><li>掩码编号也改了算法。</li><li>掩码就是占位用的假词。</li><li>这一步改了草稿的输入。</li><li>所以猜中数跟着变了。</li></ul>
+<h2>关键数据</h2>
+<p>数字全是作者自报。 没有独立复测。 测的是四张英伟达新卡。 不是你的 MI350X。 模型是千问三百五十亿专家款。 专家就是只叫醒一部分的层。</p>
+<p>每步时间和猜中数对比。</p>
+<table><thead><tr><th>一批人数</th><th>每步快多少</th><th>猜中词数变化</th><th>产出变化</th></tr></thead><tbody><tr><td>1 人</td><td>快百分之四点一</td><td>7.08 降到 6.19</td><td>870 降到 830</td></tr><tr><td>4 人</td><td>快百分之四点七</td><td>6.42 降到 6.04</td><td>1,945 涨到 2,028</td></tr><tr><td>8 人</td><td>快百分之四点七</td><td>6.53 降到 6.41</td><td>3,707 降到 3,539</td></tr><tr><td>16 人</td><td>快百分之四点一</td><td>6.49 降到 6.29</td><td>4,678 涨到 4,820</td></tr><tr><td>32 人</td><td>快百分之三点零</td><td>6.61 降到 6.41</td><td>7,072 涨到 7,611</td></tr></tbody></table>
+<p>产出单位是每秒出的词。 每步快百分之三到五。 猜中词数每档都降了。 产出两档跌三档涨。</p>
+<h2>有个保留要记清</h2>
+<ul><li>答案跟老路没完全对上。</li><li>同一版重复跑也对不齐。</li><li>三百零五单只对上约一半。</li><li>作者自己把这点写明了。</li><li>猜中变少可能来自掩码改法。</li><li>也可能来自跑法本身不稳。</li><li>这条分不清是哪一个。</li><li>只测了一个模型。</li><li>测的是英伟达新卡。</li><li>不是你的 MI350X。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估猜词值不值。</li><li>这篇是最好的反面教材。</li><li>每步快不等于整机快。</li><li>猜中数是另一本账。</li><li>两本账要分开记。</li><li>压测先记每步时间。</li><li>再记平均猜中几个。</li><li>最后才看整机产出。</li><li>产出跌了先查猜中数。</li><li>别先怪硬件不行。</li><li>答案对不齐也要单独记。</li><li>不稳的跑法会污染对比。</li><li>同一版先重复跑两遍。</li><li>对不齐就别急着比新旧。</li></ul>
+<h2>术语表</h2>
+<ul><li>猜词：先打草稿再验。</li><li>草稿模型：先猜词的小模型。</li><li>验稿：主模型核对猜的词。</li><li>猜中数：每轮平均猜对几个。</li><li>转位置：给词标上顺序。</li><li>掩码：占位用的假词。</li><li>每步时间：生成一轮花多久。</li><li>产出：每秒一共出多少词。</li></ul></body></html>
