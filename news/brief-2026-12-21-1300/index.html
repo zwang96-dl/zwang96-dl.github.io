@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月21日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-21"/>
+<meta name="doc-ts" content="2026-12-21T20:59:03"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-21（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-21（13点版）</h1>
+<p>这轮正式版还是没动。 接着 11 点版往后看。 最对口的是 AMD 那篇。 读题机换了切法。 读题速度翻了一倍多。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 Xinference 还是 v5.1.0。 llama.cpp 快照到了 b13583。 快照不是正式发版。</p>
+<p><strong>AMD：读题机换切法，读题快一倍多</strong></p>
+<p>这是 AMD 官方博客。 跑的是 SGLang 分工部署。 分工就是读题生成分开。 一台八卡机。 四卡读题，四卡生成。 以前读题四卡横切。 每层都要全卡对账。 对账占了三成时间。 现在读题改竖切流水线。 每卡管十五层。 只把结果递给下一卡。 像流水线分工。 不用每步全员开会。 五十人并发时。 读题速度涨到二点二倍。 首字六点四秒降到二点九秒。 生成也快约一成。 有个保留要记清。 九成开头是复用的旧稿。 真读的只有一成。 读题生成是分开测的峰值。 没给混跑的整机数。 猜词命中率是模拟钉的。 测的是 MI355X。 不是你的 MI350X。 数字全是厂商自报。 深读笔记已经同步生成。 来源：<a href="https://rocm.blogs.amd.com/artificial-intelligence/m3.1flash-sglang-speculative/README.html">https://rocm.blogs.amd.com/artificial-intelligence/m3.1flash-sglang-speculative/README.html</a></p>
+<p><strong>TRT-LLM：看图一帧一帧看，改成打包看</strong></p>
+<p>#24292：一条提速合入了。</p>
+<p>这是看视频那条线。 以前一帧一帧单独看。 每帧都要重搭架子。 像照片一张张过安检。 现在多帧打包一起看。 三十二帧视频实测。 七百五十毫秒降到一百八十三毫秒。 快约四点一倍。 答案跟老路基本一致。 有个保留要记清。 只测一个看图前端。 测的是英伟达新机柜。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24292">https://github.com/NVIDIA/TensorRT-LLM/pull/24292</a></p>
+<p><strong>SGLang：看图位置数，别留在错的卡上</strong></p>
+<p>#53725：一条防崩修复合入了。</p>
+<p>这是看图前处理那条线。 图片位置数以前留在显卡上。 留的是门口那张卡。 各卡再去那张卡上抄。 机器存档恢复之后。 那张卡的地址失效了。 第一单带图的客人就崩。 像存了个旧门牌号。 搬家后照着找就扑空。 现在位置数先放主机内存。 各卡从主机抄自己的。 有个保留要记清。 没给速度数字。 恢复后真机还没验过。 测的是英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/53725">https://github.com/sgl-project/sglang/pull/53725</a></p>
+<p><strong>vLLM：AMD 上占位零件，别当真零件拆</strong></p>
+<p>#76492：一条防崩修复合入了。</p>
+<p>这是 AMD 量化那条线。 量化就是把数字压小省地盘。 有个零件只是占位的。 真活是给别人供原料。 新快路把它当真零件。 伸手去读它的配置。 当场报错，模型起不来。 像把模型道具当真机器修。 现在占位零件直接跳过。 有个保留要记清。 只修这一种组合。 没给速度数字。 测的是 MI355X。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76492">https://github.com/vllm-project/vllm/pull/76492</a></p>
+<p><strong>vLLM：猜词草稿的词表头，压小了别崩</strong></p>
+<p>#75120：一条防崩修复合入了。</p>
+<p>这是猜词那条线。 猜词就是先打草稿再验。 草稿和主模型各有词表头。 词表头就是选词那一层。 以前主模型词表头压小后。 两边一比对就报错。 草稿根本加载不了。 现在压小的头不硬比。 老卡没快路时走慢路。 不再直接拒绝启动。 有个保留要记清。 没给整机速度数字。 只证明能跑起来。 测的是英伟达卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/75120">https://github.com/vllm-project/vllm/pull/75120</a></p>
+<p><strong>SGLang：量生成速度，各卡先对齐表</strong></p>
+<p>#60193：一条测量修复合入了。</p>
+<p>这是多卡生成那条线。 以前各卡自己开表计时。 开表差了一步。 先停的那张卡先交卷。 别家最后一步还在等它。 账上就多一段假卡顿。 像接力赛各掐各的表。 现在全卡同一步开表。 同一步停表。 有个保留要记清。 只改测量，不改生成。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/60193">https://github.com/sgl-project/sglang/pull/60193</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 18 号那批。 那批前面几期报过了。 这轮不重复占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 搜到的多是拼凑软文。 没有可信的新发布。 不拿软文占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>AMD 读题机换切法那篇</strong></p>
+<p>它跟你的分工评估最对口。 读题机横切还是竖切。 这篇把账算得很细。 九成复用这个坑。 里面也写得很老实。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 Mooncake #6157。 SGLang #59852 和 #60009。 vLLM #76171 和 #49062。 TRT-LLM #24151。</p></body></html>
