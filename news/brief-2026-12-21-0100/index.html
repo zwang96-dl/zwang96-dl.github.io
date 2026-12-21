@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月21日 01:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-21"/>
+<meta name="doc-ts" content="2026-12-21T08:57:47"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-21（1点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-21（1点版）</h1>
+<p>这轮有个新测试版。 接着 23 点版往后看。 最对口的是冷启动那条。 开机现编译砍没了。 几十秒变成不到一秒。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：测试版动了一个</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.0。 TRT-LLM 测试版升到 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 Xinference 还是 v5.1.0。 llama.cpp 快照到了 b13563。 快照不是正式发版。</p>
+<p><strong>TRT-LLM rc8：先看已知坑再升级</strong></p>
+<p>新测试版刚发布。 划重点，坑写得很直白。 新版草稿管理可能崩。 题目涨过容量会停服。 分块读题开着更易中。 官方容器不支持草稿搬运。 搬运就是分工传草稿。 多图长题也可能被拒。 猜词验稿在小卡会挂。 这些都是官方自报。 升级前先对一遍清单。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc8">https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc8</a></p>
+<p><strong>FlashInfer：开机别现编译了</strong></p>
+<p>#11084：一条提速合入了。</p>
+<p>这是冷启动那条线。 冷启动就是开机第一遍。 以前开机现编小算子。 小算子就是干活的小程序。 像开店先现打家具。 现在提前打包好成品。 开机直接拿来用。 划重点，快得离谱。 H200 三十七秒变零点六秒。 B200 二十四秒变一点二秒。 新工作站卡六十四秒变零点四。 有个保留要记清。 只对一类模型结构生效。 测的全是英伟达卡。 不是你的 MI350X。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/11084">https://github.com/flashinfer-ai/flashinfer/pull/11084</a></p>
+<p><strong>vLLM：你的 MI350X 接上新模型</strong></p>
+<p>#75784：一条支持合入了。</p>
+<p>这是 AMD 新卡那条线。 新模型核心算子接通了。 测的就是 MI350X 本人。 单机四卡和单卡都行。 像新菜终于进菜单了。 有个保留要记清。 没给速度数字。 只证明能跑通测试。 猜词草稿还没接。 分工读题也还没接。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/75784">https://github.com/vllm-project/vllm/pull/75784</a></p>
+<p><strong>vLLM：视频再大也有上限了</strong></p>
+<p>#75282：一个漏洞补上了。</p>
+<p>这是看视频那条线。 以前视频没大小上限。 超大视频直接全读进来。 像快递不称重就上车。 图片和音频早有上限。 现在视频也补上了。 默认上限二百五十六兆。 超了直接拒绝。 有个保留要记清。 设成零就关掉上限。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/75282">https://github.com/vllm-project/vllm/pull/75282</a></p>
+<p><strong>SGLang：没工人也能先开门</strong></p>
+<p>#59065：一条新支持合入了。</p>
+<p>这是路由派活那条线。 路由就是门口调度员。 以前没工人不让启动。 现在可以先空着开。 像餐厅先开门后招人。 没工人时健康检查正常。 来客请求先报没空位。 工人注册上就开始派活。 有个保留要记清。 没给速度数字。 只证明流程跑对。 跟你的分工评估对口。 先起调度再扩工人。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59065">https://github.com/sgl-project/sglang/pull/59065</a></p>
+<p><strong>SGLang：不信任就别跑模型代码</strong></p>
+<p>#60100：一个安全坑修了。</p>
+<p>这是加载模型那条线。 有些模型自带代码。 以前几条路偷偷就跑了。 像快递员自己开门进屋。 开关关着也照样跑。 现在关着就拒绝加载。 想跑必须明说信任。 有个保留要记清。 看图生成那条线没修。 那里还默认信任。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/60100">https://github.com/sgl-project/sglang/pull/60100</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 18 号那批。 那批前面几期报过了。 周末本来就不发新批。 这轮没有新论文补报。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 讨论还是前几天的。 华为那条 7 点版报过了。 没有新的推理服务发布。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>FlashInfer 开机别现编译那条</strong></p>
+<p>它帮你算清冷启动账。 扩容慢可能不是卡慢。 是开机在现编小程序。 只对一类结构生效要记清。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：23点版已报的不重复。 SGLang #57319 和 #50539。 vLLM #76099。 Mooncake #6678。 TRT-LLM #24261。</p></body></html>
