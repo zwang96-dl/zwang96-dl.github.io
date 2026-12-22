@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 猜词算账算错：草稿词被高估几十倍，该验的没验"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/74608"/>
+<meta name="doc-date" content="2026-12-22"/>
+<meta name="doc-ts" content="2026-12-22T23:00:16"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 猜词算账算错：草稿词被高估几十倍，该验的没验</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 猜词算账算错：草稿词被高估几十倍，该验的没验</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/74608">https://github.com/vllm-project/vllm/pull/74608</a> 发布：vLLM 团队，2026-12-22 合入，2026-12-22 15点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这条讲猜词的算账问题。</li><li>猜词就是先打草稿再核对。</li><li>小模型先猜一串词。</li><li>大模型一次核对整串。</li><li>猜对的留下，猜错的重来。</li><li>验几个草稿词最划算。</li><li>系统每步都要算这笔账。</li><li>验太少，草稿白猜了。</li><li>验太多，核对本身变慢。</li><li>以前这笔账算错了。</li><li>多验一个草稿词。</li><li>账上收约 0.16 毫秒。</li><li>实际只花不到 0.01 毫秒。</li><li>高估了几十倍。</li><li>结果系统太保守。</li><li>该验的草稿没验。</li><li>七个草稿只验三四个。</li><li>剩下三四个直接扔掉。</li><li>现在账算对了。</li><li>七个草稿全验上了。</li><li>产出涨了一成多到两成。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先说错在哪。</li><li>系统开机先试算一遍。</li><li>试算就是提前量成本。</li><li>量不同词数各花多久。</li><li>以前试算有个毛病。</li><li>每加一个词。</li><li>就多带一整位客人。</li><li>每位客人带着整份旧稿。</li><li>旧稿就是读题笔记。</li><li>所以多一个词的账里。</li><li>混进了一整份旧稿的钱。</li><li>真干活时不一样。</li><li>多验一个草稿词。</li><li>只是同一位客人多一行。</li><li>旧稿还是原来那份。</li><li>像算加菜成本时。</li><li>把新开一桌也算进去。</li><li>一盘菜能不贵吗。</li><li>现在两笔账分开算。</li><li>一笔是词数本身的钱。</li><li>一笔是旧稿大小的钱。</li><li>试算改用两种题长。</li><li>一种正常长，一种八分之一。</li><li>两组数据一对照。</li><li>两笔账就拆得开了。</li><li>旧稿那笔账有个特点。</li><li>验几个草稿都一样。</li><li>所以它不影响选几个。</li><li>只算作这步的固定开销。</li><li>不加新开关。</li><li>不开猜词的路不受影响。</li></ul>
+<h2>关键数据</h2>
+<p>数字全是作者自报。 没有独立复测。 测的是英伟达新机柜。 不是你的 MI350X。</p>
+<p>先看草稿验了几个。 八位客人同时在场。</p>
+<table><thead><tr><th>草稿类型</th><th>修之前验几个</th><th>修之后验几个</th></tr></thead><tbody><tr><td>一次猜七个</td><td>3.3 到 3.8 个</td><td>7.0 个全验</td></tr><tr><td>一次猜十五个</td><td>3.6 个</td><td>14.5 个</td></tr></tbody></table>
+<p>重启几次数字都稳。 上下浮动不到 0.1 个。</p>
+<p>再看整机产出。</p>
+<table><thead><tr><th>模型类型</th><th>产出变化</th></tr></thead><tbody><tr><td>普通模型，三十二到一百二十八人</td><td>涨百分之十四到二十一</td></tr><tr><td>普通模型，客人陆续到达</td><td>每词等待降百分之五到十四</td></tr><tr><td>滑窗注意力模型</td><td>涨约百分之五到十一</td></tr><tr><td>混合结构模型，两种</td><td>基本没变，也没变慢</td></tr></tbody></table>
+<p>滑窗就是只看最近一段。 混合结构就是新旧层混搭。 这两种涨得少或没涨。 原因作者没细说。</p>
+<h2>有个保留要记清</h2>
+<ul><li>测的是英伟达新机柜。</li><li>不是你的 MI350X。</li><li>AMD 上账本长什么样。</li><li>这条没测，要自己量。</li><li>混合结构模型没涨。</li><li>你的模型是哪种结构。</li><li>先确认再套涨幅。</li><li>只测了几个模型。</li><li>换模型要重新试算。</li><li>试算在开机时做。</li><li>开机多花多久没给数字。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在做自动调参。</li><li>这条是现成的反面教材。</li><li>调参器再聪明。</li><li>成本账算错了。</li><li>就会往错方向使劲。</li><li>而且错得很有规律。</li><li>看着像参数没调好。</li><li>其实是账本本身歪了。</li><li>你扫猜词长度时。</li><li>先把每步时间拆开记。</li><li>词数一笔，旧稿一笔。</li><li>题长分档扫一遍。</li><li>长题时旧稿账更重。</li><li>短题时词数账更重。</li><li>两笔账混在一起。</li><li>最优猜词长度就会漂。</li><li>分开记才看得清。</li><li>还有一条通用教训。</li><li>试算的场面要像真干活。</li><li>试算时多带一位客人。</li><li>真干活时只是多一行。</li><li>场面不像，账必歪。</li><li>你的压测也一样。</li><li>预热场面和真流量场面。</li><li>客人构成要对得上。</li></ul>
+<h2>术语表</h2>
+<ul><li>猜词：小模型先猜，大模型核对。</li><li>草稿词：小模型猜出来的词。</li><li>旧稿：读题时记的笔记。</li><li>试算：开机提前量成本。</li><li>每词等待：出一个词等多久。</li><li>滑窗注意力：只看最近一段题。</li><li>混合结构：新旧两种层混搭。</li></ul></body></html>
