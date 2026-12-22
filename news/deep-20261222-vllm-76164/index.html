@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 生成机别把整段题重存一遍：存稿从命中处接着算"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/76164"/>
+<meta name="doc-date" content="2026-12-22"/>
+<meta name="doc-ts" content="2026-12-22T10:58:57"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 生成机别把整段题重存一遍：存稿从命中处接着算</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 生成机别把整段题重存一遍：存稿从命中处接着算</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/76164">https://github.com/vllm-project/vllm/pull/76164</a> 发布：vLLM 团队，2026-12-22 合入，2026-12-22 03点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这条讲分工部署存稿。</li><li>分工就是读题生成分开。</li><li>读题机负责读整段题。</li><li>生成机负责逐词答。</li><li>两边共用一个旧稿仓库。</li><li>旧稿就是读题笔记。</li><li>读题机读完把笔记存好。</li><li>生成机命中旧稿接着答。</li><li>问题出在生成机存稿。</li><li>它记的存稿进度从零算。</li><li>于是整段题又存一遍。</li><li>像档案室已有原件。</li><li>你又复印整本塞回去。</li><li>题通常比答案长得多。</li><li>重存成了主要存稿开销。</li><li>还会触发一串无用搬运。</li><li>下游收到又全部跳过。</li><li>不报错，答案也不变。</li><li>只是悄悄吃生成机时间。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先分清谁搬的旧稿。</li><li>旧稿可能由伙伴搬来。</li><li>伙伴就是另一个搬运通道。</li><li>以前只有自己搬才记账。</li><li>伙伴搬的就不记进度。</li><li>进度停在零，从头重存。</li><li>现在自己先查一遍仓库。</li><li>查到多少命中就记多少。</li><li>存稿从命中结束处开始。</li><li>只存新生成的那一截。</li><li>有个细节很关键。</li><li>命中必须从题头开始。</li><li>本地先命中一段时。</li><li>后面外存命中不算数。</li><li>因为本地那段没存过。</li><li>这种混合情况照旧存开头。</li><li>存一半被拒也不跳过。</li><li>下次从原进度重试。</li><li>客人被抢占后回来。</li><li>进度清掉重新查。</li><li>仓库被清空也一样。</li><li>查不到就整段照存。</li><li>每家独立仓库不受影响。</li><li>点对点直传也照旧全存。</li></ul>
+<h2>关键数据</h2>
+<p>数字全是作者自报。 没有独立复测。 这条没给速度数字。 只证明不再重存。</p>
+<p>先看进度怎么算。</p>
+<table><thead><tr><th>情况</th><th>存稿从哪开始</th></tr></thead><tbody><tr><td>一百词题全命中</td><td>还是从头，题太短</td></tr><tr><td>两百词题命中第一块</td><td>从第二块开始</td></tr><tr><td>自己查不到命中</td><td>整段照存</td></tr><tr><td>本地命中加外存命中</td><td>开头照旧存</td></tr></tbody></table>
+<ul><li>一块是一百二十八词。</li><li>不满一块不算命中。</li><li>测试覆盖五种情况。</li><li>伙伴搬稿跳过已存部分。</li><li>查不到时整段存。</li><li>抢占回来查不到整段存。</li><li>混合命中开头照存。</li><li>仓库清空后从头存。</li><li>测试在处理器上跑的。</li><li>没上真显卡测速度。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>没给整机速度数字。</li><li>省多少要看题多长。</li><li>题越长重存越亏。</li><li>答案越长占比越小。</li><li>只对共用仓库生效。</li><li>每家独立仓库没这问题。</li><li>本地命中混外存时。</li><li>开头那段照旧会存。</li><li>不是你的 MI350X 实测。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估分工部署。</li><li>这笔账最容易算错。</li><li>生成机慢不一定是生成慢。</li><li>可能在重存整段题。</li><li>压测把存稿字节单独记。</li><li>题长和答案长分开扫。</li><li>题长答案短最吃这条。</li><li>共用仓库和独立仓库对照。</li><li>命中率也要一起记。</li><li>命中高重存才明显。</li><li>首字和每词等待分开看。</li><li>重存吃的是生成阶段。</li><li>别把这笔算进搬运账。</li><li>搬运是读题到生成那趟。</li><li>重存是生成回仓库那趟。</li><li>两趟方向相反，别混。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>旧稿：读题留下的笔记。</li><li>仓库：存旧稿的地方。</li><li>命中：仓库里查到了旧稿。</li><li>存稿进度：存到第几块了。</li><li>伙伴通道：另一个搬运通道。</li><li>抢占：客人被暂停让位。</li></ul></body></html>
