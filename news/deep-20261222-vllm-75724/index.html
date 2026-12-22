@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 生成机假死：两本账对不上，健康检查还说没事"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/75724"/>
+<meta name="doc-date" content="2026-12-22"/>
+<meta name="doc-ts" content="2026-12-22T17:00:19"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 生成机假死：两本账对不上，健康检查还说没事</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 生成机假死：两本账对不上，健康检查还说没事</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/75724">https://github.com/vllm-project/vllm/pull/75724</a> 发布：vLLM 团队，2026-12-22 合入，2026-12-22 09点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这条讲分工部署的假死。</li><li>分工就是读题生成分开跑。</li><li>旧稿就是读题笔记。</li><li>生成机要先把旧稿搬进来。</li><li>搬进来之前要先留座。</li><li>放行算一本账。</li><li>留座算另一本账。</li><li>两本账算的还不一样。</li><li>于是出现三种假死。</li><li>第一种是多留了座。</li><li>猜词那一步多算一整块。</li><li>其实最后那块还有空位。</li><li>明明放得下，却不放行。</li><li>排他后面的人全陪等。</li><li>第二种是少留了座。</li><li>滑窗模型只留最近一段。</li><li>账上把空位也算成占座。</li><li>留的座越算越少。</li><li>最后约等于没留。</li><li>座被后来的人占走。</li><li>几个客人谁都开不了工。</li><li>第三种是漏算第一步。</li><li>整段题刚好塞满座位。</li><li>放行了，读题也读完了。</li><li>生成第一步却没座。</li><li>客人被赶出去重排。</li><li>读题的活白干一遍。</li><li>三种假死有个共同点。</li><li>不报错，也不崩溃。</li><li>健康检查还返回正常。</li><li>像餐厅两本订座簿对不上。</li><li>屋里空着，门口排长队。</li><li>店长还以为生意没问题。</li></ul>
+<h2>核心方法</h2>
+<ul><li>现在只用一本账算座位。</li><li>一个客人要多少座。</li><li>等于整段题加第一步生成。</li><li>第一步含猜词的草稿词。</li><li>总数不超过模型上限。</li><li>放行和留座都按这个数。</li><li>滑窗那本账也改了。</li><li>只数自己独占的座位。</li><li>空位不再算占座。</li><li>跟别人共用的座也不算。</li><li>共用座不会还回池子。</li><li>搬旧稿的客人多一道检查。</li><li>整段题必须先放得下。</li><li>还要扣掉别人预留的座。</li><li>以前只查第一小段。</li><li>共用旧稿被命中也有账。</li><li>命中会让等待者多要座。</li><li>这笔增量也要算进去。</li><li>本地客人不受预留限制。</li><li>他们可以先占座再说。</li><li>实在不够就抢占腾挪。</li><li>核心改动不到一百行。</li><li>剩下大多是回归测试。</li></ul>
+<h2>关键数据</h2>
+<p>数字全是作者自报。 没有独立复测。 这条没给整机速度数字。 只证明假死不再发生。</p>
+<p>先看三种假死修没修好。</p>
+<table><thead><tr><th>情况</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>多留座，客人进不了门</td><td>卡死，五分钟超时</td><td>约十八秒跑完</td></tr><tr><td>多留座的三个变体</td><td>三个全失败</td><td>三个全通过</td></tr><tr><td>少留座，座被占走</td><td>失败</td><td>通过</td></tr><tr><td>共用座没算进留座</td><td>失败</td><td>通过</td></tr><tr><td>漏算生成第一步</td><td>失败</td><td>通过</td></tr></tbody></table>
+<ul><li>上表是作者的回归测试。</li><li>不是线上实测。</li><li>大套件跑了两千七百多项。</li><li>失败和报错跟主干一样。</li><li>作者说是环境问题。</li><li>测的是英伟达新机柜。</li><li>不是你的 MI350X。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>没跑真模型的分工整机。</li><li>多卡和稀疏注意力没测。</li><li>线上那个假死工单没复现。</li><li>作者只是推断是同一种病。</li><li>搬旧稿要整段放得下。</li><li>长题排队头会挡小题。</li><li>这是作者明说的代价。</li><li>有一种稀疏模型没改。</li><li>它的留座还是老办法。</li><li>本地客人能占预留座。</li><li>靠抢占兜底，不是硬隔离。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估分工部署。</li><li>生成机空转先别怪真堵。</li><li>先看等待人数和运行人数。</li><li>运行为零、等待一堆。</li><li>这就是假死的典型样子。</li><li>健康检查正常也别信。</li><li>它查不出这种假死。</li><li>压测要故意把池子开小。</li><li>小到只放得下一整段题。</li><li>猜词开和关各测一遍。</li><li>滑窗模型单独测一遍。</li><li>长题加高命中率也要测。</li><li>留座数和实际占用对照记。</li><li>两者对不上就是警报。</li><li>扩容救不了账算错。</li><li>先对账，再谈加卡。</li></ul>
+<h2>术语表</h2>
+<ul><li>旧稿：读题留下的笔记。</li><li>分工部署：读题生成分开跑。</li><li>放行：决定客人能不能进门。</li><li>留座：给等待者预留座位。</li><li>猜词：先打草稿再核对。</li><li>滑窗：只看最近一段题。</li><li>假死：不报错但谁都不动。</li></ul></body></html>
