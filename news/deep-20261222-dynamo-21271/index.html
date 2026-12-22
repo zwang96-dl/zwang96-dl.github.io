@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · Dynamo 正常换机别把总管冻住：新旧重叠不是私自加机器"/>
+<meta name="doc-description" content="原文：https://github.com/ai-dynamo/dynamo/pull/21271"/>
+<meta name="doc-date" content="2026-12-22"/>
+<meta name="doc-ts" content="2026-12-22T20:59:17"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dynamo 正常换机别把总管冻住：新旧重叠不是私自加机器</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>Dynamo 正常换机别把总管冻住：新旧重叠不是私自加机器</h1>
+<p>原文：<a href="https://github.com/ai-dynamo/dynamo/pull/21271">https://github.com/ai-dynamo/dynamo/pull/21271</a> 发布：Dynamo 团队，2026-12-22 合入，2026-12-22 13点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这条讲自动扩缩的总管。</li><li>总管就是管机器台数的。</li><li>它决定读题机几台。</li><li>也决定生成机几台。</li><li>正常删掉一台旧机器。</li><li>比如手动删、排空、被驱逐。</li><li>系统马上补一台新的。</li><li>旧的还没退完场。</li><li>新的已经到场了。</li><li>台数短暂比目标多一台。</li><li>总管一看台数超了。</li><li>以为有人私自加了机器。</li><li>当场冻结，不再调配。</li><li>非得人工重启才恢复。</li><li>像换班时新老员工重叠。</li><li>考勤却说多出一人是造假。</li><li>整个部门停工等核查。</li><li>现在正在退场的旧机器。</li><li>不算私自多出来的。</li><li>总管等它退完再调配。</li><li>不用再重启救它。</li></ul>
+<h2>核心方法</h2>
+<ul><li>只改了两处判断。</li><li>一处查台数对不对。</li><li>一处查有没有超上限。</li><li>正在退场的机器。</li><li>从这两处判断里剔除。</li><li>但记账一点没放松。</li><li>退场机器的显卡照记账。</li><li>池子没安定前不做新计划。</li><li>等旧机器真退场。</li><li>台数回到目标再继续。</li><li>真多出一台活机器。</li><li>照样冻结，不放水。</li><li>换机中途正调配时。</li><li>规矩照旧严格。</li><li>那时多一台照样冻结。</li><li>核心改动只有十二行。</li><li>其余全是注释和测试。</li></ul>
+<h2>关键数据</h2>
+<p>数字全是作者自报。 没有独立复测。 测的是假机器。 没上真显卡整机。</p>
+<p>先看单元测试那组。</p>
+<table><thead><tr><th>场面</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>正常换机，新旧重叠</td><td>冻结等重启</td><td>保持就绪</td></tr><tr><td>旧机退完还多一台</td><td>冻结太早</td><td>这时才冻结</td></tr><tr><td>调配中途换机</td><td>照样冻结</td><td>照样冻结</td></tr></tbody></table>
+<p>再看整机模拟那组。 两组池子各两台机器。 每台四张显卡。 删一台，排空二十秒。</p>
+<table><thead><tr><th>上限情况</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>上限有余量</td><td>一秒后冻结</td><td>保持就绪</td></tr><tr><td>正好卡在上限</td><td>当场冻结</td><td>保持就绪</td></tr></tbody></table>
+<p>修之后台数显示很清楚。 在场三台，退场一台。 最后回到两台对两台。</p>
+<h2>有个保留要记清</h2>
+<ul><li>只在假机器上验过。</li><li>显卡是模拟出来的。</li><li>没上真显卡整机。</li><li>只对托管调配生效。</li><li>没开这个功能的不受影响。</li><li>调配中途换机照旧冻结。</li><li>那种场面还要人工处理。</li><li>退场机器显卡照记账。</li><li>换机期间新计划要等。</li><li>等待时长没给数字。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估分工部署扩缩。</li><li>这条直接对口。</li><li>扩缩卡死先分两种。</li><li>一种是真多出机器。</li><li>一种是换机重叠误判。</li><li>两者表面都是冻结。</li><li>处理办法完全不同。</li><li>压测里单独造换机场面。</li><li>删一台读题机看反应。</li><li>再删一台生成机看反应。</li><li>记总管状态变没变。</li><li>记恢复要等多久。</li><li>记换机期间排队涨多少。</li><li>上限卡满和有余量各测。</li><li>调配中途换机也测一遍。</li><li>那条路还没修好。</li><li>别把冻结误判成卡不行。</li></ul>
+<h2>术语表</h2>
+<ul><li>总管：管机器台数的调度器。</li><li>托管调配：总管自动管台数。</li><li>退场中：已删但还没退完。</li><li>冻结：停止一切调配等人工。</li><li>排空：关机前等活干完。</li><li>驱逐：系统把机器赶下线。</li><li>上限：显卡总数天花板。</li><li>池子：一组同角色的机器。</li></ul></body></html>
