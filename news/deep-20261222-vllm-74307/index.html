@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 等旧稿别每步重查：调度每步省七到九成"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/74307"/>
+<meta name="doc-date" content="2026-12-22"/>
+<meta name="doc-ts" content="2026-12-22T05:00:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 等旧稿别每步重查：调度每步省七到九成</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 等旧稿别每步重查：调度每步省七到九成</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/74307">https://github.com/vllm-project/vllm/pull/74307</a> 发布：vLLM 团队，2026-12-22 合入，2026-12-21 21点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这条讲等待时的空转账。</li><li>草稿就是旧计算结果。</li><li>外存就是草稿放显卡外。</li><li>客人命中了旧稿。</li><li>但旧稿还没搬到位。</li><li>可能还在慢仓库里。</li><li>可能还在写入路上。</li><li>客人只能先等着。</li><li>以前调度器每步都重查。</li><li>整段开头逐块查一遍。</li><li>查完还是同一份名单。</li><li>像等快递每分钟查全单。</li><li>现在计划先存下来。</li><li>等的时候直接重报计划。</li><li>旧稿真到了再查一遍。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先把命中计划存下来。</li><li>计划连同前提一起存。</li><li>前提就是当时啥情况。</li><li>本地已有多少开头。</li><li>最多能搬多少进来。</li><li>这些前提没变时。</li><li>等待中不再逐块查。</li><li>直接把计划再报一次。</li><li>旧稿全部能读时。</li><li>再老老实实查一遍。</li><li>这一步不能省。</li><li>存坏的块要发现。</li><li>等待中新存的要算上。</li><li>前提变了也重查。</li><li>计划被拒也重查。</li><li>保留牌规矩不变。</li><li>保留牌就是先占住别清。</li></ul>
+<h2>关键数据</h2>
+<p>数字全是作者自报。 没有独立复测。 四千多块一单算笔账。 块就是草稿切的小段。</p>
+<p>每步调度开销对比。</p>
+<table><thead><tr><th>场面</th><th>以前每步</th><th>现在每步</th><th>变化</th></tr></thead><tbody><tr><td>全文模型四千块</td><td>11.0 毫秒</td><td>2.30 毫秒</td><td>降约百分之七十九</td></tr><tr><td>混合模型半在慢层</td><td>12.7 毫秒</td><td>2.39 毫秒</td><td>降约百分之八十一</td></tr></tbody></table>
+<p>作者说整体降七到九成。 剩下的开销是报计划本身。 每块约零点五六微秒。 以前逐块查约二点七微秒。 行为跟以前保持一致。 能读那步照样重查。 报的命中跟以前一样。</p>
+<h2>有个保留要记清</h2>
+<ul><li>只省等待时的调度时间。</li><li>整机产出没给数字。</li><li>首字快多少没测。</li><li>题越长省得越多。</li><li>短题这笔账很小。</li><li>等的人越多越明显。</li><li>没人等就没这笔账。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估旧稿复用。</li><li>等稿空转是隐藏账。</li><li>调度忙不等于显卡忙。</li><li>压测先数等待人数。</li><li>再数每人等了几步。</li><li>调度时间要单独记。</li><li>别只看整机产出。</li><li>题长分档扫一遍。</li><li>长题组最吃这条。</li><li>慢层占比也分档。</li><li>命中率跟等待一起记。</li></ul>
+<h2>术语表</h2>
+<ul><li>草稿：存旧计算结果的地盘。</li><li>外存：草稿放显卡外面。</li><li>块：草稿切成的小段。</li><li>计划：查好的命中名单。</li><li>保留牌：先占住别被清掉。</li><li>调度器：派活记账的主机程序。</li></ul></body></html>
