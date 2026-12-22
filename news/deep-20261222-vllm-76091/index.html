@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 抢位置存稿别堵生成：急用的先搬，剩下的边算边搬"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/76091"/>
+<meta name="doc-date" content="2026-12-22"/>
+<meta name="doc-ts" content="2026-12-22T19:00:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 抢位置存稿别堵生成：急用的先搬，剩下的边算边搬</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 抢位置存稿别堵生成：急用的先搬，剩下的边算边搬</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/76091">https://github.com/vllm-project/vllm/pull/76091</a> 发布：vLLM 团队，2026-12-22 合入，2026-12-22 11点版深读</p>
+<h2>人话解读</h2>
+<ul><li>这条讲抢位置时的存稿。</li><li>旧稿就是读题笔记。</li><li>显存不够时客人被抢位置。</li><li>他的旧稿要先搬去仓库。</li><li>以前整批搬完才开工。</li><li>哪怕马上要用的没几块。</li><li>一批两百六十多块。</li><li>马上要用的只有零到两块。</li><li>整批却堵住生成十来毫秒。</li><li>像搬家等全部箱子到齐。</li><li>其实今晚要用的就一箱。</li><li>其他箱子晚点到没关系。</li><li>现在把一批拆成两堆。</li><li>急用的先搬，搬完才开工。</li><li>不急的在后台边算边搬。</li><li>以后真要用到了再等它。</li><li>生成不用陪整批搬运等。</li><li>最慢那批出词间隔降两成。</li><li>整机产出基本没变。</li></ul>
+<h2>核心方法</h2>
+<ul><li>存稿先照旧申请一批。</li><li>申请和淘汰规矩都不变。</li><li>批准之后再拆成两堆。</li><li>一堆是马上要用的。</li><li>一堆是后台慢慢搬的。</li><li>拆分只对主机仓库生效。</li><li>别的仓库照旧整批走。</li><li>混合模型的存档照旧。</li><li>两堆各自算完成。</li><li>一堆搬完不算整单完成。</li><li>账本按块数逐个销账。</li><li>后台那堆提前提交。</li><li>提交完立刻开始算。</li><li>搬运和计算同时进行。</li><li>以后哪块真被用到。</li><li>那时再等那一块搬完。</li><li>没用到的就一直后台搬。</li><li>调度记账多花一点时间。</li><li>存稿那几步多约零点四毫秒。</li></ul>
+<h2>关键数据</h2>
+<p>数字全是作者自报。 没有独立复测。 测的是英伟达旧卡。 不是你的 MI350X。</p>
+<p>先看在线流式那组。</p>
+<table><thead><tr><th>情况</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>最慢出词间隔</td><td>36.36 毫秒</td><td>29.15 毫秒</td></tr><tr><td>每人最慢间隔中位</td><td>35.43 毫秒</td><td>29.15 毫秒</td></tr><tr><td>中位出词间隔</td><td>14.76 毫秒</td><td>14.76 毫秒</td></tr><tr><td>整机产出</td><td>约 651 词每秒</td><td>约 652 词每秒</td></tr></tbody></table>
+<ul><li>最慢那批降约两成。</li><li>中位和产出基本没变。</li><li>再看离线那组。</li><li>存稿那几步的峰值时间。</li><li>从 22.74 降到 15.11 毫秒。</li><li>降了约三分之一。</li><li>门口干等从 7.93 毫秒。</li><li>降到 0.08 毫秒。</li><li>急用块从 815 块降到 6 块。</li><li>存和读的总量一字节没变。</li><li>答案跟以前逐字一致。</li><li>几种题长都测了。</li><li>峰值降幅两成半到四成多。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>被抢客人回来还要等。</li><li>最长约四秒，两版都一样。</li><li>这条没解决那段等待。</li><li>只对主机仓库生效。</li><li>多仓库混用有个老坑。</li><li>作者明说留给下一条修。</li><li>调度记账多花一点时间。</li><li>测的是小模型加合成题。</li><li>显存是故意开小逼抢位置。</li><li>真实流量没测。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估旧稿外存。</li><li>生成卡顿先分清来源。</li><li>是算得慢，还是搬得堵。</li><li>抢位置次数要单独记。</li><li>每次存稿块数要记。</li><li>马上要用的块数也要记。</li><li>两者差得越多越吃这条。</li><li>最慢出词间隔单独看。</li><li>中位没变不代表没事。</li><li>被抢客人回来等多久。</li><li>这笔账跟卡顿分开记。</li><li>显存故意开小逼抢位置。</li><li>题长和人数分档扫。</li><li>答案跟不开外存对一遍。</li><li>扩容救不了整批陪等。</li><li>先拆急用和不急用。</li></ul>
+<h2>术语表</h2>
+<ul><li>旧稿：读题留下的笔记。</li><li>抢位置：显存不够先赶走客人。</li><li>存稿：把旧稿搬去仓库。</li><li>急用块：马上要接着用的块。</li><li>后台搬：边算边在后面搬。</li><li>出词间隔：两个词之间的等待。</li></ul></body></html>
