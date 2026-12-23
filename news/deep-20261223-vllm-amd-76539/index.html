@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 分工：显卡和网卡能手动配对了"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/76539"/>
+<meta name="doc-date" content="2026-12-23"/>
+<meta name="doc-ts" content="2026-12-23T22:59:40"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 分工：显卡和网卡能手动配对了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 分工：显卡和网卡能手动配对了</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/76539">https://github.com/vllm-project/vllm/pull/76539</a> 来源：vLLM 团队，GitHub PR #76539（2026-12-23 合入，2026-12-23 15点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这是 AMD 分工那条线。</li><li>分工就是读题生成分开干。</li><li>读题机读完题。</li><li>旧稿就是读题的草稿纸。</li><li>旧稿要搬到生成机。</li><li>搬运走高速网卡。</li><li>网卡就是机器间的高速通道。</li><li>每张显卡配哪张网卡。</li><li>这个配对很关键。</li><li>配对顺路搬运就快。</li><li>配对绕路搬运就慢。</li><li>像快递员配仓库门。</li><li>配错门每趟多跑一圈。</li><li>以前英伟达能手动配。</li><li>AMD 一调用就报错。</li><li>现在 AMD 也能配了。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先让显卡报地址。</li><li>地址就是硬件座位号。</li><li>AMD 有现成接口能报。</li><li>报地址不用先开显卡。</li><li>系统拿地址对配对表。</li><li>配对表是用户自己写的。</li><li>写明哪张卡走哪张网卡。</li><li>每个工人只查自己那张。</li><li>查到就用指定的网卡。</li><li>不查就走自动配对。</li><li>自动配对看硬件拓扑。</li><li>拓扑就是谁离谁近。</li><li>手动配对能盖过自动。</li><li>哪条线断了就绕开。</li><li>借邻居的网卡走。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键情况抄录成表。</p>
+<table><thead><tr><th>场面</th><th>结果</th></tr></thead><tbody><tr><td>八张 MI300X 查地址</td><td>八张全对上</td></tr><tr><td>两台 MI355X 跨机分工</td><td>六种配比全过</td></tr><tr><td>路由请求总数</td><td>四百五十一单零报错</td></tr><tr><td>搬运通道配对核对</td><td>二百三十二对全对</td></tr><tr><td>改配一张卡的网卡</td><td>搬运流量跟着改道</td></tr></tbody></table>
+<ul><li>六种配比有对称的。</li><li>读题生成各八张卡。</li><li>也有不对称的。</li><li>八台读题一台生成也过。</li><li>一台读题八台生成也过。</li><li>改道那组有实数。</li><li>约五十六吉流量换了网卡。</li><li>说明配对真的生效。</li><li>不是写了没人看。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>测的是 MI355X。</li><li>不是你的 MI350X。</li><li>查地址在 MI300X 上验的。</li><li>跨机分工在 MI355X 上验的。</li><li>有一条网线是断的。</li><li>那张卡借了邻居网卡。</li><li>这正好演示了绕开坏线。</li><li>但也说明没测满八线。</li><li>没给速度对比数字。</li><li>只证明配对生效。</li><li>没证明配对快多少。</li><li>不写配对表就没变化。</li><li>默认还是自动配对。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估 AMD 分工。</li><li>搬运慢有两种可能。</li><li>一种是引擎本身慢。</li><li>一种是网卡配错绕路。</li><li>两种混着看会误判。</li><li>你以为配比不对。</li><li>其实是搬运在绕远。</li><li>压测前先查配对。</li><li>每张卡走哪张网卡。</li><li>这张表先记进报告。</li><li>再故意改配一张卡。</li><li>看搬运流量跟不跟。</li><li>跟了说明配对生效。</li><li>然后再比快慢。</li><li>配比结论才站得住。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工部署：读题和生成分开干。</li><li>旧稿：读题留下的草稿纸。</li><li>网卡：机器间搬旧稿的高速通道。</li><li>配对表：写明哪张卡走哪张网卡。</li><li>拓扑：硬件之间谁离谁近。</li></ul></body></html>

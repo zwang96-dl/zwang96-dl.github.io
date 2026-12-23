@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月23日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-23"/>
+<meta name="doc-ts" content="2026-12-23T22:59:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-23（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-23（15点版）</h1>
+<p>这轮正式版还是没动。 最对口的是 AMD 分工那条。 显卡和网卡终于能手动配对。 SGLang 分工账本也拆完了。 13点版剩的三步全合了。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照升到 b13675。 快照不是正式发版。</p>
+<p><strong>vLLM：AMD 分工，显卡网卡能手动配对</strong></p>
+<p>#76539：一条功能合入了。</p>
+<p>这是 AMD 分工那条线。 读题机旧稿要搬到生成机。 搬运走的是高速网卡。 每张显卡配哪张网卡。 以前英伟达能手动指定。 AMD 一调用就直接报错。 像座位表只写了英伟达名字。 AMD 客人来了没座位号。 现在 AMD 也能报座位号。 它报自己的硬件地址。 系统再按地址配网卡。 配对错了搬运就绕远路。 像快递员跑错了仓库门。 作者真跑了跨机分工。 两台机器各八张新卡。 六种读题生成配比全过。 读题生成卡数不对称也过。 一共四百五十一单。 零报错跑完了。 有个保留要记清。 测的是 MI355X。 不是你的 MI350X。 还有一条网线是断的。 那张卡改走邻居的网卡。 这正是手动配对的用处。 但默认自动配对没变。 不配就还是老样子。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/76539">https://github.com/vllm-project/vllm/pull/76539</a></p>
+<p><strong>SGLang：分工账本，剩下三步也合完了</strong></p>
+<p>#60930 到 #60932 全合了。</p>
+<p>13点版说还开着的三步。 现在六步整组都合完了。 这组还是只挪代码。 不改对外用法。 第四步挪生成机收货。 旧稿搬来要先占座。 占多少座算哪本账。 以前收货处自己算。 现在归内存层统一管。 还有个细节别混。 答应读题机的长度。 和真占座的长度不同。 一部分旧稿能从缓存恢复。 恢复的那截不用新占座。 混了就会留空洞。 或者少算内存。 第五步挪主机收货。 旧稿先落主机内存。 每个窗口一个落点。 落点没全备齐就发布。 旧稿可能搬错格子。 像快递单先贴一半。 包裹容易送错门。 现在全备齐才公布地址。 中途失败就全退掉。 第六步共享归属检查。 被拒的客人要清理。 迟到的读题结果也要清理。 两边查的是同一件事。 这份旧稿归谁管。 以前各查各的。 现在共用一套检查。 有个保留要记清。 三步都没测速度。 测试分别过五十五项。 八十二项和七十项。 测的是一张英伟达卡。 不是你的 MI350X。 变基底后没重跑测试。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/60930">https://github.com/sgl-project/sglang/pull/60930</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/60931">https://github.com/sgl-project/sglang/pull/60931</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/60932">https://github.com/sgl-project/sglang/pull/60932</a></p>
+<p><strong>SGLang：看图留下的怪编号，别让生成机踩</strong></p>
+<p>#60853：一条修复合入了。</p>
+<p>这是多模态加生成那条线。 生成时一批客人凑一桌。 桌子没坐满要补空位。 空位以前不清理。 反正空位不答题。 但机器照样查空位编号。 看图时留过特殊编号。 那是图片的指纹号。 数字大得离谱。 不是正常词的编号。 两边共用一张桌子时。 指纹号留在空位上。 生成机一查就越界。 引擎当场就崩了。 像空椅子上写了假名字。 点名系统直接报错。 现在空位统一清零。 零号是合法编号。 有个保留要记清。 没给速度数字。 只在有空位时多清一下。 坐满时不多花功夫。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/60853">https://github.com/sgl-project/sglang/pull/60853</a></p>
+<p><strong>SGLang：存档别让调度干等，快慢基本没变</strong></p>
+<p>#51060：一条优化合入了。</p>
+<p>这是旧稿仓库那条线。 只对一种混合模型生效。 客人答完要存一份记性。 记性就是循环状态快照。 快照要搬去主机仓库。 以前调度要等搬完。 等的时候啥也干不了。 像前台等快递员打包。 后面客人全陪等。 现在搬运在后台跑。 调度先去干别的。 存档格子先留着。 等搬完再释放。 有个保留要记清。 整机快慢基本没变。 每词等待约八点五毫秒。 改完还是约八点四毫秒。 作者自己说在噪声里。 省的是调度干等次数。 不是整机产出。 测的英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/51060">https://github.com/sgl-project/sglang/pull/51060</a></p>
+<p><strong>SGLang：客人走了，排队的活别再白干</strong></p>
+<p>#60972：一条修复合入了。</p>
+<p>这是前端排队那条线。 客人排队时断开连接。 取消通知走了快车道。 它抢在订单前面到了。 调度一看不认识这单。 取消通知被扔了。 订单随后正常排到。 没人要的活照样干完。 像退单跑得比订单快。 厨房没见过这单。 退单直接扔了。 菜还是照做。 现在取消排在订单后面。 顺序对了就能真取消。 有个保留要记清。 忙的时候有代价。 正在干的活想取消。 也要排队等通知。 以前能插队取消。 现在要等前面排完。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/60972">https://github.com/sgl-project/sglang/pull/60972</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 22 号那批。 前几期已经报过了。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新消息</strong></p>
+<p>几个渠道都扫了。 没有推理服务的新事。 不拿旧闻占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN：苹果电脑跑大模型，数字先别全信</strong></p>
+<p>有人发了个新引擎。 专给苹果电脑用的。 号称九十五亿参数模型。 只占二十三吉内存。 帖子热度不低。 但评论区泼了冷水。 测速用的题太短。 四十来个词的题。 这不叫真实负载。 像百米冲刺测油耗。 数字好看但没法比。 有个保留要记清。 这是个人项目自报。 跟你的服务器评估无关。 看看思路就行。 来源：<a href="https://news.ycombinator.com/item?id=51022963">https://news.ycombinator.com/item?id=51022963</a></p>
+<h2>值得深读</h2>
+<p><strong>vLLM AMD 显卡网卡配对那条</strong></p>
+<p>它跟你的 AMD 分工最对口。 配对错了搬运绕远路。 压测数字会先被网拖累。 你还以为是引擎不行。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。 SGLang #60927 到 #60929。 SGLang #60336。 vLLM #77259、#76066。 FlashInfer #10189。</p></body></html>
