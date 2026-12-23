@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · TRT-LLM 分工交接两种草稿：清单先对齐，再搬"/>
+<meta name="doc-description" content="原文：https://github.com/NVIDIA/TensorRT-LLM/pull/24171"/>
+<meta name="doc-date" content="2026-12-23"/>
+<meta name="doc-ts" content="2026-12-23T04:59:34"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TRT-LLM 分工交接两种草稿：清单先对齐，再搬</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>TRT-LLM 分工交接两种草稿：清单先对齐，再搬</h1>
+<p>原文：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24171">https://github.com/NVIDIA/TensorRT-LLM/pull/24171</a> 来源：TensorRT-LLM 团队，GitHub PR #24171（2026-12-22 合入，2026-12-22 21点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>分工部署就是拆流水线。</li><li>读题机先把题读完。</li><li>生成机接着往下写。</li><li>中间要交接草稿纸。</li><li>草稿纸就是算过的中间结果。</li><li>交过去就不用重算。</li><li>麻烦在于草稿有两种。</li><li>主模型草稿按页分工。</li><li>每页只放在一张卡上。</li><li>猜词草稿按头分工。</li><li>猜词就是先打草稿再核对。</li><li>每张卡只管其中几个头。</li><li>但每个头要看全窗口。</li><li>两种切法长得完全不同。</li><li>用同一套编号去搬。</li><li>很容易把头拿错。</li><li>拿错还会读过界。</li><li>搬运当场被拒收。</li><li>这条把清单先对齐。</li><li>页归谁、头归谁写明。</li><li>对上了才开始搬。</li></ul>
+<h2>核心方法</h2>
+<ul><li>每张读题卡只发自己那页。</li><li>一张卡收的就从各家凑齐。</li><li>多张卡收的只拿自己那份。</li><li>被缓存或被挤掉的页。</li><li>位置照样留着占位。</li><li>后面的页才不会错位。</li><li>猜词草稿先声明头分组。</li><li>再声明每页的真实位置。</li><li>搬之前两边互相核对。</li><li>核对页大小对不对。</li><li>核对窗口长度对不对。</li><li>核对头的范围对不对。</li><li>对不上就提前拒绝。</li><li>不等搬到一半才爆。</li><li>纯读题的机器可以跳过。</li><li>不用参加生成的集合动作。</li><li>取消和接客都不用等它。</li><li>这个开关默认是关的。</li><li>要每张卡都一起打开。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键情况抄录成表。</p>
+<table><thead><tr><th>草稿种类</th><th>怎么切</th><th>每张卡拿什么</th></tr></thead><tbody><tr><td>主模型草稿</td><td>按页分工</td><td>只拿自己那几页</td></tr><tr><td>猜词草稿</td><td>按头分工</td><td>几个头的全窗口</td></tr></tbody></table>
+<p>作者举的例子：</p>
+<ul><li>八组机器，每组四张卡。</li><li>一位客人只用其中一组。</li><li>猜词一共十六个头。</li><li>组里第三张卡管八到十一号头。</li><li>把三十二张卡当一组算。</li><li>就会拿错头或读过界。</li><li>这正是要防的坑。</li></ul>
+<ul><li>没给速度数字。</li><li>只证明交接路打通。</li><li>测试覆盖客人互不串扰。</li><li>也覆盖两边对不上的情况。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>没给整机速度数字。</li><li>快多少要自己测。</li><li>一种搬运方式还不支持。</li><li>本地切头只支持一种实现。</li><li>另一种实现照样拒绝。</li><li>纯读题开关默认关。</li><li>打开要所有卡一起开。</li><li>配套的两条改动要先合入。</li><li>模型方还要自己声明布局。</li><li>没声明就用不上这条路。</li><li>测的全是英伟达的路。</li><li>不是你的 MI350X。</li><li>数字全是作者自报。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估分工部署时。</li><li>猜词开关一打开。</li><li>草稿就变成两种切法。</li><li>这是很容易漏测的组合。</li><li>压测要四种组合都跑。</li><li>分工开和关各一遍。</li><li>猜词开和关各一遍。</li><li>答案跟单机逐词对。</li><li>拿错头不一定报错。</li><li>可能悄悄把答案写歪。</li><li>搬运被拒的次数单独记。</li><li>被拒说明清单没对齐。</li><li>配比不对称时更要测。</li><li>读题卡和生成卡数不同。</li><li>切法对齐最容易出问题。</li><li>纯读题机器跳过集合动作。</li><li>取消客人时要单独造场面。</li><li>看读题机停得及不及时。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工部署：读题和生成拆开干。</li><li>草稿纸：算过的中间结果。</li><li>猜词：先打草稿再核对。</li><li>头：注意力里并行的小组。</li><li>窗口：每个头能看多远。</li><li>页：草稿纸切成的小块。</li><li>集合动作：所有卡一起对齐。</li></ul></body></html>

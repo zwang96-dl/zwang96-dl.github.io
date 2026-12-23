@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月22日 21:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-22"/>
+<meta name="doc-ts" content="2026-12-23T04:58:58"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-22（21点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-22（21点版）</h1>
+<p>这轮正式版还是没动。 接着 19 点版往后看。 最对口的是英伟达那条。 分工交接时有两种草稿。 一种按页分给各卡。 一种按头分给各卡。 以前容易把头拿错。 现在交接前先对清单。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 Xinference 还是 v5.1.0。 llama.cpp 快照到了 b13642。 快照不是正式发版。</p>
+<p><strong>TRT-LLM：分工交接两种草稿，清单先对齐再搬</strong></p>
+<p>#24171：一条新功能合入了。</p>
+<p>这是分工交接那条线。 读题机把草稿交给生成机。 主模型草稿按页分工。 每页只在一张卡上。 猜词草稿按头分工。 每张卡只管几个头。 两种分法长得不一样。 以前容易把头拿错。 拿错还会读过界。 搬运直接被拒收。 现在交接前先对清单。 页归谁、头归谁都写明。 像搬家先对箱子编号。 不用搬到门口才发现错。 有个保留要记清。 没给速度数字。 只证明交接路打通。 一种搬运方式还不支持。 配套开关默认是关的。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24171">https://github.com/NVIDIA/TensorRT-LLM/pull/24171</a></p>
+<p><strong>vLLM：搬草稿切分先看每层，别按总长硬切</strong></p>
+<p>#76118：一条改动合入了。</p>
+<p>还是分工搬草稿那条线。 读题一张卡，生成两张卡。 草稿要切成两半分发。 以前按总字节硬切一半。 可一页里藏着好几份东西。 每份切的位置都不一样。 硬切会把东西切串。 现在先按每层算切法。 再把零碎搬运合并。 像切蛋糕先看夹层。 不能只量总长度下刀。 有个保留要记清。 没给速度数字。 只证明切得对。 测的是混合结构模型。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76118">https://github.com/vllm-project/vllm/pull/76118</a></p>
+<p><strong>SGLang：专家队能缩编了，坏卡自己报上来</strong></p>
+<p>#58644：一条新功能合入了。</p>
+<p>这是专家分工那条线。 专家就是分工干活的小组。 以前队伍只能扩不能缩。 现在能主动缩编。 缩完还能再恢复。 有卡坏了会自己报。 报之前先等一等防误报。 像公司能裁员也能复招。 有人请假先确认再处理。 有个保留要记清。 测的是英伟达卡。 不是你的 MI350X。 没给速度数字。 只证明缩编和恢复能跑。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/58644">https://github.com/sgl-project/sglang/pull/58644</a></p>
+<p><strong>vLLM：答应借的旧稿先占座，别被后来者挤走</strong></p>
+<p>#74198：一条修复合入了。</p>
+<p>这是旧稿外存那条线。 旧稿就是算过的草稿纸。 系统答应借给某位客人。 但还没真正搬过来。 这中间新客人来存稿。 仓库满了就挤旧的。 答应好的那份被挤走。 真要借时发现没了。 直接报错崩掉。 现在答应了就先占座。 挤谁也不能挤它。 像图书馆预留的书。 先贴上你的名字。 有个保留要记清。 没给速度数字。 只证明不再被挤走。 测试在普通电脑上跑。 没上真显卡。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/74198">https://github.com/vllm-project/vllm/pull/74198</a></p>
+<p><strong>Mooncake：仓库取货别抢一条道，抢输了先排队</strong></p>
+<p>#6796：一条修复合入了。</p>
+<p>这是旧稿仓库那条线。 多人同时来取旧稿。 共用一条临时通道。 先来的人把通道占满。 后来的人只能绕远路。 绕远路还要反复登记。 一堵就是几十秒。 现在通道学会分着用。 暂时没空就先排队等。 像超市收银多开一队。 不用全挤一个口。 有个保留要记清。 没给修后速度数字。 只讲清堵的原因。 预先登记好的取货不受影响。 数字全是作者自报。 来源：<a href="https://github.com/kvcache-ai/Mooncake/pull/6796">https://github.com/kvcache-ai/Mooncake/pull/6796</a></p>
+<p><strong>SGLang：专家算完少搬一趟，读题快约四成</strong></p>
+<p>#56503：一条提速合入了。</p>
+<p>这是专家计算那条线。 专家算完要压成低精度。 以前先写一份完整结果。 再读回来压一遍。 多搬了一整趟。 现在算完直接压。 中间那份不用落盘。 像炒完菜直接装盒。 不用先倒大盆再分装。 自报读题那段计算。 快了约七成多。 显存峰值少约 248 兆。 有个保留要记清。 测的是英伟达小卡。 不是你的 MI350X。 只测了计算那一段。 不是整机接客速度。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/56503">https://github.com/sgl-project/sglang/pull/56503</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 22 号那批。 那批前面几期报过了。 这轮不重复占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有可信的新发布。 不拿软文占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>TRT-LLM 分工交接两种草稿那条</strong></p>
+<p>它跟你的分工评估最对口。 分工再叠加猜词时。 草稿有两种切法。 切错不报错更危险。 这条把对清单的办法写清了。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：19点版已报的不重复。 vLLM #76086、#74223、#76856。 TRT-LLM #23494、#24338。 SGLang #54706。</p></body></html>
