@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 看图混发：一张命中一张没命中，不用整单退回老路"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/73097"/>
+<meta name="doc-date" content="2026-12-23"/>
+<meta name="doc-ts" content="2026-12-23T13:00:00"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 看图混发：一张命中一张没命中，不用整单退回老路</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 看图混发：一张命中一张没命中，不用整单退回老路</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/73097">https://github.com/vllm-project/vllm/pull/73097</a> 来源：vLLM 团队，GitHub PR #73097（2026-12-23 合入，2026-12-23 5点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>这是看图分工的坑。</li><li>看图先算图片特征。</li><li>特征可以存缓存。</li><li>下次同图不用重算。</li><li>一单常有好几张图。</li><li>一张命中，一张没命中。</li><li>命中的只发一张小票。</li><li>没命中的要发原图。</li><li>以前两种发法不能混。</li><li>整单只能退回老路。</li><li>命中的那张也白命中。</li><li>像两件行李。</li><li>一件已托运，一件手提。</li><li>以前非要走同一个柜台。</li><li>现在能分开走。</li><li>最后在登机口汇合。</li></ul>
+<h2>核心方法</h2>
+<ul><li>原图现在能带座位号发。</li><li>座位号就是占哪几个词位。</li><li>门口先把座位算好。</li><li>路由能提前看清全单。</li><li>派活不用等工人展开。</li><li>前缀缓存也能提前算账。</li><li>工人收到不盲信。</li><li>它自己再算一遍图。</li><li>座位对不上直接拒单。</li><li>词位对不上也拒单。</li><li>图片指纹对不上也拒单。</li><li>不会悄悄把图放错位。</li><li>老工人不认识新发法。</li><li>它会直接报错拒绝。</li><li>不会把座位重复展开。</li><li>重复展开答案会悄悄错。</li><li>两种发法汇合后一起查。</li><li>图数超限照样拦。</li><li>座位重叠照样拦。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键情况抄录成表。 没有速度数字。 只有体积对照。</p>
+<table><thead><tr><th>发法</th><th>一张大图发多少</th></tr></thead><tbody><tr><td>发算好的特征</td><td>约五百万个数</td></tr><tr><td>发算好的特征</td><td>十兆字节以上</td></tr><tr><td>发原图带座位号</td><td>只是压缩后的图片</td></tr><tr><td>单请求上限</td><td>十六兆字节</td></tr></tbody></table>
+<ul><li>一张大图约八百八十个词位。</li><li>特征发法很容易撞上限。</li><li>原图发法省得多。</li><li>测试在普通电脑上跑。</li><li>两千多项测试全过。</li><li>没上真显卡。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>这是两步里的第一步。</li><li>工人这边先接好了。</li><li>前端发这种单还没合入。</li><li>那是下一条改动。</li><li>视频和音频还没接。</li><li>只接了图片。</li><li>有种模型会一起缩图。</li><li>混发时座位可能对不上。</li><li>那种情况直接拒单。</li><li>全发原图就没事。</li><li>前后配置必须一致。</li><li>配置不一致就拒单。</li><li>没给速度数字。</li><li>没测整机接客。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估看图分工。</li><li>混命中是真实流量常态。</li><li>全命中和全没命中都少。</li><li>压测要故意造混单。</li><li>一张命中，一张没命中。</li><li>命中率别只看整单。</li><li>按图数单独记一本。</li><li>退回老路的单数单独记。</li><li>拒单数也单独记。</li><li>座位算错会直接拒单。</li><li>这比悄悄算错好查。</li><li>前端那半合入后再测整机。</li><li>现在只能测工人这边。</li></ul>
+<h2>术语表</h2>
+<ul><li>看图分工：看图和答题分开干。</li><li>图片特征：图算好的中间结果。</li><li>座位号：图占哪几个词位。</li><li>前缀缓存：同开头不用重算。</li><li>路由：决定派给哪台机器。</li><li>拒单：直接报错不接这单。</li></ul></body></html>

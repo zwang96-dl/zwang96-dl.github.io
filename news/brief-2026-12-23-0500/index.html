@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月23日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-23"/>
+<meta name="doc-ts" content="2026-12-23T12:59:29"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-23（5点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-23（5点版）</h1>
+<p>这轮正式版还是没动。 接着 3 点版往后看。 最对口的是 vLLM 看图那条。 一张图命中缓存。 另一张没命中。 以前整单只能退回老路。 现在能混着发了。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照到 b13656。 快照不是正式发版。</p>
+<p><strong>vLLM：看图命中一张没命中一张，能混着发了</strong></p>
+<p>#73097：一条新功能合入了。</p>
+<p>这是看图分工那条线。 看图先算图片特征。 命中缓存的图不用重算。 以前一单两张图。 一张命中，一张没命中。 没命中的只能发原图。 两种发法以前不能混。 整单只能退回老路。 现在原图能带座位号发。 座位号就是占哪几个词位。 门口先算好座位。 路由能提前看清全单。 派活不用等工人展开。 工人收到还会自己核对。 座位对不上直接拒单。 不会悄悄算错图。 像订座先报座位号。 进场再核对一次。 有个保留要记清。 这是两步里的第一步。 前端发这种单还没合入。 视频和音频还没接。 只在普通电脑上测过。 没上真显卡。 没给速度数字。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/73097">https://github.com/vllm-project/vllm/pull/73097</a></p>
+<p><strong>vLLM：旧稿清单只报总数，路由少算一半</strong></p>
+<p>#76556：一条修复合入了。</p>
+<p>这是旧稿外存那条线。 旧稿存在主机内存里。 只记最近一段的层。 一包里装好几块旧稿。 以前对外只报一个总数。 路由看不懂包里有哪几块。 明明存了十六块。 路由只认出八块。 派活时以为命中很少。 客人被派去别家重算。 现在每块都单独报名字。 路由十六块全认出来了。 像仓库只报总箱数。 分拣员找不到具体箱子。 有个保留要记清。 只报了名字。 没说哪几块绑在一包。 只命中半包也可能多算。 没上真模型测过。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76556">https://github.com/vllm-project/vllm/pull/76556</a></p>
+<p><strong>vLLM：猜词草稿权重丢了，以前装没事</strong></p>
+<p>#68286：一条修复合入了。</p>
+<p>这是猜词那条线。 猜词就是先打草稿再核对。 草稿靠一小块专用权重。 压缩模型时这块可能被丢掉。 以前服务照常启动。 草稿全是乱猜的。 三千八百次草稿。 一次都没被采纳。 速度白白慢一截。 还不报错，看不出来。 现在开机就检查。 权重不在直接拒绝启动。 像实习生没带稿子。 以前还让他硬编。 现在门口就拦下。 有个保留要记清。 只查权重在不在。 权重拿错模型的查不出。 测的是英伟达工作站卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/68286">https://github.com/vllm-project/vllm/pull/68286</a></p>
+<p><strong>vLLM：旧稿开关写错，以前开机不说</strong></p>
+<p>#76968：一条修复合入了。</p>
+<p>还是旧稿外存那条线。 开关写错以前能开机。 有的第一单就崩。 有的意思悄悄反了。 写着关，实际是开。 还有容量写成负数。 仓库一块都存不下。 现在开机就逐个检查。 写错直接报哪个开关。 像出门前先查行李。 别到机场才发现没带。 有个保留要记清。 只管这一组开关。 别的配置还没全查。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76968">https://github.com/vllm-project/vllm/pull/76968</a></p>
+<p><strong>vLLM：解析答案别堵门口，健康检查也陪等</strong></p>
+<p>#72817：一条修复合入了。</p>
+<p>这是服务门口那条线。 非流式回答要解析一遍。 分清思考、正文和工具调用。 以前解析占着主通道。 解析慢时全堵住。 健康检查也回不了。 别的客人也陪等。 现在解析挪到旁边干。 主通道照常接客。 像前台别亲自拆包裹。 拆包去旁边桌子。 有个保留要记清。 只挪了这一处解析。 收尾还有别的活没挪。 流式回答没动。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/72817">https://github.com/vllm-project/vllm/pull/72817</a></p>
+<p><strong>TRT-LLM：扔旧稿的规矩，抽成通用件了</strong></p>
+<p>#24365：一条重构合入了。</p>
+<p>这是旧稿压缩那条线。 长题旧稿占地方。 要挑不重要的词扔掉。 以前挑词和搬家绑一起。 换种挑法就得重写搬家。 现在分工说清了。 挑词的只报留哪几位。 搬家的照名单搬。 以后换挑法不用动搬家。 像搬家公司只认清单。 谁列清单都行。 有个保留要记清。 这是重构，不是新功能。 配置和格式都没变。 一种注意力结构还不支持。 测的是英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24365">https://github.com/NVIDIA/TensorRT-LLM/pull/24365</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 22 号那批。 前几期已经报过了。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有可信的新发布。 不拿软文占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 看图混发那条</strong></p>
+<p>它跟你的看图分工最对口。 命中和没命中混在一单。 这是真实流量常态。 以前整单退回老路。 缓存命中等于白命中。 但前端那半还没合入。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：3点版已报的不重复。 vLLM #74184、#68582、#76862、#77085。 SGLang #47193。 LMDeploy #5338。</p></body></html>
