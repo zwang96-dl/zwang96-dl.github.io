@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月23日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-23"/>
+<meta name="doc-ts" content="2026-12-23T20:58:29"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-23（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-23（13点版）</h1>
+<p>这轮正式版还是没动。 最对口的是 SGLang 分工那组。 生成机收客的账本拆开了。 一共三步一起合入了。 上面还有三步没合。 所以这事还没做完。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照升到 b13668。 快照不是正式发版。</p>
+<p><strong>SGLang：生成机收客，账本拆成三本</strong></p>
+<p>#60927、#60928、#60929。</p>
+<p>三步重构一起合入了。 重构就是只挪代码位置。 不改对外用法。 这是分工部署那条线。 读题机读完题。 旧稿要搬到生成机。 旧稿就是读题的草稿纸。 生成机先要算一笔账。 这单要占多少座。 旧稿能复用多少。 整单到底装不装得下。 以前这些账散在排队处。 两处算法容易对不上。 现在收进一个专门算账的。 像餐厅收客先问领位员。 别让排队的人自己数椅子。 第二步把扫队和算账分开。 锁住旧稿会改变腾位额度。 扫队时读账的时机很关键。 第三步分清两种拒绝。 一种是预算上就不收。 一种是收了却腾不出位。 两种拒绝处理完全不同。 以前容易混成一团。 有个保留要记清。 这组没测速度。 只跑了针对性测试。 三步分别过了二十六项。 四十一项和七十三项。 测的是一张英伟达卡。 不是你的 MI350X。 上面还有三步没合。</p>
+<p>#60930 到 #60932 还开着。</p>
+<p>所以账本还没全拆完。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/60927">https://github.com/sgl-project/sglang/pull/60927</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/60928">https://github.com/sgl-project/sglang/pull/60928</a> 来源：<a href="https://github.com/sgl-project/sglang/pull/60929">https://github.com/sgl-project/sglang/pull/60929</a></p>
+<p><strong>SGLang：看图猜词，位置别只报一维</strong></p>
+<p>#60336：一条修复合入了。</p>
+<p>这是多模态加猜词那条线。 猜词就是先打草稿再验。 看图时位置是三维的。 图里横竖和顺序都要算。 主模型用的是三维位置。 猜词的小模型却漏了。 它只拿到一维顺序号。 像看地图只报第几站。 没报东南西北。 猜出的草稿就容易偏。 验稿时被打回的更多。 现在小模型也拿三维位置。 作者测了多图读文档。 八页一单产出涨约百分之三。 每秒约四百二十词。 涨到约四百三十二词。 十六页涨约百分之一。 二十四页几乎没涨。 有个保留要记清。 答题分没完全回来。 十六页那组最明显。 不用猜词约九十八点六分。 修前约九十五点六分。 修后约九十六点三分。 快是快了一点。 分还没追平不用猜词。 测的是英伟达卡。 不是你的 MI350X。 只测了一个模型。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/60336">https://github.com/sgl-project/sglang/pull/60336</a></p>
+<p><strong>vLLM：AMD 猜词开机崩，空座被算成整桌</strong></p>
+<p>#77259：一条修复合入了。</p>
+<p>这是 AMD 猜词那条线。 开机热身要先演练一遍。 演练时只用了几排座。 以前演练会改座位表。 只改用到的那几排。 空着的排没人管。 正式跑时整表都要读。 第一排空座读出怪账。 它以为自己占了整桌。 上下文长度算成负数。 最后读到草稿纸外面。 引擎还没接客就崩了。 现在演练别乱改座位表。 空座就老实空着。 像彩排别把空椅子写上名字。 修前三次全崩。 修后四次全过。 有个保留要记清。 测的是 MI355X。 不是你的 MI350X。 演练时间还变长了。 约五秒涨到约七秒。 这是拿开机时间换不崩。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/77259">https://github.com/vllm-project/vllm/pull/77259</a></p>
+<p><strong>vLLM：新模型在英伟达新卡上，零碎活打包</strong></p>
+<p>#76066：一条优化合入了。</p>
+<p>这是新模型那条线。 只对英伟达新卡生效。 几摊零碎活打包了。 卡间对账和归一化合成一步。 猜词验稿的胶水也打包了。 像跑腿的活攒一趟送。 别一趟只送一件。 作者报单步省零点八毫秒。 最多省约二点四毫秒。 有个保留要记清。 这是零件级数字。 整机产出没给。 只测英伟达新卡。 跟你的 MI350X 无关。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76066">https://github.com/vllm-project/vllm/pull/76066</a></p>
+<p><strong>FlashInfer：读题新路要看题长，短题快长题慢</strong></p>
+<p>#10189：一条实验功能合入了。</p>
+<p>这是读题加速那条线。 只对英伟达新卡生效。 还要手动选才启用。 一百二十组官方场面。 平均快约百分之二十一。 但有个大保留。 官方场面的参数偏理想。 换成更接近真实的参数。 平均只快约百分之四。 长题场面反而更慢。 八千词长题八单一起。 慢约百分之十一。 三十二单一起慢约百分之十七。 像新高速短途很顺。 长途反而绕远。 有个保留要记清。 这是实验功能。 不是默认开的。 测的英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/10189">https://github.com/flashinfer-ai/flashinfer/pull/10189</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 22 号那批。 前几期已经报过了。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新消息</strong></p>
+<p>几个渠道都扫了。 没有推理服务的新事。 不拿旧闻占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、中文媒体、播客：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 生成机收客账本那组</strong></p>
+<p>它跟你的分工评估最对口。 生成机拒客有两种原因。 预算不够和腾不出位。 这两种以前容易混。 压测时要分开计数。 不然调配比会调错方向。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 vLLM #75909、#76928、#77215。 SGLang #60545。 TRT-LLM #24600。 GLM-5.4 权重公开那条。</p></body></html>
