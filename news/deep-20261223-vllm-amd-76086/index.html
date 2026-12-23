@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 四位压缩：从跑不起来到能跑，想再快拿答题分换"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/76086"/>
+<meta name="doc-date" content="2026-12-23"/>
+<meta name="doc-ts" content="2026-12-23T03:00:13"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 四位压缩：从跑不起来到能跑，想再快拿答题分换</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 四位压缩：从跑不起来到能跑，想再快拿答题分换</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/76086">https://github.com/vllm-project/vllm/pull/76086</a> 来源：vLLM 团队，GitHub PR #76086（2026-12-22 合入，2026-12-22 19点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>新模型叫 Muse Glimmer 1.5。</li><li>约三百亿参数，能看图看视频。</li><li>四位压缩就是把数字压粗。</li><li>压粗能省显存，也能跑更快。</li><li>以前在 AMD 新卡 MI355X 上。</li><li>四位版直接跑不起来。</li><li>它错走了英伟达专用的路。</li><li>还没接客就报错退出。</li><li>这条给 AMD 接上了自己的路。</li><li>顺手把解码的零碎活合并了。</li><li>现在能正常接客了。</li><li>想再快还能换一种压法。</li><li>产出涨约三成半。</li><li>代价是答题分数掉一点。</li></ul>
+<h2>核心方法</h2>
+<ul><li>模型代码搬进独立目录。</li><li>两个名字共用同一入口。</li><li>AMD 的四位路按需加载。</li><li>解码动作提前录好回放。</li><li>不再开机现编译一遍。</li><li>读题是分段回放。</li><li>写字是整段回放。</li><li>几件零碎活合成一件。</li><li>归一化和位置旋转合一起。</li><li>相邻两道归一化也合并。</li><li>中间结果给猜词草稿留着。</li><li>猜词就是先打草稿再核对。</li><li>一张小表预先算好缩放。</li><li>表只有一百二十八千字节。</li><li>在线再压缩的设置不再丢。</li><li>以前重建配置时会把它丢掉。</li><li>用户想换压法能真正生效。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表。</p>
+<table><thead><tr><th>机器</th><th>单人写字（词每秒）</th><th>64 人总产出</th><th>128 人总产出</th></tr></thead><tbody><tr><td>GB200</td><td>838.9</td><td>7,291</td><td>8,805</td></tr><tr><td>GB300</td><td>804.3</td><td>7,728</td><td>9,919</td></tr><tr><td>MI355X</td><td>525.9</td><td>2,991</td><td>3,748</td></tr><tr><td>DGX Spark</td><td>64.7</td><td>492</td><td>没测</td></tr></tbody></table>
+<ul><li>总产出含读题和收尾。</li><li>英伟达新机柜跟改前比。</li><li>一百二十八人产出涨约一成四。</li><li>另一台涨约一成七。</li><li>AMD 这边改前根本跑不起来。</li><li>所以没有改前对照数。</li><li>近一万单全跑完没报错。</li><li>也没有客人被抢位置。</li></ul>
+<p>换压法那组单独测：</p>
+<ul><li>换成另一种四位压法。</li><li>一百二十八人产出再涨。</li><li>从约 3,756 涨到 5,072。</li><li>涨幅约百分之三十五。</li><li>答题分数从 89.70% 掉。</li><li>掉到 87.07%。</li><li>少了约 2.6 个百分点。</li><li>只换一半层时。</li><li>单人写字最快约 599。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>测的是 MI355X。</li><li>不是你的 MI350X。</li><li>同代新卡，结论要复测。</li><li>只测了一个模型。</li><li>换压法的答题分只测一门。</li><li>别的一门没给数字。</li><li>数字全是作者自报。</li><li>没有独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你手里是 MI350X。</li><li>四位压缩能不能用。</li><li>直接决定显存预算怎么算。</li><li>以前 AMD 上是跑不起来。</li><li>现在至少有路可走。</li><li>换压法提速三成半很诱人。</li><li>但答题分掉 2.6 分不便宜。</li><li>评估时两本账一起记。</li><li>产出涨多少一本账。</li><li>答题掉多少另一本账。</li><li>只报产出会误导选型。</li><li>分工部署还没测这条。</li><li>读题生成分开时再验一遍。</li></ul>
+<h2>术语表</h2>
+<ul><li>四位压缩：数字只用四位存，省显存换速度。</li><li>NVFP4：英伟达风格的四位压法。</li><li>MXFP4：另一种四位压法，AMD 路更顺。</li><li>猜词：先让小模型打草稿，大模型核对。</li><li>录制回放：动作提前录好，来活一键重放。</li><li>在线再压缩：加载时现把权重换一种压法。</li><li>MI355X：AMD 新一代推理卡，比 MI350X 新。</li></ul></body></html>

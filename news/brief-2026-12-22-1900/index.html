@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月22日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-22"/>
+<meta name="doc-ts" content="2026-12-23T02:59:26"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-22（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-22（19点版）</h1>
+<p>这轮正式版没动。 接着 17 点版往后看。 最对口的是 AMD 那条。 新模型在 AMD 新卡上。 四位压缩以前直接跑不起来。 现在能跑了。 想再快还能换一种压法。 代价是答题分数掉一点。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Mooncake 还是 v0.3.14。 Dynamo 还是 v1.8.0。 Xinference 还是 v5.1.0。 llama.cpp 快照还是 b13638。 快照不是正式发版。</p>
+<p><strong>vLLM：AMD 新卡上四位压缩，从跑不起来到能跑</strong></p>
+<p>#76086：一条提速合入了。</p>
+<p>这是 AMD 显卡那条线。 新模型叫 Glimmer。 四位压缩就是把数字压粗。 以前在 AMD 新卡上。 它错走了英伟达的路。 还没接客就直接报错。 现在 AMD 有自己的路了。 单人写字约每秒 526 词。 一百二十八人总产出。 约每秒 3,748 词。 想再快可以换压法。 产出能再涨约三成半。 但答题分数掉约 2.6 分。 像行李压得更扁。 装得更多，也更容易皱。 有个保留要记清。 测的是 MI355X。 不是你的 MI350X。 只测了一个模型。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/76086">https://github.com/vllm-project/vllm/pull/76086</a></p>
+<p><strong>TRT-LLM：分工交接题目，别再翻译两遍</strong></p>
+<p>#23494：一条提速合入了。</p>
+<p>这是分工交接那条线。 读题机把题目交给生成机。 题目以前要来回翻译。 先翻成文字样子。 再翻回数字编号。 长题翻译一遍不便宜。 现在原样字节直接递过去。 像交接时递原件。 不用先抄一遍再还原。 自报交接编码时间。 降了约八成二到八成五。 十三万词的题最明显。 五毫秒降到不到一毫秒。 有个保留要记清。 只对一种交接方式生效。 题越长多占一点内存。 测的是主机小账。 不是整机接客速度。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23494">https://github.com/NVIDIA/TensorRT-LLM/pull/23494</a></p>
+<p><strong>SGLang：调度重启后，先要一份旧稿名单</strong></p>
+<p>#54706：一条新功能合入了。</p>
+<p>这是旧稿复用那条线。 调度器靠引擎报信记账。 谁手里有哪段旧稿。 它心里有一本账。 调度器一重启账就没了。 新客人被派去没旧稿的机。 整段题只能重读一遍。 现在重启后能先要名单。 引擎把现有旧稿报一遍。 像换班先交接库存表。 不用靠猜谁手里有货。 有个保留要记清。 这功能默认是关的。 开着每步等待涨约百分之七。 这是没人要名单时也涨。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/54706">https://github.com/sgl-project/sglang/pull/54706</a></p>
+<p><strong>vLLM：看图小活提前录好，小图首字快一截</strong></p>
+<p>#74223：一条提速合入了。</p>
+<p>这是看图那条线。 看图要发很多小活。 每件小活都要主机发令。 小图时发令比计算还贵。 现在把动作提前录好。 来图一键回放就行。 像把套路动作录成宏。 不用每次现指挥。 自报小图看图时间。 降了约三成七到四成一。 首字中位快约百分之八。 有个保留要记清。 图大了反而可能变慢。 混批时慢约百分之四。 测的是英伟达旧卡。 不是你的 MI350X。 开关默认关，要自己开。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/74223">https://github.com/vllm-project/vllm/pull/74223</a></p>
+<p><strong>vLLM：猜词验稿别凑整，验几个就录几个</strong></p>
+<p>#76856：一条提速合入了。</p>
+<p>还是猜词那条线。 猜词就是先打草稿再核对。 验稿动作提前录好回放。 以前录的档位跳着走。 验三个词只能用四人档。 多出来那格白算。 现在小档位全补齐了。 验几个就用几人档。 像鞋码补齐了半码。 不用大一号凑合穿。 自报验五个词那档。 每步快约百分之九点八。 开机多录约一秒。 有个保留要记清。 只对自适应验稿生效。 测的是英伟达工作站卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76856">https://github.com/vllm-project/vllm/pull/76856</a></p>
+<p><strong>TRT-LLM：视频注意力平滑默认开，升级要留意</strong></p>
+<p>#24338：一条改动合入了。</p>
+<p>这是视频生成那条线。 低精度算注意力会冒尖峰。 平滑就是先把尖峰削平。 以前这招默认是关的。 现在默认打开了。 新平滑法也换了一套。 自报三百七十六层里。 没有一层误差超百分之五。 老办法有一百六十四层超。 像换了把更稳的尺子。 有个保留要记清。 这是默认行为变更。 升级后结果会微微变。 只测了视频模型。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24338">https://github.com/NVIDIA/TensorRT-LLM/pull/24338</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文站：没新一批</strong></p>
+<p>最新还是 21 号那批。 那批前面几期报过了。 这轮不重复占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没对口新发布</strong></p>
+<p>几个渠道都扫了。 没有可信的新发布。 不拿软文占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>HN、播客、大 V：没新鲜事</strong></p>
+<p>几个渠道都扫了。 跟推理服务不对口。 不重复占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM AMD 四位压缩那条</strong></p>
+<p>它跟你的 AMD 评估最对口。 四位压缩在 AMD 上。 以前是直接跑不起来。 现在能跑，还能换压法提速。 但提速要拿答题分来换。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复。 SGLang #38024、#47425、#56838。 vLLM #76631 和 #76945。 TRT-LLM #24550。 Mooncake #6343。</p></body></html>
