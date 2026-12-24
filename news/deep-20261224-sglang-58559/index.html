@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 截图缓存：旧截图别每轮重看一遍"/>
+<meta name="doc-description" content="&gt; 原文：SGLang 团队 GitHub PR #58559"/>
+<meta name="doc-date" content="2026-12-24"/>
+<meta name="doc-ts" content="2026-12-24T02:59:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 截图缓存：旧截图别每轮重看一遍</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 截图缓存：旧截图别每轮重看一遍</h1>
+<blockquote><p>原文：SGLang 团队 GitHub PR #58559<br/>合入时间：2026-12-24（UTC）<br/>原文链接：<a href="https://github.com/sgl-project/sglang/pull/58559">https://github.com/sgl-project/sglang/pull/58559</a></p></blockquote>
+<h2>一句话：这篇讲了啥</h2>
+<p>电脑智能体每轮都重发旧截图。 以前每张旧图都要重处理。 解码、切块、算指纹全重来。 现在旧图进预处理缓存。 第二次见才真存下来。 只见一次的图不存。 作者自报长会话产出涨约五成六。 首字等待九成线降约四成六。 说白了，图也值得记账复用。 不只是文字旧稿才值得。</p>
+<h2>问题出在哪</h2>
+<p>智能体操控电脑时。 每一轮都要发全部历史截图。 两百轮会话能堆一百多张。 预处理就是看图前的准备活。 包括解码和切成小块。 三十二个会话同时跑时。 预处理占首字约四成二。 两百轮长会话里更夸张。 预处理占首字约四分之三。 光切词那摊就占约一半。 显卡还没开始读题。 时间先耗在准备活上。 像开会前复印全部旧文件。 人到齐了，文件还没印完。</p>
+<p>以前这个缓存有个毛病。 开关开了，日志也报开了。 但这个模型根本不读缓存。 等于装了冰箱却没通电。 硬打开还有三个代价。 新图要多跑一趟空转。 见图就存，冷图挤走热图。 快速通道还被关掉。 这条把三个代价全拆了。</p>
+<h2>核心方法</h2>
+<h3>一、第二次见才存</h3>
+<p>新开关管存谁不存谁。 默认叫复用模式。 图第二次出现才存。 或者跟已存的图同单来。 只见一次的图不存。 单轮图片因此不占缓存。 作者拿真实轨迹模拟过。 滑动窗口场面命中率约八成三。 见图就存是约八成五。 只差一点点。 但单轮图场面差别巨大。 见图就存能存几十上百吉。 复用模式一张都不存。 像图书馆只进借过两次的书。 冷门书别占书架。</p>
+<h3>二、截图压小一半存</h3>
+<p>截图切块后是十六位小数。 每块数值其实只有二百五十六种。 所以能压成八位存。 一张截图从约九点四兆。 压到约四点七兆。 真要看图时再还原。 还原用一张对照表。 二百五十六个值全对得上。 逐位一致，不丢精度。 旧稿已经命中的图。 连还原都省了。 根本不用送进看图塔。 像存照片只存底片编号。 要打印时才冲洗。</p>
+<h3>三、命中零拷贝，冷图不拖慢</h3>
+<p>缓存命中时直接共享内存。 不复制，不解包。 每个调度员也不再算指纹。 指纹直接从缓存钥匙推出来。 新图只跑一趟处理。 以前要跑两趟还等齐。 所以命中率是零时。 开缓存也不比关着慢。 这一点很关键。 缓存最怕冷场面反拖慢。</p>
+<h3>四、内存真还给系统</h3>
+<p>缓存淘汰后内存常不还。 进程占着几吉不撒手。 现在淘汰够量就主动归还。 清缓存时也归还。 作者测了清缓存后。 切词进程内存从约十二吉。 一两秒内降到约一点七吉。 像退房时真把钥匙交回。 不是嘴上说退了。</p>
+<h2>关键数据</h2>
+<p>以下全是作者自报。 没有独立复测。</p>
+<table><thead><tr><th>场面</th><th>改前</th><th>改后</th></tr></thead><tbody><tr><td>两百轮长会话产出</td><td>约每秒一单</td><td>约每秒一点六单</td></tr><tr><td>两百轮首字九成线</td><td>约六点二秒</td><td>约三点三秒</td></tr><tr><td>单图首字中位</td><td>约三百七十毫秒</td><td>约三百一十四毫秒</td></tr><tr><td>切词进程内存峰值</td><td>约六点六吉</td><td>约一点七吉</td></tr><tr><td>一张截图缓存体积</td><td>约九点四兆</td><td>约四点七兆</td></tr></tbody></table>
+<p>长会话测的是四张英伟达新卡。 缓存开了二十四吉。 单图测的是一张消费级卡。 用的是另一个视觉模型。 命中率为零的场面。 开缓存和关缓存一样快。</p>
+<h2>有个保留要记清</h2>
+<ul><li>默认还是关着的，要自己开。</li><li>测的是英伟达卡，不是 MI350X。</li><li>只测了两个模型。</li><li>长会话是模拟轨迹，不是线上流量。</li><li>分工部署两边要同开缓存。</li><li>一边开一边关不会算错。</li><li>但生成机旧稿复用会打折。</li><li>截图被重新压缩过就命中不了。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向怎么挂钩</h2>
+<p>你评估多模态分工时。 首字账要多拆一笔。 看图前的预处理单独记。 解码、切块、算指纹分开算。 长会话场面这笔最大。 只测单轮图会完全漏掉。 压测要造重发旧图的场面。 命中率分三笔记。 预处理命中、旧稿命中、真看图。 三笔混在一起会调错方向。 缓存开多大也要扫一档。 存谁不存谁也要对比。 见图就存和第二次才存。 冷图多时差距会拉开。 分工两边开关保持一致。 不一致时复用打折要单独测。 别把这笔账算到配比头上。</p>
+<h2>术语表</h2>
+<ul><li>预处理：看图前的解码切块准备活。</li><li>首字等待：提问到第一个字的耗时。</li><li>旧稿：之前算好可复用的草稿纸。</li><li>看图塔：把图片变成特征的模块。</li><li>命中率：查缓存查到的比例。</li><li>零拷贝：共享内存，不复制数据。</li><li>指纹：图片内容的唯一编号。</li><li>分工部署：读题生成拆开干。</li></ul></body></html>
