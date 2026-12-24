@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月24日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-24"/>
+<meta name="doc-ts" content="2026-12-24T22:59:34"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-24（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-24（15点版）</h1>
+<p>这轮正式版还是没动。 圣诞夜，明显慢下来了。 最对口的是 SGLang 猜词。 开机彩排多占了一块地。 明明能跑却报显存不够。 这轮把这块地省掉了。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13706。 快照不是正式发版。</p>
+<p><strong>SGLang：猜词开机彩排别多占地，能跑的配置别误报爆显存</strong></p>
+<p>#52548：一条修复合入了。</p>
+<p>这是猜词那条线。 猜词就是先打草稿再验。 开机前要先彩排一遍验稿。 以前彩排另开一块大桌子。 桌子按整本词表大小开。 真干活时用的是现成桌子。 彩排反而比干活占地多。 像彩排另租一个大舞台。 正式演出明明用小舞台。 显存比例调高一点。 开机就误报爆显存。 现在条件合适就借现成桌子。 借之前先把桌子擦干净。 省下的地不用再预留。 报错时也说清怎么办。 有个保留要记清。 只在单卡等条件下借。 多卡分工还是老办法。 测的是英伟达 L40S。 不是你的 MI350X。 没给速度数字。 这是修开机，不是提速。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/52548">https://github.com/sgl-project/sglang/pull/52548</a></p>
+<p><strong>vLLM：发布镜像多一个下载源</strong></p>
+<p>#71253：一条改动合入了。</p>
+<p>这是发布那条线。 以前镜像只放一个仓库。 现在同步一份到 HF 仓库。 HF 就是模型托管站。 新版和最新版都同步。 英伟达和 AMD 版都算。 同步失败只警告不拦发布。 有个保留要记清。 这是下载渠道变化。 不改推理本身。 来源：<a href="https://github.com/vllm-project/vllm/pull/71253">https://github.com/vllm-project/vllm/pull/71253</a></p>
+<p><strong>llama.cpp：快照小步走</strong></p>
+<p>快照涨到 b13706。 这轮一条小改动。 一种八位压缩格式。 在 OpenCL 上补齐支持。 OpenCL 是跨厂商显卡接口。 主要帮本地画图模型。 跟你的服务评估关系不大。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/32204">https://github.com/ggml-org/llama.cpp/pull/32204</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 23 号那批。 前几期已经报过了。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新新闻</strong></p>
+<p>几个渠道都扫了。 圣诞夜消息明显变少。 今天的大新闻前几期报过了。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 没有推理服务的新访谈。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 猜词彩排那条</strong></p>
+<p>它跟你的猜词评估对口。 开机爆显存不一定真不够。 也可能是彩排多占了地。 你调显存比例时值得记。 先分清彩排账和干活账。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。 vLLM #75577、#76051、#77340。 SGLang #61315。</p></body></html>
