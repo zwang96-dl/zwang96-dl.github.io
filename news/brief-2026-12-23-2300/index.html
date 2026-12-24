@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月23日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-23"/>
+<meta name="doc-ts" content="2026-12-24T07:02:22"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-23（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-23（23点版）</h1>
+<p>这轮正式版还是没动。 最对口的是门口仓库。 图片特征堆着没上限。 深队列能堆到十几吉。 现在仓库有了预算。 分工时忙不过来就直送。 还有两篇新论文。 一篇讲旧稿别乱搬。 一篇讲突发流量后遗症。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照升到 b13683。 快照不是正式发版。</p>
+<p><strong>SGLang：图片特征仓库设上限，塞满前先排队</strong></p>
+<p>#58572：一条功能合入了。</p>
+<p>这是多模态搬运那条线。 图片先算成特征。 特征放进共享内存。 共享内存就是临时仓库。 以前仓库没有上限。 每轮重发历史截图时。 一百二十八人并发。 仓库能堆到十一点四吉。 仓库塞满就出事了。 同机别的程序抢不到地。 现在仓库有了预算。 默认取一半容量平分。 装不下的客人先排队。 一单比预算还大。 仓库空了就独占跑。 分工部署不排队等。 额度不够就直送特征。 作者测了四卡场面。 峰值降到三点六吉。 预算上限是四吉。 单卡场面也降了大半。 两组都是零报错。 有个保留要记清。 测的是英伟达卡。 不是你的 MI350X。 没给首字和产出对比。 等额度拖不拖慢没测。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/sgl-project/sglang/pull/58572">https://github.com/sgl-project/sglang/pull/58572</a></p>
+<p><strong>SGLang：长会话旧图别全留着，内存漏了近六百兆</strong></p>
+<p>#59855：一条修复合入了。</p>
+<p>这是多模态长会话那条线。 流式会话一轮轮聊。 以前每轮的图全留着。 聊到关会话才释放。 五十轮三相机场面。 调度进程多占近六百兆。 像聊天记录从不删附件。 现在只留最近四张图。 更老的图提前释放。 释放前先冻住身份信息。 旧稿命中还能接着用。 想回放已释放的图。 直接报错，不悄悄算错。 作者测了五十轮场面。 多占内存降到约十九兆。 少了约三十一倍。 每轮等待还略降一点。 有个保留要记清。 测的是英伟达新卡。 不是你的 MI350X。 只测了一个小看图模型。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59855">https://github.com/sgl-project/sglang/pull/59855</a></p>
+<p><strong>vLLM：旧稿名单顺着排，首字快约百分之二</strong></p>
+<p>#77150：一条优化合入了。</p>
+<p>这是旧稿外存那条线。 智能体每轮追加工具结果。 下一轮复用几千块旧稿。 旧稿就是算过的草稿纸。 以前刷新名单顺序反着。 每块都要插队找位置。 像把书一本本塞回书架。 现在顺着顺序整批排。 名单刷新快约一半。 整单首字只快约百分之二。 有个保留要记清。 测的是一张英伟达卡。 不是你的 MI350X。 只测了一个小模型。 另一组测法里。 逐词等待还慢了约百分之五。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/77150">https://github.com/vllm-project/vllm/pull/77150</a></p>
+<p><strong>vLLM：两单一起抢仓库，账要算上别人的</strong></p>
+<p>#76306：一条修复合入了。</p>
+<p>这是旧稿分层那条线。 旧稿分两层存放。 热的放一级仓库。 两单同时申请搬运。 以前只算自己那份。 没算别人还没落地的。 五块地盘，两单各要四块。 两边都觉得装得下。 合起来要七块，超了。 落地的那单直接失败。 本可以退回用现成的。 像两桌人订同一间包房。 现在申请时算总账。 别人预订的也算上。 共用的只算一次。 有个保留要记清。 没给速度数字。 这是修算错账的。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76306">https://github.com/vllm-project/vllm/pull/76306</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：旧稿搬太慢不如重算，搬之前先想清楚</strong></p>
+<p>这篇叫 SluiceKV。 旧稿存在硬盘里。 搬回来有时比重新读还慢。 搬到一半客人等不及。 系统改成重新读题。 但搬运还在后台继续。 搬回来的页直接被扔掉。 白搬了，还占着带宽。 还有一种浪费。 页搬回来了。 没等用上就被赶走。 这篇给每页记生命周期。 分清白搬和被赶走。 哪种浪费多，治哪种。 读太慢就提前喊停。 几张卡一起停。 保留大家都确认的那段。 作者测了三个模型。 首字达标率涨约三个百分点。 硬盘读取量降约百分之三十七。 有个保留要记清。 写盘量反而涨了。 逐词等待的尾巴也变长。 测的是普通硬盘场面。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.39579">https://arxiv.org/abs/2612.39579</a></p>
+<p><strong>论文：突发流量走了，服务器还缓不过来</strong></p>
+<p>这篇讲一种后遗症。 智能体一轮轮调用模型。 每轮都靠复用旧稿。 突然来一波突发流量。 旧稿仓库被塞满。 老客人的旧稿被赶走。 下一轮只能整段重读。 重读更慢，队列更长。 队列长又赶走更多旧稿。 恶性循环停不下来。 流量恢复正常也没用。 像堵车散了还连环追尾。 这篇的解法叫 RampMeter。 先估老客人还要占多少地。 地不够就拦新客人进门。 作者用了两份真实轨迹。 约九成调用回到达标线。 有个保留要记清。 这是论文，没合入框架。 拦客人的代价没细算。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.38927">https://arxiv.org/abs/2612.38927</a></p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新新闻</strong></p>
+<p>几个渠道都扫了。 今天的大新闻前几期报过了。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 没有推理服务的新访谈。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 仓库预算那条</strong></p>
+<p>它跟你的多模态评估最对口。 首字账要多拆一笔。 图片特征在门口等多久。 仓库峰值也要单独记。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复。 SGLang #57871、#53217。 SGLang #60525。 vLLM #77283、#74134。</p></body></html>
