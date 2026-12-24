@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 换岗先注销旧地址：名单不更新，请求挂在空屋"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/57871"/>
+<meta name="doc-date" content="2026-12-24"/>
+<meta name="doc-ts" content="2026-12-24T04:58:55"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 换岗先注销旧地址：名单不更新，请求挂在空屋</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 换岗先注销旧地址：名单不更新，请求挂在空屋</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/57871">https://github.com/sgl-project/sglang/pull/57871</a> SGLang 团队，GitHub PR #57871。 2026-12-24 UTC 合入。 2026-12-23 21点版深读。 原文是合并说明，无配图。 关键情况已抄录成表。</p>
+<h2>人话解读</h2>
+<p>分工部署里，机器能换岗。 读题机能变成生成机。 之后还能变回读题机。 这叫角色切换。 换岗是为了弹性配比。 忙读题就多派读题机。 忙生成就多派生成机。</p>
+<p>问题出在通讯录上。 读题机换回来时。 它的旧稿地址是新的。 但登记名单上还是旧地址。 生成机照旧地址送货。 旧屋已经没人了。 请求就一直挂着。 不报错，也不结束。 像快递送到搬走的旧家。 包裹在门口一直等。</p>
+<p>这条修复做三件事。 换岗前先注销旧登记。 注销带上第几代名单。 生成机发现名单换代。 就扔掉旧地址重新绑。</p>
+<h2>核心方法</h2>
+<ul><li>登记名单带代号。</li></ul>
+<p>代号就是第几代名单。</p>
+<ul><li>健康检查和查询回复。</li></ul>
+<p>都带上当前代号。</p>
+<ul><li>读题机换岗前发注销。</li></ul>
+<p>注销带它登记时的代号。</p>
+<ul><li>注销只清那一代的登记。</li></ul>
+<p>迟到注销不会误清新人。 重复注销也不会误清。</p>
+<ul><li>注销失败就停下换岗。</li></ul>
+<p>返回不对或超时都算失败。 不许带着旧名单硬换。</p>
+<ul><li>生成机存下代号。</li></ul>
+<p>心跳发现代号变了。 就扔掉缓存的旧地址。 不让手头请求直接失败。</p>
+<ul><li>已绑旧代的请求。</li></ul>
+<p>下次轮询时重新绑。 拉新登记，重发信息。</p>
+<ul><li>回复里没有代号时。</li></ul>
+<p>行为跟以前一样。 老版本混跑不受影响。</p>
+<h2>关键数据</h2>
+<table><thead><tr><th>场面</th><th>结果</th></tr></thead><tbody><tr><td>修复前第一轮</td><td>64 单挂 31 单</td></tr><tr><td>修复前第二轮</td><td>64 单挂 14 单</td></tr><tr><td>修复后两轮</td><td>128 单零失败</td></tr><tr><td>小测</td><td>10 项全过</td></tr><tr><td>相关小测文件</td><td>56 个结果不变</td></tr></tbody></table>
+<p>测试场面要看清。 一台读题，一台生成。 测的是 MI355X。 搬运走的是 mori 那条路。 心跳故意拉长到九十秒。 让请求赶在心跳之前到。 这样才撞得上旧地址。</p>
+<h2>有个保留要记清</h2>
+<ul><li>测的是 MI355X。</li></ul>
+<p>不是你的 MI350X。</p>
+<ul><li>变基到最新主干后。</li></ul>
+<p>只跑了小测。 没在真卡上重测。</p>
+<ul><li>Mooncake 搬运没测。</li></ul>
+<p>只测了 mori 那条路。</p>
+<ul><li>Rust 版登记服务没改。</li></ul>
+<p>用那版的还享受不到。</p>
+<ul><li>没给速度数字。</li></ul>
+<p>这是修挂死的。 不是提速的。</p>
+<ul><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>你评估分工配比。 弹性换岗是进阶玩法。 配比不用写死。 能随负载换岗。 但换岗的账要单独记。</p>
+<p>压测建议这样造场面。 先正常跑一轮基线。 再让读题机换岗两次。 换岗中间持续发请求。 心跳间隔故意拉长。 看请求挂不挂。</p>
+<p>三本账分开记。 换岗本身花多久。 换岗期间挂了多少单。 请求重新绑花多久。 三笔混在一起。 就分不清慢在哪。</p>
+<p>还要验注销失败时。 换岗是不是真的停下。 带着旧名单硬换。 是最危险的场面。</p>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开干。</li><li>读题机：算完题目首字。</li><li>生成机：接着往下写字。</li><li>旧稿：读题算好的缓存。</li><li>角色切换：机器换岗干活。</li><li>登记名单：读题机地址表。</li><li>代号：名单第几代。</li><li>心跳：定时探活信号。</li><li>mori：一种搬运方式。</li><li>Mooncake：另一种搬运方式。</li></ul></body></html>
