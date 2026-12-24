@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月24日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-24"/>
+<meta name="doc-ts" content="2026-12-24T21:07:15"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-24（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-24（13点版）</h1>
+<p>这轮正式版还是没动。 圣诞夜，明显慢下来了。 最对口的是看图模型。 它少了一次停等。 但实测反而慢了一点点。 这点要说清楚。 深读笔记已经同步生成。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13705。 快照不是正式发版。</p>
+<p><strong>vLLM：看图模型少停等一次，实测却慢了一点点</strong></p>
+<p>#75577：一条改动合入了。</p>
+<p>这是看图模型那条线。 模型叫 ERNIE-4.5-VL。 看图和读字走不同专家。 以前每步都要数一遍。 这一步图占多少个词。 数数要显卡停下来等主机。 像流水线每件都要停线点数。 现在主机自己就知道位置。 不用再问显卡了。 稳态每步零停等。 有个保留要记清。 端到端反而慢了。 慢约千分之五到百分之一点三。 一千个带图请求测的。 分两段跑也一样慢。 所以这是去停等。 不是提速，别记错。 数字全是作者自报。 深读笔记已经同步生成。 来源：<a href="https://github.com/vllm-project/vllm/pull/75577">https://github.com/vllm-project/vllm/pull/75577</a></p>
+<p><strong>vLLM：看图模型一个启动就崩的坑，这轮堵上了</strong></p>
+<p>#76051：一条修复合入了。</p>
+<p>还是看图模型那条线。 有些模型要算图片位置。 位置表会存进缓存复用。 以前某种权重一进来。 读版本号直接报错。 引擎还没开张就崩了。 像新员工工牌没编号。 门禁系统直接死机。 现在没编号就记负一。 缓存照样能用。 有个保留要记清。 测的是英伟达新卡。 不是你的 MI350X。 同类两个模型没实测。 只说代码走同一层。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/76051">https://github.com/vllm-project/vllm/pull/76051</a></p>
+<p><strong>vLLM：新模型加了每夜体检，猜词草稿一起查</strong></p>
+<p>#77340：一条改动合入了。</p>
+<p>这是自动测试那条线。 对象是 Mistral 5 Nano。 以前测试不加载真权重。 答题变差也查不出来。 猜词草稿坏了也查不出。 像体检只量身高不抽血。 现在每夜跑一套数学题。 准确率要过九成五。 草稿接受长度也要达标。 实测准确率约九成七。 有个保留要记清。 测的是 B300。 不是原定的 B200。 只跑单卡。 多卡那条路没覆盖。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/77340">https://github.com/vllm-project/vllm/pull/77340</a></p>
+<p><strong>SGLang：这轮只有一条测试修复</strong></p>
+<p>#61315：一条修复合入了。</p>
+<p>只改测试，不改运行时。 两个改动同一天合入。 测试少传了一个参数。 连带拖垮无关的测试。 现在参数补上了。 对你部署没影响。 来源：<a href="https://github.com/sgl-project/sglang/pull/61315">https://github.com/sgl-project/sglang/pull/61315</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 23 号那批。 前几期已经报过了。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新新闻</strong></p>
+<p>几个渠道都扫了。 圣诞夜消息明显变少。 今天的大新闻前几期报过了。 不重复占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 没有推理服务的新访谈。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 看图模型去停等那条</strong></p>
+<p>它跟你的多模态方向对口。 去停等不等于变快。 这条正好是个反例。 你做评估时值得记一笔。 量速度要量端到端。 别只数停等次数。 深读笔记已经同步生成。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 vLLM #73673、#77508、#77293。 vLLM #77329、#74587。</p></body></html>
