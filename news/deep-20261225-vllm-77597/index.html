@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 旧稿被赶走才存：多层仓库也能用了"/>
+<meta name="doc-description" content="原文：vLLM 团队，GitHub PR #77597"/>
+<meta name="doc-date" content="2026-12-25"/>
+<meta name="doc-ts" content="2026-12-25T15:00:17"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 旧稿被赶走才存：多层仓库也能用了</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 旧稿被赶走才存：多层仓库也能用了</h1>
+<p>原文：vLLM 团队，GitHub PR #77597 链接：<a href="https://github.com/vllm-project/vllm/pull/77597">https://github.com/vllm-project/vllm/pull/77597</a></p>
+<h2>人话解读</h2>
+<ul><li>旧稿就是读题的草稿纸。</li><li>显存装不下时有客人被赶走。</li><li>这在行话里叫抢占。</li><li>被赶走的客人还会回来。</li><li>回来要接着刚才答。</li><li>旧稿要是扔了就得重读。</li><li>所以赶走前可以先存旧稿。</li><li>存好回来直接接着用。</li><li>这招以前有个限制。</li><li>只支持存到主机内存。</li><li>仓库一多层就报错开机。</li><li>多层就是内存加硬盘。</li><li>或者内存加对象存储。</li><li>现在多层仓库也能用了。</li><li>像退房时先把行李放大堂。</li><li>再由快递慢慢送去仓库。</li><li>不用一开始就全搬仓库。</li></ul>
+<h2>核心方法</h2>
+<ul><li>先分清两种存的时机。</li><li>一种是算完就存。</li><li>行话叫 on_compute。</li><li>另一种是被赶走才存。</li><li>行话叫 on_preemption。</li><li>算完就存最保险。</li><li>但搬运一直占着带宽。</li><li>没人被赶走也白搬。</li><li>被赶走才存省带宽。</li><li>代价是回来可能要等。</li><li>这条改动其实很小。</li><li>多层仓库以前自己加了限制。</li><li>只许算完就存这一种。</li><li>现在把这个限制删掉。</li><li>直接继承内存仓库的规矩。</li><li>两种时机都放行。</li><li>但有一种仓库单独拦住。</li><li>就是可写的点对点仓库。</li><li>它要给远处生成机供货。</li><li>生成机等着拿旧稿开工。</li><li>这种必须提前存好。</li><li>被赶走才存就来不及了。</li><li>所以它只许算完就存。</li><li>配错了开机直接报错。</li><li>只读的点对点没这问题。</li><li>它只是去别人那拿货。</li><li>被赶走才存可以放行。</li><li>搬运的接力以前就做好了。</li><li>先存进内存这一层。</li><li>存完一块再往下一层挪。</li><li>这条只是把开关放开。</li></ul>
+<h2>关键数据</h2>
+<p>数字全是作者自报。 没给速度数字。 没上真显卡测。 测试在普通电脑跑。 系统还是苹果的。 真机搬运留给自动测试。</p>
+<table><thead><tr><th>仓库摆法</th><th>被赶走才存</th><th>说明</th></tr></thead><tbody><tr><td>只有主机内存</td><td>以前就能</td><td>老规矩</td></tr><tr><td>内存加硬盘</td><td>现在能了</td><td>这条放开的</td></tr><tr><td>内存加对象存储</td><td>现在能了</td><td>这条放开的</td></tr><tr><td>只读点对点</td><td>现在能了</td><td>只是去拿货</td></tr><tr><td>可写点对点</td><td>还是不行</td><td>要提前供货</td></tr></tbody></table>
+<ul><li>作者给了配置例子。</li><li>内存层留一吉字节。</li><li>时机选被赶走才存。</li><li>第二层是硬盘目录。</li><li>针对性测试五项全过。</li><li>验的是配置能不能开。</li><li>还有赶走时真往下挪。</li><li>以及可写点对点被拦。</li><li>原文是合并说明，无配图。</li><li>关键情况已抄录成表。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>没给首字产出数字。</li><li>省多少带宽没测。</li><li>回来等多久也没测。</li><li>测试只在普通电脑跑。</li><li>没上 MI350X 验证。</li><li>硬盘那层真搬运没测。</li><li>自动测试那边才覆盖。</li><li>可写点对点还是不行。</li><li>分工供货场景用不了这招。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估分工部署。</li><li>旧稿存哪存何时都是账。</li><li>这条把时机变成可选项。</li><li>压测可以两种各跑一遍。</li><li>算完就存看带宽占用。</li><li>被赶走才存看回来等待。</li><li>赶人次数要单独计数。</li><li>没人被赶走时别白搬。</li><li>仓库层数也要分开记。</li><li>内存命中和硬盘命中不同。</li><li>等待时长差很多。</li><li>分工供货那条路记清。</li><li>可写点对点必须提前存。</li><li>配错了会直接报错。</li><li>别把报错误判成引擎坏了。</li></ul>
+<h2>术语表</h2>
+<ul><li>旧稿：读题留下的草稿纸。</li><li>抢占：显存不够先赶走客人。</li><li>多层仓库：内存加硬盘存旧稿。</li><li>算完就存：读完题马上存旧稿。</li><li>被赶走才存：赶人前才存旧稿。</li><li>点对点仓库：去别的机器拿旧稿。</li></ul></body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月25日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-25"/>
+<meta name="doc-ts" content="2026-12-25T14:59:41"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-25（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-25（07点版）</h1>
+<p>圣诞早上还是没新正式版。 但旧稿这条线很热闹。 一条讲被赶走时存哪。 一条讲搬运出错别乱收尾。 还有看图模型悄悄缺权重。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13710。 快照不是正式发版。</p>
+<p><strong>vLLM：旧稿被赶走时，也能存进多层仓库</strong></p>
+<p>#77597：一条新功能合入了。</p>
+<p>旧稿就是读题的草稿纸。 显存不够时客人会被赶走。 赶走前旧稿可以先存起来。 回来时就不用重读题。 以前这招有个限制。 只支持存到主机内存。 多层仓库一开就报错。 多层就是内存加硬盘那种。 现在多层仓库也能用了。 被赶走时先存内存。 再慢慢往硬盘那边挪。 像退房时先把行李放大堂。 再由快递慢慢送去仓库。 有个保留要记清。 有一种仓库还是不行。 就是要给远处生成机供货的。 那种必须提前存好。 没给速度数字。 测试只在普通电脑跑。 跟你的旧稿评估对口。 存的时机也是一笔账。 平时全存和赶走才存。 两种账要分开算。 来源：<a href="https://github.com/vllm-project/vllm/pull/77597">https://github.com/vllm-project/vllm/pull/77597</a></p>
+<p><strong>SGLang：看图模型权重缺了一块，还不报错</strong></p>
+<p>#58854：一条修错合入了。</p>
+<p>对象是千问看图和全能款。 它们的专家权重有两种摆法。 一种是打包成一整块。 一种是一个专家一份。 以前看顺序决定读法。 先见到打包的那种。 后面分开的就不读了。 结果一块权重悄悄缺失。 只给一句警告就继续跑。 答案变样了都不知道。 现在每份权重单独认。 像点名册逐个点名。 别看第一个就猜全班。 有个保留要记清。 测的是英伟达 B300。 不是你的 MI350X。 没给速度数字。 这是修对错，不是提速。 跟你的多模态评估对口。 换权重格式先对答案。 别只看能不能开机。 来源：<a href="https://github.com/sgl-project/sglang/pull/58854">https://github.com/sgl-project/sglang/pull/58854</a></p>
+<p><strong>SGLang：生成分片时，别写到别人地盘</strong></p>
+<p>#59306：一条修错合入了。</p>
+<p>这是生成分片那条线。 生成时几张卡分工写旧稿。 每张卡只管自己那一份。 有一种模型少了个部件。 走的是另一条写路。 那条路忘了分片规则。 每张卡都往全量位置写。 会盖掉别人的旧稿。 写远了还会写出界。 现在那条路也守规矩。 像合租冰箱贴好标签。 只往自己那格放东西。 有个保留要记清。 测的是英伟达 H20。 分片还是模拟出来的。 不是你的 MI350X。 没给速度数字。 跟你的分工评估对口。 分片加特殊模型要单验。 来源：<a href="https://github.com/sgl-project/sglang/pull/59306">https://github.com/sgl-project/sglang/pull/59306</a></p>
+<p><strong>几条小的一起说</strong></p>
+<p>vLLM 修了硬盘搬运的收尾。 一块搬失败时别立刻散场。 剩下的搬运要等完再报错。 不然后台还在往显存写。 来源：<a href="https://github.com/vllm-project/vllm/pull/77820">https://github.com/vllm-project/vllm/pull/77820</a></p>
+<p>SGLang 跨机借旧稿加了租约。 借的人放弃了要及时还。 别把旧稿一直钉着不放。 测试是模拟的，没上真卡。 来源：<a href="https://github.com/sgl-project/sglang/pull/61538">https://github.com/sgl-project/sglang/pull/61538</a></p>
+<p>SGLang 给消费级 AMD 卡关了个核。 那个核只给数据中心卡调的。 消费卡上会撑爆小仓库。 你的 MI350X 不受影响。 来源：<a href="https://github.com/sgl-project/sglang/pull/55295">https://github.com/sgl-project/sglang/pull/55295</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 24 号那批。 圣诞节投稿明显变少。 没有新的对口论文。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>腾讯云加 MiniMax：智能体沙箱六十毫秒启动</strong></p>
+<p>这是今天的国内消息。 沙箱就是隔离的小房间。 智能体干活要在里面跑。 以前开一间要等几秒。 现在号称六十毫秒开好。 单日开房峰值超千万间。 有个保留要记清。 这是二手聚合站转的。 数字全是厂商自报。 跟推理服务关系不算大。 算智能体基础设施那条线。 来源：<a href="https://www.wuaishare.cn/17003.html">https://www.wuaishare.cn/17003.html</a></p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 圣诞节访谈明显变少。 没有推理服务的新访谈。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 旧稿被赶走时存哪</strong></p>
+<p>深读笔记已经生成。 它能帮你算一笔账。 旧稿到底什么时候存。 平时全存最保险。 但搬运一直占着带宽。 被赶走才存省带宽。 但回来可能要等搬运。 笔记里限制都列清了。 跟你的旧稿评估对口。</p>
+<hr/>
+<p>去重说明：05点版已报的不重复。</p></body></html>
