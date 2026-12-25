@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月24日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-24"/>
+<meta name="doc-ts" content="2026-12-25T06:59:08"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-24（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-24（23点版）</h1>
+<p>这轮正式版还是没动。 圣诞夜，活还在合。 最对口的是同一张图。 以前每轮都要重算。 现在算一次存起来。 冷请求扎堆也有新招。 分发先错开起点。 不再全挤一台机器。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：正式版全没动</strong></p>
+<p>vLLM 还是 v0.35.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照到了 b13710。 快照不是正式发版。</p>
+<p><strong>SGLang：同一张图算一次，后面直接拿</strong></p>
+<p>#60351：一条优化合入了。</p>
+<p>这是看图预处理那条线。 同一张截图常出现多轮。 提示词变了，图没变。 以前图特征常要重算。 现在按图内容算指纹。 指纹对上就直接复用。 像同一份附件只扫一次。 后面几轮拿复印件。 同时来的相同请求。 也只算一份，大家等。 视频和音频不走这条。 只缓存图片。 有个保留要记清。 速度数字是早期测的。 是重构之前的版本。 测的是英伟达新卡。 重复图那部分。 等首词快约一成。 整体只快约百分之一。 数字全是作者自报。 跟你的看图分工对口。 重复图多时才划算。 来源：<a href="https://github.com/sgl-project/sglang/pull/60351">https://github.com/sgl-project/sglang/pull/60351</a></p>
+<p><strong>SGLang：冷请求别扎堆，分发先错开</strong></p>
+<p>#61231：一条新功能合入了。</p>
+<p>这是路由分发那条线。 冷请求就是没缓存的。 它不知道该去哪台。 以前几个路由看法一样。 突发时全挤少数机器。 其他机器闲着没活。 等首词全堵在门口。 像几个窗口同时指一个队。 现在每个路由错开起点。 各自从不同位置挑。 不用互相商量。 也不用问机器忙不忙。 因为忙碌报告总是慢半拍。 有个保留要记清。 没给速度数字。 这是防扎堆，不是提速。 跟你的分工评估对口。 突发流量要单独测。 来源：<a href="https://github.com/sgl-project/sglang/pull/61231">https://github.com/sgl-project/sglang/pull/61231</a></p>
+<p><strong>SGLang：新模型补齐分工和分层缓存</strong></p>
+<p>#60503：一条功能合入了。</p>
+<p>这是分工部署那条线。 对象是 Mistral 5 系列。 以前这模型被拦着。 不能用分层缓存。 也不能读题生成分开跑。 现在这两条都放开了。 草稿纸能放内存和远端。 交接时状态一起搬。 包括猜词那份草稿。 有个保留要记清。 只跑了普通电脑的测试。 没给速度数字。 这是补齐能力，不是提速。 来源：<a href="https://github.com/sgl-project/sglang/pull/60503">https://github.com/sgl-project/sglang/pull/60503</a></p>
+<p><strong>几条小的一起说</strong></p>
+<p>SGLang 草稿纸仓库独立了。 引擎重启，缓存还在。 但只对英伟达超节点。 跟你的卡关系不大。 来源：<a href="https://github.com/sgl-project/sglang/pull/60127">https://github.com/sgl-project/sglang/pull/60127</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 24 号早些时候那批。 圣诞夜投稿明显变少。 没有新的对口论文。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新新闻</strong></p>
+<p>几个渠道都扫了。 圣诞夜新闻明显变少。 没有推理服务的新消息。 不拿旧内容占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 没有推理服务的新访谈。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>这轮没有</strong></p>
+<p>三条都是代码合入。 看来源链接就够了。 不硬凑深读笔记了。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复。</p></body></html>
