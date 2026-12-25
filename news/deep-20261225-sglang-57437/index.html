@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 重复旧稿先腾地：别赶走唯一一份"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/57437"/>
+<meta name="doc-date" content="2026-12-25"/>
+<meta name="doc-ts" content="2026-12-25T20:59:05"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 重复旧稿先腾地：别赶走唯一一份</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 重复旧稿先腾地：别赶走唯一一份</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/57437">https://github.com/sgl-project/sglang/pull/57437</a> SGLang 团队，GitHub PR #57437。 2026-12-25 UTC 合入。 2026-12-25 13点版深读。</p>
+<h2>人话解读</h2>
+<p>旧稿就是读题的草稿纸。 有些模型还有循环状态。 状态就是读到哪的记号。 这类状态英文叫 Mamba。 旧稿存主机内存叫分层缓存。 英文名字叫 HiCache。 旧稿从主机搬回显卡后。 主机里还留一份重复的。 显卡上也有一份。 以前主机地盘不够时。 腾地会跳过显卡上有的。 本意是不动正在用的。 结果重复那份一直占地。 真要腾地时可能出怪事。 一是赶走祖先唯一一份。 祖先就是共用的前半段。 二是明明有重复占着。 却说没地盘可用了。 像仓库有两份同款行李。 腾仓时偏扔掉独一份。 现在先回收重复那份。 显卡上那份原样保留。</p>
+<h2>核心方法</h2>
+<ul><li>腾地顺序改了。</li><li>先回收重复的主机份。</li><li>再走普通的腾地流程。</li><li>两种实现都改了。</li><li>一种是 Rust 版账本。</li><li>一种是 Python 版账本。</li><li>账本就是管旧稿的目录。</li><li>找重复份按新旧顺序扫。</li><li>从最近用过的开始看。</li><li>有几种情况不许动。</li><li>马上要降级的先等等。</li><li>降级就是搬回主机存。</li><li>正在排队写的不能动。</li><li>还没落定的不能动。</li><li>被锁住的也不能动。</li><li>显卡份和位置都保留。</li><li>只把主机重复份腾出来。</li><li>Rust 版还限了候选数。</li><li>最多看缺口那么多份。</li><li>免得扫太久拖慢调度。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键情况抄录成表。</p>
+<table><thead><tr><th>项目</th><th>情况</th></tr></thead><tbody><tr><td>修错前测试</td><td>两个场面都失败</td></tr><tr><td>Rust 测试</td><td>993 个过</td></tr><tr><td>Python 测试</td><td>597 个过</td></tr><tr><td>真卡</td><td>MI350X 单卡</td></tr><tr><td>模型</td><td>千问 3.5 零点八 B</td></tr><tr><td>单人产出</td><td>约 48 涨到约 51</td></tr><tr><td>单人首字</td><td>约 49 降到约 46 毫秒</td></tr><tr><td>128 人产出</td><td>约 344 涨到约 404</td></tr><tr><td>128 人首字</td><td>约 3228 降到约 2687 毫秒</td></tr></tbody></table>
+<ul><li>产出单位是词每秒。</li><li>上表是作者自报。</li><li>修错前一个场面没地可用。</li><li>另一个场面赶走了祖先。</li><li>修完重复份只回收一次。</li><li>祖先那份保住了。</li><li>找重复份的扫描也变少。</li><li>Python 版少扫约一半。</li><li>Rust 版也少扫约一半。</li><li>那是合成场面测的。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>数字不能直接当提速。</li><li>作者自己明说了。</li><li>这组数没把功劳拆清。</li><li>只说明地盘紧时能跑。</li><li>有一轮对比还受污染。</li><li>旧版那轮现编译了核。</li><li>编译花了约四十一秒。</li><li>新版那轮缓存已热好。</li><li>那轮数字不能拿来比。</li><li>模型只有零点八 B。</li><li>比你平时测的小很多。</li><li>只测了单卡。</li><li>没测多卡和分工部署。</li><li>读题和生成录像都关了。</li><li>录像就是预录动作回放。</li><li>测试用的写回方式。</li><li>跟出事场面不完全一样。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向怎么连</h2>
+<ul><li>你在评估旧稿分层存。</li><li>主机地盘紧是关键场面。</li><li>这条提醒一件事。</li><li>先数重复份占了多少。</li><li>再数唯一份有多少。</li><li>两笔混记会误判容量。</li><li>压测要造搬回场面。</li><li>旧稿搬回显卡后再施压。</li><li>看先腾的是谁。</li><li>祖先被赶走单独计数。</li><li>没地可用也单独计数。</li><li>首字和产出分开记。</li><li>开机编译时间单独记。</li><li>别把编译慢算成腾地慢。</li><li>冷启动和稳态分开跑。</li><li>模型大小分档扫一遍。</li><li>小模型结论别套大模型。</li></ul>
+<h2>术语表</h2>
+<ul><li>旧稿：读题的草稿纸。</li><li>循环状态：读到哪的记号。</li><li>分层缓存：旧稿分几层存。</li><li>主机份：存在主机内存那份。</li><li>显卡份：存在显卡上那份。</li><li>祖先：共用的前半段旧稿。</li><li>腾地：赶走旧稿让出地盘。</li><li>降级：把状态搬回主机存。</li></ul></body></html>
