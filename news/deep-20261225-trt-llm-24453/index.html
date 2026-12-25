@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · TRT-LLM 多张图分给各卡看：别每卡重看一遍"/>
+<meta name="doc-description" content="原文：https://github.com/NVIDIA/TensorRT-LLM/pull/24453"/>
+<meta name="doc-date" content="2026-12-25"/>
+<meta name="doc-ts" content="2026-12-25T18:57:10"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TRT-LLM 多张图分给各卡看：别每卡重看一遍</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>TRT-LLM 多张图分给各卡看：别每卡重看一遍</h1>
+<p>原文：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24453">https://github.com/NVIDIA/TensorRT-LLM/pull/24453</a> TensorRT-LLM 团队，GitHub PR #24453。 2026-12-25 UTC 合入。 2026-12-25 11点版深读。</p>
+<h2>人话解读</h2>
+<p>多卡一起跑看图模型时。 以前每张卡都装一份看图塔。 看图塔就是负责看图的部件。 来多张图或多段视频时。 每张卡把全部图重看一遍。 像四个人各抄一遍整份卷子。 抄完内容完全一样。 纯属重复劳动。 这条让图分给各卡看。 每卡只看分到那几张。 看完再拼回原来的顺序。 顺序不能乱。 乱了答案就对不上题。</p>
+<h2>核心方法</h2>
+<ul><li>对象是一个看图模型。</li><li>名字叫 ShortcutMultimodalModel。</li><li>以前路由直接拒绝分图。</li><li>模型本体也拒绝分图。</li><li>现在两边都放行了。</li><li>分图份数必须等于卡数。</li><li>对不上就直接报错。</li><li>路由那层先拦一次。</li><li>模型启动时再拦一次。</li><li>为什么绑死这个等式？</li><li>因为看图塔每卡都有副本。</li><li>份数等于卡数才好对位。</li><li>每份图正好落在一张卡上。</li><li>看完汇总拼回原顺序。</li><li>还有个防呆检查。</li><li>有的看图塔不支持切分。</li><li>却要求切分就立刻报错。</li><li>不等跑起来才出怪问题。</li><li>支持三种压缩精度部署。</li><li>包括 BF16 和两种八位格式。</li><li>这条没改任何计算核。</li><li>只是把活分开派。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键情况抄录成表。</p>
+<table><thead><tr><th>项目</th><th>情况</th></tr></thead><tbody><tr><td>速度数字</td><td>没给</td></tr><tr><td>新增测试</td><td>七个</td></tr><tr><td>更新旧测试</td><td>两个</td></tr><tr><td>测试跑在哪</td><td>普通电脑</td></tr><tr><td>真显卡验证</td><td>没做</td></tr><tr><td>分图份数</td><td>必须等于卡数</td></tr><tr><td>计算核改动</td><td>无</td></tr></tbody></table>
+<ul><li>测试验了分图后拼顺序。</li><li>拼完跟老路结果一致。</li><li>还验了关掉看图的情况。</li><li>关掉时份数对不上也放行。</li><li>流水线后段没看图塔。</li><li>那种情况也验过了。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>没给任何速度数字。</li><li>省多少时间没测。</li><li>测试只在普通电脑跑。</li><li>没上真显卡。</li><li>不是你的 MI350X。</li><li>这是英伟达自家框架。</li><li>只对这一个模型生效。</li><li>分图份数不能自由选。</li><li>必须跟卡数一模一样。</li><li>图很少时收益可能很小。</li><li>分活拼活也有开销。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向怎么连</h2>
+<ul><li>你在评估多模态分工。</li><li>看图是独立的一段活。</li><li>这条提醒一件事。</li><li>多卡时先数看图遍数。</li><li>每卡重看就是白烧算力。</li><li>压测要造多图场面。</li><li>单图场面看不出这笔账。</li><li>图数和卡数分档扫。</li><li>看图耗时单独记一笔。</li><li>读题耗时另记一笔。</li><li>两笔混记会误判瓶颈。</li><li>分图开关开和关各跑一遍。</li><li>答案跟老路逐词对一遍。</li><li>顺序拼错答案会悄悄变。</li><li>份数绑卡数这个限制。</li><li>评估配比时要算进去。</li><li>看图段扩缩不完全自由。</li></ul>
+<h2>术语表</h2>
+<ul><li>看图塔：负责看图的部件。</li><li>分图：把图分给各卡看。</li><li>路由：决定活派给谁的环节。</li><li>副本：每卡一份的相同部件。</li><li>汇总：把各卡结果拼回来。</li><li>流水线：模型分段放不同卡。</li></ul></body></html>
