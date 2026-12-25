@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月25日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-25"/>
+<meta name="doc-ts" content="2026-12-25T10:59:31"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-25（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-25（03点版）</h1>
+<p>圣诞凌晨有大活。 vLLM 正式版更新了。 这回轮到它动了。 AMD 那边也给了新东西。 分工交接还有两条好账。 一笔在生成机门口。 一笔在搬旧稿的路上。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：vLLM 升到 v0.36.0</strong></p>
+<p>vLLM 刚发 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13710。 快照不是正式发版。</p>
+<p><strong>vLLM v0.36.0：圣诞夜发新版，AMD 占了不少</strong></p>
+<p>这一版攒了上千次改动。 四百多人一起交的。 跟你最相关的先说。 AMD 镜像升了新底座。 ROCm 升到 10.1 版。 HiSparse 也能在 AMD 跑了。 HiSparse 是稀疏注意力。 说白了就是挑重点看旧词。 新模型 Ergo 支持你的卡。 MI350X 和 MI355X 都在名单。 MiniMax 新闪电版也一样。 它在你的卡上压了旧稿。 看图新模型多了 Molmo3。 分工这边也有进展。 搬旧稿能验完整性了。 像快递加了封条。 搬错搬漏能查出来。 有个保留要记清。 更新说明没提 Mistral 5。 想跑它还得用夜版。 速度数字全是官方自报。 来源：<a href="https://github.com/vllm-project/vllm/releases/tag/v0.36.0">https://github.com/vllm-project/vllm/releases/tag/v0.36.0</a></p>
+<p><strong>LMDeploy：生成机接客，先别把整段题翻译一遍</strong></p>
+<p>#5477：一条优化合入了。</p>
+<p>这是分工交接那条线。 生成机接到客人时。 要把编号翻回文字。 以前先翻整段题目。 只为确认从哪开始答。 题越长翻得越久。 二十一万词的长题。 第一块字等约一百五十三毫秒。 现在只看题尾一小截。 等首字降到零点一毫秒。 像接力赛接棒时。 别把前面全程重跑一遍。 有个保留要记清。 测的只是普通电脑。 没上真显卡。 题目也是合成的。 数字全是作者自报。 但这笔账很值得记。 分工慢不一定是搬运慢。 门口翻译也能堵首字。 来源：<a href="https://github.com/InternLM/lmdeploy/pull/5477">https://github.com/InternLM/lmdeploy/pull/5477</a></p>
+<p><strong>vLLM：混合模型搬旧稿，不用再等下一班</strong></p>
+<p>#77720：一条优化合入了。</p>
+<p>这是分工搬运那条线。 对象是混合结构模型。 一半注意力一半记性。 以前这类模型被拦着。 搬旧稿要等调度转一圈。 现在读题一完就发车。 作者测了大集群。 交接空等三点七秒。 降到约零点一八秒。 等首字快了约三分之一。 有个保留要记清。 测的是英伟达大集群。 不是你的 MI350X。 题也很长，六万词。 数字全是作者自报。 跟你的分工评估对口。 交接空等要单独记账。 来源：<a href="https://github.com/vllm-project/vllm/pull/77720">https://github.com/vllm-project/vllm/pull/77720</a></p>
+<p><strong>SGLang：看图先算占地，大图别把机器撑爆</strong></p>
+<p>#31326：一条新功能合入了。</p>
+<p>这是看图准入那条线。 以前只数图片张数。 几张大图就能撑爆显存。 一堆小图反而没事。 现在按切块数算占地。 切块就是图拆成的小片。 一单超了直接拒绝。 一批超了先排队等。 像进门先量行李大小。 别只数有几个箱子。 有个保留要记清。 测的是华为昇腾卡。 不是你的 MI350X。 没给速度数字。 这是防爆，不是提速。 来源：<a href="https://github.com/sgl-project/sglang/pull/31326">https://github.com/sgl-project/sglang/pull/31326</a></p>
+<p><strong>几条小的一起说</strong></p>
+<p>vLLM 看图塔能录像回放了。 对象是 LLaVA-NeXT。 小图少发令，省等待。 来源：<a href="https://github.com/vllm-project/vllm/pull/74543">https://github.com/vllm-project/vllm/pull/74543</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 22 号那批。 圣诞节投稿明显变少。 没有新的对口论文。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>腾讯 Hy4.1 flash 开了权重，前面漏报补上</strong></p>
+<p>这是 24 号发布的消息。 前面几期没报到。 这轮补上。 腾讯开源了新模型。 总参数约两千两百亿。 每词只激活约一百二十亿。 还给了四位压缩版。 vLLM 和 SGLang 都有镜像。 猜词草稿也调长了。 有个保留要记清。 官方配方要八张卡。 许可也不是通用开源。 用之前先看清条款。 数字全是厂商自报。 来源：<a href="https://ysk.hk/en/news/2642/tencent-hy-official-releases-and-open-sources-hy4-1-flash-weights-about-220-billion-total-parameters-and-about-12-billion-activated-per-token-osworld-2-1-computer-use-success-rate-">https://ysk.hk/en/news/2642/tencent-hy-official-releases-and-open-sources-hy4-1-flash-weights-about-220-billion-total-parameters-and-about-12-billion-activated-per-token-osworld-2-1-computer-use-success-rate-</a></p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 圣诞节访谈明显变少。 没有推理服务的新访谈。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>LMDeploy 生成机别重翻整段题</strong></p>
+<p>深读笔记已经生成。 它能帮你算一笔账。 分工交接的隐藏成本。 不只搬运和排队。 生成机门口翻译也算。 题越长这笔账越大。 笔记里数据都列清了。 跟你的分工评估对口。</p>
+<hr/>
+<p>去重说明：01点版已报的不重复。</p></body></html>
