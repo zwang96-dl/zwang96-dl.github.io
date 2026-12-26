@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 看图摘要别连着整批：赶走七张，地盘一点没腾"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/77549"/>
+<meta name="doc-date" content="2026-12-26"/>
+<meta name="doc-ts" content="2026-12-26T08:59:43"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 看图摘要别连着整批：赶走七张，地盘一点没腾</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 看图摘要别连着整批：赶走七张，地盘一点没腾</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/77549">https://github.com/vllm-project/vllm/pull/77549</a> vLLM 团队，GitHub PR #77549。 2026-12-26 UTC 合入。 2026-12-26 01点版深读。</p>
+<h2>人话解读</h2>
+<p>先说看图摘要是什么。 看图塔先把图看成一串数。 这串数后面答题要用。 存下来下次不用重看。 像看图写的读书笔记。 问题出在笔记怎么切。 一单八张图一起看。 看完是一整本笔记。 再按图切成八份。 每份看着是独立的。 其实还连着整本。 像撕下一页还粘着书脊。 存的时候按份记账。 赶走一份以为腾了地。 其实整本还在占地。 只要还有一份没赶走。 整批的地盘都腾不出来。 调度那边不知道这事。 它以为地盘已经空了。 又放新图进来占地。 账本和真占地对不上。 存的预算就被悄悄超了。 这条修法很直接。 存之前先看一眼。 这份是不是连着整批。 连着就单独抄一份存。 抄完跟整批断开联系。 自己占自己的地盘。 赶走就真腾出来了。 本来就独立的不抄。 不白花拷贝的功夫。</p>
+<h2>核心方法</h2>
+<ul><li>存摘要前先查连带关系。</li><li>份的地盘比本身大就抄。</li><li>抄完再存进缓存。</li><li>本来独立的原样存。</li><li>批量拷贝一次做完。</li><li>没改看图塔本身。</li><li>没改调度记账规则。</li><li>只堵住账实不符的口。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数字抄录成表。</p>
+<table><thead><tr><th>情况</th><th>数字</th></tr></thead><tbody><tr><td>一单图片数</td><td>八张</td></tr><tr><td>每张摘要大小</td><td>约三兆</td></tr><tr><td>整批地盘</td><td>约二十四兆</td></tr><tr><td>赶走七张后</td><td>还是约二十四兆</td></tr><tr><td>腾出的地盘</td><td>零</td></tr><tr><td>赶走最后一张</td><td>全部腾出</td></tr></tbody></table>
+<p>作者在英伟达小机上量的。 用的真看图加真缓存。 模型尺寸按三一 B 算。 每图二百八十个软词。 软词就是图占的词位。 调度以为腾了两千多词位。 真占地一点没少。 有个保留要记清。 这不是永久漏内存。 最后一张赶走就全腾。 抄一份也要花时间。 这笔拷贝成本没量。 没给首字产出数字。 测的不是你的 MI350X。 数字全是作者自报。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你评估多模态分工。 这条账直接对口。 看图摘要存多少地。 以前可能一直算错。 赶走不等于腾地。 压测要专门验这件事。 一单多图一起发。 再逼缓存赶走大半。 看真占地降没降。 账本数字和真占地对照。 两个数分开记。 对不上就是这类病。 升级后同样场面再跑。 赶走几张腾多少地。 应该大致成比例。 拷贝多花的时间也记。 看图耗时会不会涨。 多图一单和单图分开。 单图可能根本没这病。</p>
+<h2>术语表</h2>
+<ul><li>看图塔：把图看成数的部分。</li><li>摘要：看图得到的那串数。</li><li>软词：图在题里占的词位。</li><li>赶走：存满扔掉旧摘要。</li><li>账本：调度记的占地数。</li></ul>
+<h2>保留</h2>
+<ul><li>不是永久漏内存。</li><li>最后一张赶走就腾空。</li><li>拷贝成本没量。</li><li>没给首字产出数字。</li><li>测的英伟达小机。</li><li>不是你的 MI350X。</li><li>数字全是作者自报。</li></ul></body></html>
