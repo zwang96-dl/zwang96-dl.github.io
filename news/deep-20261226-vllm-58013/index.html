@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 混批拆两批：生成别陪跑空活"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/58013"/>
+<meta name="doc-date" content="2026-12-26"/>
+<meta name="doc-ts" content="2026-12-26T16:59:01"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 混批拆两批：生成别陪跑空活</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 混批拆两批：生成别陪跑空活</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/58013">https://github.com/vllm-project/vllm/pull/58013</a> 合入时间：2026-12-26 UTC。 这是 2026-12-26 09点版深读。</p>
+<h2>人话解读</h2>
+<ul><li>一批客人里混着两种活。</li><li>一种在读题，一次读一大段。</li><li>一种在生成，一次只写一词。</li><li>以前整批只发一次计算。</li><li>派活数按最长读题算。</li><li>生成的人也被派很多份。</li><li>多出来的份全是空活。</li><li>像一人只写一行字。</li><li>却按整页纸给他派工。</li><li>生成还有一条专用快路。</li><li>只有整批都在生成才开。</li><li>混批时快路也用不上。</li><li>这条把混批拆成两批。</li><li>生成一批，读题一批。</li><li>生成走回专用快路。</li><li>读题照旧整段算。</li></ul>
+<h2>核心方法</h2>
+<ul><li>只在老一代英伟达卡生效。</li><li>这代卡没有自动调度员。</li><li>派活只能按固定公式算。</li><li>公式是读题长度除以六十四。</li><li>再乘批大小和头数。</li><li>读题越长，空活越多。</li><li>生成的人排在批前面。</li><li>本来就不用重新排序。</li><li>拆分点直接就能找到。</li><li>新一代卡不动。</li><li>新卡有调度员自己分活。</li><li>猜词验稿也不走这条。</li><li>验稿的人排在最前面。</li><li>拆分点找不到生成段。</li><li>自动退回老路。</li><li>纯读题和纯生成不变。</li><li>本来就没有混批问题。</li></ul>
+<h2>关键数据</h2>
+<p>作者在单张 A800 上量了。 数字全是作者自报。 没有独立复测。</p>
+<p>单层计算耗时对照：</p>
+<table><thead><tr><th>场面</th><th>一批算</th><th>拆两批</th><th>快多少</th></tr></thead><tbody><tr><td>240 生成加 16 段读题</td><td>3703 微秒</td><td>1764 微秒</td><td>约 2.10 倍</td></tr><tr><td>128 生成加 2 段读题</td><td>3242 微秒</td><td>1208 微秒</td><td>约 2.68 倍</td></tr><tr><td>64 生成加 1 段读题</td><td>2694 微秒</td><td>1027 微秒</td><td>约 2.62 倍</td></tr><tr><td>255 生成加 1 段长读题</td><td>7497 微秒</td><td>4121 微秒</td><td>约 1.82 倍</td></tr><tr><td>纯读题</td><td>1081 微秒</td><td>1063 微秒</td><td>基本没变</td></tr><tr><td>纯生成</td><td>720 微秒</td><td>722 微秒</td><td>基本没变</td></tr></tbody></table>
+<p>整机产出对照：</p>
+<table><thead><tr><th>模型</th><th>题长和答长</th><th>产出涨幅</th></tr></thead><tbody><tr><td>Llama-3.1-8B</td><td>1024 进 256 出</td><td>约百分之十点二</td></tr><tr><td>Llama-3.1-8B</td><td>4096 进 512 出</td><td>约百分之四点九</td></tr><tr><td>Qwen3-8B</td><td>1024 进 256 出</td><td>约百分之九点三</td></tr><tr><td>Qwen3-8B</td><td>4096 进 512 出</td><td>约百分之四点七</td></tr></tbody></table>
+<ul><li>题越短，涨幅越大。</li><li>纯读题纯生成是参照组。</li><li>两组都基本没变。</li><li>说明快的是拆分本身。</li><li>不是别的改动混进来了。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估读题生成分工。</li><li>分工后两边各干一种活。</li><li>混批空活这笔账就没了。</li><li>这是分工的一个隐藏收益。</li><li>对照组要选对才公平。</li><li>不分工那组如果带混批。</li><li>测出的差距会偏大。</li><li>一部分是分工的功劳。</li><li>一部分是空活的锅。</li><li>压测时把批构成记下来。</li><li>每批几个读题几个生成。</li><li>读题段多长也记下来。</li><li>分工和不分工分开记。</li><li>这样差距才拆得清。</li><li>你的 MI350X 不吃这条。</li><li>这条只管老英伟达卡。</li><li>但查空活的方法能借。</li><li>派活数和真活数对照。</li><li>差得多就是有空活。</li></ul>
+<h2>保留</h2>
+<ul><li>只测单张 A800。</li><li>不是你的 MI350X。</li><li>AMD 上有没有同病没说。</li><li>只测两个八 B 模型。</li><li>多卡场面没测。</li><li>带图场面没测。</li><li>数字全是作者自报。</li></ul>
+<h2>术语表</h2>
+<ul><li>读题：把题目一次读完。</li><li>生成：一个词一个词往外写。</li><li>混批：一批里两种活都有。</li><li>空活：派了活但没真东西算。</li><li>快路：生成专用的省力算法。</li><li>派活：把计算切份分给卡。</li><li>旧稿：算过存下来的草稿纸。</li><li>猜词验稿：先猜再逐个核对。</li></ul></body></html>
