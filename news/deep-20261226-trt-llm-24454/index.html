@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · TRT-LLM 同一张图别每回重看：看图结果存下来"/>
+<meta name="doc-description" content="原文：https://github.com/NVIDIA/TensorRT-LLM/pull/24454"/>
+<meta name="doc-date" content="2026-12-26"/>
+<meta name="doc-ts" content="2026-12-26T07:08:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TRT-LLM 同一张图别每回重看：看图结果存下来</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>TRT-LLM 同一张图别每回重看：看图结果存下来</h1>
+<p>原文：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24454">https://github.com/NVIDIA/TensorRT-LLM/pull/24454</a> TensorRT-LLM 团队，GitHub PR #24454。 2026-12-26 UTC 合入。 2026-12-25 23点版深读。</p>
+<h2>人话解读</h2>
+<p>先说看图塔是什么。 它先把图看成一串数。 读字那半再接着算。 像先看图写摘要。 后面答题看摘要就行。 以前摘要不存。 同一张图再来一单。 看图塔从头再看一遍。 视频也一样重看。 其实认图的本事早有了。 每张图能算个指纹。 指纹就是图的身份证。 视频也能算指纹。 就是存摘要的开关没开。 开关一直写着不支持。 现在开关打开了。 摘要存下来反复用。 像常点的菜记在小本上。 再点不用重新研究。 一单多图只中一部分。 中的直接拿摘要。 没中的才真去看。 不用整单陪着重看。 存满了赶最久没用的。 像冰箱先扔放最久的。 赶走的图再来。 老老实实重看一遍。 答案跟没存时一样。 视频指纹还带帧率。 帧率就是每秒几帧。 同视频换个帧率。 不算同一份，不许混用。 昨晚那条也接上了。 昨晚讲多图分给各卡看。 现在只分没中的图。 看完各卡都存一份。 下次哪卡接到都命中。</p>
+<h2>核心方法</h2>
+<ul><li>存摘要开关改成支持。</li><li>开关顺路由传到各模型。</li><li>指纹认图，命中拿摘要。</li><li>部分命中只看没中的。</li><li>存满按最久没用赶人。</li><li>视频指纹带帧率信息。</li><li>帧率不同不算命中。</li><li>多卡只分没中的图。</li><li>看完汇总，各卡都存。</li><li>没改计算核和算子。</li><li>三种精度部署都覆盖。</li><li>两种八位压缩也在内。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键情况抄录成表。</p>
+<table><thead><tr><th>情况</th><th>以前</th><th>现在</th></tr></thead><tbody><tr><td>同图再来</td><td>重看一遍</td><td>拿存的摘要</td></tr><tr><td>一单多图部分命中</td><td>全重看</td><td>只看没中的</td></tr><tr><td>存满了</td><td>不适用</td><td>赶最久没用的</td></tr><tr><td>视频换帧率</td><td>重看</td><td>仍重看，不混用</td></tr><tr><td>多卡分图</td><td>全部分下去</td><td>只分没中的</td></tr></tbody></table>
+<p>测试新增六条。 都在普通电脑上跑。 不占显卡时间。 全命中和部分命中都测。 赶人后重看也测。 重看答案要跟原来一样。 视频命中和帧率不命中都测。 多卡分图也测了。 没给速度数字。 首字产出都没量。</p>
+<h2>跟你的研究方向的关联</h2>
+<p>你评估的是多模态分工。 这条账直接对口。 看图是读题前的一段。 重复图会把这段撑大。 智能体反复发截图。 多轮聊天重发历史图。 都是重复图场面。 压测要专门造这种单。 同一批图反复来。 命中率分档扫。 看图耗时单独记。 命中次数单独记。 赶人次数也单独记。 三笔账分开才看得清。 图命中和文字命中别混。 那是两本不同的账。 多卡时再看一件事。 没中的图分得匀不匀。 一张卡看太多会拖尾。 存摘要占多少地也记。 地盘和旧稿抢不抢。</p>
+<h2>术语表</h2>
+<ul><li>看图塔：把图看成数的部分。</li><li>摘要：看图得到的那串数。</li><li>指纹：认图的身份证。</li><li>命中：存里有，不用重看。</li><li>赶人：存满扔最久没用的。</li><li>帧率：视频每秒几帧。</li></ul>
+<h2>保留</h2>
+<ul><li>只对这一家看图前端。</li><li>不是所有模型都吃。</li><li>没给速度数字。</li><li>测试只在普通电脑跑。</li><li>没上真卡量首字。</li><li>不是你的 MI350X。</li><li>存摘要占多少地没说。</li><li>数字全是作者自报。</li></ul></body></html>
