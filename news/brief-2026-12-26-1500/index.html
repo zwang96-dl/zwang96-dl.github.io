@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月26日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-26"/>
+<meta name="doc-ts" content="2026-12-26T22:59:10"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-26（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-26（15点版）</h1>
+<p>这轮没新正式版。 SGLang 合入却很热闹。 好几条都跟 AMD 有关。 一条是分工显存账算错。 空地越报越多。 最后比整张卡还大。 一条修生成串话。 一条是读题排队新规矩。 vLLM 也合了一条。 旧稿账本能发快照了。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13723。 快照不是正式发版。</p>
+<p><strong>SGLang：AMD 分工时，空显存越报越多</strong></p>
+<p>#34641：一条合入了。</p>
+<p>这条跟你的分工评估最对口。 分工要把旧稿池登记给网卡。 旧稿就是算过的草稿纸。 每张网卡都登记同一块。 登记到第二张网卡。 驱动就把这块地算成空的。 登记越多，空地越多。 作者拿八吉的地试了。 登记四张网卡以后。 空地报到三百二十五吉。 整张卡才三百零九吉。 像账本把同一间房。 重复挂了四次出租。 SGLang 照这个数分地。 旧稿池分得太大。 开机就爆显存。 现在给空地设了上限。 最多不超过物理总量。 减掉自己已经占的。 健康驱动上毫无影响。 有个保留要记清。 根子在 AMD 驱动。 真修法还得驱动那边。 这条只是先兜底。 测的是 MI355X。 不是你的 MI350X。 AMD 测试这轮还是红的。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/34641">https://github.com/sgl-project/sglang/pull/34641</a></p>
+<p><strong>SGLang：AMD 生成串话，源头找到了</strong></p>
+<p>#44541：一条合入了。</p>
+<p>有些模型生成时挑旧稿。 挑不到的位置要填空。 以前填空时去读零号行。 零号行是凑批的垫子。 垫子写进一个坏数字。 后面每位客人都中招。 第一词看着还正常。 后面全是感叹号。 重启前一直这样。 像水源被污染了一次。 后面接的水全坏了。 现在填空直接填零。 不去读零号行了。 作者在 MI355X 上验了。 凑批三人五人都正常。 一百二十八人跑完也正常。 有个保留要记清。 只管一种旧稿格式。 另一种格式还没改。 测的是 MI355X。 不是你的 MI350X。 AMD 测试这轮还是红的。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/44541">https://github.com/sgl-project/sglang/pull/44541</a></p>
+<p><strong>SGLang：长题读题时，短题能插队了</strong></p>
+<p>#54949：一条合入了。</p>
+<p>一位客人题目特别长。 读题要分很多轮。 以前每轮都占满名额。 后面短题只能干等。 首字等多久全看运气。 像一位客人办大业务。 把窗口整天占满。 现在每轮留一点名额。 短题能跟着一起读。 长题保底也有名额。 不会被饿死。 还有个配套规矩。 短题优先的排法。 以前长题能被无限插队。 现在等太久就强制上。 有个保留要记清。 新开关默认关着。 要自己打开才生效。 作者没给速度数字。 只证明规矩跑对了。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/54949">https://github.com/sgl-project/sglang/pull/54949</a></p>
+<p><strong>SGLang：AMD 读题少做重复活</strong></p>
+<p>#48093：一条合入了。</p>
+<p>这是 AMD 上的提速。 一个新模型读题时。 每层都要重备一份清单。 清单其实每层都一样。 现在只备一次。 还有两处拷贝也省了。 作者量了读题一步。 一百八十三毫秒降到一百六十。 快了约一成二。 整机接客也量了。 短题产出涨约百分之二。 首字少等约百分之五。 有个保留要记清。 长题那档产出反而跌。 跌了约百分之一。 只测了一个模型。 测的不是 MI350X。 AMD 测试这轮还是红的。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/48093">https://github.com/sgl-project/sglang/pull/48093</a></p>
+<p><strong>vLLM：旧稿账本能发快照了</strong></p>
+<p>#57789：一条合入了。</p>
+<p>路由要知道旧稿在哪。 靠引擎一条条报事件。 路由重启或晚到。 前面的事件全错过。 账本就对不上了。 现在能要一份快照。 快照就是当前全账。 先拿全账，再跟直播。 中间不会漏。 像新店员先看库存表。 再接着记流水。 有个保留要记清。 开关默认关着。 拍快照时引擎会变慢。 每五秒拍一次最惨。 产出只剩约八成。 首字等待涨到近三倍。 生产上每天拍两次。 那就基本没影响。 测的是 H100 小模型。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/57789">https://github.com/vllm-project/vllm/pull/57789</a></p>
+<p>其他几个框架这轮安静。 LMDeploy 这轮没合入。 Dynamo 也没合入。 TRT-LLM 这轮没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 24 号那批。 圣诞节投稿明显变少。 没有新的对口论文。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新消息</strong></p>
+<p>几个渠道都扫了。 国内媒体还是前几天的。 社区讨论也没新的。 社交上还在转旧内容。 不拿旧内容占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 圣诞节访谈明显变少。 没有推理服务的新访谈。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang AMD 分工显存账算错</strong></p>
+<p>深读笔记已经生成。 它跟你的分工评估最对口。 网卡登记几张。 空地就虚报几份。 你开机爆显存时。 先查这个数对不对。 笔记里把复现数列清了。 还有兜底上限怎么算。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。</p></body></html>
