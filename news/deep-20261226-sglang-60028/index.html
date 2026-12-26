@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 缺一张调优表：读题慢了近一倍"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/60028"/>
+<meta name="doc-date" content="2026-12-26"/>
+<meta name="doc-ts" content="2026-12-26T03:04:09"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 缺一张调优表：读题慢了近一倍</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 缺一张调优表：读题慢了近一倍</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/60028">https://github.com/sgl-project/sglang/pull/60028</a> SGLang 团队，GitHub PR #60028。 2026-12-26 UTC 合入。 2026-12-25 19点版深读。</p>
+<h2>人话解读</h2>
+<p>先说专家组是什么。 模型里有一组专家。 每个词只挑几个专家算。 像医院分诊台。 病人只去对口科室。 算专家活要切块算。 切多大块有张调优表。 表里记着最快的切法。 不同模型形状一张表。 不同显卡也一张表。 这个模型在 H100 上。 那张表一直是缺的。 缺表就走默认切法。 默认切法慢很多。 像导航没有实时路况。 只能走大路绕远。 日志其实一直有提醒。 说正在用默认切法。 但一直没人补这张表。 现在把表补上了。 只加了一个配置文件。 一行代码都没改。 输出跟以前逐位一样。</p>
+<h2>核心方法</h2>
+<ul><li>只加一个配置文件。</li><li>表是离线调出来的。</li><li>用仓库自带调优脚本。</li><li>在 H100 上逐档试。</li><li>每个批量档都试过。</li><li>批量就是一次算多少词。</li><li>上行和下行共用一张。</li><li>上行是把词送进专家。</li><li>下行是把结果送回来。</li><li>没改任何计算代码。</li><li>没加任何新开关。</li><li>表放对位置自动生效。</li><li>输出逐位跟以前一样。</li><li>八个批量档都对过。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表。</p>
+<table><thead><tr><th>读题词数</th><th>专家活提速</th></tr></thead><tbody><tr><td>256</td><td>约 1.31 倍</td></tr><tr><td>1024</td><td>约 1.45 倍</td></tr><tr><td>4096</td><td>约 1.94 倍</td></tr><tr><td>8192</td><td>约 1.95 倍</td></tr></tbody></table>
+<table><thead><tr><th>整单场面</th><th>变化</th></tr></thead><tbody><tr><td>七千词题四人</td><td>首字快约两成八</td></tr><tr><td>八千词题八人</td><td>首字快约两成五</td></tr><tr><td>八千词题八人</td><td>产出涨约一成三</td></tr><tr><td>千词题三十二人</td><td>产出涨约近一成</td></tr><tr><td>千词题一人</td><td>每词时间不变</td></tr></tbody></table>
+<ul><li>六十四词以下没差别。</li><li>小批量都走小块切法。</li><li>开机时间也没变。</li><li>冷启动还是七十六秒。</li><li>热启动还是六十一秒。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>只对这一个模型形状。</li><li>六十四专家那一种。</li><li>专家宽度一千四百零八。</li><li>只测了单张 H100。</li><li>多卡场面没测。</li><li>半精度场面没测。</li><li>没开旧稿复用。</li><li>旧稿就是算过的草稿。</li><li>开了收益可能变小。</li><li>你的 MI350X 不吃这张表。</li><li>那是英伟达的表。</li><li>AMD 那边缺不缺表。</li><li>原文没说，要自己查。</li><li>生成速度没变。</li><li>收益全在读题那半。</li><li>数字全是作者自报。</li><li>没人独立复测过。</li></ul>
+<h2>跟你的研究方向怎么连</h2>
+<ul><li>缺表不是小事。</li><li>这笔账最容易漏记。</li><li>日志喊用默认切法。</li><li>那就是缺表信号。</li><li>测速度前先搜这句。</li><li>不然测的是缺表。</li><li>不是引擎真本事。</li><li>你测分工也一样。</li><li>读题机和生成机分开。</li><li>两边各查一遍日志。</li><li>缺表在哪边记哪边。</li><li>读题慢先查表齐不齐。</li><li>再怀疑搬运和分工。</li><li>报告里记清模型形状。</li><li>还要记清表齐不齐。</li><li>换模型先查有没有表。</li><li>没表先调表再比速度。</li></ul>
+<h2>术语表</h2>
+<ul><li>专家组：分诊挑专家算。</li><li>调优表：最快切法表。</li><li>默认切法：缺表时的慢路。</li><li>读题：先把题目算一遍。</li><li>生成：一个词一个词往外蹦。</li><li>首字：等第一个字多久。</li><li>旧稿复用：算过的草稿不重算。</li></ul></body></html>

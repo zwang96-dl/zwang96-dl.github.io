@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月25日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-25"/>
+<meta name="doc-ts" content="2026-12-26T03:03:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-25（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-25（19点版）</h1>
+<p>圣诞晚上还是没新正式版。 这轮有一条实事。 一张调优表一直缺着。 读题就慢了近一倍。 现在把表补上了。 首字快了两成多。 缺表不是小事。 这笔账值得记。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照到了 b13718。 快照不是正式发版。</p>
+<p><strong>SGLang：缺一张调优表，读题慢了近一倍</strong></p>
+<p>#60028：一条提速合入了。</p>
+<p>先说专家组是什么。 模型里有一组专家。 每个词只挑几个专家算。 像医院分诊台。 病人只去对口科室。 算专家活要切块算。 切多大块有张调优表。 表里记着最快的切法。 这个模型在 H100 上。 那张表一直是缺的。 缺表就走默认切法。 默认切法慢很多。 像导航没有实时路况。 只能走大路绕远。 日志其实一直有提醒。 说正在用默认切法。 但没人补这张表。 现在把表补上了。 只加了一个配置文件。 一行代码都没改。 输出跟以前逐位一样。 读题时专家活先说。 二百五十六词快三成。 四千词快近一倍。 八千词也快近一倍。 整单首字也快了。 长题首字快两成八。 另一组快两成五。 产出涨一成三。 三十二人时涨近一成。 生成速度没变。 每词还是三点五毫秒。 有个保留要记清。 只对这一个模型形状。 六十四专家那一种。 只测了单张 H100。 没开旧稿复用。 多卡没测，半精度没测。 你的 MI350X 不吃这张表。 那是英伟达的表。 数字全是作者自报。 但有个方法值得学。 日志喊用默认切法。 那就是缺表信号。 测速度前先搜这句。 不然测的是缺表。 不是引擎真本事。 来源：<a href="https://github.com/sgl-project/sglang/pull/60028">https://github.com/sgl-project/sglang/pull/60028</a></p>
+<p><strong>几条小的一起说</strong></p>
+<p>SGLang 修了个小错。 按格式答题那条线。 格式就是先定好样子。 比如必须答成表格。 机器每轮查一遍队列。 查之前先看时间到没。 要是刚好被打断一下。 这一轮就一次都不查。 备好的请求全被丢下。 像值班员刚坐下。 就被叫走开会。 这一班等于没值。 现在改成先查一次。 再看时间到没。 跟你的评估关系不大。 来源：<a href="https://github.com/sgl-project/sglang/pull/61508">https://github.com/sgl-project/sglang/pull/61508</a></p>
+<p>SGLang 还有一条合入。 一次留很多候选答案。 候选多到上万条时。 打包寄出成了瓶颈。 以前一条条打包。 现在整箱一起寄。 打包等待从二十二毫秒。 降到约一毫秒。 这是搜推荐那种活。 跟你的聊天评估不对口。 来源：<a href="https://github.com/sgl-project/sglang/pull/58013">https://github.com/sgl-project/sglang/pull/58013</a></p>
+<p>llama.cpp 快照 b13718 到了。 动的是英特尔显卡那条。 跟你的大卡评估关系不大。 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13718">https://github.com/ggml-org/llama.cpp/releases/tag/b13718</a></p>
+<p>其他几个框架这轮没合入。 vLLM 和 TRT-LLM 都安静。 LMDeploy 和 Dynamo 也安静。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 24 号那批。 圣诞节投稿明显变少。 没有新的对口论文。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新消息</strong></p>
+<p>几个渠道都扫了。 国内媒体还是昨天那批。 没有推理服务的新消息。 不拿旧内容占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 圣诞节访谈明显变少。 没有推理服务的新访谈。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 缺一张调优表</strong></p>
+<p>深读笔记已经生成。 它能帮你拆一笔账。 缺表到底慢多少。 日志里怎么看出来。 笔记里保留都列清了。 测速度前先搜默认切法。 这个习惯测什么都用得上。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复。</p></body></html>
