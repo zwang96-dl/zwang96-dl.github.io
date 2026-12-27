@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月27日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-27"/>
+<meta name="doc-ts" content="2026-12-27T14:59:42"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-27（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-27（07点版）</h1>
+<p>这轮没新正式版。 框架合入有几条对口的。 看图的大图更省显存了。 一种压缩旧稿不再崩。 论文补报两条漏掉的。 一条提前猜要读哪页旧稿。 猜中了就能提前搬运。 一条把旧稿压到近一成。 但它要改模型结构。 不是插上就能用的。 本地跑长文也有新工具。 宣传数字已经更正过。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照到了 b13733。 快照不是正式发版。</p>
+<p><strong>SGLang：看大图时少占临时地盘</strong></p>
+<p>#61739：一条合入了。</p>
+<p>这是看图模型那半边。 四千乘四千的大图。 光临时草稿就占很多。 以前几块大临时区。 同时活着占地盘。 像切菜时台面堆满盆。 现在分小批一块块算。 算完就复用同一块地。 答案逐位跟以前一样。 有个保留要记清。 只对一种看图配置生效。 测的是英伟达新卡。 不是你的 MI350X。 整机快多少没量。 只量了看图那一段。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/61739">https://github.com/sgl-project/sglang/pull/61739</a></p>
+<p><strong>vLLM：一种压缩旧稿不再崩了</strong></p>
+<p>#71013：一条合入了。</p>
+<p>旧稿就是缓存的中间结果。 压成八位能省一半地。 其中一种压法以前有坑。 生成那步读不懂这种稿。 轻则答案全错。 重则直接崩掉。 现在自动换一条慢路读。 慢路能读懂，不崩了。 还会打一行提醒。 想走快路就换种压法。 有个保留要记清。 只对英伟达两种卡。 跟你的 MI350X 没关系。 慢路慢多少没量。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/71013">https://github.com/vllm-project/vllm/pull/71013</a></p>
+<p><strong>SGLang：纯电脑跑四位模型快了一点</strong></p>
+<p>#62121：一条合入了。</p>
+<p>这是不用显卡的跑法。 权重压到四位。 在英特尔电脑上算。 读题和生成都快了。 几个模型快百分之二到八。 有个保留要记清。 只对英特尔新电脑。 跟你的卡没关系。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/62121">https://github.com/sgl-project/sglang/pull/62121</a></p>
+<p>其他几个框架这轮安静。 TRT-LLM 这轮没合入。 LMDeploy 也没合入。 Dynamo 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文补报：提前猜要读哪页旧稿</strong></p>
+<p>这篇 23 号就提交了。 26 号才正式放出来。 前几期漏了，这期补上。 长题的旧稿放不进显卡。 只能放电脑内存里。 生成每一步要挑页读。 以前等题目算出来才挑。 挑完再搬，显卡干等。 像厨师等单子才去拿菜。 这篇用上一层的分数猜。 猜下一层要读哪些页。 上一层还没算完。 要读的页已经在路上了。 只读八分之一的页。 挑中的占了大半注意力。 旧稿全放电脑内存。 生成反而快了六成。 对比的是旧稿放显卡。 有个保留要记清。 测的是单张英伟达 H100。 不是你的 MI350X。 只测了一个模型。 分数略降一分左右。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.40067">https://arxiv.org/abs/2612.40067</a></p>
+<p><strong>LastKV 补报：旧稿只存一份总账</strong></p>
+<p>这是 27 号凌晨的报道。 前几期漏了，这期补上。 以前每一层各存一份旧稿。 层数越多占地越大。 像每个部门各记一本账。 这招只留最后一层的账。 旧内容各层共用这一份。 最近的内容还分层细记。 十二万八千词长题。 旧稿从三十六吉。 压到三点七五吉。 少了近九成。 有个保留要记清。 这要改模型结构。 不是插上就能用的。 现成模型没法直接套。 只测了三 B 和八 B。 大模型上行不行没验。 数字全是团队自报。 来源：<a href="https://a.71muke.com/announcement/2026086554">https://a.71muke.com/announcement/2026086554</a> 另一面看法：<a href="https://github.com/fdkevin0/XeDeek/issues/164">https://github.com/fdkevin0/XeDeek/issues/164</a></p>
+<h2>业内新闻</h2>
+<p><strong>本地长文工具：宣传数字更正了</strong></p>
+<p>有个新工具叫 HorizonKV。 把旧稿挪到固态硬盘。 给本地跑长文省内存。 跟你新买的电脑有关。 帖子说缓存压到十兆。 后来查出漏算了一大块。 作者已更正到约五十二兆。 硬盘里还存了十多吉。 百万词实测的那台机器。 是顶配一百二十八吉内存。 你的三十二吉还装不下。 读题还比原来慢。 有个保留要记清。 这是个人开源项目。 数字来自仓库测试单。 来源：<a href="https://davidyin.dev/writing/local-ai-million-words-memory-check/">https://davidyin.dev/writing/local-ai-million-words-memory-check/</a></p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 圣诞节访谈明显变少。 最新一期聊代码审查。 跟推理服务关系不大。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>提前猜要读哪页旧稿</strong></p>
+<p>深读笔记已经生成。 它跟你的分工评估对口。 旧稿搬运慢不慢。 一半看挑页挑得早不早。 笔记里把猜法列清了。 还有哪些情况还没防住。</p>
+<hr/>
+<p>去重说明：05点版已报的不重复。 论文和 LastKV 是补报。</p></body></html>
