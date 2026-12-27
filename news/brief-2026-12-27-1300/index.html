@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月27日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-27"/>
+<meta name="doc-ts" content="2026-12-27T21:14:09"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-27（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-27（13点版）</h1>
+<p>这轮没新正式版。 框架合入四条。 两条是悄悄算错的修错。 最对口的是一篇补报论文。 旧稿放别人机器内存里。 取回来还能接近本地速度。 首字等待最多降十九点九倍。 但测的是英伟达集群。 代码还没放出来。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13735。 快照不是正式发版。</p>
+<p><strong>SGLang：一个系数乘了几次全乱套</strong></p>
+<p>#54309：一条合入了。</p>
+<p>专家层有个放大系数。 说白了就是音量旋钮。 该乘一次，不多不少。 以前看走哪条路。 有的路乘两次。 有的路一次都不乘。 还不报错，答案悄悄变。 像同一首歌音量乱飘。 这次把规矩统一了。 谁负责乘，写死在合同里。 有个保留要记清。 整机答题没实测。 只跑了单元测试。 英伟达新卡那几条路。 作者请人帮忙验证。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/54309">https://github.com/sgl-project/sglang/pull/54309</a></p>
+<p><strong>SGLang：压缩版模型答出一串感叹号</strong></p>
+<p>#53086：一条合入了。</p>
+<p>这是智谱压缩版的修错。 一个毛病是开机就崩。 名字对不上号。 另一个更坑。 共享专家被硬拼进去。 权重加载时悄悄丢了。 问二加二，答一串感叹号。 现在拼不了就自动不拼。 修后二加二答四。 八十八万词长题也过了。 有个保留要记清。 测的是英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/53086">https://github.com/sgl-project/sglang/pull/53086</a></p>
+<p><strong>TRT-LLM：新模型单机四卡跑起来了</strong></p>
+<p>#24077：一条合入了。</p>
+<p>Beam 压缩版能上机了。 一台机器四张新卡。 配了猜词小助手。 小助手先打草稿。 大模型再逐词改。 数学题一百道对九十八。 草稿平均连对近五词。 有个保留要记清。 这是第一步，先跑通。 加速开关还没打开。 分工部署不在这条里。 测的是英伟达新卡。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24077">https://github.com/NVIDIA/TensorRT-LLM/pull/24077</a></p>
+<p><strong>vLLM：一个模型开机必崩，修了</strong></p>
+<p>#78311：一条合入了。</p>
+<p>Dots3 这模型以前跑不了。 一开机第一步就崩。 少设了一个开关。 自动测试还没覆盖它。 所以一直没人发现。 有个保留要记清。 只用了假权重验通。 真模型没跑过。 答得对不对没验。 来源：<a href="https://github.com/vllm-project/vllm/pull/78311">https://github.com/vllm-project/vllm/pull/78311</a></p>
+<p>其他几个框架这轮安静。 LMDeploy 这轮没合入。 Dynamo 也没合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文补报：旧稿放远处，取回不慢</strong></p>
+<p>这篇 24 号就提交了。 前几期漏了，这期补上。 旧稿就是缓存的中间结果。 放显卡里最快，但地盘小。 放别人机器内存里地盘大。 以前取回来慢得离谱。 问题不在网线不够粗。 旧稿是碎片存的。 一片一片发，网卡累死。 这篇换了个发法。 存稿那台机器先拼整箱。 再整箱直达显卡。 边算边送，不干等。 送多快按计算进度配。 别一股脑全塞满网线。 旧稿全在远处时。 速度是本地的九成五以上。 首字等待最多降十九点九倍。 达标接客最多三点一三倍。 有个保留要记清。 测的是英伟达 H200 集群。 不是你的 MI350X。 代码说发表时才放。 现在还拿不到。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.40458">https://arxiv.org/abs/2612.40458</a></p>
+<p>新论文这轮没新批次。 最新还是 24 号那批。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新消息</strong></p>
+<p>几个渠道都扫了。 圣诞节消息明显变少。 不拿旧内容占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 没有对口的新一期。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>旧稿放远处，取回不慢</strong></p>
+<p>深读笔记已经生成。 它跟你的分工评估对口。 分工后旧稿要跨机器搬。 这篇讲搬运为什么慢。 也讲怎么搬才不慢。 笔记里把保留列清了。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 旧稿那篇是补报。</p></body></html>
