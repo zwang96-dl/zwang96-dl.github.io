@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月27日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-27"/>
+<meta name="doc-ts" content="2026-12-27T11:02:32"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-27（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-27（03点版）</h1>
+<p>这轮没新正式版。 框架合入倒是不少。 vLLM 修了搬运打包。 以前靠猜格子大小。 小件大件混一起就报错。 现在先量准再装箱。 SGLang 冷启动少等十几秒。 还删了三个旧接口。 脚本还在用旧地址的。 升级后会直接报 404。 你的 MI350X 多了个测试。 专门盯答案稳不稳。 英伟达那边补了视频支持。 论文和访谈还是安静。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13729。 快照不是正式发版。</p>
+<p><strong>vLLM：搬东西先量尺寸，不再靠猜</strong></p>
+<p>#78175：一条合入了。</p>
+<p>分工部署要搬中间结果。 中间结果就是半成品数据。 搬运走的是共享仓库。 以前格子大小靠猜。 只看头几个件定尺寸。 像搬家只量了小箱子。 大件来了装不进去。 一口气报三十二次错。 最后只能走慢路兜底。 现在先把每件量准。 再按真实尺寸拼箱。 一箱最多九十六兆。 最多装六十四件。 超大件单独走兜底。 还不连累后面的件。 实测报错从三十二次。 降到零次。 慢路兜底也一次没走。 有个保留要记清。 测的是英伟达 B300。 不是你的 MI350X。 快了多少没有量。 只证明了不报错。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/78175">https://github.com/vllm-project/vllm/pull/78175</a></p>
+<p><strong>SGLang：冷启动少做一次无用检查</strong></p>
+<p>#62092：一条合入了。</p>
+<p>几张卡开机要互认。 互认就是确认能直连。 干活的卡默认跳过检查。 管权重缓存的没跳过。 冷启动白白多查一遍。 像进门刷了两次卡。 现在两边规矩统一。 默认都跳过这步。 实测就绪快了十四秒。 总共快了约百分之九。 有个保留要记清。 只测了一次。 用的还是小模型。 两张英伟达 B200。 缓存热的时候本来不查。 那时就省不下这十几秒。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/62092">https://github.com/sgl-project/sglang/pull/62092</a></p>
+<p><strong>SGLang：三个旧接口删了，脚本注意</strong></p>
+<p>#62110：一条合入了。</p>
+<p>查服务器信息的旧地址。 查模型信息的旧地址。 还有查传输引擎的。 三个旧地址全删了。 新地址早就备好了。 就是去掉开头那截。 旧地址现在直接 404。 像老门牌号作废了。 你的监控脚本如果在用。 升级前先改成新地址。 有个保留要记清。 返回内容没变。 只是地址换了。 来源：<a href="https://github.com/sgl-project/sglang/pull/62110">https://github.com/sgl-project/sglang/pull/62110</a></p>
+<p><strong>SGLang：你的卡多了个稳定性测试</strong></p>
+<p>#46790：一条合入了。</p>
+<p>这是给 MI350X 的。 同批客人多少不一样。 你的答案不该跟着变。 以前没人专门盯这事。 分批算法改了也没人报。 现在加了个自动测试。 一个人答和一群人答。 答案必须一字不差。 长题短题都测。 有个保留要记清。 这只是加测试。 运行代码没动。 不会让推理变快。 好处是以后改坏了。 测试会先喊出来。 来源：<a href="https://github.com/sgl-project/sglang/pull/46790">https://github.com/sgl-project/sglang/pull/46790</a></p>
+<p><strong>英伟达：视频帧打包方式补齐了</strong></p>
+<p>#24595：一条合入了。</p>
+<p>这是 TRT-LLM 的。 视频要一帧帧喂给模型。 现在相邻帧先打包。 像把连拍照片叠成一摞。 图片和视频混一批也行。 纯文字部署不受影响。 有个保留要记清。 只管一个模型系列。 快慢没有整机数字。 只有单元测试通过。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24595">https://github.com/NVIDIA/TensorRT-LLM/pull/24595</a></p>
+<p>其他几个框架这轮安静。 LMDeploy 这轮没合入。 Dynamo 也没合入。 SGLang 还合了几条画图提速。 跟推理服务关系不大。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文：这轮没新批次</strong></p>
+<p>最新还是 24 号那批。 圣诞节投稿明显变少。 没有新的对口论文。 不拿旧论文占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没新的业内大事</strong></p>
+<p>几个渠道都扫了。 圣诞假期消息明显变少。 奈飞那条 01点版报过了。 不拿旧消息占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>几个渠道都扫了。 圣诞节访谈明显变少。 社交上还在转旧内容。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM 搬东西先量尺寸</strong></p>
+<p>深读笔记已经生成。 它跟你的分工评估对口。 搬半成品是分工的命门。 猜尺寸会连环报错。 笔记里把打包规矩列清了。 还有哪些数字没量过。</p>
+<hr/>
+<p>去重说明：01点版已报的不重复。</p></body></html>
