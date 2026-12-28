@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 分工生成机限流：门口多等，蹦词更快"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/54634"/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T06:59:12"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 分工生成机限流：门口多等，蹦词更快</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 分工生成机限流：门口多等，蹦词更快</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/54634">https://github.com/sgl-project/sglang/pull/54634</a> SGLang 团队，GitHub PR #54634。 2026-12-28 UTC 合入。 2026-12-27 23点版深读。</p>
+<h2>人话解读</h2>
+<p>分工就是读题生成分开。 读题机先把题读完。 旧稿送到生成机。 生成机专管往外蹦词。 以前旧稿一到就入座。 座位没满就一直加人。 批里人越多，每步越慢。 在座每个人都陪着慢。 这条给生成机加了限流。 在座满员时新客人等门口。 门口等不算蹦词间隔。 因为首字还没发出来。 代价是首字晚一点。 换来在座的人蹦词更快。 说白了是拿首字换间隔。</p>
+<h2>核心方法</h2>
+<ul><li>新开关设定在座上限。</li><li>满员时新客人在队列等。</li><li>另一个开关设定最长等待。</li><li>等超时，队头强制放行。</li><li>防止有人永远等下去。</li><li>健康检查永远不拦。</li><li>被赶走又回来的不拦。</li><li>他们已经收到过词了。</li><li>再等会直接拉长间隔。</li><li>这类客人还排到队头。</li><li>各张卡必须同进同退。</li><li>等待时钟各卡不一样。</li><li>超时人数要跨卡对齐。</li><li>每三十秒打一行统计。</li><li>方便看限流拦了多少。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>项目</th><th>情况</th></tr></thead><tbody><tr><td>默认状态</td><td>关，要手动开</td></tr><tr><td>上限开关</td><td>设定在座人数上限</td></tr><tr><td>等待开关</td><td>设定最长等待毫秒</td></tr><tr><td>健康检查</td><td>永远放行</td></tr><tr><td>被赶回来的</td><td>永远放行，排队头</td></tr><tr><td>真卡重测</td><td>移植后没跑</td></tr><tr><td>已过测试</td><td>普通电脑小测</td></tr><tr><td>速度数字</td><td>没给</td></tr></tbody></table>
+<p>原文是合并说明，无配图。 关键情况已抄录成表。</p>
+<h2>有个保留要记清</h2>
+<ul><li>默认不开，要手动开。</li><li>移植后没在真卡重测。</li><li>只过了普通电脑小测。</li><li>没给任何速度数字。</li><li>流水线切分时不能开。</li><li>只管生成机那一侧。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工部署。 这条正好补一个旋钮。 首字和蹦词间隔分开记。 限流上限分档扫一遍。 每档看首字中位和尾巴。 再看蹦词间隔中位。 产出也要一起记。 上限太小，产出会掉。 上限太大，间隔会涨。 最长等待也要分档。 它决定尾巴有多长。 被赶回来的单独计数。 他们不走限流。 混在一起会把账算偏。 门口等待单独记一笔。 别混进搬运时长里。 搬运慢和限流等是两回事。</p>
+<h2>术语表</h2>
+<ul><li>分工：读题生成分两台机器。</li><li>旧稿：读题算好的中间结果。</li><li>首字：第一个词等多久。</li><li>蹦词间隔：相邻两词隔多久。</li><li>限流：满员时新客人先等。</li><li>被赶走：地不够先请客人走。</li></ul></body></html>

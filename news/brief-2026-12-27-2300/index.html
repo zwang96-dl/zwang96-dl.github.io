@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月27日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-27"/>
+<meta name="doc-ts" content="2026-12-28T06:58:46"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-27（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-27（23点版）</h1>
+<p>这轮没新正式版。 最对口一条在 SGLang。 分工的生成机能限流了。 在座客人太多时。 新客人先在门口等。 这样每人蹦词更快。 代价是首字多等一会。 等太久会强制放行。 默认不开，要手动开。 还没在真卡上重测。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13743。 快照不是正式发版。</p>
+<p><strong>SGLang：分工生成机能限流了</strong></p>
+<p>#54634：一条合入了。</p>
+<p>分工就是读题生成分开。 旧稿送到生成机后。 以前马上加入答题批。 批里人越多，每步越慢。 在座的每个人都陪慢。 现在能设一个上限。 满员时新客人在门口等。 等的时间不算蹦词间隔。 首字会晚一点出来。 等超过上限就强制放行。 健康检查永远不拦。 被赶走又回来的也不拦。 有个保留要记清。 默认不开，要手动开。 移植后没在真卡重测。 只过了普通电脑小测。 没给速度数字。 来源：<a href="https://github.com/sgl-project/sglang/pull/54634">https://github.com/sgl-project/sglang/pull/54634</a></p>
+<p><strong>vLLM：AMD 分工别重搬旧稿</strong></p>
+<p>#62190：一条合入了。</p>
+<p>这是 AMD 分工的修错。 生成机本地已有旧稿开头。 以前搬运还把开头重搬。 现在只搬缺的那截。 作者自报搬运量大降。 一类旧稿四十六吉降到十二吉。 有个保留要记清。 测的是 MI355X。 不是你的 MI350X。 但同代，形状可借鉴。 作者明说没宣称变快。 当时堵在读题排队。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/62190">https://github.com/vllm-project/vllm/pull/62190</a></p>
+<p><strong>vLLM：AMD 上新模型默认开快路</strong></p>
+<p>#61941：一条合入了。</p>
+<p>这是 AMD 专用的改动。 某个新模型四位压缩版。 以前快路默认关着。 调优表只认快路形状。 关着就走没调过的慢路。 现在这类模型默认开。 作者自报产出涨百分之五到十二。 每词等待降百分之五到十。 有个保留要记清。 只管这一个模型。 测的是 MI355X。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/61941">https://github.com/vllm-project/vllm/pull/61941</a></p>
+<p><strong>vLLM：新多模态模型能跑了</strong></p>
+<p>#76852：一条合入了。</p>
+<p>新模型叫 MiniCPM-o 5.5。 文字图片视频声音都能吃。 最后用文字回答。 混着发也按原顺序处理。 有个保留要记清。 只在一张英伟达卡验过。 完整答题分数还没测。 没给速度数字。 来源：<a href="https://github.com/vllm-project/vllm/pull/76852">https://github.com/vllm-project/vllm/pull/76852</a></p>
+<p><strong>SGLang：旧稿搬回按地址排队</strong></p>
+<p>#56712：一条合入了。</p>
+<p>旧稿一部分放电脑内存。 猜词时要把缺的搬回。 以前一块一块零散搬。 现在先按地址排好序。 再整批一起搬。 作者自报搬运快二点七到六点二倍。 命中率越高，省得越多。 有个保留要记清。 只测了一层。 测的是英伟达卡。 整机快慢没测。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/56712">https://github.com/sgl-project/sglang/pull/56712</a></p>
+<p>LMDeploy 和 Dynamo 这轮安静。 两边都没新合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文批次</strong></p>
+<p>最新还是 24 号那批。 圣诞加周末，论文放假。 不拿旧内容占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新消息</strong></p>
+<p>几个渠道都扫了。 中文媒体也没新对口稿。 不拿旧内容占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>大 V 和播客都扫了。 没有对口的新内容。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>分工生成机能限流了</strong></p>
+<p>深读笔记已经生成。 它跟你的分工评估对口。 首字和蹦词间隔是两笔账。 限流就是拿一笔换另一笔。 笔记里把扫法列清了。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复。</p></body></html>
