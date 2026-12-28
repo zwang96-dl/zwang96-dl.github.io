@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 看图结果存硬盘：同图不重看，首字少等近六成"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/68903"/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T13:00:07"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 看图结果存硬盘：同图不重看，首字少等近六成</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 看图结果存硬盘：同图不重看，首字少等近六成</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/68903">https://github.com/vllm-project/vllm/pull/68903</a> vLLM 团队，GitHub PR #68903。 2026-12-28 UTC 合入。 2026-12-28 05点版深读。</p>
+<h2>人话解读</h2>
+<p>看图机先看图。 看完有一份结果。 结果就是图的摘要。 答题机拿摘要答题。 以前摘要用完就扔。 同一张图再来一单。 看图机还得重看一遍。 这条把摘要存仓库。 仓库就是共享存货间。 存货间还能落硬盘。 内存装不下，硬盘接着装。 下次同图先查仓库。 查到了直接取回来。 查不到照常现看。 看完再顺手存一份。 送答题机的老路不变。</p>
+<p>有个细节值得注意。 只存内存那档几乎没用。 首字只少等约百分之一。 落硬盘那档才大涨。 说白了地盘不够大。 摘要存不下就被赶走。 赶走就等于没存。 硬盘把地盘撑大了。</p>
+<h2>核心方法</h2>
+<ul><li>只查这一步要用的图。</li><li>以后的图不提前查。</li><li>查仓库是批量查的。</li><li>没查到的图现看。</li><li>查到的先占好取货位。</li><li>取货在后台慢慢搬。</li><li>搬完才交给答题机。</li><li>新看的摘要后台存。</li><li>存货不挡答题的路。</li><li>取消的单子能安全收尾。</li><li>多单等同一张图。</li><li>等的人都算数，不乱放。</li><li>开关在看图机配置里。</li><li>落硬盘是仓库那边开。</li></ul>
+<h2>关键数据</h2>
+<p>每组回放三千一百五十单。 一共跑了三轮。</p>
+<table><thead><tr><th>场面</th><th>首字平均</th><th>首字九成线</th><th>接客速度</th></tr></thead><tbody><tr><td>不存仓库</td><td>约三千六百六十四毫秒</td><td>约一万一千四百六十一毫秒</td><td>每秒约十三点八单</td></tr><tr><td>只存内存</td><td>约三千六百二十三毫秒</td><td>约一万零八百九十毫秒</td><td>每秒约十三点六单</td></tr><tr><td>存到硬盘</td><td>约一千四百八十毫秒</td><td>约四千二百七十五毫秒</td><td>每秒约二十五单</td></tr></tbody></table>
+<p>存硬盘对不存的变化：</p>
+<ul><li>首字平均少等近六成。</li><li>首字九成线少等六成多。</li><li>接客速度涨约八成。</li><li>整单耗时少约四成五。</li><li>每词等待只少约百分之三。</li><li>说明省的全是看图那段。</li></ul>
+<p>命中情况也报了。 每轮四千五百七十九张图。 取回四千五百七十四张以上。 重看的只有几张。 几乎是全命中。</p>
+<p>摆法是八张卡。 两台看图机。 三台读题加生成机。 七十二单同时在跑。 模型是千问三点六。 三十五 B 的专家版。</p>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p>
+<h2>有个保留要记清</h2>
+<ul><li>回放里图几乎全命中。</li><li>真实流量命中低得多。</li><li>命中低，收益大缩水。</li><li>只存内存那档没用。</li><li>地盘不够就白存。</li><li>测的显卡型号没写。</li><li>不是你的 MI350X。</li><li>AMD 通不通没说。</li><li>答题对不对没报。</li><li>取回的摘要没验对错。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工部署。 看图机是其中一环。 这条给了一个新变量。 看图结果能跨单复用。 压测时先量命中率。 命中率分档扫一遍。 全命中只是上限。 真实流量那档才算数。 仓库地盘也要分档。 内存档和硬盘档分开测。 地盘太小会假装没用。 首字账拆三笔记。 查仓库等多久一笔。 取货搬运多久一笔。 现看图多久一笔。 赶走次数单独计数。 存了又被赶等于白存。 答案跟现看逐词对。 取回的摘要悄悄错最坑。</p>
+<h2>术语表</h2>
+<ul><li>看图机：专门看图的机器。</li><li>摘要：看完图的结果。</li><li>仓库：共享存货间。</li><li>命中：仓库里查到了。</li><li>首字：第一个词等多久。</li><li>接客速度：每秒接几单。</li><li>回放：拿旧单子重跑。</li></ul></body></html>
