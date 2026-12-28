@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 零碎活合成一步：产出涨一到两成"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/77432"/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T11:02:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 零碎活合成一步：产出涨一到两成</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 零碎活合成一步：产出涨一到两成</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/77432">https://github.com/vllm-project/vllm/pull/77432</a> vLLM 团队，GitHub PR #77432。 2026-12-28 UTC 合入。 2026-12-28 03点版深读。</p>
+<h2>人话解读</h2>
+<p>模型是腾讯的看图模型。 名字叫 HY4.1 Flash。 它在 AMD 卡上跑。 每层开算前要做准备。 准备包括两处归一化。 归一化就是把数字拉齐。 还要给位置打标记。 带图时位置有三个方向。 以前准备拆成好几小步。 每步都要发一次令。 发令本身也要花时间。 四十二层，每步都来一遍。 作者说准备占了四毫秒多。 生成一个词总共约二十四毫秒。 说白了零碎活偷了速度。 这条把准备合成一步。 发令次数一下少很多。</p>
+<h2>核心方法</h2>
+<ul><li>只改 AMD 这条路。</li><li>三个方向的位置走新路。</li><li>一维位置还走老路。</li><li>两处归一化合成一步。</li><li>位置标记也合成进去。</li><li>位置表每步只绑一次。</li><li>同类层共用一份绑定。</li><li>不同类层分开绑。</li><li>没改模型权重。</li><li>没加新开关。</li><li>输出跟老路差一格以内。</li><li>一格是最小数字单位。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>场面</th><th>产出变化</th><th>每词等待变化</th></tr></thead><tbody><tr><td>一人，千词题</td><td>涨百分之二十点六</td><td>降百分之十七点二</td></tr><tr><td>八人，千词题</td><td>涨百分之十八</td><td>降百分之十五点六</td></tr><tr><td>三十二人，千词题</td><td>涨百分之十五点五</td><td>降百分之十三点七</td></tr><tr><td>一百二十八人，千词题</td><td>涨百分之十点二</td><td>降百分之九点五</td></tr><tr><td>三十二人，八千词题</td><td>涨百分之十二</td><td>降百分之十一点四</td></tr><tr><td>三十二人，带一张图</td><td>涨百分之十三点五</td><td>降百分之十三点三</td></tr><tr><td>三十二人，带猜词</td><td>涨百分之十点三</td><td>降百分之九点六</td></tr></tbody></table>
+<p>准备这步本身的变化：</p>
+<table><thead><tr><th>项目</th><th>老路</th><th>新路</th></tr></thead><tbody><tr><td>三十二词一步</td><td>约四千二百微秒</td><td>约三百三十五微秒</td></tr><tr><td>一词一步</td><td>约三千四百微秒</td><td>约三百一十九微秒</td></tr><tr><td>八千词读题</td><td>约一万二千微秒</td><td>约三千微秒</td></tr></tbody></table>
+<p>答题分数没明显变化。 两门考试都测了。 差别都在噪声范围里。 每档跑了四遍取中位。 第一遍热身不算数。</p>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p>
+<h2>有个保留要记清</h2>
+<ul><li>测的是两张 MI355X。</li><li>不是你的 MI350X。</li><li>但同代，形状可借鉴。</li><li>只管这一个模型家族。</li><li>一维位置还走老路。</li><li>题是随机生成的。</li><li>真实流量没测。</li><li>分工部署没测。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估 AMD 分工部署。 这条提醒一件事。 慢不一定是搬运慢。 也可能是零碎活太多。 每层几小步，层数一乘。 偷走的速度很可观。 压测时先看发令次数。 再看每步显卡忙不忙。 显卡闲着就是发令堵了。 带图和纯文字分开测。 位置标记两边不一样。 猜词开和关各测一遍。 这条叠加猜词还涨一成。 说明零碎活跟猜词不冲突。 升级前后同题对照跑。 产出和答题分一起记。 只涨产出不看答题会翻车。</p>
+<h2>术语表</h2>
+<ul><li>归一化：把数字拉到齐整范围。</li><li>位置标记：告诉模型词在哪。</li><li>三个方向：图有行列和时间。</li><li>发令：指挥显卡干一小步。</li><li>每词等待：蹦一个词等多久。</li><li>猜词：先打草稿再验。</li><li>首字：第一个词等多久。</li></ul></body></html>
