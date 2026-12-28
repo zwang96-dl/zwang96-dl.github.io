@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月27日 19:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-27"/>
+<meta name="doc-ts" content="2026-12-28T02:59:26"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-27（19点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-27（19点版）</h1>
+<p>这轮没新正式版。 最对口一条在英伟达框架。 分工部署的生成机。 带图客人一多就出事。 座位表太小会写串行。 这条把座位表修对了。 还补回被弄丢的赶人规矩。 但没给速度数字。 是修对错，不是提速。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13739。 快照不是正式发版。</p>
+<p><strong>TRT-LLM：分工生成机带图修错</strong></p>
+<p>#23048：一条合入了。</p>
+<p>分工就是读题生成分开。 生成机专管往外蹦词。 带图客人走一层包装。 包装以前吞掉赶人规矩。 赶人就是地不够先请走。 规矩丢了就没法腾地。 这条把规矩补回来了。 十一个传话口也补齐。 包括旧稿丢了怎么办。 还有一张座位表修错。 表按词数上限开大小。 真座位却比上限还多。 多出的客人写到别人座。 把别人的标记悄悄盖掉。 现在按真座位开表。 有个保留要记清。 没给任何速度数字。 是英伟达自家框架。 不是你的 MI350X。 但坑的形状通用。 你的分工评估能借鉴。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/23048">https://github.com/NVIDIA/TensorRT-LLM/pull/23048</a></p>
+<p><strong>vLLM：看图那段提前录好动作</strong></p>
+<p>#72510：一条合入了。</p>
+<p>看图段就是图像编码器。 它先把图看成一串词。 提前录动作就是预录图。 固定动作录一遍回放。 省掉每次现排队的开销。 以前小图也按大图跑。 现在按图大小定预算。 作者自报延迟降一成。 图越大省得越多。 答案跟老路逐位一样。 有个保留要记清。 只管一个看图模型。 只管图片，不管视频。 测的是笔记本小显卡。 没测多人同时用的场面。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/72510">https://github.com/vllm-project/vllm/pull/72510</a></p>
+<p><strong>TRT-LLM：多轮带图别重复分词</strong></p>
+<p>#24484：一条合入了。</p>
+<p>分词就是把话切成词。 多轮聊天每轮重切一遍。 带图那轮切得更费劲。 这条把切好的存起来。 下一轮直接接着用。 有个保留要记清。 开关默认是关的。 要手动开才生效。 同一客人必须找同一窗口。 换窗口缓存就对不上。 快多少原文没给数。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24484">https://github.com/NVIDIA/TensorRT-LLM/pull/24484</a></p>
+<p><strong>SGLang：生成横切各卡，平台自己报名</strong></p>
+<p>#58018：一条合入了。</p>
+<p>生成横切就是分摊旧稿。 以前哪些平台能用写死。 现在平台自己声明支持。 英伟达和 AMD 都报了名。 有个保留要记清。 真卡多张一起跑没验。 AMD 自动测试还红着。 没给速度数字。 来源：<a href="https://github.com/sgl-project/sglang/pull/58018">https://github.com/sgl-project/sglang/pull/58018</a></p>
+<p><strong>FlashInfer：专家层少跑腿</strong></p>
+<p>#11227：一条合入了。</p>
+<p>专家层就是分工小专家。 每次开算前要跑腿登记。 这条把登记步骤省了。 作者自报登记快三成。 整步快约一成。 有个保留要记清。 只管英伟达最新卡。 跟你的 MI350X 无关。 数字全是作者自报。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/11227">https://github.com/flashinfer-ai/flashinfer/pull/11227</a></p>
+<p>LMDeploy 和 Dynamo 这轮安静。 两边都没新合入。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文批次</strong></p>
+<p>最新还是 24 号那批。 圣诞加周末，论文放假。 不拿旧内容占版面了。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新消息</strong></p>
+<p>几个渠道都扫了。 中文媒体也没新对口稿。 不拿旧内容占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>大 V 和播客都扫了。 没有对口的新内容。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>分工生成机带图修错</strong></p>
+<p>深读笔记已经生成。 它跟你的分工评估对口。 带图加分工最容易串账。 座位表按错的数开大小。 这种坑光看速度看不出。 笔记里把检查法列清了。</p>
+<hr/>
+<p>去重说明：17点版已报的不重复。</p></body></html>
