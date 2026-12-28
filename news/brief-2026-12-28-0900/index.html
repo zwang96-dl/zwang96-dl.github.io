@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月28日 09:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T16:58:11"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-28（09点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-28（09点版）</h1>
+<p>这轮没新正式版。 最值钱的是你的卡。 MI350X 六位量化有真算子了。 以前是假压缩。 算时先还原再算。 慢到只有每秒八词。 现在直接按六位算。 比全精度还快。 八人档快四成多。 分数只掉零点六个点。 还有一条分数崩塌修复。 旧稿切分加融合。 数学题从七成七崩到一点五。 现在修回来了。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13759。 快照不是正式发版。</p>
+<p><strong>vLLM：MI350X 六位量化跑赢全精度</strong></p>
+<p>#73006：一条合入了。</p>
+<p>六位量化就是权重压到六位。 以前你的卡没有真算子。 每次算先全部还原。 九 B 模型每秒只有八词。 比全精度慢约三十倍。 现在用硬件一条指令。 整块权重直接转好再算。 作者自报八人档产出。 比全精度快四成多。 单人档也快近两成。 数学题八十六点一分。 全精度是八十六点七分。 有个保留要记清。 只测了一个九 B 模型。 看图部分没压。 每档只跑了一次。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/73006">https://github.com/vllm-project/vllm/pull/73006</a></p>
+<p><strong>vLLM：旧稿切分分数崩塌修好了</strong></p>
+<p>#64520：一条合入了。</p>
+<p>旧稿切给各卡存。 再开融合快路。 以前分数直接崩掉。 数学题七成七变一点五。 原因查清了。 别卡存的词跳过位置标记。 问题带着错位置去算。 现在位置照样标。 只跳过存稿那一步。 作者自报分数回到七成八。 有个保留要记清。 测的是英伟达卡。 不是你的 MI350X。 但坑的形状通用。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/64520">https://github.com/vllm-project/vllm/pull/64520</a></p>
+<p><strong>vLLM：MI300X 首字少等七成四</strong></p>
+<p>#75800：一条合入了。</p>
+<p>这是你另一张卡的活。 读题最后一步发令太多。 一千八百多个小任务。 显卡没忙，主机忙死。 还有算子现编译。 客人等着它编译完。 现在拆成小批走快路。 编译提前到开机做。 作者自报首字九成线。 一点零六秒降到零点二八秒。 少等约七成四。 整单只快约一成三。 有个保留要记清。 测的是 MI300X。 不是 MI350X。 只管这一个模型。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/75800">https://github.com/vllm-project/vllm/pull/75800</a></p>
+<p><strong>vLLM：Kimi 专用生成默认开</strong></p>
+<p>#68731：一条合入了。</p>
+<p>专用生成路以前要手动开。 现在能跑就自动开。 作者自报单人快六到八成。 六十四人只快百分之一到九。 代价是开机慢几分钟。 有个保留要记清。 测的是英伟达新卡。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/68731">https://github.com/vllm-project/vllm/pull/68731</a></p>
+<p><strong>SGLang：一点一万亿模型老卡提速</strong></p>
+<p>#57844：一条合入了。</p>
+<p>这是亚马逊的大模型。 四位量化跑老一代卡。 作者自报六十四人档。 产出涨约五成七。 首字中位快近八成。 有个保留要记清。 测的是 H200。 不是你的 MI350X。 只管这一个模型。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/57844">https://github.com/sgl-project/sglang/pull/57844</a></p>
+<p><strong>TRT-LLM：挑词别开整张大表</strong></p>
+<p>#24816：一条合入了。</p>
+<p>要概率排名时。 以前开整张词表大表。 现在切小块边算边挑。 省最多三份临时大表。 有个保留要记清。 没给速度数字。 是英伟达框架。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24816">https://github.com/NVIDIA/TensorRT-LLM/pull/24816</a></p>
+<p>LMDeploy 这轮安静。 FlashInfer 这轮安静。 Dynamo 这轮安静。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文批次</strong></p>
+<p>最新还是 24 号那批。 新批次今晚五点公布。 时间是太平洋时间。 下一期重点扫这一批。</p>
+<h2>业内新闻</h2>
+<p><strong>有家引擎自己撤回倍数</strong></p>
+<p>InferGround 是个新引擎。 之前宣称快 SGLang 六倍多。 现在自己撤回了。 说对方没调好参数。 重测只剩一点六到一点九倍。 还有一条十倍宣称。 自己说不该发。 有个保留要记清。 这是二手转述。 原站没独立核到。 数字全是厂商自报。 来源：<a href="https://vvave.fun/en/news/inferground-2026-12-28-corrections-hy4-glm-flash/">https://vvave.fun/en/news/inferground-2026-12-28-corrections-hy4-glm-flash/</a></p>
+<p><strong>量子压缩软件发布</strong></p>
+<p>图灵量子发了 QuSlim。 说用量子方法压模型。 七千五百亿模型压掉两成四。 每百万词成本降约两成。 有个保留要记清。 全是厂商自报。 没独立复测。 来源：<a href="https://www.ithome.com/1/048/766.htm">https://www.ithome.com/1/048/766.htm</a></p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>大 V 和播客都扫了。 没有对口的新内容。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>MI350X 六位量化跑赢全精度</strong></p>
+<p>深读笔记已经生成。 它直接落在你的卡上。 量化档位多一个选择。 笔记里把查法列清了。</p>
+<hr/>
+<p>去重说明：07点版已报的不重复。</p></body></html>

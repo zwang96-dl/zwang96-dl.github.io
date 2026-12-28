@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM MI350X 六位量化：假压缩换真算子，比全精度还快"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/73006"/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T16:58:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM MI350X 六位量化：假压缩换真算子，比全精度还快</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM MI350X 六位量化：假压缩换真算子，比全精度还快</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/73006">https://github.com/vllm-project/vllm/pull/73006</a> vLLM 团队，2026-12-28 UTC 合入。2026-12-28 09点版深读。</p>
+<h2>人话解读</h2>
+<ul><li>六位量化就是权重压到六位。</li><li>占地比全精度小很多。</li><li>以前你的卡没有真算子。</li><li>每次算先把权重全还原。</li><li>还原完再按全精度算。</li><li>等于白压，还多一道工序。</li><li>九 B 模型每秒只有八词。</li><li>比全精度慢约三十倍。</li><li>这条补上了真算子。</li><li>硬件一条指令转一整块。</li><li>权重边读边转边算。</li><li>读的字节少了。</li><li>生成反而比全精度快。</li></ul>
+<h2>核心方法</h2>
+<ul><li>只管 MI350 和 MI355 这一代。</li><li>权重六位，输入保持十六位。</li><li>装载时只重排，不改编码。</li><li>每三十二个权重一块。</li><li>块的原始字节原样保留。</li><li>小批走融合算子。</li><li>块在寄存器里直接转好。</li><li>大批先整块转好再算。</li><li>然后走普通矩阵乘。</li><li>调参表按形状存文件。</li><li>没调过的形状用经验公式。</li><li>经验公式来自真卡扫描。</li></ul>
+<h2>关键数据</h2>
+<p>作者自报，MI350X 实测。 模型是 Qwen3.5-9B。 看图部分和词表没压。</p>
+<table><thead><tr><th>档位</th><th>对全精度产出</th></tr></thead><tbody><tr><td>单人，五百一十二词题</td><td>快约一成八</td></tr><tr><td>八人，五百一十二词题</td><td>快约四成</td></tr><tr><td>三十二人，五百一十二词题</td><td>快约两成一</td></tr><tr><td>八人，一百二十八词题</td><td>快约四成三</td></tr></tbody></table>
+<ul><li>对旧的假压缩路。</li><li>单人快约三十五倍。</li><li>数学题八十六点一分。</li><li>全精度八十六点七分。</li><li>只掉零点六个点。</li><li>两张卡切分也测了。</li><li>八人档快约两成六。</li><li>短题首字跟全精度打平。</li><li>二十二毫秒对二十一毫秒。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>只测了一个九 B 模型。</li><li>每档只跑了一次。</li><li>没有重复跑看波动。</li><li>看图部分没压。</li><li>带图整单收益会打折。</li><li>输入必须十六位。</li><li>八位输入这条不管。</li><li>数字全是作者自报。</li><li>没独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>这条直接落在 MI350X 上。</li><li>量化档位多一个选择。</li><li>四位太狠，八位占地大。</li><li>六位卡在中间。</li><li>分工评估里生成机最吃带宽。</li><li>权重读得少，蹦词就快。</li><li>但读题机吃算力多。</li><li>六位对读题帮助小。</li><li>两边可以分开选档位。</li><li>查法列在这里。</li><li>同模型同题三档对照。</li><li>全精度、六位、八位各跑。</li><li>单人八人三十二人分档。</li><li>首字和蹦词分开记。</li><li>数学题分数一起记。</li><li>带图题单独一档。</li><li>看图部分没压的账要算清。</li></ul>
+<h2>术语表</h2>
+<ul><li>六位量化：权重压到六位存。</li><li>全精度：十六位原样存算。</li><li>假压缩：存时压，算时全还原。</li><li>真算子：直接按压缩格式算。</li><li>蹦词：生成阶段一词一词出。</li><li>首字：从发题到第一个词。</li></ul></body></html>
