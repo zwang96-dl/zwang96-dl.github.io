@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 分工加旧稿切分：长题首字少等近六成，蹦词变慢"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/54971"/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T15:00:43"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 分工加旧稿切分：长题首字少等近六成，蹦词变慢</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 分工加旧稿切分：长题首字少等近六成，蹦词变慢</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/54971">https://github.com/sgl-project/sglang/pull/54971</a> SGLang 团队，GitHub PR #54971。 2026-12-28 UTC 合入。 2026-12-28 07点版深读。</p>
+<h2>人话解读</h2>
+<p>读题和生成分开跑。 这就是分工部署。 这条还多做一件事。 旧稿切开分给各卡存。 旧稿就是草稿纸。 以前这种模型不让切。 每张卡存同一份旧稿。 加卡也不多装长题。 现在每卡存一份切片。 能接的题长翻一倍。</p>
+<p>代价也写得很直白。 生成每步要拼各卡结果。 拼一次就慢一点。 长题读题占大头。 首字省下的比蹦词亏的多。 短题生成占大头。 拼结果的税就白交了。 作者明说不是万能加速。</p>
+<p>分工交接也一起验了。 读题机旧稿不切。 生成机旧稿切两份。 搬过去要重新打包。 打包那步以前走不通。 地址太大被底层拒绝。 只能一个词一个词搬。 现在整包搬通了。 第一页存的事实。 搬完还能准确取回。</p>
+<h2>核心方法</h2>
+<ul><li>两种旧稿结构都放行切分。</li><li>密集型和稀疏型都算。</li><li>每卡只算自己那片旧稿。</li><li>算完把各卡结果拼起来。</li><li>拼的时候对齐分数标尺。</li><li>分工搬运改整包打包。</li><li>不再一个词一个词搬。</li><li>六道准入检查代替一刀切拒绝。</li><li>每道检查都有正例对照。</li><li>搬运走显卡直连零拷贝。</li><li>旧稿登记成显卡内存。</li><li>工具包要用自家构建版。</li><li>公开版缺显卡支持。</li></ul>
+<h2>关键数据</h2>
+<p>模型是 DeepSeek-V2-Lite。 两张英特尔 Arc Pro B60。 旧稿切两份对不切。</p>
+<table><thead><tr><th>场面</th><th>指标</th><th>不切</th><th>切两份</th></tr></thead><tbody><tr><td>旧稿池</td><td>能接题长</td><td>约六万二千词</td><td>约十二万五千词</td></tr><tr><td>四千词八人</td><td>首字中位</td><td>约三千毫秒</td><td>约二千二百毫秒</td></tr><tr><td>四千词八人</td><td>每词间隔</td><td>约九十八毫秒</td><td>约一百二十五毫秒</td></tr><tr><td>四千词八人</td><td>产出</td><td>每秒约六十六词</td><td>每秒约五十七词</td></tr><tr><td>三万二千词单人</td><td>首字中位</td><td>约二万二千毫秒</td><td>约九千三百毫秒</td></tr><tr><td>三万二千词单人</td><td>每词间隔</td><td>约八十二毫秒</td><td>约一百一十九毫秒</td></tr><tr><td>三万二千词单人</td><td>产出</td><td>每秒约四词</td><td>每秒约五点三词</td></tr></tbody></table>
+<p>整单账作者也算了。 三万二千词单人那档。 整单耗时约七成六。 四千词八人那档。 整单耗时约一点一七倍。 首字变快有个帮手。 切分顺带打开了分块复用。 不全是切分的功劳。</p>
+<p>分工交接测试全过。 读题机两卡不切。 生成机两卡切两份。 四项测试全过。 多页多块搬运后。 第一页的事实取回准确。</p>
+<p>原文是合并说明，无配图。 关键数据已抄录成表。</p>
+<h2>有个保留要记清</h2>
+<ul><li>只在单机上验过。</li><li>跨机器分工没测。</li><li>另一种搬运工具没跑通。</li><li>切分加分工那档没测。</li><li>稀疏型只验了随机权重。</li><li>真模型没跑过。</li><li>猜词模式还不让开。</li><li>压缩旧稿还不让开。</li><li>测的是英特尔显卡。</li><li>不是你的 MI350X。</li><li>AMD 通不通没说。</li><li>模型是小号版本。</li><li>大模型形状可能不同。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>你正在评估分工部署。 这条给了一个判断法。 先看读题占整单多少。 读题占大头，切分划算。 生成占大头，切分交税。 题长和人数分档扫。 每档首字和蹦词分开记。 只看产出会把账算反。 交接打包单独计时。 整包搬和逐词搬对照。 搬完取事实验对错。 第一页中间页尾页都埋。 切分开关和分块复用。 两个开关交叉测四遍。 别把复用的功劳记给切分。</p>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>旧稿：草稿纸，存算过的内容。</li><li>切分：旧稿分给各卡存。</li><li>首字：第一个词等多久。</li><li>蹦词：生成时每词间隔。</li><li>打包：搬运前把旧稿拼整包。</li></ul></body></html>
