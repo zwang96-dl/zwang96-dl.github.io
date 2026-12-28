@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月27日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-27"/>
+<meta name="doc-ts" content="2026-12-28T00:59:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-27（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-27（17点版）</h1>
+<p>这轮没新正式版。 框架合入几条。 三条是 AMD 的修错。 都跟你的卡同代。 还有一篇补报论文。 旧稿压成一小份。 一个词只存两 KB。 还能直接拿来算。 不用先还原。 但只测了纯文字。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13735。 快照不是正式发版。</p>
+<p><strong>SGLang：AMD 三条修错一起合入</strong></p>
+<p>三条都是修 AMD 的。 第一条管分工的门卫。 门卫就是分工路由器。 它在旧容器里起不来。 系统库版本对不上。 现在起不来就现场重编。 有个保留要记清。 这是测试环境的修法。 AMD 自动测试还红着。 来源：<a href="https://github.com/sgl-project/sglang/pull/62122">https://github.com/sgl-project/sglang/pull/62122</a></p>
+<p>第二条管新卡的调度提示。 提示是给编译器的排班建议。 旧编译器不认这个提示。 读题还没开算就崩。 现在先查编译器认不认。 不认就不给这个提示。 有个保留要记清。 真卡对不对还没验。 速度也没量。 等 AMD 自动测试确认。 来源：<a href="https://github.com/sgl-project/sglang/pull/62120">https://github.com/sgl-project/sglang/pull/62120</a></p>
+<p>第三条管多卡对账。 几张卡一起算要先对齐。 摆法对不上以前不报错。 直接在借内存那步崩。 别的卡还先掉线。 真原因反而看不见。 现在开算前先对账。 对不上当场说清。 有个保留要记清。 只在普通电脑上验过。 真卡那套还没跑。 AMD 自动测试还红着。 来源：<a href="https://github.com/sgl-project/sglang/pull/62115">https://github.com/sgl-project/sglang/pull/62115</a></p>
+<p><strong>vLLM：压缩核升级，修了悄悄算错</strong></p>
+<p>#77648：一条合入了。</p>
+<p>这是升级一个压缩计算核。 旧版有个大毛病。 数字太大直接变无穷。 答案悄悄全错。 还不报错。 数学题一百道对零道。 新版修好了。 一百道对六十一道。 跟老牌压缩核打平。 二十八组配置都测了。 没有一组明显退步。 有个保留要记清。 这是英伟达专用的核。 不是你的 MI350X。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/77648">https://github.com/vllm-project/vllm/pull/77648</a></p>
+<p><strong>SGLang：旧稿池代码又搬了个家</strong></p>
+<p>#62145：一条合入了。</p>
+<p>还是纯整理代码。 开机建旧稿池那段。 拆得更清楚了。 作者明说行为不变。 有个保留要记清。 自动测试没全绿。 是不是这条引起的。 原文没说清。 来源：<a href="https://github.com/sgl-project/sglang/pull/62145">https://github.com/sgl-project/sglang/pull/62145</a></p>
+<p>其他几个框架这轮安静。 TRT-LLM 这轮没合入。 LMDeploy 和 Dynamo 也没。</p>
+<h2>新技术与论文</h2>
+<p><strong>论文补报：旧稿压成一小份</strong></p>
+<p>这篇 24 号就提交了。 前几期漏了，这期补上。 旧稿就是缓存的中间结果。 模型每层都存一份。 一个词能占一百多 KB。 这篇让所有层共用一份。 压完一个词只剩两 KB。 压了六十多倍。 关键是小抄能直接用。 不用先还原成整份旧稿。 还原那步以前最费时间。 每层只读小抄的一部分。 读的量比原版还少。 长文考试留住九成九。 三万二千词找针全对。 小显卡上原版接三位客人。 第四位就爆显存。 压缩版能接六十四位。 峰值产出约翻一倍。 有个保留要记清。 测的是英伟达小显卡。 不是你的 MI350X。 只测两个中小模型。 多模态完全没测。 看图旧稿能不能这样压。 原文一个字没提。 读题速度跟原版一样。 省的只是生成那半。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.40502">https://arxiv.org/abs/2612.40502</a></p>
+<p>新论文这轮没新批次。 最新还是 24 号那批。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没对口的新消息</strong></p>
+<p>几个渠道都扫了。 圣诞节消息明显变少。 不拿旧内容占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>最新一期聊模型作弊。 跟推理服务关系不大。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>旧稿压成一小份</strong></p>
+<p>深读笔记已经生成。 它跟你的分工评估对口。 分工后旧稿要跨机器搬。 旧稿越小，搬运越便宜。 但带图场面没人测过。 笔记里把保留列清了。</p>
+<hr/>
+<p>去重说明：15点版已报的不重复。 旧稿那篇是补报。</p></body></html>
