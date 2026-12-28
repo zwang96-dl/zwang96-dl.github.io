@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 看图分工收件箱塞满：别干等一分钟"/>
+<meta name="doc-description" content="原文：vLLM 团队 GitHub PR #76727 与 #77913"/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T05:01:23"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 看图分工收件箱塞满：别干等一分钟</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 看图分工收件箱塞满：别干等一分钟</h1>
+<p>原文：vLLM 团队 GitHub PR #76727 与 #77913 链接：<a href="https://github.com/vllm-project/vllm/pull/76727">https://github.com/vllm-project/vllm/pull/76727</a> 链接：<a href="https://github.com/vllm-project/vllm/pull/77913">https://github.com/vllm-project/vllm/pull/77913</a> 合入：2026-12-28 UTC（2026-12-27 21点版深读）</p>
+<h2>人话解读</h2>
+<ul><li>看图分工就是单独一台机器看图。</li><li>看完把图特征送去答题机。</li><li>特征像一箱看图笔记。</li><li>答题机有个收件箱接箱子。</li><li>大图的笔记箱子特别大。</li><li>几箱就把收件箱塞满了。</li><li>以前塞满被拒的单。</li><li>要干等满一分钟才处理。</li><li>这一分钟什么都不干。</li><li>现在分清两种塞满。</li><li>暂时塞满就等一小会重试。</li><li>永远塞不下就当场拒单。</li></ul>
+<h2>核心方法</h2>
+<ul><li>第一处修走错路的问题。</li><li>有种机器又看图又答题。</li><li>它往外送特征时走错路。</li><li>被当成等特征的人。</li><li>结果图没人看。</li><li>单子等到超时报错。</li><li>还会给自己发取消通知。</li><li>修完送和收两条路分清。</li><li>第二处修收件箱塞满。</li><li>被拒先分清原因。</li><li>暂时满的退避重试。</li><li>等待从 25 毫秒涨到 200 毫秒。</li><li>超容量的当场失败。</li><li>编号冲突的也当场失败。</li><li>失败消息统一通知调度。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>项目</th><th>数字</th></tr></thead><tbody><tr><td>大图特征大小</td><td>约 201 MB</td></tr><tr><td>收件箱默认大小</td><td>1 GB</td></tr><tr><td>以前被拒干等</td><td>60 秒</td></tr><tr><td>现在重试间隔</td><td>25 到 200 毫秒</td></tr></tbody></table>
+<ul><li>大图例子是六千多词的图。</li><li>模型是 Qwen3-VL-8B。</li><li>数字全是作者自报。</li><li>没给整机速度数字。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工部署。</li><li>看图、读题、生成三段分工。</li><li>段和段之间都要传东西。</li><li>传东西的收件箱大小。</li><li>是容易漏记的一本账。</li><li>箱子太小，大图单就干等。</li><li>干等会混进首字时间里。</li><li>看起来像读题机不够快。</li><li>其实是收件箱塞满了。</li><li>压测要专门造大图场面。</li><li>几张大图同时到。</li><li>记被拒次数和重试次数。</li><li>记干等占首字多少。</li><li>收件箱大小分档扫一遍。</li><li>别只扫读题生成配比。</li></ul>
+<h2>术语表</h2>
+<ul><li>EC：看图分工的缩写。</li><li>Mooncake：搬特征的仓库工具。</li><li>ec_both：又看图又答题的机器。</li><li>退避重试：等一小会再试，越等越久。</li><li>fail-fast：不行就当场说清，不干等。</li></ul>
+<h2>保留</h2>
+<ul><li>这是修可靠性，不是提速。</li><li>没给首字和产出数字。</li><li>只管这一种搬运工具。</li><li>别的搬运路有没有同病。</li><li>原文没说。</li><li>数字全是作者自报。</li></ul></body></html>
