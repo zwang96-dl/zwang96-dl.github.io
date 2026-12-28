@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月28日 11:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T19:01:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-28（11点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-28（11点版）</h1>
+<p>这轮没新正式版。 最值钱的是一篇补报论文。 讲的是你的卡怎么堵。 分工搬旧稿主流用拉。 拉太猛会堵死自家内存。 注意力慢十五倍多。 线上带宽看着还正常。 改成送就没这事。 框架这边两条对口。 分工切分限制放宽了。 带图请求路由补了个开关。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13759。 快照不是正式发版。</p>
+<p><strong>vLLM：分工旧稿切分限制放宽</strong></p>
+<p>#77578：一条合入了。</p>
+<p>这是分工交接的活。 旧稿切给各卡存。 以前只许两种切法。 要么全切，要么不切。 中间档直接被拒。 现在中间档也能拉了。 比如八卡切四份存。 两边切法不一样也行。 有个保留要记清。 只管拉旧稿这种搬法。 两边切数要能整除。 没给速度数字。 是放宽限制，不是提速。 来源：<a href="https://github.com/vllm-project/vllm/pull/77578">https://github.com/vllm-project/vllm/pull/77578</a></p>
+<p><strong>Dynamo：带图请求别绕开读题机</strong></p>
+<p>#19703：一条合入了。</p>
+<p>这是英伟达的分工调度。 只有读题机能看图。 短题带图容易被误判。 调度只看到一个占位符。 以为是纯文字短题。 直接绕开读题机送生成。 图就没人看了。 现在能开一个开关。 带图就老实走读题机。 有个保留要记清。 默认不开，要手动开。 只验了调度决定。 没跑真模型测速度。 来源：<a href="https://github.com/ai-dynamo/dynamo/pull/19703">https://github.com/ai-dynamo/dynamo/pull/19703</a></p>
+<p><strong>TRT-LLM：分工握手别认错门</strong></p>
+<p>#24720：一条合入了。</p>
+<p>多机分工先要握手。 以前按机器名找对方。 名字解析错了就找错门。 两边干等到超时。 现在改报核实过的地址。 有个保留要记清。 修的是测试和示例脚本。 没给速度数字。 是英伟达框架。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24720">https://github.com/NVIDIA/TensorRT-LLM/pull/24720</a></p>
+<p><strong>llama.cpp：专家模型量化计算流水线</strong></p>
+<p>#34310 和 #35548：两条合入了。</p>
+<p>这是英伟达卡上的活。 专家模型量化后计算。 现在搬数据和计算重叠。 八位浮点专家也补了快路。 有个保留要记清。 没抄到可比的速度数字。 是本地推理那条线。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/34310">https://github.com/ggml-org/llama.cpp/pull/34310</a></p>
+<p>SGLang 这轮只有小修。 LMDeploy 这轮安静。 FlashInfer 只有小修。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文批次</strong></p>
+<p>最新还是 24 号那批。 新批次今晚五点公布。 时间是太平洋时间。 下一期重点扫这一批。</p>
+<p><strong>补报：芯粒显卡拉旧稿有悬崖</strong></p>
+<p>这篇是 24 号那批的。 前几期漏了，这轮补上。 测的是八张 MI300X。 跟你的卡同是芯粒拼的。 分工搬旧稿用拉。 同时拉的路数过了十六。 本地内存带宽掉九成多。 生成注意力慢十五倍多。 线上带宽看着一切正常。 堵的是自家进出通道。 改成送就没这事。 四台一起送带宽四倍。 注意力只慢百分之七。 整机优化后产出。 是不分工版的五倍多。 有个保留要记清。 测的不是 MI350X。 只测单机，没测多模态。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.39729">https://arxiv.org/abs/2612.39729</a></p>
+<h2>业内新闻</h2>
+<p><strong>小鹏成立推理芯片公司</strong></p>
+<p>小鹏成立了极睿智芯。 专做端侧大模型推理。 自家芯片单颗七百五十 TOPS。 说能跑三百亿参数模型。 先上车和机器人。 有个保留要记清。 是端侧，不是数据中心。 数字全是厂商自报。 来源：<a href="https://www.bkeconomy.com/detail-1798422335129612.html">https://www.bkeconomy.com/detail-1798422335129612.html</a></p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>大 V 和播客都扫了。 没有对口的新内容。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>芯粒显卡分工实测</strong></p>
+<p>深读笔记已经生成。 它直接落在你的卡上。 拉旧稿的悬崖要防。 笔记里把查法列清了。</p>
+<hr/>
+<p>去重说明：09点版已报的不重复。</p></body></html>
