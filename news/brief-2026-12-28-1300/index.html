@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月28日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T21:03:40"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-28（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-28（13点版）</h1>
+<p>这轮没新正式版。 最要紧的是 AMD 算子。 两处会悄悄算错。 一处题一长就错。 一处空题带偏后面的人。 都不报错，最难抓。 本地线有个新模型能跑。 英伟达新卡补了快路。 生视频给了实测配方。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13760。 快照不是正式发版。</p>
+<p><strong>AMD 算子：两处悄悄算错修了</strong></p>
+<p>这是你卡那代的算子库。 第一处在一种线性注意力里。 题超过三百二十词就错。 误差能到一倍多。 搬运和计算没对齐步子。 计算跑到搬运前面去了。 第二处更阴。 批里混一个空题。 后面每人的编号全错一位。 拿的是别人的旧状态算。 有个保留要记清。 第一处测的是 MI355X。 跟你的卡同代。 线上那条路没走这算子。 没给速度数字。 是修对错，不是提速。 来源：<a href="https://github.com/ROCm/aiter/pull/10279">https://github.com/ROCm/aiter/pull/10279</a> 来源：<a href="https://github.com/ROCm/aiter/pull/6912">https://github.com/ROCm/aiter/pull/6912</a></p>
+<p><strong>llama.cpp：新多模态模型本地能跑</strong></p>
+<p>#35686：一条合入了。</p>
+<p>模型叫 MiniCPM-o 5.5。 本地现在能看图答题。 文字部分是专家模型。 看图部分沿用上一代。 有个保留要记清。 只支持文字和图片。 声音和说话还没接。 没给速度数字。 是本地推理那条线。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/35686">https://github.com/ggml-org/llama.cpp/pull/35686</a></p>
+<p><strong>SGLang：生视频给了实测配方</strong></p>
+<p>#62600：一条合入了。</p>
+<p>这是华为卡上的生视频。 八张卡怎么摆写清了。 两种压缩档给了实测。 二百五十帧一百步。 全程约五百二十二秒。 换混压档约三百九十五秒。 有个保留要记清。 这条只是补文档。 真代码在另一条里。 测的不是你的卡。 每档只跑了一次热机。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/62600">https://github.com/sgl-project/sglang/pull/62600</a></p>
+<p><strong>FlashInfer：英伟达新卡补快路</strong></p>
+<p>#11059：一条合入了。</p>
+<p>新卡叫 Rubin。 稀疏注意力补了四位快路。 稀疏就是只看挑中的旧稿。 生成全走小号算子。 大号算子反而慢一到两倍。 人越多差距越明显。 有个保留要记清。 数字是作者旧测量。 这条没重新测速度。 只验了跑得通。 不是你的卡。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/11059">https://github.com/flashinfer-ai/flashinfer/pull/11059</a></p>
+<p>vLLM 这轮安静。 TRT-LLM 这轮安静。 LMDeploy 这轮安静。 Dynamo 只有小清理。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文批次</strong></p>
+<p>最新还是 24 号那批。 新批次今晚五点公布。 时间是太平洋时间。 下一期重点扫这一批。</p>
+<h2>业内新闻</h2>
+<p><strong>补报：英伟达入股印度算力平台</strong></p>
+<p>印度新平台今天亮相。 英伟达是创始投资方。 持股约百分之十四。 一期先建二百五十兆瓦。 计划放一万张新卡。 明年一月目标投用。 有个保留要记清。 吉瓦规模只是远景。 总投资和工期没公布。 数字全是厂商口径。 来源：<a href="https://www.konsulteer.com/article/larsen-toubro-unveils-nvidia-backed-ltn-compute-for-gigawatt-scale-ai-infrastructure">https://www.konsulteer.com/article/larsen-toubro-unveils-nvidia-backed-ltn-compute-for-gigawatt-scale-ai-infrastructure</a></p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>大 V 和播客都扫了。 社区也扫了一遍。 没有对口的新内容。 不拿旧内容占版面了。</p>
+<h2>值得深读</h2>
+<p><strong>AMD 算子两处悄悄算错</strong></p>
+<p>深读笔记已经生成。 它直接落在你的卡那代。 长题和空题都要专门测。 笔记里把查法列清了。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。</p></body></html>

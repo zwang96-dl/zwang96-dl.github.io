@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · AMD 算子两处悄悄算错：长题和空题都要专门测"/>
+<meta name="doc-description" content="原文：https://github.com/ROCm/aiter/pull/10279"/>
+<meta name="doc-date" content="2026-12-28"/>
+<meta name="doc-ts" content="2026-12-28T21:04:50"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AMD 算子两处悄悄算错：长题和空题都要专门测</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>AMD 算子两处悄悄算错：长题和空题都要专门测</h1>
+<p>原文：<a href="https://github.com/ROCm/aiter/pull/10279">https://github.com/ROCm/aiter/pull/10279</a> 原文：<a href="https://github.com/ROCm/aiter/pull/6912">https://github.com/ROCm/aiter/pull/6912</a> AMD 算子库团队，2026-12-28 UTC 合入。2026-12-28 13点版深读。</p>
+<h2>人话解读</h2>
+<ul><li>这是 AMD 的算子库。</li><li>算子就是显卡上的小计算程序。</li><li>两处错都不报错。</li><li>程序跑完，答案是错的。</li><li>第一处题一长就错。</li><li>超过三百二十词触发。</li><li>第二处批里混空题触发。</li><li>空题后面的人全算错。</li><li>这种错最难抓。</li><li>速度看着一切正常。</li><li>只有对答案才发现。</li></ul>
+<h2>核心方法</h2>
+<ul><li>第一处在线性注意力里。</li><li>线性注意力是省旧稿的算法。</li><li>搬运和计算分两队干活。</li><li>两队靠信号对齐步子。</li><li>编译器多加了两个信号。</li><li>只加在搬运队那边。</li><li>计算队跑到搬运前面。</li><li>读到还没搬好的数据。</li><li>修法是两边信号配对。</li><li>每步两边各等两次。</li><li>第二处是编号算错。</li><li>编号靠数每题的第一块。</li><li>空题没有第一块。</li><li>后面每题编号少一位。</li><li>拿别人的状态接着算。</li><li>修法是每块直接记题号。</li><li>空题占位，不占块。</li></ul>
+<h2>关键数据</h2>
+<p>作者自报，MI355X 实测。 跟你的 MI350X 同代。</p>
+<table><thead><tr><th>场面</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>十二到三十二块长题</td><td>误差零点五七到一点一七</td><td>新测试全过</td></tr><tr><td>空题混在批里</td><td>后面的人全错位</td><td>编号对齐</td></tr><tr><td>相关测试全套</td><td>三项失败</td><td>一百五十七项全过</td></tr></tbody></table>
+<ul><li>一块是三十二个词。</li><li>十块就是三百二十词。</li><li>十块以内一直是对的。</li><li>所以短题测试全绿。</li><li>长题才暴露。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>第一处线上路没走这算子。</li><li>影响面比标题看着小。</li><li>测的是 MI355X。</li><li>不是你的 MI350X。</li><li>但同代，坑的形状通用。</li><li>没给速度数字。</li><li>是修对错，不是提速。</li><li>数字全是作者自报。</li><li>没独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>分工评估最怕这种错。</li><li>慢了能看出来。</li><li>算错了看不出来。</li><li>还会把账算给分工。</li><li>查法列在这里。</li><li>题长分档扫。</li><li>专门跨过三百二十词。</li><li>批里专门混空题。</li><li>空题放头、放中、放尾。</li><li>答案跟单机版逐词对。</li><li>对不上单独计数。</li><li>别混进答题分数里。</li><li>升级算子库后重跑这组。</li></ul>
+<h2>术语表</h2>
+<ul><li>算子：显卡上的小计算程序。</li><li>线性注意力：省旧稿的注意力算法。</li><li>块：三十二个词一组算。</li><li>空题：长度为零的请求。</li><li>逐词对：答案一个词一个词比。</li></ul></body></html>
