@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM AMD 读题机专家四位算：首字少等一成多"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/74869"/>
+<meta name="doc-date" content="2026-12-29"/>
+<meta name="doc-ts" content="2026-12-29T16:58:40"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM AMD 读题机专家四位算：首字少等一成多</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM AMD 读题机专家四位算：首字少等一成多</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/74869">https://github.com/vllm-project/vllm/pull/74869</a> 作者：vLLM 团队，GitHub PR #74869。 2026-12-29 UTC 合入。 2026-12-29 09点版深读。 原文是合并说明，无配图。 关键数据已抄录成表。</p>
+<h2>人话解读</h2>
+<p>分工就是读题生成分开。 读题机专管读长题。 生成机专管蹦词。 专家就是分工的答题组。 每道题只叫醒几组。 以前权重四位存。 激活八位算。 激活就是中间结果。 现在激活也能四位算。 要送的数据少一半。 首字等得更短。 蹦词速度没变。</p>
+<h2>核心方法</h2>
+<ul><li>以前开关写了没用。</li><li>配置里写四位激活。</li><li>这条路直接忽略。</li><li>现在开关真生效。</li><li>写错的档位启动就拦。</li><li>默认还是八位算。</li><li>四位要自己打开。</li><li>猜词助手保持八位。</li><li>只动主模型的专家组。</li></ul>
+<h2>关键数据</h2>
+<table><thead><tr><th>项目</th><th>结果</th></tr></thead><tbody><tr><td>测的卡</td><td>MI355X</td></tr><tr><td>场面</td><td>分工部署，读题机改四位</td></tr><tr><td>对照时长</td><td>一小时</td></tr><tr><td>活的类型</td><td>智能体长任务</td></tr><tr><td>首字平均</td><td>少等百分之十二</td></tr><tr><td>首字九成线</td><td>少等百分之十六</td></tr><tr><td>蹦词间隔</td><td>没变</td></tr><tr><td>分数</td><td>噪声内没变</td></tr></tbody></table>
+<p>数字全是作者自报。 没有独立复测。</p>
+<h2>有个保留要记清</h2>
+<ul><li>只测一个模型家族。</li><li>是 DeepSeek 那一家。</li><li>默认不开，要手动开。</li><li>作者说先多验几个场面。</li><li>验够了才考虑默认开。</li><li>测的 MI355X。</li><li>不是你的 MI350X。</li><li>但两张卡同代。</li><li>每层单独设档还不支持。</li><li>只能全模型一档。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<p>它正落在分工评估上。 读题机吃算力。 四位算帮读题机。 生成机吃带宽。 那边未必划算。 两边分开选档。 别一刀切全开。</p>
+<p>查法列在这里：</p>
+<ul><li>读题机四位，生成机八位。</li><li>两边都四位也测一遍。</li><li>首字平均和九成线分开记。</li><li>蹦词间隔单独记。</li><li>分数拿长任务验。</li><li>短考试可能验不出来。</li><li>题长分档扫。</li><li>题短时收益可能没了。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：读题和生成分开跑。</li><li>专家组：只叫醒几组的答题组。</li><li>激活：算到一半的中间结果。</li><li>四位算：数字压到四位再算。</li><li>首字：等第一个词的时间。</li><li>蹦词间隔：词跟词的间隔。</li><li>猜词助手：先打草稿再验的助手。</li></ul></body></html>
