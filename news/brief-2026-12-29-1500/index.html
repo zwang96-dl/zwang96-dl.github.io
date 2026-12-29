@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月29日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-29"/>
+<meta name="doc-ts" content="2026-12-29T22:58:56"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-29（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-29（15点版）</h1>
+<p>这轮没新正式版。 最对口的是分工那条。 读题机和生成机同机。 调优缓存以前共用一把钥匙。 两边可能互相覆盖。 还有一条视频的。 模型看不了视频。 以前走到深处才报错。 现在门口就能拦。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8.post1。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照涨到 b13808。 快照不是正式发版。</p>
+<p><strong>SGLang：分工两边调优缓存别串账</strong></p>
+<p>#62647：一条合入了。</p>
+<p>这是分工部署的活。 启动时要先调优。 调优就是试哪种打法最快。 试出的打法存进缓存。 以前钥匙里没写角色。 读题机和生成机同机时。 两边算出同一把钥匙。 共用同一个缓存格子。 一起启动会互相覆盖。 也可能拿对方的打法。 现在钥匙里加上角色。 读题、生成、合体各一份。 合体的老钥匙不变。 有个保留要记清。 没给速度数字。 这是防串账，不是提速。 测的是英伟达新卡。 不是你的 AMD 卡。 四十项测试作者自报全过。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/62647">https://github.com/sgl-project/sglang/pull/62647</a></p>
+<p><strong>SGLang：看不了视频，门口就拦</strong></p>
+<p>#62816：一条合入了。</p>
+<p>这是分流口的活。 分流口就是门口接待。 以前接待不管模型会什么。 视频单照样往里送。 走到模型深处才失败。 报错样子还各家不同。 现在后端会报自己会什么。 接待先看这份报告。 所有读题机都说看不了视频。 接待直接回四百错误。 有个保留要记清。 只拦视频这一项。 图片和声音还不拦。 报告里这两项有误报。 拦了会误伤正常单。 生成机不参与投票。 它本来就不看图。 拿不准时一律放行。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/62816">https://github.com/sgl-project/sglang/pull/62816</a></p>
+<p><strong>TRT-LLM：客人走了，读题也要真停</strong></p>
+<p>#21873：一条合入了。</p>
+<p>这是分工交接的活。 读题机读完题。 要把草稿纸交给生成机。 以前交接消息发出去后。 客人断开也停不下来。 读题机还在白干。 现在取消能穿过交接。 没人认领的交接能取消。 有个保留要记清。 这是要自己开的功能。 支持的组合很窄。 只管一种精度和结构。 回执不等于草稿纸能重用。 地盘真腾空是另一回事。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/21873">https://github.com/NVIDIA/TensorRT-LLM/pull/21873</a></p>
+<p><strong>vLLM：数思考词别堵住门口</strong></p>
+<p>#70670：一条合入了。</p>
+<p>这是接口层的活。 一单答完要数思考词。 以前在主线程上数。 主线程就是门口接待。 超长回答数起来很久。 别的客人全被堵住。 现在挪到后台线程数。 作者实测一百万词。 最长卡顿二点四秒。 降到零点一九秒。 有个保留要记清。 三万词那档反而更慢。 五十三毫秒涨到一百一十二。 测的是合成回答。 测的还是苹果电脑。 没测整机服务。 这不是提速。 是别堵门。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/70670">https://github.com/vllm-project/vllm/pull/70670</a></p>
+<p><strong>llama.cpp：硬盘上的旧稿上把锁</strong></p>
+<p>#35700：一条合入了。</p>
+<p>这是本地服务的活。 旧稿能存到硬盘。 存的是题目原文。 以前文件谁都能读。 同机别的人也能看。 现在文件只许本人读。 临时文件一出生就上锁。 有个保留要记清。 只管类 Unix 系统。 视窗系统没变。 老文件权限不变。 多人共用缓存会受影响。 没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/35700">https://github.com/ggml-org/llama.cpp/pull/35700</a></p>
+<p>LMDeploy 这轮安静。 Dynamo 这轮安静。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文批次</strong></p>
+<p>最新还是 28 号那批。 下一批还没到。 下一期继续盯。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没新的对口新闻</strong></p>
+<p>社区和中文媒体都扫了。 没有对口的新内容。 不拿旧闻占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>大 V 和播客都扫了。 最新一期还是 26 号的。 没有对口的新内容。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 分工调优缓存串账：钥匙少写了角色</strong></p>
+<p>深读笔记已经生成。 它正落在你的分工评估上。 同机分工最容易撞这个。 笔记里把查法列清了。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。</p></body></html>

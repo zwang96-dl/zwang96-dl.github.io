@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 分工调优缓存串账：钥匙少写了角色"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/62647"/>
+<meta name="doc-date" content="2026-12-29"/>
+<meta name="doc-ts" content="2026-12-29T22:59:31"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 分工调优缓存串账：钥匙少写了角色</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 分工调优缓存串账：钥匙少写了角色</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/62647">https://github.com/sgl-project/sglang/pull/62647</a></p>
+<h2>人话解读</h2>
+<ul><li>这是分工部署的活。</li><li>读题机负责读题。</li><li>生成机负责蹦词。</li><li>两边可以住同一台机器。</li><li>比如八张卡的机器。</li><li>四张读题，四张生成。</li><li>启动时两边都要调优。</li><li>调优就是试打法。</li><li>哪种打法最快就用哪种。</li><li>试出的打法存进缓存。</li><li>下次启动直接拿来用。</li><li>省得每次重新试。</li><li>问题出在缓存钥匙上。</li><li>钥匙里没写角色。</li><li>两边算出同一把钥匙。</li><li>共用同一个格子。</li><li>像两个厨师共用一个柜子。</li><li>一个放刀，一个放锅。</li><li>谁后放谁的就盖住谁的。</li></ul>
+<h2>核心方法</h2>
+<ul><li>以前钥匙只看模型。</li><li>还看并行怎么切。</li><li>不看你是读题还是生成。</li><li>同模型、同切法。</li><li>三种角色钥匙全一样。</li><li>合体、读题、生成。</li><li>三方撞同一个格子。</li><li>一起启动时会打架。</li><li>互相覆盖对方的打法。</li><li>或者拿对方的打法来用。</li><li>拿错不一定报错。</li><li>可能只是悄悄变慢。</li><li>修法很直接。</li><li>钥匙里加上角色名。</li><li>读题一份，生成一份。</li><li>合体的老钥匙保持不变。</li><li>老缓存不用作废。</li><li>角色来回切换也要对齐。</li><li>读题切生成再切回来。</li><li>用的还是原来那份。</li><li>热路径一点没动。</li><li>只改启动时的钥匙算法。</li></ul>
+<h2>关键数据</h2>
+<ul><li>作者没给速度数字。</li><li>这是防串账，不是提速。</li><li>改前三方钥匙确实撞了。</li><li>作者做了对照复现。</li><li>改后三方各用各的。</li><li>合体钥匙逐字没变。</li><li>冷启动试打法验过。</li><li>热启动直接读缓存也验过。</li><li>角色来回切换验过。</li><li>四十项单元测试全过。</li><li>测的是英伟达新卡。</li><li>不是你的 AMD 卡。</li><li>数字全是作者自报。</li></ul>
+<table><thead><tr><th>角色</th><th>改前钥匙</th><th>改后钥匙</th></tr></thead><tbody><tr><td>合体</td><td>同一把</td><td>不变</td></tr><tr><td>读题</td><td>同一把</td><td>加角色名</td></tr><tr><td>生成</td><td>同一把</td><td>加角色名</td></tr></tbody></table>
+<p>图注：原文是合并说明，无配图。 上表是关键情况抄录。 三方以前撞一把钥匙。 现在读题生成各一份。</p>
+<h2>有个保留要记清</h2>
+<ul><li>只管这一种调优缓存。</li><li>别的缓存不在这条里。</li><li>两边分开机器住。</li><li>本来就不会撞。</li><li>共用缓存目录才撞。</li><li>拿错打法慢多少。</li><li>作者没有测。</li><li>测的卡不是你的卡。</li><li>AMD 上这条路走不走。</li><li>需要你自己确认。</li><li>老的撞账缓存还在盘上。</li><li>升级后不会自动清理。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估分工部署。</li><li>同机一读一生成很常见。</li><li>正好是撞账的场面。</li><li>先看两边缓存目录。</li><li>是不是共用同一个。</li><li>再看启动日志里的钥匙。</li><li>两边钥匙应该不一样。</li><li>一样就是还没升级到这条。</li><li>升级后冷启动一遍。</li><li>看缓存目录多出几份。</li><li>应该读题生成各一份。</li><li>再热启动一遍。</li><li>看还重新不重新试打法。</li><li>不该重新试。</li><li>首字和蹦词分开记。</li><li>拿错打法可能只慢一头。</li><li>只看总产出看不出来。</li><li>升级前先备份旧缓存。</li><li>撞过账的缓存别直接信。</li></ul>
+<h2>术语表</h2>
+<ul><li>调优：启动时试哪种打法最快。</li><li>打法：算子的一种具体跑法。</li><li>缓存钥匙：决定共用哪份缓存的名字。</li><li>串账：两边的东西写进同一个格子。</li><li>合体：读题生成同一台机器全包。</li><li>热路径：每单都要走的那段路。</li></ul></body></html>
