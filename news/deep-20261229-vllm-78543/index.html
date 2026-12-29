@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 分工拒单：拒了单，旧稿白占三十秒"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/78543"/>
+<meta name="doc-date" content="2026-12-29"/>
+<meta name="doc-ts" content="2026-12-29T10:58:24"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 分工拒单：拒了单，旧稿白占三十秒</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 分工拒单：拒了单，旧稿白占三十秒</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/78543">https://github.com/vllm-project/vllm/pull/78543</a> vLLM 团队，2026-12-29 UTC 合入。 2026-12-29 03点版深读。</p>
+<h2>人话解读</h2>
+<ul><li>分工就是读题生成分开。</li><li>读题机先把题读完。</li><li>旧稿就是算过的草稿纸。</li><li>旧稿留在读题机上。</li><li>等生成机过来取。</li><li>生成机要是拒了单。</li><li>没人会来取这份稿。</li><li>得通知读题机放掉。</li><li>不通知就一直占着。</li><li>占到租约到期才释放。</li><li>默认租约是三十秒。</li><li>像外卖做好了没人取。</li><li>柜子格子白占半分钟。</li></ul>
+<h2>核心方法</h2>
+<ul><li>聊天入口早就会通知。</li><li>补全入口也会通知。</li><li>新入口以前不会。</li><li>新入口是按词进出的。</li><li>英文叫 token-in-token-out。</li><li>修法是套上同一个包装。</li><li>包装就是拒单清理逻辑。</li><li>拒单时顺手发通知。</li><li>通知告诉读题机放稿。</li><li>顺带把类型标注放宽。</li><li>让新入口的请求能进来。</li></ul>
+<h2>关键数据</h2>
+<p>作者自报。 对照实测如下。</p>
+<table><thead><tr><th>场面</th><th>以前</th><th>现在</th></tr></thead><tbody><tr><td>队列满拒单</td><td>回 503，不通知放稿</td><td>回 503，通知放稿</td></tr><tr><td>流式拒单</td><td>不通知</td><td>通知</td></tr><tr><td>非流式拒单</td><td>不通知</td><td>通知</td></tr></tbody></table>
+<ul><li>新测试以前是失败的。</li><li>现在整个文件全过。</li><li>一共七十三条测试。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>没用真搬运通道测。</li><li>跑的是普通电脑后端。</li><li>用的还是假连接器。</li><li>只证明通知发出了。</li><li>真放稿要上真卡验。</li><li>数字全是作者自报。</li><li>没独立复测。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正评估分工部署。</li><li>拒单路径最容易漏。</li><li>正常路径大家都测。</li><li>拒单时清理没人测。</li><li>漏了就是显存白占。</li><li>占满了新单进不来。</li><li>查法列在这里。</li><li>把生成机队列塞满。</li><li>再发带分工的单。</li><li>看读题机显存降不降。</li><li>每个入口单独试一遍。</li><li>聊天和新入口都试。</li><li>流式非流式都试。</li><li>停机排空时也试一遍。</li><li>那是另一个拒单场景。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：读题生成分开跑。</li><li>旧稿：算过的草稿纸。</li><li>租约：旧稿保留的时限。</li><li>拒单清理：拒单时放掉旧稿。</li></ul></body></html>
