@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月29日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-29"/>
+<meta name="doc-ts" content="2026-12-29T20:59:06"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-29（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-29（13点版）</h1>
+<p>这轮有个小补丁版。 最对口的是 AMD 那条。 生成每一步之前。 以前要等显卡报数。 现在多数时候不用等了。 还有一条视频的。 同一段视频两种入口。 以前读出的题量差一倍多。 现在两边对齐了。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：FlashInfer 发了补丁版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 涨到 v0.7.8.post1。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13805。 快照不是正式发版。</p>
+<p><strong>FlashInfer：小补丁版，只修一处对账</strong></p>
+<p>这是算子库的补丁版。 只带一个修复。 八位计算自动调优时。 多卡同步要对配置编号。 以前编号写法不统一。 可能对不上账。 现在统一成一种写法。 有个保留要记清。 没给速度数字。 这是修对账，不是提速。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8.post1">https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8.post1</a></p>
+<p><strong>vLLM：AMD 生成别等显卡报数</strong></p>
+<p>#58710：一条合入了。</p>
+<p>这是 AMD 的活。 管稀疏注意力的模型。 说白了就是挑重点看。 每步生成之前。 以前要把题长抄回电脑。 抄的时候电脑干等。 显卡没算完。 电脑就卡在原地。 其实抄回来只为查一件事。 要不要重算一份说明书。 说明书显卡上已有。 现在先用估算上限查。 估算够用就不抄了。 不用猜词时估算就是准的。 用猜词时题够长也准。 题还短就走老路抄。 有个保留要记清。 作者手里没 AMD 真卡。 只在普通电脑测过。 没给速度数字。 真卡上快多少还没人测。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/58710">https://github.com/vllm-project/vllm/pull/58710</a></p>
+<p><strong>SGLang：分流口和后端用同一套切词</strong></p>
+<p>#60388：一条合入了。</p>
+<p>这是分流口的活。 分流口就是门口接待。 以前接待自己切词。 后端也自己切词。 两套切法可能对不上。 同一句话切出两种样。 现在接待改用后端那套。 重复代码删掉了。 对不上的组合直接拦。 拦下就把原单转给后端。 不硬切，不猜。 有个保留要记清。 没给速度数字。 这是防切错，不是提速。 测试是作者自报通过的。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/60388">https://github.com/sgl-project/sglang/pull/60388</a></p>
+<p><strong>TRT-LLM：视频抽帧设置以前被无视</strong></p>
+<p>#24850：一条合入了。</p>
+<p>这是多模态的活。 视频进来要先抽帧。 抽几帧可以自己设。 以前走新入口时。 设置收了却没用上。 同一段视频。 设了抽两帧。 新入口读出一百零六词。 老入口只读四十二词。 现在两边都是四十二词。 有个保留要记清。 分工时读题机那侧。 带抽帧设置会直接拒单。 生成机那侧会无视设置。 两边默认设置要配一样。 不然还是会对不上。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24850">https://github.com/NVIDIA/TensorRT-LLM/pull/24850</a></p>
+<p><strong>TRT-LLM：长题编号打包快了十倍</strong></p>
+<p>#24471：一条合入了。</p>
+<p>这是读题前的活。 长题切完是一串编号。 编号要打包成张量。 张量就是整齐的数字表。 以前打包占着电脑。 别的请求只能等。 现在换一种打包法。 十万个编号实测。 三十五毫秒降到三毫秒多。 有个保留要记清。 只测了打包这一步。 没测整机快多少。 测的是普通电脑。 只管一部分模型。 数字全是作者自报。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24471">https://github.com/NVIDIA/TensorRT-LLM/pull/24471</a></p>
+<p>LMDeploy 这轮安静。 Dynamo 这轮安静。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文批次</strong></p>
+<p>最新还是 28 号那批。 下一批还没到。 下一期继续盯。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没新的对口新闻</strong></p>
+<p>社区和中文媒体都扫了。 没有对口的新内容。 不拿旧闻占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>大 V 和播客都扫了。 没有对口的新内容。</p>
+<h2>值得深读</h2>
+<p><strong>vLLM AMD 生成别等报数：真卡还没测</strong></p>
+<p>深读笔记已经生成。 它正落在你的 AMD 评估上。 作者没真卡，正好你来验。 笔记里把查法列清了。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。</p></body></html>
