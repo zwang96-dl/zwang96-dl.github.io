@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 编号对不上干等三十秒：握手只对了半句暗号"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/78062"/>
+<meta name="doc-date" content="2026-12-30"/>
+<meta name="doc-ts" content="2026-12-30T04:59:39"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 编号对不上干等三十秒：握手只对了半句暗号</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 编号对不上干等三十秒：握手只对了半句暗号</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/78062">https://github.com/vllm-project/vllm/pull/78062</a></p>
+<h2>人话解读</h2>
+<ul><li>这是分工部署的活。</li><li>读题机负责读题。</li><li>生成机负责蹦词。</li><li>草稿纸要从读题机搬过去。</li><li>草稿纸就是旧稿缓存。</li><li>两边靠编号找草稿。</li><li>同一段题，编号一样。</li><li>编号算法有好几种。</li><li>两边算法必须一致。</li><li>不一致，编号就全对不上。</li><li>以前握手只对种子。</li><li>种子是编号的起头数。</li><li>两种算法种子正好一样。</li><li>握手于是放行了。</li><li>生成机按自己编号找稿。</li><li>读题机那边查无此稿。</li><li>一份稿都搬不过来。</li><li>三十秒后才超时放弃。</li><li>日志只说超时。</li><li>不说到底哪儿错了。</li><li>像两边对暗号。</li><li>只对了半句就放行。</li><li>进门才发现对不上号。</li></ul>
+<h2>核心方法</h2>
+<ul><li>握手时多带一个编号。</li><li>编号拿固定题目算。</li><li>固定题目两边都一样。</li><li>一段写死的词。</li><li>加一个写死的开头。</li><li>各自用自己的算法算。</li><li>算出的编号互相对。</li><li>对不上当场拒绝。</li><li>报错写明开关名字。</li><li>开关叫 prefix-caching-hash-algo。</li><li>就是选编号算法那个开关。</li><li>种子照样单独对。</li><li>两个都错时。</li><li>先报算法那个错。</li><li>算法不对在启动时就查。</li><li>不认识的算法直接报错。</li><li>缺包也直接报错。</li><li>不用等客人来了才发现。</li><li>老版本对端有个例外。</li><li>老版本不发这个编号。</li><li>那就只警告，不拒绝。</li><li>这是为了兼容老版本。</li></ul>
+<h2>关键数据</h2>
+<ul><li>这条没给速度数字。</li><li>给的是故障的样子。</li><li>算法配错时。</li><li>一份旧稿都搬不过来。</li><li>每单干等三十秒。</li><li>三十秒是写死的超时。</li><li>日志不点名原因。</li><li>修完之后。</li><li>配错在握手时就拒绝。</li><li>报错直接点名开关。</li></ul>
+<table><thead><tr><th>情况</th><th>以前</th><th>现在</th></tr></thead><tbody><tr><td>算法配错</td><td>握手放行</td><td>握手拒绝</td></tr><tr><td>客人等待</td><td>干等三十秒</td><td>当场报错</td></tr><tr><td>日志说法</td><td>只说超时</td><td>点名开关</td></tr><tr><td>老版本对端</td><td>放行</td><td>放行加警告</td></tr></tbody></table>
+<p>图注：原文是合并说明，无配图。 上表是关键情况抄录。 核心就一句话。 暗号整句对完再放行。</p>
+<h2>有个保留要记清</h2>
+<ul><li>老版本对端不发编号。</li><li>那种配错还是会干等。</li><li>只有一行警告日志。</li><li>升级要两边一起升。</li><li>只升一边，保护不全。</li><li>没给速度数字。</li><li>这是防干等，不是提速。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估分工部署。</li><li>两边配置对齐是基本功。</li><li>这条就是配置没对齐的坑。</li><li>而且坑的样子很阴。</li><li>不报错，只变慢。</li><li>首字尾巴突然拉长。</li><li>产出掉下去。</li><li>很容易误判成分工不行。</li><li>评估时先查两边开关。</li><li>编号算法和种子都对一遍。</li><li>故意配错一次试试。</li><li>看是不是当场拒绝。</li><li>报错有没有点名开关。</li><li>再故意配错种子试一次。</li><li>两种错分开验。</li><li>混部老版本时看警告日志。</li><li>警告出现就说明保护没全开。</li><li>答案跟单机逐词对一遍。</li><li>握手改动别把正常单拒了。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>草稿纸：读题算出的旧稿缓存。</li><li>编号算法：给旧稿编号码的方法。</li><li>种子：编号计算的起头数。</li><li>握手：两边连接时先对配置。</li></ul></body></html>
