@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 关机假成功：掐断的单装成读完"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/75362"/>
+<meta name="doc-date" content="2026-12-30"/>
+<meta name="doc-ts" content="2026-12-30T00:58:53"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 关机假成功：掐断的单装成读完</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 关机假成功：掐断的单装成读完</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/75362">https://github.com/vllm-project/vllm/pull/75362</a></p>
+<h2>人话解读</h2>
+<ul><li>这是分工部署的活。</li><li>读题机负责读题。</li><li>生成机负责蹦词。</li><li>中间有分流口调度。</li><li>分流口像前台接待。</li><li>机器关机有个期限。</li><li>期限一到就掐单。</li><li>还没做完的单被掐断。</li><li>以前掐断也回成功。</li><li>成功里没有交接参数。</li><li>交接参数就是取稿凭证。</li><li>前台一看是成功。</li><li>以为读题已经完成。</li><li>转手把单送给生成机。</li><li>生成机去取草稿纸。</li><li>凭证是空的。</li><li>草稿纸根本没交出来。</li><li>像快递显示已签收。</li><li>包裹其实还在路上。</li></ul>
+<h2>核心方法</h2>
+<ul><li>关机分两种情况。</li><li>一种是关机后来的新单。</li><li>新单早就有明确拒绝。</li><li>回的是可重试错误。</li><li>另一种是已经接下的单。</li><li>期限到了还没做完。</li><li>这条管的是后一种。</li><li>以前它按普通取消处理。</li><li>回成功加取消标记。</li><li>现在改回可重试错误。</li><li>跟新单被拒用同一个。</li><li>非流式直接回五零三。</li><li>五零三就是服务暂时忙。</li><li>客人可以换台机器重试。</li><li>流式先把已出的词给完。</li><li>再发一个错误事件。</li><li>实时语音那种会话。</li><li>以前装成正常结束。</li><li>现在也明确报错。</li><li>已经产出的单。</li><li>统计和追踪照样记。</li><li>结束原因记成错误。</li><li>一个词没出的单不记。</li></ul>
+<h2>关键数据</h2>
+<ul><li>作者没给速度数字。</li><li>这是防假成功，不是提速。</li><li>关机期限本身没变。</li><li>默认期限是零。</li><li>就是关机立刻掐。</li><li>期限内还能收输入。</li><li>流式输入会话照常收。</li><li>只是到点明确报错。</li></ul>
+<table><thead><tr><th>单的类型</th><th>改前</th><th>改后</th></tr></thead><tbody><tr><td>非流式</td><td>成功加半截答案</td><td>五零三错误</td></tr><tr><td>流式</td><td>半截答案加取消</td><td>半截答案加错误</td></tr><tr><td>实时会话</td><td>装成正常结束</td><td>明确报错</td></tr></tbody></table>
+<p>图注：原文是合并说明，无配图。 上表是关键情况抄录。 核心就一句话。 掐断要明说，别装成功。</p>
+<h2>有个保留要记清</h2>
+<ul><li>只管关机掐断这条路。</li><li>主动暂停生成不管。</li><li>故障恢复那条路不管。</li><li>前台收到五零三后。</li><li>会不会自动重试。</li><li>这条里没有写。</li><li>要看你用的分流口。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估分工部署。</li><li>扩缩容时机器要下线。</li><li>下线就是一次关机。</li><li>读题机下线最危险。</li><li>假成功会把空单往下送。</li><li>生成机那边才发现没稿。</li><li>排查时容易找错方向。</li><li>先故意在读题中途关机。</li><li>看前台收到什么回执。</li><li>应该是五零三。</li><li>不该是成功。</li><li>再看前台有没有重试。</li><li>重试后答案对不对。</li><li>跟单机答案逐词对一遍。</li><li>流式和非流式都试。</li><li>两条路回执不一样。</li><li>关机期限也分档试。</li><li>期限零和给宽限各一遍。</li><li>宽限内做完的单。</li><li>应该正常成功。</li><li>别把好单也误杀了。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>交接参数：生成机取草稿的凭证。</li><li>五零三：服务暂时忙，可重试。</li><li>流式：答案一个词一个词蹦。</li></ul></body></html>
