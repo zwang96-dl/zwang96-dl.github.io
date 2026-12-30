@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月29日 23:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-29"/>
+<meta name="doc-ts" content="2026-12-30T06:57:58"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-29（23点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-29（23点版）</h1>
+<p>这轮没新正式版。 最对口的是 AMD 猜词那条。 猜词核对以前走慢路。 现在走分片快路。 蹦词间隔中位少百分之三点三。 产出还涨了百分之零点七。 分数和接受长度没变。 测的是 MI355X 八卡。 跟你的 AMD 卡同代。</p>
+<h2>框架更新</h2>
+<p><strong>版本水位：这轮没新正式版</strong></p>
+<p>vLLM 还是 v0.36.0。 SGLang 还是 v1.0.1。 TRT-LLM 测试版还是 rc8。 FlashInfer 还是 v0.7.8.post1。 LMDeploy 还是 v0.18.0。 Dynamo 还是 v1.8.0。 llama.cpp 快照还是 b13810。 快照不是正式发版。</p>
+<p><strong>SGLang：AMD 猜词核对，别再走慢路</strong></p>
+<p>#58747：一条合入了。</p>
+<p>这是猜词助手的活。 猜词就是先打草稿再核对。 核对时要算注意力。 注意力就是回看旧稿。 以前这种草稿走慢路。 慢路叫 extend_attention_fwd。 现在走分片快路。 旧稿分片并行算。 像一本书拆开几个人读。 作者在 MI355X 八卡实测。 蹦词间隔中位少百分之三点三。 产出涨百分之零点七。 每个流量点间隔都降了。 降幅百分之一点九到四点六。 核对那步本身快一点二到二点六倍。 批量越小，快得越多。 数学题分数基本没变。 接受长度也没变。 有个保留要记清。 只管一种草稿形状。 只在新一代 AMD 卡上开。 老一代卡装不下，不开。 读题阶段不用这条路。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/58747">https://github.com/sgl-project/sglang/pull/58747</a></p>
+<p><strong>vLLM：看图机想暂停，先别卡死</strong></p>
+<p>#78808：一条合入了。</p>
+<p>这是看图分工的活。 看图机先看图。 结果再送给生成机。 送之前先占个座。 以前占了座就算有活。 哪怕图还没看完。 想暂停时就出事了。 暂停后没人看图。 座一直占着不放。 引擎一直空转不停。 暂停永远等不到头。 像占座的人还没到。 餐厅却不许打烊。 现在只算真正在送的活。 图没看完的不算。 暂停零点一秒内完成。 以前五秒还等不到。 暂停时空转降到零。 恢复后两张图都送到了。 有个保留要记清。 测时看图部分是替身。 不是真模型整机跑。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/78808">https://github.com/vllm-project/vllm/pull/78808</a></p>
+<p><strong>vLLM：看图只留要用的层，省两点三吉</strong></p>
+<p>#78774：一条合入了。</p>
+<p>这是看视频模型的活。 看图塔有二十五层。 真正用的只有两层。 以前每层结果都留着。 二十三层白占显存。 像复印整本书。 其实只看两页。 现在只留要用的两层。 六十四帧视频一单。 显存峰值少二点三吉。 从四点七吉降到二点四吉。 三十二帧少一点一五吉。 结果逐位完全一样。 有个保留要记清。 只改了两个模型。 测的是桌面小机器。 不是你的大卡。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/78774">https://github.com/vllm-project/vllm/pull/78774</a></p>
+<p><strong>vLLM：听声别老等显卡报数</strong></p>
+<p>#77888：一条合入了。</p>
+<p>这是听声模型的活。 以前长度先送显卡。 再从显卡读回来。 一单四段音频。 电脑要等显卡十三次。 像打电话问一句等一句。 现在长度留在电脑上。 只把需要的送显卡。 等待一次不剩。 结果跟以前完全一样。 四段音频一单。 返回时间七十二毫秒降到十三毫秒。 有个保留要记清。 整机产出基本没变。 快的是电脑少等。 测的是笔记本显卡。 真模型太大没跑全。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/77888">https://github.com/vllm-project/vllm/pull/77888</a></p>
+<p><strong>SGLang：AMD 能外接自家打法了</strong></p>
+<p>#62626：一条合入了。</p>
+<p>这是 AMD 卡的活。 有些模型想用自家打法。 以前没地方插进来。 现在开了一个接口。 加个开关就能选。 目标模型和猜词助手。 都能换成外接打法。 像插座终于留出来了。 启动时会先检查。 几张卡选的不一致。 直接拒绝启动。 有个保留要记清。 开关写明是临时的。 以后会换正式入口。 这条没给速度数字。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/62626">https://github.com/sgl-project/sglang/pull/62626</a></p>
+<p>LMDeploy 这轮安静。 Dynamo 这轮安静。</p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没新论文批次</strong></p>
+<p>论文库最新还是白天的。 下一期继续盯。</p>
+<h2>业内新闻</h2>
+<p><strong>这轮没新的对口新闻</strong></p>
+<p>社区和中文媒体都扫了。 没有对口的新内容。 不拿旧闻占版面了。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没对口的新访谈</strong></p>
+<p>大 V 和播客都扫了。 没有对口的新内容。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang AMD 猜词核对走快路：间隔少百分之三点三</strong></p>
+<p>深读笔记已经生成。 它正落在你的 AMD 评估上。 猜词开不开，差多少。 笔记里把查法列清了。</p>
+<hr/>
+<p>去重说明：21点版已报的不重复。</p></body></html>
