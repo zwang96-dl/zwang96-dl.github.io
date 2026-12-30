@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 生成机掐点占座：早占费地，晚占费时"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/48205"/>
+<meta name="doc-date" content="2026-12-30"/>
+<meta name="doc-ts" content="2026-12-30T02:59:13"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 生成机掐点占座：早占费地，晚占费时</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 生成机掐点占座：早占费地，晚占费时</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/48205">https://github.com/sgl-project/sglang/pull/48205</a></p>
+<h2>人话解读</h2>
+<ul><li>这是分工部署的活。</li><li>读题机负责读题。</li><li>生成机负责蹦词。</li><li>读完的草稿纸要搬过去。</li><li>草稿纸就是旧稿缓存。</li><li>搬之前生成机要留座位。</li><li>座位就是放草稿的地盘。</li><li>占座要办一趟手续。</li><li>座位号要传回读题机。</li><li>读题机才知道往哪搬。</li><li>以前有两种占法。</li><li>一种单子一来就占。</li><li>手续和读题同时办。</li><li>首字不用多等。</li><li>代价是座位空占很久。</li><li>读题越久，空占越久。</li><li>另一种读完题才占。</li><li>座位一点不空占。</li><li>代价是手续排在读题后。</li><li>首字要多等这一趟。</li><li>像去餐厅吃饭。</li><li>早取号，桌子空着等你。</li><li>到了再取号，你站着等桌。</li><li>这条加了第三种。</li><li>路上掐着点取号。</li><li>到店正好轮到你。</li></ul>
+<h2>核心方法</h2>
+<ul><li>新策略名字叫准时占。</li><li>英文叫 just_in_time。</li><li>生成机那边的规矩没变。</li><li>还是读完题才真正占座。</li><li>变的是读题机发信号的时机。</li><li>以前读完才发信号。</li><li>现在提前发。</li><li>提前多少，看两笔账。</li><li>一笔是还剩多少题没读。</li><li>一笔是手续要跑多久。</li><li>剩下的读题时间。</li><li>刚好够跑完手续时。</li><li>就在这一轮发信号。</li><li>剩题按没排上的块数。</li><li>每块按最近一轮的时长估。</li><li>手续时长看最近六十四趟。</li><li>取九成线那个慢值。</li><li>不用平均值。</li><li>平均会被快单拉低。</li><li>第一趟手续不算。</li><li>第一趟还要建连接。</li><li>特别慢，不代表常态。</li><li>题很短的单子。</li><li>整道题比手续还快。</li><li>那就开读前先发信号。</li><li>刚开机没数据时。</li><li>也先发信号保底。</li><li>读完题发信号这条老路。</li><li>还留着当保底。</li><li>信号发早了也不怕。</li><li>生成机没登记好就先等着。</li><li>等的这段不算进手续时长。</li></ul>
+<h2>关键数据</h2>
+<ul><li>作者测了一个大模型。</li><li>流量每秒零点八单。</li><li>一种切法下。</li><li>晚占法首字慢零点一二秒。</li><li>慢的范围到零点一五秒。</li><li>准时占把这截补上了。</li><li>另一种切法下。</li><li>准时占还多省一截。</li><li>首字再少等零点二四秒。</li><li>最多到零点三六秒。</li><li>空占座位少了很多。</li><li>跟早占法比。</li><li>一种切法少到三分之一。</li><li>准确说是三点四分之一。</li><li>另一种切法少到二十三分之一。</li><li>座位只比晚占法多占一趟手续。</li></ul>
+<table><thead><tr><th>占法</th><th>座位空占</th><th>首字多等</th></tr></thead><tbody><tr><td>早占</td><td>整个读题期</td><td>不多等</td></tr><tr><td>晚占</td><td>几乎不空占</td><td>多等一趟手续</td></tr><tr><td>准时占</td><td>多占一趟手续</td><td>不多等</td></tr></tbody></table>
+<p>图注：原文是合并说明，无配图。 上表是关键情况抄录。 核心就一句话。 手续提前办，座位掐点占。</p>
+<h2>有个保留要记清</h2>
+<ul><li>这是要自己选的策略。</li><li>不选还是老样子。</li><li>作者只测了一个模型。</li><li>流量也只有一个档位。</li><li>每秒零点八单不算忙。</li><li>忙起来估得准不准。</li><li>这条里没有测。</li><li>测的不是你的 AMD 卡。</li><li>显卡型号没写清。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你正在评估分工部署。</li><li>占座时机是核心一环。</li><li>它同时管两笔账。</li><li>一笔是生成机地盘够不够。</li><li>一笔是首字等多久。</li><li>只看一笔会选错。</li><li>早占首字好看。</li><li>但生成机接客数被压低。</li><li>晚占接客数好看。</li><li>但首字尾巴变长。</li><li>三种占法都跑一遍。</li><li>流量从低到高分档扫。</li><li>首字中位和九成线都记。</li><li>生成机空占座位数也记。</li><li>题长短也要分开测。</li><li>短题手续占比更高。</li><li>长题空占浪费更大。</li><li>两种题结论可能相反。</li><li>答案跟单机逐词对一遍。</li><li>掐点发信号别把单发丢了。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工部署：读题生成分开跑。</li><li>草稿纸：读题算出的旧稿缓存。</li><li>占座：生成机预留放草稿的地盘。</li><li>首字：第一个词蹦出来的时刻。</li><li>准时占：掐着点提前办占座手续。</li></ul></body></html>
