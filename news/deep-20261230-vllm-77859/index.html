@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 拒单只放稿：别干等八分钟"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/77859"/>
+<meta name="doc-date" content="2026-12-30"/>
+<meta name="doc-ts" content="2026-12-30T10:58:21"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 拒单只放稿：别干等八分钟</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 拒单只放稿：别干等八分钟</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/77859">https://github.com/vllm-project/vllm/pull/77859</a></p>
+<h2>人话解读</h2>
+<ul><li>这是分工搬运的活。</li><li>分工就是读题生成分开。</li><li>读题机先算好旧稿。</li><li>旧稿就是读题的草稿纸。</li><li>生成机再把稿拉走。</li><li>两边靠单号对账。</li><li>客人中途取消了。</li><li>或者生成机先拒单了。</li><li>单子还没进引擎。</li><li>生成机只发一个通知。</li><li>通知意思是放稿吧。</li><li>不用送稿了。</li><li>这种通知不带任何稿。</li><li>以前读题机收到通知。</li><li>却当成一单真搬运。</li><li>它等读题单出现。</li><li>那单永远不会来。</li><li>一等就是四百八十秒。</li><li>像退单了还守着灶台。</li><li>等完还留个空位占着。</li><li>生成机那边也记错账。</li><li>它记一笔搬运失败。</li><li>其实压根没要搬东西。</li><li>失败计数就虚高了。</li><li>日志还不写单号。</li><li>出事了两边对不上账。</li></ul>
+<h2>核心方法</h2>
+<ul><li>不带稿的通知单独认。</li><li>收到就直接确认放行。</li><li>不再等读题单出现。</li><li>同一个客人重复发通知。</li><li>只算一次，不重复计数。</li><li>真搬运还在路上时。</li><li>放稿通知不能提前放稿。</li><li>等真搬运送完才放。</li><li>读题单还没登记时。</li><li>先留一个有期限的标记。</li><li>标记到期自动清掉。</li><li>迟到的读题单来了。</li><li>看到标记就直接放稿。</li><li>失败账只记真搬过的。</li><li>不带稿的不算失败。</li><li>日志补上单号。</li><li>两边能对上账了。</li></ul>
+<h2>关键数据</h2>
+<ul><li>问题是真部署撞见的。</li><li>两台读题机一台生成机。</li><li>两次拒单都触发了。</li><li>每次都等满四百八十秒。</li><li>失败计数跟着虚高。</li><li>修完后小测全过。</li><li>相关小测三百二十一项通过。</li><li>另一组三百七十五项通过。</li><li>修前修后对照也做了。</li><li>修前十八项失败。</li><li>修后二十项全过。</li></ul>
+<table><thead><tr><th>情况</th><th>以前</th><th>现在</th></tr></thead><tbody><tr><td>只放稿通知</td><td>干等四百八十秒</td><td>直接确认</td></tr><tr><td>失败计数</td><td>不搬也记失败</td><td>只记真搬过的</td></tr><tr><td>日志单号</td><td>没写</td><td>写了</td></tr></tbody></table>
+<p>图注：原文是合并说明，无配图。 上表是关键情况抄录。 核心就一句话。 不搬东西的通知，别当搬运等。</p>
+<h2>有个保留要记清</h2>
+<ul><li>真机分工没在这条测。</li><li>只过了普通电脑小测。</li><li>搬运通道是假的替身。</li><li>另一种分层搬法没全改。</li><li>它只改了失败计数。</li><li>等待那部分走老规矩。</li><li>生成机那边的同类问题。</li><li>是看代码发现的。</li><li>线上没真撞见过。</li><li>这条没给速度数字。</li><li>修的是对错和账目。</li><li>数字全是作者自报。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你评估分工部署。</li><li>拒单取消最容易漏清理。</li><li>正常单测不出这类坑。</li><li>查法很直接。</li><li>故意让生成机拒单。</li><li>再看读题机显存降不降。</li><li>降得慢就是在干等。</li><li>失败计数一起盯。</li><li>不搬东西还涨计数。</li><li>就是账记错了。</li><li>客人中途断开也试。</li><li>读题中途取消也试。</li><li>几种入口都试一遍。</li><li>日志单号能不能对上。</li><li>对不上排障就靠猜。</li><li>答案跟单机逐词对。</li><li>这条不该改答案。</li></ul>
+<h2>术语表</h2>
+<ul><li>分工：读题生成分开算。</li><li>旧稿：读题算出的缓存。</li><li>放稿：通知对方不用送了。</li><li>拒单：生成机不接这单。</li><li>首字：第一个词等多久。</li></ul></body></html>
