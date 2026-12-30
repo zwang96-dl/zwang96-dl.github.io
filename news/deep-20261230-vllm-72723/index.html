@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · vLLM 旧稿按层摆：搬运快五倍多"/>
+<meta name="doc-description" content="原文：https://github.com/vllm-project/vllm/pull/72723"/>
+<meta name="doc-date" content="2026-12-30"/>
+<meta name="doc-ts" content="2026-12-30T16:58:16"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>vLLM 旧稿按层摆：搬运快五倍多</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>vLLM 旧稿按层摆：搬运快五倍多</h1>
+<p>原文：<a href="https://github.com/vllm-project/vllm/pull/72723">https://github.com/vllm-project/vllm/pull/72723</a></p>
+<h2>人话解读</h2>
+<ul><li>这是旧稿外存的活。</li><li>旧稿就是读题草稿纸。</li><li>外存就是放电脑内存。</li><li>显卡地盘不够时用它。</li><li>以前按块摆。</li><li>一块里塞满各层的稿。</li><li>同一层的下一块离很远。</li><li>中间隔着其他所有层。</li><li>搬的时候没法连成大包。</li><li>碎成几万个小包。</li><li>小包把搬运速度拖垮。</li><li>电脑发令也累得够呛。</li><li>像搬家一本书一个箱。</li><li>箱子不重，跑腿跑死。</li><li>页越小，碎得越厉害。</li><li>页就是稿的最小一块。</li></ul>
+<h2>核心方法</h2>
+<ul><li>现在按层摆。</li><li>同一层的稿挨在一起。</li><li>连着的块合成一大包。</li><li>一包搬完，不再碎发。</li><li>只在单独内存外存时开。</li><li>带第二层仓库的不开。</li><li>第二层就是硬盘等远仓。</li><li>远仓要按老摆法读。</li><li>摆不下自动退回老摆法。</li><li>多张卡共用一块地时也退回。</li><li>免得各卡摆法对不上。</li><li>有种搬运工具不支持合包。</li><li>那种工具自动关掉合包。</li><li>大包走显卡批量搬运通道。</li><li>小包还走原来的小路。</li></ul>
+<h2>关键数据</h2>
+<p>原文是合并说明，无配图。 关键数据抄录成表如下。 数字全是作者自报。 测的英伟达 H20 卡。 不是你的 AMD 卡。</p>
+<table><thead><tr><th>场面</th><th>以前</th><th>现在</th></tr></thead><tbody><tr><td>小页往内存搬</td><td>9.4 吉字节每秒</td><td>53.8 吉字节每秒</td></tr><tr><td>小页往显卡搬</td><td>21.4 吉字节每秒</td><td>53.1 吉字节每秒</td></tr><tr><td>小页搬运总时长</td><td>6.501 毫秒</td><td>1.244 毫秒</td></tr><tr><td>大页往内存搬</td><td>46.9 吉字节每秒</td><td>55.0 吉字节每秒</td></tr><tr><td>稿全散开时往内存搬</td><td>9.4 吉字节每秒</td><td>10.6 吉字节每秒</td></tr></tbody></table>
+<ul><li>页越小，涨得越多。</li><li>页大了本来就不碎。</li><li>涨幅就小很多。</li><li>稿全散开时几乎没用。</li><li>合包的前提是稿连着。</li><li>散稿合不成包。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在评估分工部署。</li><li>搬运慢别先怪网线。</li><li>先数一趟发了多少小包。</li><li>包多速度低，就是碎了。</li><li>页大小分档测。</li><li>页越小越要看这笔账。</li><li>稿连不连着也要记。</li><li>命中位置散，收益就小。</li><li>单独外存和带远仓分开测。</li><li>带远仓时这条不开。</li><li>两档账不能混着报。</li><li>答案跟单机逐词对。</li></ul>
+<h2>术语表</h2>
+<ul><li>旧稿：读题算出的草稿纸。</li><li>外存：把旧稿放电脑内存。</li><li>页：旧稿的最小一块。</li><li>合包：连着的块一起搬。</li><li>远仓：硬盘等第二层仓库。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>只管单独内存外存。</li><li>带远仓的不启用。</li><li>稿太散时几乎没用。</li><li>测的不是 AMD 卡。</li><li>数字全是作者自报。</li><li>没有独立复测。</li></ul></body></html>
