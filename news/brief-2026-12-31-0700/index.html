@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 12月31日 07:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2026-12-31"/>
+<meta name="doc-ts" content="2026-12-31T14:57:34"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2026-12-31（07点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2026-12-31（07点版）</h1>
+<p>这轮有个正式新版。 是本地推理那个框架。 还修了个 AMD 的坑。 八位压缩尺寸不对齐。 以前会悄悄算错。 现在先查再走快路。 你的卡上实测过。</p>
+<h2>框架更新</h2>
+<p><strong>llama.cpp：正式版 v1.3.0 来了</strong></p>
+<p>这是本地推理的框架。 以前多是每日快照。 这轮发了正式版。 新支持好几个模型。 包括你关注的新模型。 旧稿能落到硬盘上。 专家也能分层存放。 服务模式也补齐了。 看图和语音都有更新。 有个保留要记清。 这是本地小规模路线。 跟你机房部署不同。 适合在家里的机器玩。 来源：<a href="https://github.com/ggml-org/llama.cpp/releases/tag/v1.3.0">https://github.com/ggml-org/llama.cpp/releases/tag/v1.3.0</a></p>
+<p><strong>llama.cpp：猜词助手能配看图了</strong></p>
+<p>#36345：一条合入了。</p>
+<p>猜词助手先打草稿。 以前配看图就拒绝加载。 旧稿压窄了也拒绝。 现在两个限制都放开。 作者自报抄代码任务。 每秒七十词涨到一百八。 看图提问也能答。 有个保留要记清。 只测了一个模型。 测的英伟达消费卡。 不是你的 AMD 卡。 数字全是作者自报。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/36345">https://github.com/ggml-org/llama.cpp/pull/36345</a></p>
+<p><strong>SGLang：AMD 八位对齐查漏</strong></p>
+<p>#59381：一条合入了。</p>
+<p>这是八位压缩的活。 八位就是把数字压窄。 AMD 快路对尺寸有要求。 以前只查了一个方向。 不对齐轻则加载失败。 重则悄悄算错。 现在先查再走快路。 不对齐就走通用路。 尾巴不满先补齐。 算完再把尾巴裁掉。 作者自报你的同款卡。 对齐测试全都过了。 有个保留要记清。 没开八位就用不上。 没给速度数字。 是修错，不是提速。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/59381">https://github.com/sgl-project/sglang/pull/59381</a></p>
+<p><strong>SGLang：确定性模式别偷走快路</strong></p>
+<p>#57004：一条合入了。</p>
+<p>你关了自定义通信。 或者开了确定性模式。 以前专家收尾那步。 还是偷偷走自定义快路。 像你锁了门。 它从侧门进去了。 现在开关真管用了。 有个保留要记清。 只测了派活逻辑。 没跑完整模型服务。 没给速度数字。 是修错，不是提速。 来源：<a href="https://github.com/sgl-project/sglang/pull/57004">https://github.com/sgl-project/sglang/pull/57004</a></p>
+<p><strong>vLLM：看图细看模式不再崩引擎</strong></p>
+<p>#74308：一条合入了。</p>
+<p>这是文档看图模型的活。 密密麻麻的页面。 可以切细看模式。 图块变多四倍。 以前第一单就崩引擎。 在飞的请求全失败。 原因是上游改了接口。 细看指令没传到编码器。 图块数对不上号。 现在指令传对了。 有个保留要记清。 只管这一个模型。 没给速度数字。 是修错，不是提速。 来源：<a href="https://github.com/vllm-project/vllm/pull/74308">https://github.com/vllm-project/vllm/pull/74308</a></p>
+<p><strong>vLLM：AMD 换权重测试补齐了</strong></p>
+<p>#79049：一条合入了。</p>
+<p>换权重就是同进程换模型。 以前这套测试。 只在英伟达卡上跑。 AMD 上从来没跑过。 现在镜像到 AMD 卡。 作者自报同代新卡上。 一百多项测试全过。 有个保留要记清。 这是测试覆盖。 不是新功能。 你的卡是上一代。 没在这轮测。 来源：<a href="https://github.com/vllm-project/vllm/pull/79049">https://github.com/vllm-project/vllm/pull/79049</a></p>
+<p><strong>TRT-LLM：旧稿回放别写坏内存</strong></p>
+<p>#24937：一条合入了。</p>
+<p>这是英伟达自家框架。 多轮对话复用旧稿。 旧稿就是读题草稿纸。 回放时压缩那步。 以前把历史行全算了。 有些页已经不存在。 写过去就崩了。 现在只算活着的行。 有个保留要记清。 只管一个新模型。 测的英伟达新卡。 不是你的 AMD 卡。 没给速度数字。 来源：<a href="https://github.com/NVIDIA/TensorRT-LLM/pull/24937">https://github.com/NVIDIA/TensorRT-LLM/pull/24937</a></p>
+<p><strong>FlashInfer：坏数字不再被藏起来</strong></p>
+<p>#11399：一条合入了。</p>
+<p>选词时要挑最大分。 出现坏数字时。 以前比较全是假。 最大值可能被扔掉。 选出什么看运气。 现在坏数字排最前。 一眼就能暴露问题。 像质检把坏件挑出来。 有个保留要记清。 正常输入结果不变。 没给速度数字。 是修错，不是提速。 来源：<a href="https://github.com/flashinfer-ai/flashinfer/pull/11399">https://github.com/flashinfer-ai/flashinfer/pull/11399</a></p>
+<h2>新技术与论文</h2>
+<p><strong>补报论文：删工具记录，旧稿还能留</strong></p>
+<p>这是前天发的新论文。 还没报过，补上。 智能体干活攒记录。 工具返回占很多地方。 删掉用过的记录。 能省不少显存。 但旧稿还留着影响。 作者自报删掉八成记录。 下一步动作变化很小。 比全删稳得多。 旧稿被挤走后重算。 首字快了十几倍。 有个保留要记清。 只测了三个开源模型。 摘要没写测试卡。 也没进任何框架。 数字全是作者自报。 来源：<a href="https://arxiv.org/abs/2612.44916">https://arxiv.org/abs/2612.44916</a></p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：这轮没对口新消息</strong></p>
+<p>机器之心和量子位扫了。 多是模型和机器人。 推理服务没有新料。 社区那边也没新帖。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没新的对口访谈</strong></p>
+<p>大V名单都扫了一遍。 没有实质的新内容。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang AMD 八位对齐查漏</strong></p>
+<p>深读笔记已经生成。 它跟你的卡直接相关。 八位压缩开之前。 先懂这个对齐坑。 升级后拿小模型对答案。 再看产出有没有掉。</p>
+<hr/>
+<p>去重说明：05点版已报的不重复。</p></body></html>
