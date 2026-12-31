@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 你卡同代补调优表：查不到表就走慢路"/>
+<meta name="doc-description" content="原文链接："/>
+<meta name="doc-date" content="2026-12-31"/>
+<meta name="doc-ts" content="2026-12-31T21:00:45"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 你卡同代补调优表：查不到表就走慢路</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 你卡同代补调优表：查不到表就走慢路</h1>
+<p>原文链接：</p>
+<ul><li><a href="https://github.com/sgl-project/sglang/pull/63671">https://github.com/sgl-project/sglang/pull/63671</a></li><li><a href="https://github.com/sgl-project/sglang/pull/63664">https://github.com/sgl-project/sglang/pull/63664</a></li></ul>
+<h2>人话解读</h2>
+<ul><li>调优表就是分块查表。</li><li>哪种尺寸用哪种切法。</li><li>切法对了，显卡不闲置。</li><li>查不到表就走默认路。</li><li>日志会报找不到配置。</li><li>这次补了两个模型。</li><li>都在 MI355X 上测的。</li><li>跟你的 MI350X 同代。</li></ul>
+<h2>核心方法</h2>
+<ul><li>只加数据，不改代码。</li><li>现有加载器自动读表。</li><li>一条是 gpt-oss 四卡档。</li><li>补了一百一十七行。</li><li>一条是 Muse Spark 双卡档。</li><li>补了四十四行。</li><li>尺寸对上就能用。</li><li>不限于这两个模型。</li><li>入表至少快百分之五。</li><li>两个系统版本都验。</li><li>一个版本慢太多就弃。</li><li>误差不能比原来大。</li><li>单测快不等于整机快。</li><li>有几行单测快很多。</li><li>整机反而变慢。</li><li>作者把这几行删了。</li></ul>
+<h2>关键数据</h2>
+<ul><li>数字全是作者自报。</li><li>gpt-oss 数学题分数。</li><li>补表前后差几道题。</li><li>在正常波动范围内。</li><li>Muse Spark 分数。</li><li>补表后低零点一五。</li><li>也在波动范围内。</li><li>答案不保证逐位相同。</li><li>有的行末位会飘。</li><li>但各卡看到的值一致。</li></ul>
+<h2>跟你的研究方向的关联</h2>
+<ul><li>你在 AMD 卡上跑服务。</li><li>先看日志有没有报错。</li><li>报找不到配置就是信号。</li><li>说明在走默认慢路。</li><li>分工部署也要查。</li><li>读题机和生成机分开。</li><li>两边卡数可能不同。</li><li>卡数不同尺寸就不同。</li><li>一边有表一边没表。</li><li>慢的那边拖住全队。</li><li>评估时把日志留档。</li><li>换卡数先查表全不全。</li></ul>
+<h2>术语表</h2>
+<ul><li>调优表：尺寸到切法的查表。</li><li>分块：把大计算切小块。</li><li>默认路：没表时的通用切法。</li><li>旧稿：算过的草稿纸。</li></ul>
+<p>注：原文是合并说明。 没有配图。 关键数据已在上文列清。</p></body></html>
