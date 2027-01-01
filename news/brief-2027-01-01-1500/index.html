@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 1月1日 15:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2027-01-01"/>
+<meta name="doc-ts" content="2027-01-01T22:58:25"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2027-01-01（15点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2027-01-01（15点版）</h1>
+<p>这轮有两条新合入。 一条管看图打分别堵路。 一条管生图少等半秒。 另有一条中文媒体补报。 是今天凌晨发的。 前面几期漏了。 一家公司把推理引擎开源了。 数字是厂商自报。 先看保留条件再信。</p>
+<h2>框架更新</h2>
+<p><strong>vLLM：看图打分先下载，别把健康检查堵死</strong></p>
+<p>#74624：一条合入了。</p>
+<p>这是多模态打分的活。 打分就是给图文配对打分。 比如搜图时排个名次。 请求里带图片链接时。 服务器要先把图下载下来。 以前下载是同步等的。 等图的时候整个服务卡住。 连健康检查都不回了。 健康检查就是探活接口。 现在下载挪到后台线程池。 主服务照常回别的请求。 一批图先全提交再等结果。 纯文字请求不走线程池。 有个保留要记清。 取消只是协作式的。 已经卡在网络上的下载。 还得等它自己超时。 作者自报一百一十个测试全过。 没给速度数字。 这是修堵路，不是提速。 来源：<a href="https://github.com/vllm-project/vllm/pull/74624">https://github.com/vllm-project/vllm/pull/74624</a></p>
+<p><strong>SGLang：生图流程录成一整段，少等约半秒</strong></p>
+<p>#61617：一条合入了。</p>
+<p>这是生图模型的活。 模型叫千问生图。 以前计算流程被切成六十一段。 每段之间都要停下来对齐。 像流水线每站都重新开工。 现在整段录成一个固定流程。 录下来重放就是图捕获。 每步的调制参数也提前算好。 调制就是控制画风的旋钮。 不用每一步现算一遍。 作者自报单张 H200 上。 一千乘一千的图。 整单中位数约十二秒。 降到约十一点五秒。 快了约百分之四。 有个保留要记清。 两次测试是分开跑的。 作者没给置信区间。 只对英伟达新卡有效。 测的不是你的 AMD 卡。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/61617">https://github.com/sgl-project/sglang/pull/61617</a></p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没有新论文入库</strong></p>
+<p>arXiv 最新还是昨天的。 元旦假期，批次没更新。 旧论文不重复报。</p>
+<h2>业内新闻</h2>
+<p><strong>补报：是石科技把推理引擎全开源了</strong></p>
+<p>这是量子位今天凌晨的报道。 前面几期漏了，这期补上。 公司叫是石科技。 引擎叫 Meta-Infer。 已经以宽松协议开源。 还带五百五十九处生产补丁。 补丁就是线上修过的问题。 它跟 SGLang 深度兼容。 主打没有高速互联的集群。 卡和卡之间靠普通总线传数据。 办法是传之前先压缩。 传输量砍掉一半到四分之三。 再把传输藏进计算时间里。 厂商自报十六张卡的集群。 一个月能省约十万元。 有个保留要记清。 这账只扣了服务器租金。 电费和机房费都没算。 跟 SGLang 的对比也挑条件。 对方那组没达到服务指标。 数字全是厂商自报。 没人独立复测过。 对你有个参考点。 通信压缩这个思路。 分工部署搬旧稿也能借鉴。 旧稿就是算过的中间结果。 来源：<a href="https://aiforefront.cn/article/cn-qbitai-520603">https://aiforefront.cn/article/cn-qbitai-520603</a> 开源地址：<a href="https://github.com/Meta-Stone-AI/Meta-Infer">https://github.com/Meta-Stone-AI/Meta-Infer</a></p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没新的对口访谈</strong></p>
+<p>播客和博客都看了。 没有时效性强的新单集。</p>
+<h2>值得深读</h2>
+<p><strong>这轮不做深读</strong></p>
+<p>看图打分那条是修堵路。 没有速度数字可深挖。 生图提速只测了英伟达卡。 开源引擎数字是厂商自报。 等有人独立复测再深读。</p>
+<hr/>
+<p>去重说明：13点版已报的不重复。 开源引擎是补报，标了日期。</p></body></html>
