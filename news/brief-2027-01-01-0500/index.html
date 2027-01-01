@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 1月1日 05:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2027-01-01"/>
+<meta name="doc-ts" content="2027-01-01T12:57:36"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2027-01-01（05点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2027-01-01（05点版）</h1>
+<p>这轮合并的不少。 最该看的是改图编码器。 用不上的词表分数。 以前每个词都算一遍。 现在只算一个位置。 还有新卡默认换快路。 首字少等一成多。 但答案对不对没定论。</p>
+<h2>框架更新</h2>
+<p><strong>SGLang：改图编码器别算没用的分数</strong></p>
+<p>#63819：一条合入了。</p>
+<p>这是改图模型的活。 改图先把题目编成向量。 向量就是一串数字。 编码器以前顺手多算一步。 每个词都对全词表打分。 词表有十五万个词。 打完分根本没人用。 正反两路还要各算一遍。 现在只算一个位置。 作者自报每路分数占地。 二百九十七兆降到零点三兆。 编码阶段快百分之三点六到三点八。 答案逐位完全对上。 有个保留要记清。 测的是苹果芯片。 不是你的 AMD 卡。 编码器还是缩水版。 整模型没测，显卡没测。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/63819">https://github.com/sgl-project/sglang/pull/63819</a></p>
+<p><strong>SGLang：新卡上默认换快路，首字少等一成多</strong></p>
+<p>#54203：一条合入了。</p>
+<p>这是开源模型的活。 模型叫 gpt-oss。 说的是英伟达新消费卡。 比如五零九零那张。 以前没给它定默认打法。 自动退回通用慢路。 现在旧稿正常存时。 默认走新版快路。 旧稿就是算过的中间结果。 作者自报专业卡上。 三万二千词长题。 首字少等百分之十五点六。 八千词少等百分之七点三。 五零九零上少等百分之四到七。 有个保留要记清。 旧稿压小存就不走快路。 压小存会直接起不来。 猜词助手开树形草稿也不行。 答案对不对没定论。 两项核对没过作者自设线。 测的不是你的 AMD 卡。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/54203">https://github.com/sgl-project/sglang/pull/54203</a></p>
+<p><strong>SGLang：猜词开关没开，别乱动账本</strong></p>
+<p>#63609：一条合入了。</p>
+<p>这是旧稿分层存的活。 分层存就是热稿放显卡。 冷稿挪到别处。 猜词助手就是先打草稿。 大模型再逐个核对。 草稿功能没开的时候。 核对环节照样去动账本。 轻则直接报错。 重则把映射表清掉。 映射表就是稿放哪的记录。 现在开关没开就跳过。 有个保留要记清。 这是修对错，不是提速。 作者没给速度数字。 来源：<a href="https://github.com/sgl-project/sglang/pull/63609">https://github.com/sgl-project/sglang/pull/63609</a></p>
+<h2>新技术与论文</h2>
+<p><strong>论文：读题读一半就停，旧稿砍一半</strong></p>
+<p>新论文叫 HyBridge。 这是混合注意力模型。 注意力就是回头看旧词。 一半层是全看的。 一半层是压缩着看的。 以前读题要读完整模型。 每层都得走一遍。 新办法读到中间就停。 全看层共用一份旧稿。 压缩层各自重写状态。 作者自报一百万词长题。 读题快一点九五倍。 在线产出涨一点八三倍。 旧稿占地砍一半。 有个保留要记清。 这是论文自报数字。 没说在什么卡上测的。 模型最大三百二十亿参数。 比你常跑的小得多。 来源：<a href="https://syncai.news/article/share-the-cache-rewrite-the-state-early-exit-prefill-for-hybrid-linear-attention-0e3744">https://syncai.news/article/share-the-cache-rewrite-the-state-early-exit-prefill-for-hybrid-linear-attention-0e3744</a></p>
+<p><strong>论文：智能体歇着时，旧稿别乱扔</strong></p>
+<p>新论文叫 Timetable。 智能体多轮干活时。 两轮之间会歇一会儿。 歇着时旧稿占着显存。 别人还在排队。 以前按最近用没用过扔稿。 扔错了下一轮全重读。 新办法让模型自己估歇多久。 估完再决定留还是扔。 作者自报产出最高二点一倍。 首字等待少一半到九成。 有个保留要记清。 这是论文自报数字。 在 vLLM 上测的。 不是你的 AMD 卡。 来源：<a href="https://syncai.news/article/timetable-serving-llm-agents-with-efficiency-contexts-336bcc">https://syncai.news/article/timetable-serving-llm-agents-with-efficiency-contexts-336bcc</a></p>
+<h2>业内新闻</h2>
+<p><strong>中文媒体：没有对口新消息</strong></p>
+<p>机器之心和量子位扫了。 推理服务没有新料。 大V名单也扫了一遍。 没有实质的新内容。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没新的对口访谈</strong></p>
+<p>播客和博客都看了。 没有时效性强的新单集。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang 改图编码器别算没用的分数</strong></p>
+<p>深读笔记已经生成。 它正对你的多模态评估。 编码器算了没人用的东西。 整单就白等一截。 怎么查这类白算。 笔记里写清了。</p>
+<hr/>
+<p>去重说明：03点版已报的不重复。 这轮只报新合入和新论文。</p></body></html>

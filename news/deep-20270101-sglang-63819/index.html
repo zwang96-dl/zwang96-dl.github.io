@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="深读 · SGLang 改图编码器别算没用的分数"/>
+<meta name="doc-description" content="原文：https://github.com/sgl-project/sglang/pull/63819"/>
+<meta name="doc-date" content="2027-01-01"/>
+<meta name="doc-ts" content="2027-01-01T12:58:02"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SGLang 改图编码器别算没用的分数</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>SGLang 改图编码器别算没用的分数</h1>
+<p>原文：<a href="https://github.com/sgl-project/sglang/pull/63819">https://github.com/sgl-project/sglang/pull/63819</a> SGLang 团队，2027-01-01 UTC 合入，2027-01-01 05点版深读。</p>
+<h2>人话解读</h2>
+<p>改图模型先读题目。 题目里有图，也有话。 编码器把题目变成向量。 向量就是一串数字。 后面的生成靠这串数字。 编码器以前多算一步。 每个词都对全词表打分。 词表有十五万个词。 一千个词就是一亿多分数。 打完分根本没人用。 正反两路还要各算一遍。 正反两路就是引导生成。 一路说要什么。 一路说不要什么。 现在只算一个位置。 其余位置直接不算。</p>
+<h2>核心方法</h2>
+<ul><li>给后处理函数打标记。</li></ul>
+<p>标记说只要中间向量。 不要词表分数。</p>
+<ul><li>编码前先看回调函数。</li></ul>
+<p>回调就是事后处理函数。 确认它真的只要向量。 正反两路都确认一遍。</p>
+<ul><li>只在编码器支持时传参数。</li></ul>
+<p>参数说只留一个位置分数。 不支持就不传。 退回老路，照常算全。</p>
+<ul><li>回调被换掉或包一层。</li></ul>
+<p>就不算数。 除非新回调自己声明。 这样不会误关分数。</p>
+<ul><li>没有按模型名写死。</li></ul>
+<p>也没有新开关。 装上就自动生效。</p>
+<h2>关键数据</h2>
+<ul><li>每路分数占地。</li></ul>
+<p>二百九十七兆降到零点三兆。 少了百分之九十九点九。</p>
+<ul><li>算分位置一千零二十四。</li></ul>
+<p>降到只剩一个。</p>
+<ul><li>编码阶段中位耗时。</li></ul>
+<p>千问改图四十八点六毫秒。 降到四十六点七毫秒。 快百分之三点八。</p>
+<ul><li>另一款六十八点二毫秒。</li></ul>
+<p>降到六十五点八毫秒。 快百分之三点六。</p>
+<ul><li>二十六组对比全对上。</li></ul>
+<p>向量逐位完全相同。 掩码和长度也相同。 掩码就是哪些位置有效。</p>
+<ul><li>现有测试五十三项通过。</li></ul>
+<h2>有个保留要记清</h2>
+<ul><li>测的是苹果芯片。</li></ul>
+<p>不是你的 AMD 卡。 显卡上快多少没测。</p>
+<ul><li>编码器是缩水版。</li></ul>
+<p>只有两层。 整模型生成没测。</p>
+<ul><li>输入是合成的。</li></ul>
+<p>不是真实图片题目。</p>
+<ul><li>数字全是作者自报。</li></ul>
+<p>每档跑了六十次。 这点比一轮可信些。</p>
+<h2>跟你的研究方向</h2>
+<p>你评估多模态分工部署。 编码器在读题机那侧。 它白算的东西。 整单都要陪等。 查这类白算有三招。</p>
+<ul><li>先看编码器输出什么。</li></ul>
+<p>有没有没人读的分数。</p>
+<ul><li>编码、读题、生成分开记时。</li></ul>
+<p>别只看整单耗时。</p>
+<ul><li>正反两路分开看。</li></ul>
+<p>白算往往算两遍。 答案要跟改前逐位对。 快了但答案变了不算数。</p>
+<h2>术语表</h2>
+<ul><li>编码器：把图和话变向量。</li><li>向量：一串代表题目的数字。</li><li>词表分数：每个词的可能性打分。</li><li>正反两路：要什么和不要什么。</li><li>掩码：哪些位置是真内容。</li><li>回调：编码完之后的处理函数。</li></ul></body></html>
