@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 1月1日 13:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2027-01-01"/>
+<meta name="doc-ts" content="2027-01-01T20:57:33"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2027-01-01（13点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2027-01-01（13点版）</h1>
+<p>这轮有四条新合入。 最对口的是 SGLang 一条。 AMD 分工部署加了新夜测。 分工就是读题和生成分开。 但夜测还没真跑过。 另有两条生图提速。 都只测了英伟达卡。 还有一条本地推理提速。 读题快了，生成没变。</p>
+<h2>框架更新</h2>
+<p><strong>SGLang：AMD 分工夜测，新增一个大模型</strong></p>
+<p>#51405：一条合入了。</p>
+<p>这是 AMD 夜测的活。 夜测就是每晚自动跑一遍。 新加的模型叫 Muse Spark。 权重压到四位精度存。 压小就是量化，省显存。 部署是一读一生成。 读题端八张卡。 生成端也是八张卡。 两边靠高速网络传旧稿。 旧稿就是算过的中间结果。 先跑一遍数学题验对错。 再扫一遍并发压力。 并发从一到二百五十六。 有个保留要记清。 这只是加了测试配方。 夜测本身还没真跑过。 数学题及格线是暂定的。 作者说还得实测校准。 也没开猜词助手。 猜词就是先打草稿再改。 对你评估分工有用。 配方参数可以直接参考。 来源：<a href="https://github.com/sgl-project/sglang/pull/51405">https://github.com/sgl-project/sglang/pull/51405</a></p>
+<p><strong>SGLang：视频生成少跑重复活，小画面快三成</strong></p>
+<p>#61808：一条合入了。</p>
+<p>这是视频生成模型的活。 模型叫 Hy-Nomas。 中间工序反复做小计算。 以前每层拆成九个小活。 现在合并成一个大活。 像九趟快递并成一趟。 作者自报单张 H200 上。 小画面四十帧视频。 整单从约一点一九秒。 降到约零点八三秒。 快了约三成。 有个保留要记清。 画面越大，提升越小。 高清画面只快约百分之二。 七十六段视频逐字节一样。 这点作者验得很细。 测的不是你的 AMD 卡。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/61808">https://github.com/sgl-project/sglang/pull/61808</a></p>
+<p><strong>SGLang：生图先写说明，录成固定流程少等一秒多</strong></p>
+<p>#61655：一条合入了。</p>
+<p>这是分层生图模型的活。 生图前先写一段说明。 说明由看图模型生成。 以前每次都现算一遍。 现在把流程录下来重放。 像把固定动作录成宏。 作者自报 H200 上。 整单中位数约三十三点八秒。 降到约三十二点三秒。 少等约一秒半。 有个保留要记清。 刚唤醒那一单不稳定。 有两次反而慢了几秒。 原因作者没查清。 只支持单卡看图模型。 测的不是你的 AMD 卡。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/61655">https://github.com/sgl-project/sglang/pull/61655</a></p>
+<p><strong>llama.cpp：四位权重读题提速，生成原地踏步</strong></p>
+<p>#36172：一条合入了。</p>
+<p>这是本地推理的活。 权重压到四位精度存。 以前读权重一个字节一个字节拿。 现在整块对齐了再拿。 像搬砖从单块改成整板。 作者自报新一代英伟达卡上。 读题速度快约百分之十四。 有个保留要记清。 生成速度完全没变。 生成卡在显存带宽上。 老卡上读题也没变快。 只对这种四位权重有效。 测的不是你的 AMD 卡。 数字全是作者自报。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/36172">https://github.com/ggml-org/llama.cpp/pull/36172</a></p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没有新论文入库</strong></p>
+<p>arXiv 最新还是昨天的。 元旦假期，批次没更新。 旧论文不重复报。</p>
+<h2>业内新闻</h2>
+<p><strong>社区和中文媒体：没有对口新消息</strong></p>
+<p>机器之心和量子位扫了。 推理服务没有新料。 社区和大V名单也扫了。 刷到的都是旧讨论。 不拿旧闻充新报。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没新的对口访谈</strong></p>
+<p>播客和博客都看了。 没有时效性强的新单集。</p>
+<h2>值得深读</h2>
+<p><strong>这轮不做深读</strong></p>
+<p>分工夜测还没真跑。 没有实测数字可深挖。 生图提速只测了英伟达卡。 等夜测跑出数据再深读。</p>
+<hr/>
+<p>去重说明：11点版已报的不重复。 这轮只报四条新合入。</p></body></html>
