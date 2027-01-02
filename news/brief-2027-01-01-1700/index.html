@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 1月1日 17:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2027-01-01"/>
+<meta name="doc-ts" content="2027-01-02T00:58:08"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2027-01-01（17点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2027-01-01（17点版）</h1>
+<p>这轮新合入不少。 最对口的是 AMD 一条。 一个大模型以前开机就崩。 现在能跑了，还快了点。 另有两条分工部署的。 一条加夜测，一条加配方。 还有一条猜词新玩法。 草稿从一条线变成一棵树。</p>
+<h2>框架更新</h2>
+<p><strong>SGLang：AMD 上开机就崩的模型，现在能跑还快了</strong></p>
+<p>#63218：一条合入了。</p>
+<p>模型叫 Kimi-K3。 测的是 MI355X 八卡。 跟你的 MI350X 同代。 以前第一单还没来。 显卡就报非法访问。 说白了，开机热身就崩。 问题有三处。 一处权重格式对不上。 一处形状数错了行数。 一处不该跑的索引也跑。 索引就是挑重点的目录。 现在三处都修了。 作者自报单人产出。 贪心模式快约百分之八。 采样模式快约百分之七。 贪心就是每步挑最像的词。 采样就是带点随机挑。 数学题两边都是对一百九十五。 一共二百道，没退步。 有个保留要记清。 多卡复制那处只测了小测。 真机只测了单组八卡。 长任务那组接受率是模拟的。 不是真猜词跑出来的。 数字全是作者自报。 来源：<a href="https://github.com/sgl-project/sglang/pull/63218">https://github.com/sgl-project/sglang/pull/63218</a></p>
+<p><strong>SGLang：分工加分层旧稿，夜测补上了</strong></p>
+<p>#36236：一条合入了。</p>
+<p>这是 AMD 夜测的活。 夜测就是每晚自动跑一遍。 部署是一读一生成。 读题和生成各一台机。 旧稿分三层存。 显卡一层，内存一层。 硬盘再一层。 这套存法叫 HiCache。 以前夜测没覆盖它。 现在配方补上了。 作者自报两台机都开机。 三层旧稿都初始化成功。 数学题得分零点九五九。 及格线是零点九三。 有个保留要记清。 测试题目是随机生成的。 题目之间没有共享前缀。 所以测的是开销。 不是命中省了多少。 旧稿只放读题端。 生成端不开这套存法。 来源：<a href="https://github.com/sgl-project/sglang/pull/36236">https://github.com/sgl-project/sglang/pull/36236</a></p>
+<p><strong>SGLang：分工配方写进手册，八卡怎么分</strong></p>
+<p>#54695：一条合入了。</p>
+<p>这是文档，不是代码。 写的是一个大模型的配方。 模型叫 DeepSeek-V4.1-Flash。 一台八卡机器怎么分。 读题开两个工人。 每个工人用两张卡。 生成开一个工人。 生成用四张卡。 旧稿分三层存。 搬稿走高速网络。 前面还有个分流口。 分流口按旧稿命中挑工人。 有个保留要记清。 这条只加了启动命令。 没给新的速度数字。 速度在链接的另一处测。 对你有个参考点。 读题和生成卡数怎么配。 这份配方可以直接抄。 来源：<a href="https://github.com/sgl-project/sglang/pull/54695">https://github.com/sgl-project/sglang/pull/54695</a></p>
+<p><strong>vLLM：猜词草稿变成一棵树，接口先合入</strong></p>
+<p>#71940：一条合入了。</p>
+<p>猜词就是先打草稿再核对。 以前草稿是一条线。 现在可以是一棵树。 树就是多个候选一起猜。 像下棋多算几条路线。 核心只加了接口。 接口就是预留的插口。 真正的树形计算没合入。 要靠模型或插件自己带。 插件就是外挂模块。 作者拿示例插件测的。 单人产出快约两成。 八人时快约一成一。 有个保留要记清。 示例插件不在主线里。 测的是英伟达新卡。 不是你的 AMD 卡。 带惩罚词的请求走老路。 惩罚词就是不想出现的词。 数字全是作者自报。 来源：<a href="https://github.com/vllm-project/vllm/pull/71940">https://github.com/vllm-project/vllm/pull/71940</a></p>
+<p><strong>SGLang：测速清缓存，别太早放弃</strong></p>
+<p>#63869：一条合入了。</p>
+<p>这是测速工具的活。 每组测试之间要清旧稿。 旧稿写回硬盘要点时间。 以前只等几秒就报错。 其实引擎还在写盘。 现在最多等五分钟。 等引擎真闲了再清。 有个保留要记清。 这不让模型变快。 只是测速别误报失败。 你跑分工测速时。 清缓存失败先想这条。 来源：<a href="https://github.com/sgl-project/sglang/pull/63869">https://github.com/sgl-project/sglang/pull/63869</a></p>
+<h2>新技术与论文</h2>
+<p><strong>这轮没有新论文入库</strong></p>
+<p>arXiv 最新还是昨天的。 元旦假期，批次没更新。 旧论文不重复报。</p>
+<h2>业内新闻</h2>
+<p><strong>社区和中文媒体：没有对口新消息</strong></p>
+<p>机器之心和量子位扫了。 推理服务没有新料。 社区和大V名单也扫了。 刷到的都是旧讨论。 不拿旧闻充新报。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没新的对口访谈</strong></p>
+<p>播客和博客都看了。 没有时效性强的新单集。</p>
+<h2>值得深读</h2>
+<p><strong>SGLang AMD 开机崩修复</strong></p>
+<p>这条跟你最对口。 测的是你卡的同代卡。 开机崩、形状数错。 这两类坑你都可能撞。 深读笔记已生成。 在深度阅读目录里。 来源：<a href="https://github.com/sgl-project/sglang/pull/63218">https://github.com/sgl-project/sglang/pull/63218</a></p>
+<hr/>
+<p>去重说明：15点版已报的不重复。 这轮只报新合入。</p></body></html>
