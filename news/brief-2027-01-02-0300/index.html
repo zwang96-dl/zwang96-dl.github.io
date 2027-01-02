@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta name="doc-title" content="多模态推理简报 · 1月2日 03:00"/>
+<meta name="doc-description" content=""/>
+<meta name="doc-date" content="2027-01-02"/>
+<meta name="doc-ts" content="2027-01-02T10:58:10"/>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>多模态大模型推理服务简报 · 2027-01-02（03点版）</title><style>
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+line-height:1.75;color:#1c1c1e;background:#fff;max-width:760px;margin:0 auto;padding:20px 18px 60px;font-size:16px}
+h1{font-size:22px;line-height:1.4;border-bottom:2px solid #f0f0f0;padding-bottom:12px}
+h2{font-size:18px;margin-top:32px;color:#111}
+h3{font-size:16px;margin-top:24px;color:#333}
+img{max-width:100%;height:auto;display:block;margin:18px auto;border:1px solid #eee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f7f7f8}
+code{background:#f4f4f5;padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:#0a58ca}
+.figcap{background:#f7f7f8;border-left:3px solid #0a58ca;padding:10px 14px;margin:-6px 0 22px;font-size:14.5px;color:#333}
+blockquote{border-left:3px solid #ddd;margin:16px 0;padding:8px 14px;color:#555;background:#fafafa}
+</style><style>
+.backlink{max-width:760px;margin:0 auto 8px;padding:10px 2px;font-size:14px}
+.backlink a{color:#0a58ca;text-decoration:none}
+
+@media (prefers-color-scheme: dark){
+body{background:#0d1117;color:#e6edf3}
+h1,h2{color:#f0f6fc;border-color:#21262d}
+h3{color:#e6edf3}
+a{color:#79c0ff}
+code{background:#161b22}
+blockquote{background:#161b22;border-color:#30363d;color:#9aa4b2}
+table{color:#e6edf3}
+th{background:#161b22}
+th,td{border-color:#30363d}
+.figcap{background:#161b22;border-color:#1f6feb;color:#9aa4b2}
+img{border-color:#30363d}
+.backlink{border-color:#30363d;background:#161b22}
+.backlink a{color:#79c0ff}
+}
+</style>
+</head><body>
+<div class="backlink"><a href="..">← 全部资讯</a></div>
+<h1>多模态大模型推理服务简报 · 2027-01-02（03点版）</h1>
+<p>03点版有货。 这轮最有意思的。 是有人两天写了个引擎。 在消费级 AMD 卡上。 跑赢了现成框架。 框架这边也有几条合入。 一条管猜词核对。 一条修 AMD 的坑。 没有新论文入库。</p>
+<h2>框架更新</h2>
+<p><strong>SGLang：猜词核对少等了</strong></p>
+<p>#63685：一条合入。</p>
+<p>猜词就是先打草稿。 再让大模型核对。 核对前要备一堆小数据。 以前在流程外现备。 每步都多等一会儿。 现在备进固定流程里。 像把配菜提前摆好。 作者自报一组数字。 每词间隔最多少一成多。 约百分之十二点六。 有个保留要记清。 测的是华为昇腾卡。 不是你的 AMD 卡。 只管一种核对方式。 来源：<a href="https://github.com/sgl-project/sglang/pull/63685">https://github.com/sgl-project/sglang/pull/63685</a></p>
+<p><strong>SGLang：AMD 上一个参数补上了</strong></p>
+<p>#64047：一条合入。</p>
+<p>这是修启动报错的。 某个检查少传一个数。 少传的是输入宽度。 在你那代卡的测试里。 一跑就直接报错。 现在把数补齐了。 测试在同代卡上过了。 对你影响不大。 就是少踩一个坑。 来源：<a href="https://github.com/sgl-project/sglang/pull/64047">https://github.com/sgl-project/sglang/pull/64047</a></p>
+<p><strong>vLLM：不再自己记流水线了</strong></p>
+<p>#79663：一条合入。</p>
+<p>显卡干活要排队。 排队通道叫流水线。 以前 vLLM 自己记着。 记错了会等错通道。 像记错了排队窗口。 现在直接问底层框架。 少一本容易记错的账。 没给速度数字。 是修正确性的活。 来源：<a href="https://github.com/vllm-project/vllm/pull/79663">https://github.com/vllm-project/vllm/pull/79663</a></p>
+<p><strong>llama.cpp：看图模型转换修了</strong></p>
+<p>#36549：一条合入。</p>
+<p>一个看图模型转格式时。 以前会转坏。 现在修好了。 小修，不影响你。 来源：<a href="https://github.com/ggml-org/llama.cpp/pull/36549">https://github.com/ggml-org/llama.cpp/pull/36549</a></p>
+<h2>新技术与论文</h2>
+<p><strong>两天写个专用引擎，跑赢框架</strong></p>
+<p>有人买了消费级 AMD 卡。 只跑一个模型。 现成框架速度不亮眼。 SGLang 每秒约三十四词。 vLLM 约四十六词。 他用智能体两天重写。 只伺候这卡和这模型。 自研版约一百六十五词。 像量体裁衣对成衣。 有个保留要记清。 各家权重精度不一样。 每词搬的数据量不同。 十六位版约一百零四词。 测的也不是你的卡。 数字全是作者自报。 但提醒很实在。 慢可能只是没人调过。 来源：<a href="https://medium.com/@hjjn.amzn/2-days-on-a-20-claude-plan-beating-every-open-source-engine-on-one-model-one-gpu-eff2e747ac63">https://medium.com/@hjjn.amzn/2-days-on-a-20-claude-plan-beating-every-open-source-engine-on-one-model-one-gpu-eff2e747ac63</a> 代码：<a href="https://github.com/haojin2/qwen4_r9700">https://github.com/haojin2/qwen4_r9700</a></p>
+<p><strong>这轮没有新论文入库</strong></p>
+<p>arXiv 最新还是前天的。 元旦假期，批次没更新。 旧论文不重复报。</p>
+<h2>业内新闻</h2>
+<p><strong>社区和中文媒体：没有对口新消息</strong></p>
+<p>机器之心和量子位扫了。 推理服务没有新料。 社区和大V名单也扫了。 刷到的都是旧讨论。</p>
+<h2>访谈与深度</h2>
+<p><strong>这轮没新的对口访谈</strong></p>
+<p>播客和博客都看了。 没有时效性强的新单集。</p>
+<h2>值得深读</h2>
+<p><strong>AMD 消费卡自研引擎</strong></p>
+<p>这篇跟你 AMD 评估对口。 它讲清一个常见误判。 框架慢不等于方法慢。 可能只是快路没命中。 深读笔记已生成。 在深度阅读目录里。 来源：<a href="https://medium.com/@hjjn.amzn/2-days-on-a-20-claude-plan-beating-every-open-source-engine-on-one-model-one-gpu-eff2e747ac63">https://medium.com/@hjjn.amzn/2-days-on-a-20-claude-plan-beating-every-open-source-engine-on-one-model-one-gpu-eff2e747ac63</a></p>
+<hr/>
+<p>去重说明：01点版已报的不重复。 这轮只报新合入和新文章。</p></body></html>
